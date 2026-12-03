@@ -54,7 +54,7 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-Para levantar un worktree de `.claude/worktrees`: `npm run worktree` lista los que hay y `npm run worktree <nombre>` levanta uno. Enlaza el `.env.local` de la carpeta principal si falta, usa el Node de `.nvmrc` e instala las dependencias si hace falta.
+Para levantar un worktree de `.claude/worktrees`: `npm run worktree` levanta el worktree donde estás (desde la carpeta principal, lista los que hay para elegir) y `npm run worktree <nombre>` levanta ese. Enlaza el `.env.local` de la carpeta principal si falta, usa el Node de `.nvmrc` e instala las dependencias si hace falta.
 
 Otros comandos: `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run tipos` (regenera `src/datos/tipos.ts` desde un Supabase local).
 
