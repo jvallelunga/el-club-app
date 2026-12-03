@@ -169,6 +169,18 @@ export function errorSiNoPuedeAdministrarDeportes(sesion: SesionApp | null): str
   return null;
 }
 
+/** Mensaje si no puede cargar o borrar socios de ese club: su Admin o el Super Admin. */
+export function errorSiNoPuedeAdministrarSocios(
+  sesion: SesionApp | null,
+  clubId: string,
+): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!puedeAdministrarClub(sesion, clubId)) {
+    return "No tenés permiso para cargar socios de este club.";
+  }
+  return null;
+}
+
 /** Mensaje si no puede elegir los deportes de ese club: su Admin o el Super Admin. */
 export function errorSiNoPuedeElegirDeportesDelClub(
   sesion: SesionApp | null,
