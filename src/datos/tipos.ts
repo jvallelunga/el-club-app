@@ -278,6 +278,50 @@ export type Database = {
           },
         ];
       };
+      socio: {
+        Row: {
+          id: string;
+          club_id: string;
+          nombre: string;
+          apellido: string;
+          documento: string;
+          nacimiento: string;
+          sexo: string;
+          foto_ruta: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          nombre: string;
+          apellido: string;
+          documento: string;
+          nacimiento: string;
+          sexo: string;
+          foto_ruta?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          nombre?: string;
+          apellido?: string;
+          documento?: string;
+          nacimiento?: string;
+          sexo?: string;
+          foto_ruta?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "socio_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       sede: {
         Row: {
           id: string;

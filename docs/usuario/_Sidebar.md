@@ -4,6 +4,7 @@
 
 - [Cambiar de club](Cambiar-de-club)
 - [Cargar las instalaciones de una sede](Cargar-las-instalaciones-de-una-sede)
+- [Cargar y borrar socios](Cargar-y-borrar-socios)
 - [Elegir los deportes del club](Elegir-los-deportes-del-club)
 - [Quitar un Admin](Quitar-un-Admin)
 - [Sumar una condición del club a un deporte](Sumar-una-condicion-del-club-a-un-deporte)

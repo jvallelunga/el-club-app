@@ -16,6 +16,7 @@ export type ActivoShell =
   | "club"
   | "sedes"
   | "deportes-club"
+  | "socios"
   | "admins";
 
 export type RutasShell = {
@@ -26,6 +27,7 @@ export type RutasShell = {
   club: (slug: string) => string;
   sedes: (slug: string) => string;
   deportesClub: (slug: string) => string;
+  socios: (slug: string) => string;
   admins: (slug: string) => string;
 };
 
@@ -37,6 +39,7 @@ export const RUTAS_SHELL_APP: RutasShell = {
   club: (slug) => `/c/${slug}/club`,
   sedes: (slug) => `/c/${slug}/sedes`,
   deportesClub: (slug) => `/c/${slug}/deportes`,
+  socios: (slug) => `/c/${slug}/socios`,
   admins: (slug) => `/c/${slug}/admins`,
 };
 
@@ -85,6 +88,7 @@ export function itemsNav({
     item("Club", rutas.club(club.slug), "club"),
     item("Sedes", rutas.sedes(club.slug), "sedes"),
     item("Deportes", rutas.deportesClub(club.slug), "deportes-club"),
+    item("Socios", rutas.socios(club.slug), "socios"),
     item("Admins", rutas.admins(club.slug), "admins"),
   ];
 }

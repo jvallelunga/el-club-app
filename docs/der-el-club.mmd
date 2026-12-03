@@ -1,7 +1,7 @@
 %% El Club — modelo aplicado.
 %% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
-%% sede, instalacion, predio, elemento_predio, deporte y club_deporte.
+%% sede, instalacion, predio, elemento_predio, deporte, club_deporte y socio.
 %% usuario.id coincide con el usuario de Supabase Auth.
 %% rol_club es un enum que por ahora solo tiene el valor admin.
 %%
@@ -74,6 +74,11 @@
 %% club_deporte.condicion (#77) es la condición del club: chequeos que el
 %% club suma a la del deporte, con la misma forma (interno.es_condicion_valida).
 %% Hay que cumplir las dos. La cambian el Admin del club y el Super Admin.
+%% socio (#55) es el padrón del club. Lo carga el Admin a mano: nombre,
+%% apellido, documento (único dentro del club), fecha de nacimiento y sexo.
+%% No se edita: se borra la fila. foto_ruta es la ruta en el bucket privado
+%% fotos-socios (<club_id>/<socio_id>.ext) o null; sin foto se ven las
+%% iniciales. Escriben el Admin del club y el Super Admin. Sin update.
 %% El email del Super Admin no se guarda en el repo: el alta se hace
 %% directo en la base (ver scripts/sembrar-super-admin.sql).
 erDiagram
@@ -161,6 +166,17 @@ erDiagram
         jsonb condicion
         timestamptz creado_en
     }
+    SOCIO {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        string apellido
+        string documento
+        date nacimiento
+        string sexo
+        string foto_ruta
+        timestamptz creado_en
+    }
     USUARIO {
         uuid id PK
         string nombre
@@ -203,3 +219,4 @@ erDiagram
     INSTALACION ||--o| ELEMENTO_PREDIO : "se ubica en"
     CLUB ||--o{ CLUB_DEPORTE : elige
     DEPORTE ||--o{ CLUB_DEPORTE : "lo eligen"
+    CLUB ||--o{ SOCIO : tiene

@@ -1,0 +1,122 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import type { Sexo } from "@/dominio/condicion";
+import { errorSiNoPuedeAdministrarSocios } from "@/dominio/permisos";
+import type { ResultadoSimple } from "@/dominio/resultado";
+import {
+  BUCKET_FOTOS_SOCIOS,
+  rutaFotoSocio,
+  validarAltaSocio,
+  validarArchivoFoto,
+  type AltaSocio,
+} from "@/dominio/socios";
+import { cargarSesion } from "../consultas/sesion";
+import { supabaseServidor } from "../supabase-servidor";
+
+const YA_ESTABA = "23505";
+
+function sexoDe(valor: FormDataEntryValue | null): AltaSocio["sexo"] {
+  return valor === "M" || valor === "F" ? valor : "";
+}
+
+function archivoFoto(valor: FormDataEntryValue | null): File | null {
+  if (!(valor instanceof File) || valor.size === 0) return null;
+  return valor;
+}
+
+async function revalidar(clubId: string) {
+  const supabase = await supabaseServidor();
+  const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
+  if (data?.slug) revalidatePath(`/c/${data.slug}/socios`);
+}
+
+export async function cargarSocio(
+  clubId: string,
+  formData: FormData,
+): Promise<ResultadoSimple> {
+  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  if (permiso) return { ok: false, error: permiso };
+
+  const alta: AltaSocio = {
+    nombre: String(formData.get("nombre") ?? ""),
+    apellido: String(formData.get("apellido") ?? ""),
+    documento: String(formData.get("documento") ?? ""),
+    nacimiento: String(formData.get("nacimiento") ?? ""),
+    sexo: sexoDe(formData.get("sexo")),
+  };
+  const archivo = archivoFoto(formData.get("foto"));
+  if (archivo) {
+    const errorFoto = validarArchivoFoto(archivo.type, archivo.size);
+    if (errorFoto) return { ok: false, error: errorFoto };
+  }
+
+  const supabase = await supabaseServidor();
+  const { data: existentes, error: errorLista } = await supabase
+    .from("socio")
+    .select("documento")
+    .eq("club_id", clubId);
+  if (errorLista) return { ok: false, error: "No se pudieron leer los socios. Probá de nuevo." };
+
+  const errores = validarAltaSocio(
+    alta,
+    (existentes ?? []).map((fila) => fila.documento),
+  );
+  const mensaje = Object.values(errores).find((texto) => texto);
+  if (mensaje) return { ok: false, error: mensaje };
+  if (alta.sexo !== "M" && alta.sexo !== "F") {
+    return { ok: false, error: "Elegí masculino o femenino." };
+  }
+  const sexo: Sexo = alta.sexo;
+  const id = crypto.randomUUID();
+  let fotoRuta: string | null = null;
+  if (archivo) {
+    fotoRuta = rutaFotoSocio(clubId, id, archivo.type);
+    const { error: errorSubida } = await supabase.storage
+      .from(BUCKET_FOTOS_SOCIOS)
+      .upload(fotoRuta, archivo, { contentType: archivo.type, upsert: false });
+    if (errorSubida) return { ok: false, error: "No se pudo subir la foto. Probá de nuevo." };
+  }
+
+  const { error } = await supabase.from("socio").insert({
+    id,
+    club_id: clubId,
+    nombre: alta.nombre.trim(),
+    apellido: alta.apellido.trim(),
+    documento: alta.documento.trim(),
+    nacimiento: alta.nacimiento,
+    sexo,
+    foto_ruta: fotoRuta,
+  });
+  if (error) {
+    if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_SOCIOS).remove([fotoRuta]);
+    if (error.code === YA_ESTABA) {
+      return { ok: false, error: "Ya hay un socio con ese documento." };
+    }
+    return { ok: false, error: "No se pudo cargar el socio. Probá de nuevo." };
+  }
+
+  await revalidar(clubId);
+  return { ok: true };
+}
+
+export async function borrarSocio(clubId: string, socioId: string): Promise<ResultadoSimple> {
+  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  if (permiso) return { ok: false, error: permiso };
+
+  const supabase = await supabaseServidor();
+  const { data, error } = await supabase
+    .from("socio")
+    .delete()
+    .eq("id", socioId)
+    .eq("club_id", clubId)
+    .select("foto_ruta");
+  if (error) return { ok: false, error: "No se pudo borrar el socio. Probá de nuevo." };
+  if (!data?.length) return { ok: false, error: "Ese socio ya no está en el club." };
+
+  const fotoRuta = data[0]?.foto_ruta;
+  if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_SOCIOS).remove([fotoRuta]);
+
+  await revalidar(clubId);
+  return { ok: true };
+}

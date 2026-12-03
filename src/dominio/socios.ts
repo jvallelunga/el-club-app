@@ -1,0 +1,95 @@
+import type { Sexo } from "./condicion";
+
+export const BUCKET_FOTOS_SOCIOS = "fotos-socios";
+
+export const FOTO_TIPOS_ACEPTADOS = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+] as const;
+
+export const FOTO_ACCEPT = FOTO_TIPOS_ACEPTADOS.join(",");
+
+export const FOTO_TAMANIO_MAX = 2 * 1024 * 1024;
+
+const FOTO_EXTENSIONES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
+export type AltaSocio = {
+  nombre: string;
+  apellido: string;
+  documento: string;
+  /** ISO yyyy-mm-dd. */
+  nacimiento: string;
+  sexo: "" | Sexo;
+};
+
+export type ErroresAltaSocio = Partial<
+  Record<"nombre" | "apellido" | "documento" | "nacimiento" | "sexo", string>
+>;
+
+/** Un socio del padrón, como lo muestra la planilla. Sin foto, `fotoUrl` es null. */
+export type Socio = {
+  id: string;
+  nombre: string;
+  apellido: string;
+  documento: string;
+  nacimiento: string;
+  sexo: Sexo;
+  fotoUrl: string | null;
+};
+
+function hoyIso(hoy = new Date()): string {
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
+/** Errores del alta. `documentos` son los que ya tiene el club. */
+export function validarAltaSocio(
+  alta: AltaSocio,
+  documentos: readonly string[],
+): ErroresAltaSocio {
+  const errores: ErroresAltaSocio = {};
+  if (!alta.nombre.trim()) errores.nombre = "Poné el nombre.";
+  if (!alta.apellido.trim()) errores.apellido = "Poné el apellido.";
+  const documento = alta.documento.trim();
+  if (!documento) errores.documento = "Poné el documento.";
+  else if (documentos.some((existente) => existente.trim() === documento)) {
+    errores.documento = "Ya hay un socio con ese documento.";
+  }
+  if (!alta.nacimiento) errores.nacimiento = "Poné la fecha de nacimiento.";
+  else if (alta.nacimiento > hoyIso()) errores.nacimiento = "La fecha no puede ser futura.";
+  if (alta.sexo !== "M" && alta.sexo !== "F") {
+    errores.sexo = "Elegí masculino o femenino.";
+  }
+  return errores;
+}
+
+/** Primera letra del nombre y del apellido. Sin ninguna, «?». */
+export function inicialesDelSocio(nombre: string, apellido: string): string {
+  const letras = `${nombre.trim()[0] ?? ""}${apellido.trim()[0] ?? ""}`.toUpperCase();
+  return letras || "?";
+}
+
+export function validarArchivoFoto(tipo: string, tamanio: number): string | null {
+  if (!FOTO_TIPOS_ACEPTADOS.includes(tipo as (typeof FOTO_TIPOS_ACEPTADOS)[number])) {
+    return "La foto tiene que ser PNG, JPG, WebP o GIF.";
+  }
+  if (tamanio > FOTO_TAMANIO_MAX) {
+    return "La foto no puede pesar más de 2 MB.";
+  }
+  return null;
+}
+
+/** Ruta en el bucket: <club_id>/<socio_id>.<ext>. El tipo ya fue aceptado. */
+export function rutaFotoSocio(clubId: string, socioId: string, tipo: string): string {
+  const ext = FOTO_EXTENSIONES[tipo];
+  if (!ext) throw new Error("Tipo de foto no aceptado.");
+  return `${clubId}/${socioId}.${ext}`;
+}
