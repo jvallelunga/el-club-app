@@ -211,6 +211,126 @@ end;
 $$;
 select pg_temp.salir();
 
+-- Las fotos viven en el bucket privado. El Admin las lee, sube y borra en la
+-- carpeta de su club. El de otro club y alguien sin rol, no. No se editan.
+grant select, insert, update, delete on storage.objects to authenticated;
+
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_n int;
+  v_ruta text := pg_temp.id('club')::text || '/ana.jpg';
+begin
+  insert into storage.objects (bucket_id, name)
+  values ('fotos-socios', v_ruta);
+
+  select count(*) into v_n
+  from storage.objects
+  where bucket_id = 'fotos-socios' and name = v_ruta;
+  if v_n <> 1 then
+    raise exception 'El Admin debería leer la foto de un socio de su club, vio %', v_n;
+  end if;
+
+  update storage.objects
+  set metadata = '{"x":1}'::jsonb
+  where bucket_id = 'fotos-socios' and name = v_ruta;
+  get diagnostics v_n = row_count;
+  if v_n <> 0 then
+    raise exception 'Nadie debería poder editar una foto de socio';
+  end if;
+
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('fotos-socios', pg_temp.id('club_otro')::text || '/ana.jpg');
+    raise exception 'El Admin no debería subir fotos en la carpeta de otro club';
+  exception
+    when insufficient_privilege then null;
+    when others then
+      if sqlerrm not like '%row-level security%' then
+        raise;
+      end if;
+  end;
+
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('fotos-socios', 'sin-club/ana.jpg');
+    raise exception 'Una foto sin la carpeta del club no debería subirse';
+  exception
+    when insufficient_privilege then null;
+    when others then
+      if sqlerrm not like '%row-level security%' then
+        raise;
+      end if;
+  end;
+end;
+$$;
+select pg_temp.salir();
+
+select pg_temp.entrar('otro');
+do $$
+declare
+  v_n int;
+  v_ruta text := pg_temp.id('club')::text || '/ana.jpg';
+begin
+  select count(*) into v_n
+  from storage.objects
+  where bucket_id = 'fotos-socios' and name = v_ruta;
+  if v_n <> 0 then
+    raise exception 'El Admin de otro club no debería ver esa foto, vio %', v_n;
+  end if;
+
+  delete from storage.objects
+  where bucket_id = 'fotos-socios' and name = v_ruta;
+  get diagnostics v_n = row_count;
+  if v_n <> 0 then
+    raise exception 'El Admin de otro club no debería poder borrar esa foto';
+  end if;
+end;
+$$;
+select pg_temp.salir();
+
+select pg_temp.entrar('nadie');
+do $$
+begin
+  if exists (select 1 from storage.objects where bucket_id = 'fotos-socios') then
+    raise exception 'Alguien sin rol no debería ver fotos de socios';
+  end if;
+end;
+$$;
+select pg_temp.salir();
+
+select pg_temp.entrar('super');
+do $$
+declare
+  v_n int;
+begin
+  select count(*) into v_n
+  from storage.objects
+  where bucket_id = 'fotos-socios'
+    and name = pg_temp.id('club')::text || '/ana.jpg';
+  if v_n <> 1 then
+    raise exception 'El Super Admin debería ver la foto, vio %', v_n;
+  end if;
+end;
+$$;
+select pg_temp.salir();
+
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_n int;
+begin
+  delete from storage.objects
+  where bucket_id = 'fotos-socios'
+    and name = pg_temp.id('club')::text || '/ana.jpg';
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then
+    raise exception 'El Admin debería poder borrar la foto de un socio de su club';
+  end if;
+end;
+$$;
+select pg_temp.salir();
+
 select 'Pruebas de RLS de los socios: ok' as resultado;
 
 rollback;

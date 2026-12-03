@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Sexo } from "@/dominio/condicion";
-import { BUCKET_FOTOS_SOCIOS, type Socio } from "@/dominio/socios";
+import { BUCKET_FOTOS_SOCIOS, fotoParaMostrar, fotosFirmadas, type Socio } from "@/dominio/socios";
 import { supabaseServidor } from "../supabase-servidor";
 
 const VIGENCIA_FOTO_SEGUNDOS = 60 * 60;
@@ -24,18 +24,13 @@ export async function sociosDelClub(clubId: string): Promise<Socio[]> {
 
   const filas = data ?? [];
   const rutas = filas.flatMap((fila) => (fila.foto_ruta ? [fila.foto_ruta] : []));
-  const firmas = new Map<string, string>();
+  let firmas = new Map<string, string>();
   if (rutas.length > 0) {
     const { data: firmadas, error: errorFirmas } = await supabase.storage
       .from(BUCKET_FOTOS_SOCIOS)
       .createSignedUrls(rutas, VIGENCIA_FOTO_SEGUNDOS);
-    if (errorFirmas) throw errorFirmas;
-    for (const item of firmadas ?? []) {
-      if (!item.path || !item.signedUrl) {
-        throw new Error(item.error ?? "No se pudo mostrar la foto.");
-      }
-      firmas.set(item.path, item.signedUrl);
-    }
+    // Una firma que falla no esconde el padrón: esa foto se marca y el resto sigue.
+    if (!errorFirmas) firmas = fotosFirmadas(firmadas ?? []);
   }
 
   return filas.map((fila) => ({
@@ -45,6 +40,6 @@ export async function sociosDelClub(clubId: string): Promise<Socio[]> {
     documento: fila.documento,
     nacimiento: fila.nacimiento,
     sexo: sexoGuardado(fila.sexo),
-    fotoUrl: fila.foto_ruta ? (firmas.get(fila.foto_ruta) ?? null) : null,
+    ...fotoParaMostrar(fila.foto_ruta, firmas),
   }));
 }
