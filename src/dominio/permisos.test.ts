@@ -64,10 +64,10 @@ describe("destinoTrasIngreso", () => {
     ).toBe("/super-admin");
   });
 
-  it("manda al Admin de un club directo a su admin", () => {
+  it("manda al Admin de un club directo a la home del club", () => {
     expect(
       destinoTrasIngreso({ esSuperAdmin: false, clubes: [norte] }),
-    ).toBe("/c/club-de-ejemplo-del-norte/admin");
+    ).toBe("/c/club-de-ejemplo-del-norte");
   });
 
   it("manda a elegir club si es Admin de más de uno", () => {

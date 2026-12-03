@@ -53,6 +53,14 @@ describe("POST /auth/google", () => {
       pedido("https://preview.example/auth/google", { method: "POST" }),
     );
 
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: "google",
+      options: {
+        redirectTo: "https://preview.example/auth/callback",
+        skipBrowserRedirect: true,
+        queryParams: { prompt: "select_account" },
+      },
+    });
     expect(respuesta.status).toBe(303);
     expect(respuesta.headers.get("location")).toBe(AUTHORIZE);
     expect(aplicarCookies).toHaveBeenCalledTimes(1);

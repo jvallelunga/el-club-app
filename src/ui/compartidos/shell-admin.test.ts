@@ -8,14 +8,15 @@ const CLUB = {
 };
 
 describe("itemsNav", () => {
-  it("sin club muestra el Panel del Super Admin: Clubes y Deportes", () => {
+  it("sin club muestra el Panel del Super Admin: Inicio, Clubes y Deportes", () => {
     expect(
       itemsNav({
         activo: "clubes",
         rutas: RUTAS_SHELL_APP,
       }),
     ).toEqual([
-      { etiqueta: "Clubes", href: "/super-admin", activo: true },
+      { etiqueta: "Inicio", href: "/super-admin", activo: false },
+      { etiqueta: "Clubes", href: "/super-admin/clubes", activo: true },
       { etiqueta: "Deportes", href: "/super-admin/deportes", activo: false },
     ]);
   });
@@ -50,27 +51,27 @@ describe("itemsNav", () => {
     ).toEqual([
       {
         etiqueta: "Inicio",
-        href: "/c/club-de-ejemplo-del-norte/admin",
+        href: "/c/club-de-ejemplo-del-norte",
         activo: false,
       },
       {
         etiqueta: "Club",
-        href: "/c/club-de-ejemplo-del-norte/admin/club",
+        href: "/c/club-de-ejemplo-del-norte/club",
         activo: false,
       },
       {
         etiqueta: "Sedes",
-        href: "/c/club-de-ejemplo-del-norte/admin/sedes",
+        href: "/c/club-de-ejemplo-del-norte/sedes",
         activo: false,
       },
       {
         etiqueta: "Deportes",
-        href: "/c/club-de-ejemplo-del-norte/admin/deportes",
+        href: "/c/club-de-ejemplo-del-norte/deportes",
         activo: false,
       },
       {
         etiqueta: "Admins",
-        href: "/c/club-de-ejemplo-del-norte/admin/admins",
+        href: "/c/club-de-ejemplo-del-norte/admins",
         activo: true,
       },
     ]);
@@ -99,7 +100,7 @@ describe("itemsNav", () => {
     ]);
     expect(items[2]).toEqual({
       etiqueta: "Sedes",
-      href: "/c/club-de-ejemplo-del-norte/admin/sedes",
+      href: "/c/club-de-ejemplo-del-norte/sedes",
       activo: true,
     });
   });
@@ -113,7 +114,7 @@ describe("itemsNav", () => {
     expect(items.filter((item) => item.activo)).toEqual([
       {
         etiqueta: "Deportes",
-        href: "/c/club-de-ejemplo-del-norte/admin/deportes",
+        href: "/c/club-de-ejemplo-del-norte/deportes",
         activo: true,
       },
     ]);
@@ -148,8 +149,8 @@ describe("opcionesSelector", () => {
     ).toEqual({
       panelSuperAdmin: { href: "/super-admin", activo: false },
       clubes: [
-        { ...clubDeEjemplo(1), href: "/c/club-1/admin", activo: false },
-        { ...clubDeEjemplo(2), href: "/c/club-2/admin", activo: true },
+        { ...clubDeEjemplo(1), href: "/c/club-1", activo: false },
+        { ...clubDeEjemplo(2), href: "/c/club-2", activo: true },
       ],
       conBuscador: false,
     });

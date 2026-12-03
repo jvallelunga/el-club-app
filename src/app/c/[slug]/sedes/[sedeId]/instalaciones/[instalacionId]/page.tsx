@@ -24,13 +24,13 @@ export default async function PaginaEditarInstalacion({
 }) {
   const { slug, sedeId, instalacionId } = await params;
   const sesion = await sesionRequerida(
-    `/c/${slug}/admin/sedes/${sedeId}/instalaciones/${instalacionId}`,
+    `/c/${slug}/sedes/${sedeId}/instalaciones/${instalacionId}`,
   );
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(
     club.id,
-    `/c/${slug}/admin/sedes/${sedeId}/instalaciones/${instalacionId}`,
+    `/c/${slug}/sedes/${sedeId}/instalaciones/${instalacionId}`,
   );
   const paneles = await panelesDeLaSesion(sesion);
   const sede = await sedePorId(club.id, sedeId);
@@ -55,7 +55,7 @@ export default async function PaginaEditarInstalacion({
       titulo="Editar instalación"
       subtitulo={sede.nombre}
       atras={{
-        href: `/c/${club.slug}/admin/sedes/${sede.id}`,
+        href: `/c/${club.slug}/sedes/${sede.id}`,
         etiqueta: "Volver a la sede",
       }}
       club={clubShell}
@@ -68,7 +68,7 @@ export default async function PaginaEditarInstalacion({
           Podés cambiar el tipo, el nombre y las notas.
         </p>
         <FormularioInstalacion
-          destino={`/c/${club.slug}/admin/sedes/${sede.id}`}
+          destino={`/c/${club.slug}/sedes/${sede.id}`}
           inicial={{
             tipo: instalacion.tipo,
             nombre: instalacion.nombre,

@@ -15,7 +15,7 @@ const RECHAZADO_POR_RLS = "42501";
 async function revalidar(clubId: string) {
   const supabase = await supabaseServidor();
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
-  if (data?.slug) revalidatePath(`/c/${data.slug}/admin/deportes`);
+  if (data?.slug) revalidatePath(`/c/${data.slug}/deportes`);
   revalidatePath("/super-admin/deportes");
 }
 

@@ -25,10 +25,10 @@ export default async function PaginaClubCreado({
   const paneles = await panelesDeLaSesion(sesion);
   const params = await searchParams;
   const slug = params.slug ?? "";
-  if (!slug) redirect("/super-admin");
+  if (!slug) redirect("/super-admin/clubes");
 
   const club = await clubPorSlug(slug);
-  if (!club) redirect("/super-admin");
+  if (!club) redirect("/super-admin/clubes");
 
   const paleta = derivarPaleta(
     club.color_principal,
@@ -41,7 +41,7 @@ export default async function PaginaClubCreado({
     <ShellAdmin
       titulo="Club creado"
       subtitulo="Super Admin"
-      atras={{ href: "/super-admin", etiqueta: "Volver a clubes" }}
+      atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
       paneles={paneles}
       activo="clubes"
       salirEnMobile={false}
@@ -77,7 +77,7 @@ export default async function PaginaClubCreado({
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Todavía no tiene dominio propio. Se entra por{" "}
                 <span className="font-medium text-foreground">
-                  /c/{club.slug}/admin
+                  /c/{club.slug}
                 </span>
                 .
               </p>
@@ -88,7 +88,7 @@ export default async function PaginaClubCreado({
           </div>
           <div className="flex flex-col gap-3 sm:max-w-sm">
             <BotonPrincipal asChild>
-              <Link href={`/c/${club.slug}/admin/admins`}>
+              <Link href={`/c/${club.slug}/admins`}>
                 Agregar Admins
               </Link>
             </BotonPrincipal>
@@ -97,7 +97,7 @@ export default async function PaginaClubCreado({
               variant="outline"
               className="h-12 w-full rounded-xl text-base"
             >
-              <Link href="/super-admin">Ir a clubes</Link>
+              <Link href="/super-admin/clubes">Ir a clubes</Link>
             </Button>
           </div>
         </div>

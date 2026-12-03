@@ -59,7 +59,7 @@ describe("GET /auth/callback", () => {
     expect(verifyOtp).not.toHaveBeenCalled();
     expect(respuesta.status).toBe(303);
     expect(respuesta.headers.get("location")).toBe(
-      "https://preview.example/c/club-norte/admin",
+      "https://preview.example/c/club-norte",
     );
   });
 
@@ -79,7 +79,7 @@ describe("GET /auth/callback", () => {
     expect(exchangeCodeForSession).not.toHaveBeenCalled();
     expect(respuesta.status).toBe(303);
     expect(respuesta.headers.get("location")).toBe(
-      "https://preview.example/c/club-norte/admin",
+      "https://preview.example/c/club-norte",
     );
   });
 

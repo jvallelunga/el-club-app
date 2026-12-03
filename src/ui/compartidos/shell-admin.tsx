@@ -21,6 +21,7 @@ export type ActivoShell =
 export type RutasShell = {
   inicioClub: (slug: string) => string;
   superAdmin: string;
+  clubes: string;
   deportes: string;
   club: (slug: string) => string;
   sedes: (slug: string) => string;
@@ -29,13 +30,14 @@ export type RutasShell = {
 };
 
 export const RUTAS_SHELL_APP: RutasShell = {
-  inicioClub: (slug) => `/c/${slug}/admin`,
+  inicioClub: (slug) => `/c/${slug}`,
   superAdmin: "/super-admin",
+  clubes: "/super-admin/clubes",
   deportes: "/super-admin/deportes",
-  club: (slug) => `/c/${slug}/admin/club`,
-  sedes: (slug) => `/c/${slug}/admin/sedes`,
-  deportesClub: (slug) => `/c/${slug}/admin/deportes`,
-  admins: (slug) => `/c/${slug}/admin/admins`,
+  club: (slug) => `/c/${slug}/club`,
+  sedes: (slug) => `/c/${slug}/sedes`,
+  deportesClub: (slug) => `/c/${slug}/deportes`,
+  admins: (slug) => `/c/${slug}/admins`,
 };
 
 /** El nombre del Panel del Super Admin, como lo muestran la cabecera y el selector. */
@@ -72,7 +74,8 @@ export function itemsNav({
 
   if (!club) {
     return [
-      item("Clubes", rutas.superAdmin, "clubes"),
+      item("Inicio", rutas.superAdmin, "inicio"),
+      item("Clubes", rutas.clubes, "clubes"),
       item("Deportes", rutas.deportes, "deportes"),
     ];
   }

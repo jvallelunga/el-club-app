@@ -24,7 +24,7 @@ export default async function PaginaDeportesDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const ruta = `/c/${slug}/admin/deportes`;
+  const ruta = `/c/${slug}/deportes`;
   const sesion = await sesionRequerida(ruta);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
@@ -46,7 +46,7 @@ export default async function PaginaDeportesDelClub({
     <ShellAdmin
       titulo="Deportes"
       subtitulo={club.nombre}
-      atras={{ href: `/c/${club.slug}/admin`, etiqueta: "Volver al inicio" }}
+      atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
       activo="deportes-club"

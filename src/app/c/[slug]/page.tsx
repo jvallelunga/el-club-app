@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
-import {
-  ShellAdmin,
-} from "@/ui/compartidos/shell-admin";
+import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import {
@@ -18,16 +16,16 @@ import { urlYClaveAnon } from "@/datos/env-supabase";
 
 export const dynamic = "force-dynamic";
 
-export default async function PaginaAdminClub({
+export default async function PaginaClub({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/admin`);
+  const sesion = await sesionRequerida(`/c/${slug}`);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/admin`);
+  await adminDelClubRequerido(club.id, `/c/${slug}`);
   const paneles = await panelesDeLaSesion(sesion);
 
   const predioDeLaSede = await predioDeLaUnicaSede(club.id);
@@ -81,7 +79,7 @@ export default async function PaginaAdminClub({
           <p className="text-sm leading-relaxed text-muted-foreground">
             El acceso de este club, hasta que tenga un dominio propio, es{" "}
             <span className="font-medium text-foreground">
-              /c/{club.slug}/admin
+              /c/{club.slug}
             </span>
             . El dominio raíz del club queda para el sitio web; la app usa
             subdominios (admin, vivo).
@@ -90,13 +88,13 @@ export default async function PaginaAdminClub({
 
         <p className="flex flex-col gap-2 text-sm sm:flex-row sm:gap-4">
           <Link
-            href={`/c/${club.slug}/admin/club`}
+            href={`/c/${club.slug}/club`}
             className="underline-offset-4 hover:underline"
           >
             Datos del club
           </Link>
           <Link
-            href={`/c/${club.slug}/admin/admins`}
+            href={`/c/${club.slug}/admins`}
             className="underline-offset-4 hover:underline"
           >
             Administrar Admins
@@ -107,7 +105,7 @@ export default async function PaginaAdminClub({
           <BloquePredio
             predio={predioDeLaSede.predio}
             sedeNombre={predioDeLaSede.sede.nombre}
-            hrefSede={`/c/${club.slug}/admin/sedes/${predioDeLaSede.sede.id}`}
+            hrefSede={`/c/${club.slug}/sedes/${predioDeLaSede.sede.id}`}
             className="border-t border-border pt-6"
           />
         ) : null}
@@ -115,4 +113,3 @@ export default async function PaginaAdminClub({
     </ShellAdmin>
   );
 }
-
