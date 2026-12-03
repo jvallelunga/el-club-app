@@ -42,10 +42,12 @@ function FotoSocio({
   nombre,
   apellido,
   foto,
+  noSePudoMostrar = false,
 }: {
   nombre: string;
   apellido: string;
   foto: string | null;
+  noSePudoMostrar?: boolean;
 }) {
   if (foto) {
     return (
@@ -54,8 +56,15 @@ function FotoSocio({
     );
   }
   return (
-    <span className="flex size-8 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
-      {inicialesDelSocio(nombre, apellido)}
+    <span className="flex flex-col items-start gap-1">
+      <span className="flex size-8 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
+        {inicialesDelSocio(nombre, apellido)}
+      </span>
+      {noSePudoMostrar ? (
+        <span className="max-w-24 text-[10px] leading-tight text-muted-foreground">
+          No se pudo mostrar la foto.
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -146,26 +155,34 @@ export function PlanillaSocios({
     if (foto) formData.set("foto", foto);
 
     startTransition(async () => {
-      const resultado = await cargar(formData);
-      if (!resultado.ok) {
-        setErrorServidor(resultado.error);
-        return;
+      try {
+        const resultado = await cargar(formData);
+        if (!resultado.ok) {
+          setErrorServidor(resultado.error);
+          return;
+        }
+        limpiarAlta();
+        router.refresh();
+      } catch {
+        setErrorServidor("No se pudo cargar el socio. Probá de nuevo.");
       }
-      limpiarAlta();
-      router.refresh();
     });
   }
 
   function confirmarBorrado(socioId: string) {
     setErrorBorrado(null);
     startTransition(async () => {
-      const resultado = await borrar(socioId);
-      if (!resultado.ok) {
-        setErrorBorrado(resultado.error);
-        return;
+      try {
+        const resultado = await borrar(socioId);
+        if (!resultado.ok) {
+          setErrorBorrado(resultado.error);
+          return;
+        }
+        setConfirmando(null);
+        router.refresh();
+      } catch {
+        setErrorBorrado("No se pudo borrar el socio. Probá de nuevo.");
       }
-      setConfirmando(null);
-      router.refresh();
     });
   }
 
@@ -291,7 +308,12 @@ export function PlanillaSocios({
             {socios.map((socio) => (
               <tr key={socio.id} className="border-b border-border last:border-0">
                 <td className="px-3 py-2">
-                  <FotoSocio nombre={socio.nombre} apellido={socio.apellido} foto={socio.fotoUrl} />
+                  <FotoSocio
+                    nombre={socio.nombre}
+                    apellido={socio.apellido}
+                    foto={socio.fotoUrl}
+                    noSePudoMostrar={socio.fotoNoSePudoMostrar}
+                  />
                 </td>
                 <td className="px-3 py-2">{socio.apellido}</td>
                 <td className="px-3 py-2">{socio.nombre}</td>

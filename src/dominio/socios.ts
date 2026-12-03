@@ -13,6 +13,9 @@ export const FOTO_ACCEPT = FOTO_TIPOS_ACEPTADOS.join(",");
 
 export const FOTO_TAMANIO_MAX = 2 * 1024 * 1024;
 
+/** Tope del body de una Server Action: la foto de 2 MB más el resto del formulario. */
+export const BODY_ACCION_MAX = FOTO_TAMANIO_MAX + 256 * 1024;
+
 const FOTO_EXTENSIONES: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
@@ -42,6 +45,13 @@ export type Socio = {
   nacimiento: string;
   sexo: Sexo;
   fotoUrl: string | null;
+  /** Había foto guardada y no se pudo firmar. La fila igual se muestra. */
+  fotoNoSePudoMostrar: boolean;
+};
+
+export type FirmaDeFoto = {
+  path: string | null;
+  signedUrl: string | null;
 };
 
 function hoyIso(hoy = new Date()): string {
@@ -85,6 +95,25 @@ export function validarArchivoFoto(tipo: string, tamanio: number): string | null
     return "La foto no puede pesar más de 2 MB.";
   }
   return null;
+}
+
+/** Deja las firmas que tienen ruta y URL. Una que falla no anula al resto. */
+export function fotosFirmadas(firmas: readonly FirmaDeFoto[]): Map<string, string> {
+  const utiles = new Map<string, string>();
+  for (const firma of firmas) {
+    if (firma.path && firma.signedUrl) utiles.set(firma.path, firma.signedUrl);
+  }
+  return utiles;
+}
+
+/** URL de la planilla. Si hay ruta y no hay firma, la foto no se pudo mostrar. */
+export function fotoParaMostrar(
+  ruta: string | null,
+  firmas: ReadonlyMap<string, string>,
+): { fotoUrl: string | null; fotoNoSePudoMostrar: boolean } {
+  if (!ruta) return { fotoUrl: null, fotoNoSePudoMostrar: false };
+  const fotoUrl = firmas.get(ruta) ?? null;
+  return { fotoUrl, fotoNoSePudoMostrar: fotoUrl === null };
 }
 
 /** Ruta en el bucket: <club_id>/<socio_id>.<ext>. El tipo ya fue aceptado. */

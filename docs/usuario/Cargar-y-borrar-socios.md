@@ -20,4 +20,5 @@ El padrón de tu club: las personas que lo componen. Lo carga un Admin. Un socio
 - La fecha de nacimiento no puede ser futura.
 - Un socio cargado no se edita. Si hay que cambiar un dato, se borra y se carga de nuevo.
 - La foto puede ser PNG, JPG, WebP o GIF, de hasta 2 MB.
+- Si la foto no se puede mostrar, la planilla dice «No se pudo mostrar la foto.» El socio sigue ahí y se puede borrar.
 - Solo un Admin del club puede cargar o borrar socios.

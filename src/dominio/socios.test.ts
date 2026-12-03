@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
+import nextConfig from "../../next.config";
 import {
+  BODY_ACCION_MAX,
   BUCKET_FOTOS_SOCIOS,
+  FOTO_TAMANIO_MAX,
+  fotoParaMostrar,
+  fotosFirmadas,
   inicialesDelSocio,
   rutaFotoSocio,
   validarAltaSocio,
@@ -66,6 +71,31 @@ describe("foto del socio", () => {
   it("vive en el bucket privado y la ruta arranca con el club", () => {
     expect(BUCKET_FOTOS_SOCIOS).toBe("fotos-socios");
     expect(rutaFotoSocio("club-1", "socio-1", "image/jpeg")).toBe("club-1/socio-1.jpg");
+  });
+
+  it("deja la planilla en pie si una firma falla", () => {
+    const firmas = fotosFirmadas([
+      { path: "a/1.jpg", signedUrl: "https://firmada" },
+      { path: "a/2.jpg", signedUrl: null },
+      { path: null, signedUrl: "https://sin-ruta" },
+    ]);
+    expect(fotoParaMostrar(null, firmas)).toEqual({
+      fotoUrl: null,
+      fotoNoSePudoMostrar: false,
+    });
+    expect(fotoParaMostrar("a/1.jpg", firmas)).toEqual({
+      fotoUrl: "https://firmada",
+      fotoNoSePudoMostrar: false,
+    });
+    expect(fotoParaMostrar("a/2.jpg", firmas)).toEqual({
+      fotoUrl: null,
+      fotoNoSePudoMostrar: true,
+    });
+  });
+
+  it("el body de una acción alcanza para una foto de 2 MB", () => {
+    expect(BODY_ACCION_MAX).toBeGreaterThan(FOTO_TAMANIO_MAX);
+    expect(nextConfig.experimental?.serverActions?.bodySizeLimit).toBe(BODY_ACCION_MAX);
   });
 
   it("acepta PNG, JPG, WebP o GIF de hasta 2 MB", () => {
