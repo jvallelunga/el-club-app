@@ -3,7 +3,8 @@
 # claves (.env.local) de la carpeta principal si faltan, usa la versión de
 # Node de .nvmrc, instala las dependencias si hace falta y corre `npm run dev`.
 #
-#   npm run worktree                 # lista los worktrees y elegís uno
+#   npm run worktree                 # desde un worktree, levanta ese; desde la
+#                                    # carpeta principal, lista y elegís uno
 #   npm run worktree <nombre>        # levanta ese
 #   npm run worktree <nombre> -- -p 3001   # lo que va después de -- es para Next
 
@@ -37,6 +38,12 @@ listar() {
 
 nombre="${1:-}"
 [[ $# -gt 0 ]] && shift
+# Sin nombre, desde un worktree se levanta ese mismo (npm corre el script del
+# worktree donde estás); desde la carpeta principal, se elige de la lista.
+if [[ -z "$nombre" ]]; then
+  actual="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+  [[ "$(dirname "$actual")" -ef "$carpeta" ]] && nombre="$(basename "$actual")"
+fi
 if [[ -z "$nombre" ]]; then
   listar
   [[ -t 0 ]] || fallar "Pasá el nombre: npm run worktree <nombre>"
