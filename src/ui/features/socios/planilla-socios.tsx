@@ -75,14 +75,16 @@ export function PlanillaSocios({
   const [fotoKey, setFotoKey] = useState(0);
   const [preview, setPreview] = useState<string | null>(null);
   const previewRef = useRef<string | null>(null);
-  const [errores, setErrores] = useState<ErroresAltaSocio>({});
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [intento, setIntento] = useState(false);
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [errorBorrado, setErrorBorrado] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const visibles = intento ? errores : {};
+  const errores: ErroresAltaSocio = intento
+    ? validarAltaSocio(borrador, socios.map((socio) => socio.documento))
+    : {};
+  const visibles = errores;
 
   useEffect(() => {
     return () => {
@@ -90,14 +92,8 @@ export function PlanillaSocios({
     };
   }, []);
 
-  function documentos() {
-    return socios.map((socio) => socio.documento);
-  }
-
   function cambiar(parcial: Partial<AltaSocio>) {
-    const siguiente = { ...borrador, ...parcial };
-    setBorrador(siguiente);
-    if (intento) setErrores(validarAltaSocio(siguiente, documentos()));
+    setBorrador({ ...borrador, ...parcial });
   }
 
   function elegirFoto(archivo: File | undefined) {
@@ -126,7 +122,6 @@ export function PlanillaSocios({
 
   function limpiarAlta() {
     setBorrador(VACIO);
-    setErrores({});
     setErrorFoto(null);
     setErrorServidor(null);
     setIntento(false);
@@ -136,8 +131,10 @@ export function PlanillaSocios({
   function enviar() {
     setIntento(true);
     setErrorServidor(null);
-    const siguientes = validarAltaSocio(borrador, documentos());
-    setErrores(siguientes);
+    const siguientes = validarAltaSocio(
+      borrador,
+      socios.map((socio) => socio.documento),
+    );
     if (Object.keys(siguientes).length > 0 || errorFoto) return;
 
     const formData = new FormData();
@@ -197,8 +194,8 @@ export function PlanillaSocios({
               <td className="px-3 py-3">
                 <label className="flex flex-col items-start gap-1 text-xs text-muted-foreground">
                   <FotoSocio
-                    nombre={borrador.nombre || "?"}
-                    apellido={borrador.apellido || "?"}
+                    nombre={borrador.nombre}
+                    apellido={borrador.apellido}
                     foto={preview}
                   />
                   Foto
