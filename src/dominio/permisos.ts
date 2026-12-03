@@ -77,7 +77,7 @@ export function destinoTrasIngreso(params: {
   if (params.esSuperAdmin) return "/super-admin";
   if (params.clubes.length === 1) {
     const slug = params.clubes[0]?.slug;
-    if (slug) return rutaFallbackClub(slug, "admin");
+    if (slug) return `/c/${slug}`;
   }
   if (params.clubes.length > 1) return "/elegir-club";
   return "/sin-acceso";

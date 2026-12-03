@@ -24,10 +24,10 @@ export default async function PaginaSedes({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/admin/sedes`);
+  const sesion = await sesionRequerida(`/c/${slug}/sedes`);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/admin/sedes`);
+  await adminDelClubRequerido(club.id, `/c/${slug}/sedes`);
   const paneles = await panelesDeLaSesion(sesion);
   const sedes = await listarSedes(club.id);
 
@@ -42,14 +42,14 @@ export default async function PaginaSedes({
     <ShellAdmin
       titulo="Sedes"
       subtitulo={club.nombre}
-      atras={{ href: `/c/${club.slug}/admin`, etiqueta: "Volver al inicio" }}
+      atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
       activo="sedes"
       salirEnMobile={false}
       accion={
         <Button asChild className="h-11 rounded-xl px-4">
-          <Link href={`/c/${club.slug}/admin/sedes/nueva`}>
+          <Link href={`/c/${club.slug}/sedes/nueva`}>
             <Plus className="size-4" />
             Nueva sede
           </Link>
@@ -81,7 +81,7 @@ export default async function PaginaSedes({
               </p>
             </div>
             <Button asChild className="h-11 rounded-xl px-4">
-              <Link href={`/c/${club.slug}/admin/sedes/nueva`}>
+              <Link href={`/c/${club.slug}/sedes/nueva`}>
                 <Plus className="size-4" />
                 Nueva sede
               </Link>
@@ -92,7 +92,7 @@ export default async function PaginaSedes({
             {sedes.map((sede) => (
               <li key={sede.id}>
                 <Link
-                  href={`/c/${club.slug}/admin/sedes/${sede.id}`}
+                  href={`/c/${club.slug}/sedes/${sede.id}`}
                   className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:bg-muted/40"
                 >
                   <div className="flex items-start justify-between gap-3">

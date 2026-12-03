@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2 } from "lucide-react";
+import { LogIn, Pencil, Trash2 } from "lucide-react";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
@@ -20,9 +20,9 @@ export type ClubDeLaLista = {
 };
 
 /**
- * Los clubes del Panel del Super Admin: cada uno se edita o se elimina (soft
- * delete, con confirmación); para entrar está el selector de panel. Los
- * eliminados quedan en «Ver eliminados» y se pueden restaurar.
+ * Los clubes del Panel del Super Admin: se entra al portal del club (el mismo
+ * destino que el selector de panel), se edita o se elimina (soft delete, con
+ * confirmación). Los eliminados quedan en «Ver eliminados» y se pueden restaurar.
  */
 export function ListaClubes({
   clubes,
@@ -90,7 +90,16 @@ export function ListaClubes({
               <div className="flex shrink-0 gap-1">
                 <Button asChild variant="ghost" size="icon" className="size-10">
                   <Link
-                    href={`/super-admin/clubes/${club.slug}/editar`}
+                    href={`/c/${club.slug}`}
+                    aria-label={`Entrar a ${club.nombre}`}
+                    title="Entrar al club"
+                  >
+                    <LogIn />
+                  </Link>
+                </Button>
+                <Button asChild variant="ghost" size="icon" className="size-10">
+                  <Link
+                    href={`/super-admin/clubes/${club.slug}`}
                     aria-label={`Editar ${club.nombre}`}
                     title="Editar"
                   >

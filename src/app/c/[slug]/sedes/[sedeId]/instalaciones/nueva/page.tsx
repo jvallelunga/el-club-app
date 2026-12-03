@@ -24,13 +24,13 @@ export default async function PaginaNuevaInstalacion({
 }) {
   const { slug, sedeId } = await params;
   const sesion = await sesionRequerida(
-    `/c/${slug}/admin/sedes/${sedeId}/instalaciones/nueva`,
+    `/c/${slug}/sedes/${sedeId}/instalaciones/nueva`,
   );
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(
     club.id,
-    `/c/${slug}/admin/sedes/${sedeId}/instalaciones/nueva`,
+    `/c/${slug}/sedes/${sedeId}/instalaciones/nueva`,
   );
   const paneles = await panelesDeLaSesion(sesion);
   const sede = await sedePorId(club.id, sedeId);
@@ -55,7 +55,7 @@ export default async function PaginaNuevaInstalacion({
       titulo="Agregar instalación"
       subtitulo={sede.nombre}
       atras={{
-        href: `/c/${club.slug}/admin/sedes/${sede.id}`,
+        href: `/c/${club.slug}/sedes/${sede.id}`,
         etiqueta: "Volver a la sede",
       }}
       club={clubShell}
@@ -69,7 +69,7 @@ export default async function PaginaNuevaInstalacion({
           distingue, por ejemplo, «Cancha 1».
         </p>
         <FormularioInstalacion
-          destino={`/c/${club.slug}/admin/sedes/${sede.id}`}
+          destino={`/c/${club.slug}/sedes/${sede.id}`}
           guardar={guardar}
         />
       </div>

@@ -43,7 +43,12 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo, skipBrowserRedirect: true },
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+      // Sin esto Google reusa la sesión del navegador y no deja cambiar de cuenta.
+      queryParams: { prompt: "select_account" },
+    },
   });
 
   if (error || !data.url) {

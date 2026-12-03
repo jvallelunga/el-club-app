@@ -67,9 +67,9 @@ async function slugDelClub(clubId: string): Promise<string | null> {
 }
 
 function revalidarClub(slug: string) {
-  revalidatePath(`/c/${slug}/admin`);
-  revalidatePath(`/c/${slug}/admin/club`);
-  revalidatePath(`/c/${slug}/admin/sedes`);
+  revalidatePath(`/c/${slug}`);
+  revalidatePath(`/c/${slug}/club`);
+  revalidatePath(`/c/${slug}/sedes`);
 }
 
 export async function actualizarContactoClub(
@@ -158,7 +158,7 @@ export async function crearSede(
   const slug = await slugDelClub(clubId);
   if (slug) {
     revalidarClub(slug);
-    revalidatePath(`/c/${slug}/admin/sedes/${data.id}`);
+    revalidatePath(`/c/${slug}/sedes/${data.id}`);
   }
   return { ok: true, id: data.id };
 }
@@ -205,7 +205,7 @@ export async function actualizarSede(
   const slug = await slugDelClub(clubId);
   if (slug) {
     revalidarClub(slug);
-    revalidatePath(`/c/${slug}/admin/sedes/${sedeId}`);
+    revalidatePath(`/c/${slug}/sedes/${sedeId}`);
   }
   return { ok: true };
 }
@@ -256,7 +256,7 @@ export async function crearInstalacion(
   const slug = await slugDelClub(clubId);
   if (slug) {
     revalidarClub(slug);
-    revalidatePath(`/c/${slug}/admin/sedes/${sedeId}`);
+    revalidatePath(`/c/${slug}/sedes/${sedeId}`);
   }
   return { ok: true, id: data.id };
 }
@@ -310,7 +310,7 @@ export async function actualizarInstalacion(
   const slug = await slugDelClub(clubId);
   if (slug) {
     revalidarClub(slug);
-    revalidatePath(`/c/${slug}/admin/sedes/${sedeId}`);
+    revalidatePath(`/c/${slug}/sedes/${sedeId}`);
   }
   return { ok: true };
 }
@@ -350,7 +350,7 @@ export async function eliminarInstalacion(
   const slug = await slugDelClub(clubId);
   if (slug) {
     revalidarClub(slug);
-    revalidatePath(`/c/${slug}/admin/sedes/${sedeId}`);
+    revalidatePath(`/c/${slug}/sedes/${sedeId}`);
   }
   return { ok: true };
 }

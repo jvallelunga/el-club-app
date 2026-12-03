@@ -16,7 +16,7 @@ export default async function PaginaNuevoClub() {
     <ShellAdmin
       titulo="Crear club"
       subtitulo="Super Admin"
-      atras={{ href: "/super-admin", etiqueta: "Volver a clubes" }}
+      atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
       paneles={paneles}
       activo="clubes"
       salirEnMobile={false}

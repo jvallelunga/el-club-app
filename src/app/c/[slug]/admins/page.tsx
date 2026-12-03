@@ -23,10 +23,10 @@ export default async function PaginaAdminsDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/admin/admins`);
+  const sesion = await sesionRequerida(`/c/${slug}/admins`);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/admin/admins`);
+  await adminDelClubRequerido(club.id, `/c/${slug}/admins`);
   const paneles = await panelesDeLaSesion(sesion);
 
   const clubId = club.id;
@@ -66,7 +66,7 @@ export default async function PaginaAdminsDelClub({
       invitaciones={invitaciones}
       usuarioId={sesion.usuarioId}
       paneles={paneles}
-      atras={{ href: `/c/${club.slug}/admin`, etiqueta: "Volver al inicio" }}
+      atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       invitar={invitar}
       quitar={quitar}
       cancelar={cancelar}

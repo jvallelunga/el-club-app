@@ -68,7 +68,7 @@ export function VistaPreviaClub({
           >
             {dominioBase.trim()
               ? `App: admin.${dominioBase.trim()} y vivo.${dominioBase.trim()}`
-              : `Sin dominio: /c/${slug || "identificador"}/admin`}
+              : `Sin dominio: /c/${slug || "identificador"}`}
           </p>
         </div>
         <div className="flex flex-col gap-2 border-t border-border bg-muted/40 px-3 py-2.5">

@@ -33,10 +33,10 @@ export default async function PaginaSede({
   params: Promise<{ slug: string; sedeId: string }>;
 }) {
   const { slug, sedeId } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/admin/sedes/${sedeId}`);
+  const sesion = await sesionRequerida(`/c/${slug}/sedes/${sedeId}`);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/admin/sedes/${sedeId}`);
+  await adminDelClubRequerido(club.id, `/c/${slug}/sedes/${sedeId}`);
   const paneles = await panelesDeLaSesion(sesion);
   const sede = await sedePorId(club.id, sedeId);
   if (!sede) notFound();
@@ -86,7 +86,7 @@ export default async function PaginaSede({
       titulo={sede.nombre}
       subtitulo="Sede"
       atras={{
-        href: `/c/${club.slug}/admin/sedes`,
+        href: `/c/${club.slug}/sedes`,
         etiqueta: "Volver a sedes",
       }}
       club={clubShell}
@@ -101,7 +101,7 @@ export default async function PaginaSede({
             direccion: sede.direccion ?? "",
             mapsUrl: sede.maps_url ?? "",
           }}
-          destino={`/c/${slugClub}/admin/sedes/${sedeId}`}
+          destino={`/c/${slugClub}/sedes/${sedeId}`}
           guardar={guardar}
         />
 
@@ -118,7 +118,7 @@ export default async function PaginaSede({
             </div>
             <Button asChild className="h-11 shrink-0 rounded-xl px-4">
               <Link
-                href={`/c/${club.slug}/admin/sedes/${sede.id}/instalaciones/nueva`}
+                href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/nueva`}
               >
                 <Plus className="size-4" />
                 Agregar instalación
@@ -152,7 +152,7 @@ export default async function PaginaSede({
                     <div className="flex shrink-0 items-center gap-1">
                       <Button asChild variant="ghost" className="h-10">
                         <Link
-                          href={`/c/${club.slug}/admin/sedes/${sede.id}/instalaciones/${item.id}`}
+                          href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/${item.id}`}
                         >
                           Editar
                         </Link>

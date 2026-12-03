@@ -22,10 +22,10 @@ export default async function PaginaNuevaSede({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/admin/sedes/nueva`);
+  const sesion = await sesionRequerida(`/c/${slug}/sedes/nueva`);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/admin/sedes/nueva`);
+  await adminDelClubRequerido(club.id, `/c/${slug}/sedes/nueva`);
   const paneles = await panelesDeLaSesion(sesion);
 
   const clubId = club.id;
@@ -48,7 +48,7 @@ export default async function PaginaNuevaSede({
       titulo="Nueva sede"
       subtitulo={club.nombre}
       atras={{
-        href: `/c/${club.slug}/admin/sedes`,
+        href: `/c/${club.slug}/sedes`,
         etiqueta: "Volver a sedes",
       }}
       club={clubShell}
@@ -63,8 +63,8 @@ export default async function PaginaNuevaSede({
           previa con un pin (sin API).
         </p>
         <FormularioSede
-          destino={`/c/${slugClub}/admin/sedes`}
-          rutaSedes={`/c/${slugClub}/admin/sedes`}
+          destino={`/c/${slugClub}/sedes`}
+          rutaSedes={`/c/${slugClub}/sedes`}
           guardar={guardar}
         />
       </div>

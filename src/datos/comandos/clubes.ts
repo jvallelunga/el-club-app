@@ -11,7 +11,6 @@ import {
   validarArchivoEscudo,
   validarDatosNuevoClub,
 } from "@/dominio/nuevo-club";
-import { rutaFallbackClub } from "@/dominio/host";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
   errorAlQuitarAdmin,
@@ -152,7 +151,7 @@ export async function crearClub(formData: FormData): Promise<ResultadoCrearClub>
     return { ok: false, error: "No se pudo crear el club. Probá de nuevo." };
   }
 
-  revalidatePath("/super-admin");
+  revalidatePath("/super-admin/clubes");
   return { ok: true, slug: slugLimpio };
 }
 
@@ -293,10 +292,10 @@ export async function actualizarClub(
     await supabase.storage.from(BUCKET_ESCUDOS).remove([rutaVieja]);
   }
 
-  revalidatePath("/super-admin");
-  revalidatePath(`/c/${club.slug}/admin`);
-  revalidatePath(`/c/${club.slug}/admin/club`);
-  revalidatePath(`/c/${club.slug}/admin/admins`);
+  revalidatePath("/super-admin/clubes");
+  revalidatePath(`/c/${club.slug}`);
+  revalidatePath(`/c/${club.slug}/club`);
+  revalidatePath(`/c/${club.slug}/admins`);
   return { ok: true, slug: club.slug };
 }
 
@@ -322,7 +321,7 @@ async function enviarLinkInvitacion(
   }
   const envio = await enviarMagicLinkIngreso(email, {
     origen,
-    siguiente: rutaFallbackClub(slug, "admin"),
+    siguiente: `/c/${slug}`,
   });
   if (!envio.ok) {
     return { linkEnviado: false, errorLink: envio.error };
@@ -386,8 +385,8 @@ export async function invitarAdminClub(
     return { ok: false, error: "No se pudo agregar. Probá de nuevo." };
   }
 
-  revalidatePath(`/c/${club.slug}/admin/admins`);
-  revalidatePath(`/c/${club.slug}/admin`);
+  revalidatePath(`/c/${club.slug}/admins`);
+  revalidatePath(`/c/${club.slug}`);
 
   const envio = await enviarLinkInvitacion(email, club.slug);
   return {
@@ -485,8 +484,8 @@ export async function quitarAdminClub(
     return { ok: false, error: "Esa persona ya no es Admin de este club." };
   }
 
-  revalidatePath(`/c/${club.slug}/admin/admins`);
-  revalidatePath(`/c/${club.slug}/admin`);
+  revalidatePath(`/c/${club.slug}/admins`);
+  revalidatePath(`/c/${club.slug}`);
   return { ok: true };
 }
 
@@ -525,7 +524,7 @@ export async function cancelarInvitacionClub(
     return { ok: false, error: "No encontramos esa invitación pendiente." };
   }
 
-  revalidatePath(`/c/${club.slug}/admin/admins`);
+  revalidatePath(`/c/${club.slug}/admins`);
   return { ok: true };
 }
 
@@ -568,6 +567,6 @@ export async function restaurarClub(clubId: string): Promise<ResultadoSimple> {
 }
 
 function revalidarClub(slug: string) {
-  revalidatePath("/super-admin");
+  revalidatePath("/super-admin/clubes");
   revalidatePath(`/c/${slug}`, "layout");
 }

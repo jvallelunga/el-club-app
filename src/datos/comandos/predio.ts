@@ -98,9 +98,9 @@ export async function guardarPredio(
 
   const slug = (sede.club as { slug: string } | null)?.slug;
   if (slug) {
-    revalidatePath(`/c/${slug}/admin/sedes/${sedeId}`);
+    revalidatePath(`/c/${slug}/sedes/${sedeId}`);
     // La Inicio muestra el predio si el club tiene una sola sede (#44).
-    revalidatePath(`/c/${slug}/admin`);
+    revalidatePath(`/c/${slug}`);
   }
   return { ok: true };
 }

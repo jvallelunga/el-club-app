@@ -43,7 +43,7 @@ export function FormularioNuevoClubReal({
   inicial,
   modo = "crear",
   puedeEditarRutas = true,
-  despuesDeGuardar = "/super-admin",
+  despuesDeGuardar = "/super-admin/clubes",
 }: {
   crear: (formData: FormData) => Promise<ResultadoCrearClubCliente>;
   inicial?: DatosInicialesClub;
@@ -218,7 +218,7 @@ export function FormularioNuevoClubReal({
                 Es el identificador del club y no se puede cambiar. Aparece en
                 las URLs, por ejemplo{" "}
                 <span className="font-medium text-foreground">
-                  /c/{slug || "identificador"}/admin
+                  /c/{slug || "identificador"}
                 </span>
                 .
               </>
@@ -227,7 +227,7 @@ export function FormularioNuevoClubReal({
                 Se sugiere a partir del nombre. Lo podés editar: aparece en las
                 URLs, por ejemplo{" "}
                 <span className="font-medium text-foreground">
-                  /c/{slug || "identificador"}/admin
+                  /c/{slug || "identificador"}
                 </span>
                 .
               </>
@@ -397,7 +397,7 @@ export function FormularioNuevoClubReal({
                   <>
                     Todavía no tiene dominio propio: se entra por{" "}
                     <span className="font-medium text-foreground">
-                      /c/{slug || "identificador"}/admin
+                      /c/{slug || "identificador"}
                     </span>
                     .
                   </>
@@ -416,7 +416,7 @@ export function FormularioNuevoClubReal({
                 </span>
                 . Si todavía no tiene, se entra por{" "}
                 <span className="font-medium text-foreground">
-                  /c/{slug || "identificador"}/admin
+                  /c/{slug || "identificador"}
                 </span>
                 .
               </>

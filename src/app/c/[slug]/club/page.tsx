@@ -26,16 +26,16 @@ export default async function PaginaDatosDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/admin/club`);
+  const sesion = await sesionRequerida(`/c/${slug}/club`);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/admin/club`);
+  await adminDelClubRequerido(club.id, `/c/${slug}/club`);
   const paneles = await panelesDeLaSesion(sesion);
 
   const clubId = club.id;
   const contacto = await contactoDelClub(clubId);
   const editaRutas = puedeEditarRutasDelClub(sesion);
-  const destino = `/c/${club.slug}/admin/club`;
+  const destino = `/c/${club.slug}/club`;
 
   async function guardar(formData: FormData) {
     "use server";
@@ -58,7 +58,7 @@ export default async function PaginaDatosDelClub({
     <ShellAdmin
       titulo="Datos del club"
       subtitulo={club.nombre}
-      atras={{ href: `/c/${club.slug}/admin`, etiqueta: "Volver al inicio" }}
+      atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
       activo="club"

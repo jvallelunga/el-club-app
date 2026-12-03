@@ -58,7 +58,7 @@ export default async function PaginaElegirClub() {
           {clubes.map((club) => (
             <li key={club.slug}>
               <Link
-                href={`/c/${club.slug}/admin`}
+                href={`/c/${club.slug}`}
                 className="flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 ring-1 ring-transparent transition-colors hover:bg-muted/50"
               >
                 <EscudoClub
