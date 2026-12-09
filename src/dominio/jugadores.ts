@@ -1,8 +1,9 @@
 /**
- * Jugadores de un deporte del club (#104/#105): el vínculo socio ↔ deporte del
- * club. Anotar exige cumplir la condición efectiva (deporte Y club). Sacar corta
- * el vínculo; el socio sigue en el padrón. Quien ya no cumple queda en conflicto
- * en el listado hasta que el Admin lo saque.
+ * Jugadores de un deporte del club (#104/#105/#107): el vínculo socio ↔ deporte
+ * del club. Anotar exige cumplir la condición efectiva (deporte Y club) y que el
+ * deporte no esté borrado del catálogo. Sacar corta el vínculo; el socio sigue
+ * en el padrón. Quien ya no cumple queda en conflicto en el listado hasta que el
+ * Admin lo saque.
  */
 
 import {
@@ -117,7 +118,12 @@ export function errorAlAnotar(params: {
   persona: Persona;
   anioActual: number;
   yaAnotado: boolean;
+  /** Soft-delete del catálogo: se puede listar y sacar, no anotar (#107). */
+  deporteBorrado?: boolean;
 }): string | null {
+  if (params.deporteBorrado) {
+    return "Ese deporte está borrado del catálogo: no se pueden anotar jugadores.";
+  }
   if (params.yaAnotado) return "Ese socio ya está anotado en este deporte.";
   return motivoNoPuedeAnotar(params.efectiva, params.persona, params.anioActual);
 }

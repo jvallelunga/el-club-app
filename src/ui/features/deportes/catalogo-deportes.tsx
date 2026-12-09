@@ -14,10 +14,11 @@ import {
   LARGO_MAXIMO_DESCRIPCION_DEPORTE,
   LARGO_MAXIMO_NOMBRE_DEPORTE,
   separarBorrados,
-  textoClubes,
   textoUso,
+  textoUsoColumna,
   type ClubesPorDeporte,
   type Deporte,
+  type JugadoresPorDeporte,
 } from "@/dominio/deportes";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
@@ -49,12 +50,14 @@ const FORMATO_FECHA = new Intl.DateTimeFormat("es-AR", {
 export function CatalogoDeportes({
   deportes,
   clubesPorDeporte,
+  jugadoresPorDeporte,
   crear,
   editar,
   borrar,
 }: {
   deportes: Deporte[];
   clubesPorDeporte: ClubesPorDeporte;
+  jugadoresPorDeporte: JugadoresPorDeporte;
   crear: (formData: FormData) => Promise<ResultadoConId>;
   editar: (deporteId: string, formData: FormData) => Promise<ResultadoSimple>;
   borrar: (deporteId: string) => Promise<ResultadoSimple>;
@@ -67,6 +70,7 @@ export function CatalogoDeportes({
   const [borrando, startBorrar] = useTransition();
   const [verBorrados, setVerBorrados] = useState(false);
   const clubesDe = (deporte: Deporte) => clubesPorDeporte[deporte.id] ?? 0;
+  const jugadoresDe = (deporte: Deporte) => jugadoresPorDeporte[deporte.id] ?? 0;
 
   function confirmarBorrado() {
     if (!aBorrar) return;
@@ -121,7 +125,7 @@ export function CatalogoDeportes({
               <span>Deporte</span>
               <span>Condición</span>
             </span>
-            <span className="w-20">Uso</span>
+            <span className="w-40">Uso</span>
             <span className="w-9" />
           </li>
           {activos.map((deporte) => (
@@ -155,8 +159,8 @@ export function CatalogoDeportes({
                   {describirCondicion(deporte.condicion)}
                 </span>
               </button>
-              <span className="hidden w-20 text-xs text-muted-foreground sm:block">
-                {textoClubes(clubesDe(deporte))}
+              <span className="hidden w-40 text-xs text-muted-foreground sm:block">
+                {textoUsoColumna(clubesDe(deporte), jugadoresDe(deporte))}
               </span>
               <Button
                 type="button"
@@ -236,10 +240,11 @@ export function CatalogoDeportes({
         error={errorBorrar}
         onConfirmar={confirmarBorrado}
       >
-        {aBorrar ? <p>{textoUso(clubesDe(aBorrar))}</p> : null}
+        {aBorrar ? <p>{textoUso(clubesDe(aBorrar), jugadoresDe(aBorrar))}</p> : null}
         <p>
           Los clubes ya no lo van a poder elegir, y los que lo tienen lo ven marcado como
-          borrado. Queda en «Ver borrados» y ya no se puede editar.
+          borrado. Los vínculos con clubes y jugadores no se cortan. Queda en «Ver borrados»
+          y ya no se puede editar.
         </p>
       </DialogoConfirmar>
     </div>

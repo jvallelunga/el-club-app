@@ -75,6 +75,18 @@ describe("motivoNoPuedeAnotar", () => {
 });
 
 describe("errorAlAnotar", () => {
+  it("rechaza si el deporte está borrado del catálogo", () => {
+    expect(
+      errorAlAnotar({
+        efectiva: condicionEfectiva(masculino16),
+        persona: personaDelSocio(socio({ id: "s1" })),
+        anioActual: anio,
+        yaAnotado: false,
+        deporteBorrado: true,
+      }),
+    ).toBe("Ese deporte está borrado del catálogo: no se pueden anotar jugadores.");
+  });
+
   it("rechaza si ya está anotado", () => {
     expect(
       errorAlAnotar({

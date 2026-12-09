@@ -118,14 +118,31 @@ export function deporteParaGuardar(input: DeporteInput): {
 /** Cuántos clubes eligieron cada deporte, por id. Sin entrada, ninguno. */
 export type ClubesPorDeporte = Record<string, number>;
 
+/** Cuántos jugadores hay en cada deporte (todos los clubes), por id. Sin entrada, ninguno. */
+export type JugadoresPorDeporte = Record<string, number>;
+
 /** «0 clubes», «1 club», «3 clubes». */
 export function textoClubes(cantidad: number): string {
   return cantidad === 1 ? "1 club" : `${cantidad} clubes`;
 }
 
-/** «Lo usa 1 club», «Lo usan 3 clubes». */
-export function textoUso(cantidad: number): string {
-  return `${cantidad === 1 ? "Lo usa" : "Lo usan"} ${textoClubes(cantidad)}.`;
+/** «0 jugadores», «1 jugador», «12 jugadores». */
+export function textoCantidadJugadores(cantidad: number): string {
+  return cantidad === 1 ? "1 jugador" : `${cantidad} jugadores`;
+}
+
+/** «N clubes · M jugadores» en la columna Uso del catálogo (#107). */
+export function textoUsoColumna(clubes: number, jugadores: number): string {
+  return `${textoClubes(clubes)} · ${textoCantidadJugadores(jugadores)}`;
+}
+
+/**
+ * Confirmación al soft-delete: cuántos clubes y jugadores siguen asociados.
+ * Los vínculos no se cortan (#107).
+ */
+export function textoUso(clubes: number, jugadores: number): string {
+  const verbo = clubes === 1 ? "Lo usa" : "Lo usan";
+  return `${verbo} ${textoUsoColumna(clubes, jugadores)}.`;
 }
 
 /** Los deportes activos y los borrados, cada grupo ordenado por nombre. */
