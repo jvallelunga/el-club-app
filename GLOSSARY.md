@@ -21,7 +21,7 @@ _Avoid_: dashboard, admin del club, modo club
 
 **Socio**:
 Una persona del padrón del club, cargada a mano por un Admin: nombre, apellido, documento, fecha de nacimiento y sexo. La foto es opcional. No entra a la app. El documento no se repite dentro del club, y un socio ya cargado no se edita: se borra y, si hace falta, se vuelve a cargar.
-_Avoid_: jugador, usuario, miembro
+_Avoid_: usuario, miembro
 
 **Selector de panel**:
 Está en la cabecera del menú y sirve para cambiar de panel, como los perfiles de un navegador. Al Super Admin le muestra el Panel del Super Admin y todos los clubes; al Admin, sus clubes. Si alguien tiene un solo panel, la cabecera solo lo muestra.
@@ -108,7 +108,14 @@ La condición que un club le suma a un deporte que eligió, por ejemplo «6 año
 _Avoid_: condición propia, condición local
 
 **Condición efectiva**:
-Todo lo que tiene que cumplir un socio para anotarse en un deporte de un club: la condición del deporte y la del club (y, con las categorías, la de la categoría). Se lee «Hasta 12 años, y además 6 años o más».
+Todo lo que tiene que cumplir un socio para anotarse en un deporte de un club: la condición del deporte y la del club. Se lee «Hasta 12 años, y además 6 años o más».
+
+**Jugador**:
+Un socio del club anotado en al menos un deporte del club. Puede serlo de varios a la vez; deja de serlo solo cuando no le queda ninguno. Sacar o perder el vínculo con un deporte no lo saca del padrón: sigue siendo socio.
+_Avoid_: deportista, atleta
+
+**Jugador en conflicto**:
+Un jugador de un deporte del club que ya no cumple la condición efectiva de ese deporte. Sigue anotado hasta que el Admin lo saque; en la lista se ve deshabilitado, con el motivo.
 
 **Chequeo**:
 Una pregunta de una condición sobre un dato del socio: el sexo, la edad que cumple en el año (año actual menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
