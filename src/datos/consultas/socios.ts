@@ -6,7 +6,8 @@ import { supabaseServidor } from "../supabase-servidor";
 
 const VIGENCIA_FOTO_SEGUNDOS = 60 * 60;
 
-function sexoGuardado(valor: string): Sexo {
+/** El sexo guardado en la fila; falla si no es M/F. */
+export function sexoGuardado(valor: string): Sexo {
   if (valor === "M" || valor === "F") return valor;
   throw new Error("Sexo de socio desconocido.");
 }

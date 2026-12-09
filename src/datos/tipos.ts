@@ -322,6 +322,42 @@ export type Database = {
           },
         ];
       };
+      jugador: {
+        Row: {
+          club_id: string;
+          deporte_id: string;
+          socio_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          club_id: string;
+          deporte_id: string;
+          socio_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          club_id?: string;
+          deporte_id?: string;
+          socio_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "jugador_club_deporte_fkey";
+            columns: ["club_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "club_deporte";
+            referencedColumns: ["club_id", "deporte_id"];
+          },
+          {
+            foreignKeyName: "jugador_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
       sede: {
         Row: {
           id: string;

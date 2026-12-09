@@ -41,7 +41,10 @@ export async function sumarDeporteAlClub(
   return { ok: true };
 }
 
-/** Quita el deporte del club. En #56 también corta los vínculos de sus jugadores. */
+/**
+ * Quita el deporte del club. La FK en cascada corta los vínculos de sus
+ * jugadores (#106); la confirmación de la UI avisa el impacto.
+ */
 export async function quitarDeporteDelClub(
   clubId: string,
   deporteId: string,
