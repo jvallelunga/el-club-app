@@ -7,6 +7,7 @@ import {
   errorSiNoPuedeAdministrarDeportes,
   errorSiNoPuedeEditarClub,
   errorSiNoPuedeAdministrarSocios,
+  errorSiNoPuedeAdministrarJugadores,
   errorSiNoPuedeElegirDeportesDelClub,
   errorSiNoPuedeEditarPredio,
   puedeAdministrarClub,
@@ -242,6 +243,27 @@ describe("errorSiNoPuedeElegirDeportesDelClub", () => {
 
   it("sin sesión pide ingresar", () => {
     expect(errorSiNoPuedeElegirDeportesDelClub(null, norte.clubId)).toMatch(/ingresar/);
+  });
+});
+
+describe("errorSiNoPuedeAdministrarJugadores", () => {
+  it("el Admin del club y el Super Admin anotan y sacan jugadores", () => {
+    expect(
+      errorSiNoPuedeAdministrarJugadores(sesion({ membresias: [norte] }), norte.clubId),
+    ).toBeNull();
+    expect(
+      errorSiNoPuedeAdministrarJugadores(sesion({ esSuperAdmin: true }), norte.clubId),
+    ).toBeNull();
+  });
+
+  it("el Admin de otro club no", () => {
+    expect(
+      errorSiNoPuedeAdministrarJugadores(sesion({ membresias: [norte] }), "otro-club"),
+    ).toMatch(/permiso/);
+  });
+
+  it("sin sesión pide ingresar", () => {
+    expect(errorSiNoPuedeAdministrarJugadores(null, norte.clubId)).toMatch(/ingresar/);
   });
 });
 
