@@ -6,9 +6,12 @@ import {
 } from "./condicion";
 import {
   errorAlAnotar,
+  jugadoresEnLista,
+  motivoEnConflicto,
   motivoNoPuedeAnotar,
   opcionesParaAnotar,
   personaDelSocio,
+  textoAvisoConflicto,
   textoJugadores,
   type SocioParaJugar,
 } from "./jugadores";
@@ -141,5 +144,84 @@ describe("textoJugadores", () => {
     expect(textoJugadores(0)).toBe("Jugadores (0)");
     expect(textoJugadores(1)).toBe("Jugadores (1)");
     expect(textoJugadores(12)).toBe("Jugadores (12)");
+  });
+});
+
+describe("motivoEnConflicto", () => {
+  it("es null si el jugador sigue cumpliendo la condición efectiva", () => {
+    const efectiva = condicionEfectiva(masculino16);
+    expect(motivoEnConflicto(efectiva, personaDelSocio(socio({ id: "s1" })), anio)).toBeNull();
+  });
+
+  it("explica el conflicto con el mismo formato del mock D", () => {
+    const efectiva = condicionEfectiva(masculino16);
+    const menor = personaDelSocio(socio({ id: "s1", nacimiento: "2015-01-01" }));
+    expect(motivoEnConflicto(efectiva, menor, anio)).toBe(
+      "En conflicto: no cumple «16 años o más»",
+    );
+  });
+
+  it("cubre cambio de condición del club (efectiva = deporte Y club)", () => {
+    const efectiva = condicionEfectiva(masculino16, desde6);
+    const pequenio = personaDelSocio(socio({ id: "s1", nacimiento: "2022-01-01" }));
+    expect(motivoEnConflicto(efectiva, pequenio, anio)).toBe(
+      "En conflicto: no cumple «16 años o más, y además 6 años o más»",
+    );
+  });
+});
+
+describe("jugadoresEnLista", () => {
+  it("marca en conflicto solo a quienes no cumplen y arma el aviso", () => {
+    const efectiva = condicionEfectiva(masculino16);
+    const socios = [
+      socio({ id: "ok", nombre: "Luis", apellido: "Gómez", nacimiento: "2000-01-01" }),
+      socio({ id: "no", nombre: "Ana", apellido: "López", sexo: "F", nacimiento: "2000-01-01" }),
+      socio({ id: "menor", nombre: "Pedro", apellido: "Ruiz", nacimiento: "2015-01-01" }),
+    ];
+    const lista = jugadoresEnLista(socios, efectiva, anio);
+    expect(lista).toEqual([
+      {
+        socioId: "ok",
+        nombre: "Luis Gómez",
+        sexo: "M",
+        edad: 26,
+        enConflicto: false,
+        motivoConflicto: null,
+      },
+      {
+        socioId: "no",
+        nombre: "Ana López",
+        sexo: "F",
+        edad: 26,
+        enConflicto: true,
+        motivoConflicto: "En conflicto: no cumple «masculino»",
+      },
+      {
+        socioId: "menor",
+        nombre: "Pedro Ruiz",
+        sexo: "M",
+        edad: 11,
+        enConflicto: true,
+        motivoConflicto: "En conflicto: no cumple «16 años o más»",
+      },
+    ]);
+    expect(textoAvisoConflicto(lista.filter((j) => j.enConflicto).length)).toBe(
+      "2 jugadores ya no cumplen la condición.",
+    );
+  });
+
+  it("sin conflictos, el aviso es null y nadie queda marcado", () => {
+    const efectiva = condicionEfectiva(masculino16);
+    const lista = jugadoresEnLista(
+      [socio({ id: "ok", nombre: "Luis", apellido: "Gómez" })],
+      efectiva,
+      anio,
+    );
+    expect(lista.every((j) => !j.enConflicto)).toBe(true);
+    expect(textoAvisoConflicto(0)).toBeNull();
+  });
+
+  it("singulariza el aviso cuando hay un solo conflicto", () => {
+    expect(textoAvisoConflicto(1)).toBe("1 jugador ya no cumple la condición.");
   });
 });

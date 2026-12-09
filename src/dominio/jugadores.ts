@@ -1,7 +1,8 @@
 /**
- * Jugadores de un deporte del club (#104): el vínculo socio ↔ deporte del club.
- * Anotar exige cumplir la condición efectiva (deporte Y club). Sacar corta el
- * vínculo; el socio sigue en el padrón.
+ * Jugadores de un deporte del club (#104/#105): el vínculo socio ↔ deporte del
+ * club. Anotar exige cumplir la condición efectiva (deporte Y club). Sacar corta
+ * el vínculo; el socio sigue en el padrón. Quien ya no cumple queda en conflicto
+ * en el listado hasta que el Admin lo saque.
  */
 
 import {
@@ -33,6 +34,15 @@ export type JugadorDelDeporte = {
   sexo: Sexo;
   /** Edad que cumple en el año. */
   edad: number;
+};
+
+/**
+ * Fila del listado de jugadores (#105): si ya no cumple la condición efectiva
+ * queda en conflicto (sigue anotado hasta que el Admin lo saque).
+ */
+export type JugadorEnLista = JugadorDelDeporte & {
+  enConflicto: boolean;
+  motivoConflicto: string | null;
 };
 
 /** Fila del picker «Anotar socio»: deshabilitada si no cumple, con el motivo. */
@@ -148,4 +158,49 @@ export function jugadorDelDeporte(
     sexo: socio.sexo,
     edad: edadEnElAnio(socio.nacimiento, anioActual),
   };
+}
+
+/**
+ * Null si sigue cumpliendo. Si no, el texto del listado (mock D):
+ * «En conflicto: no cumple «16 años o más»».
+ */
+export function motivoEnConflicto(
+  efectiva: CondicionEfectiva,
+  persona: Persona,
+  anioActual: number,
+): string | null {
+  const motivo = motivoNoPuedeAnotar(efectiva, persona, anioActual);
+  if (!motivo) return null;
+  return `En conflicto: ${motivo.charAt(0).toLowerCase()}${motivo.slice(1)}`;
+}
+
+/**
+ * Jugadores anotados con estado de conflicto según la condición efectiva
+ * (deporte Y club). Quien cumple no se marca en conflicto.
+ */
+export function jugadoresEnLista(
+  socios: readonly SocioParaJugar[],
+  efectiva: CondicionEfectiva,
+  anioActual: number,
+): JugadorEnLista[] {
+  return socios.map((socio) => {
+    const base = jugadorDelDeporte(socio, anioActual);
+    const motivoConflicto = motivoEnConflicto(
+      efectiva,
+      personaDelSocio(socio),
+      anioActual,
+    );
+    return {
+      ...base,
+      enConflicto: motivoConflicto !== null,
+      motivoConflicto,
+    };
+  });
+}
+
+/** Aviso arriba del listado; null si nadie está en conflicto. */
+export function textoAvisoConflicto(cantidad: number): string | null {
+  if (cantidad <= 0) return null;
+  if (cantidad === 1) return "1 jugador ya no cumple la condición.";
+  return `${cantidad} jugadores ya no cumplen la condición.`;
 }
