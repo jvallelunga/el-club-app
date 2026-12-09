@@ -2,8 +2,6 @@ import "server-only";
 
 import type { Sexo } from "@/dominio/condicion";
 import {
-  jugadorDelDeporte,
-  type JugadorDelDeporte,
   type SocioParaJugar,
 } from "@/dominio/jugadores";
 import { supabaseServidor } from "../supabase-servidor";
@@ -29,14 +27,13 @@ export async function sociosAnotadosEnDeporte(
 }
 
 /**
- * Jugadores de un deporte del club, por apellido y nombre. `anioActual` define
- * la edad que cumple en el año.
+ * Socios anotados en un deporte del club, por apellido y nombre. El dominio
+ * arma el listado (edad y conflicto) con la condición efectiva.
  */
 export async function jugadoresDelDeporte(
   clubId: string,
   deporteId: string,
-  anioActual: number,
-): Promise<JugadorDelDeporte[]> {
+): Promise<SocioParaJugar[]> {
   const supabase = await supabaseServidor();
   const { data: vinculos, error: errorVinculos } = await supabase
     .from("jugador")
@@ -56,18 +53,13 @@ export async function jugadoresDelDeporte(
     .order("nombre");
   if (error) throw error;
 
-  return (data ?? []).map((fila) =>
-    jugadorDelDeporte(
-      {
-        id: fila.id,
-        nombre: fila.nombre,
-        apellido: fila.apellido,
-        nacimiento: fila.nacimiento,
-        sexo: sexoGuardado(fila.sexo),
-      },
-      anioActual,
-    ),
-  );
+  return (data ?? []).map((fila) => ({
+    id: fila.id,
+    nombre: fila.nombre,
+    apellido: fila.apellido,
+    nacimiento: fila.nacimiento,
+    sexo: sexoGuardado(fila.sexo),
+  }));
 }
 
 /** Cuántos jugadores tiene cada deporte del club, por deporte_id. */

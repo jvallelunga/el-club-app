@@ -2,10 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { UserMinus, UserPlus } from "lucide-react";
-import type { JugadorDelDeporte, OpcionAnotar } from "@/dominio/jugadores";
+import { AlertTriangle, UserMinus, UserPlus } from "lucide-react";
+import {
+  textoAvisoConflicto,
+  type JugadorEnLista,
+  type OpcionAnotar,
+} from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import {
   Sheet,
@@ -23,8 +28,8 @@ function textoSexo(sexo: "M" | "F"): string {
 }
 
 /**
- * Listado de jugadores de un deporte del club: anotar del padrón (con motivo
- * si no cumple) y sacar con confirmación (#104).
+ * Listado de jugadores de un deporte del club: anotar del padrón, sacar con
+ * confirmación (#104) y filas en conflicto si ya no cumplen la efectiva (#105).
  */
 export function JugadoresDelDeporte({
   nombreDeporte,
@@ -40,19 +45,23 @@ export function JugadoresDelDeporte({
   icono: ClaveIconoDeporte;
   textoCondicion: string;
   anioActual: number;
-  jugadores: JugadorDelDeporte[];
+  jugadores: JugadorEnLista[];
   opcionesAnotar: OpcionAnotar[];
   anotar: (socioId: string) => Promise<ResultadoSimple>;
   sacar: (socioId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const [anotando, setAnotando] = useState(false);
-  const [aSacar, setASacar] = useState<JugadorDelDeporte | null>(null);
+  const [aSacar, setASacar] = useState<JugadorEnLista | null>(null);
   const [errorSacar, setErrorSacar] = useState<string | null>(null);
   const [errorAnotar, setErrorAnotar] = useState<string | null>(null);
   const [pendienteAnotar, setPendienteAnotar] = useState<string | null>(null);
   const [sacando, startSacar] = useTransition();
   const [, startAnotar] = useTransition();
+
+  const avisoConflicto = textoAvisoConflicto(
+    jugadores.filter((jugador) => jugador.enConflicto).length,
+  );
 
   function confirmarSacar() {
     if (!aSacar) return;
@@ -104,6 +113,13 @@ export function JugadoresDelDeporte({
         </Button>
       </div>
 
+      {avisoConflicto ? (
+        <p className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400">
+          <AlertTriangle className="size-4 shrink-0" />
+          {avisoConflicto}
+        </p>
+      ) : null}
+
       {jugadores.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Todavía no hay jugadores en este deporte. Anotá un socio del padrón.
@@ -111,13 +127,27 @@ export function JugadoresDelDeporte({
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {jugadores.map((jugador) => (
-            <li key={jugador.socioId} className="flex items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+            <li
+              key={jugador.socioId}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3",
+                jugador.enConflicto && "bg-muted/50",
+              )}
+            >
+              <div className={cn("min-w-0 flex-1", jugador.enConflicto && "opacity-60")}>
                 <p className="font-medium">{jugador.nombre}</p>
                 <p className="text-xs text-muted-foreground">
                   {textoSexo(jugador.sexo)} · {jugador.edad} años en {anioActual}
                 </p>
               </div>
+              {jugador.enConflicto && jugador.motivoConflicto ? (
+                <Badge
+                  variant="outline"
+                  className="max-w-[14rem] shrink border-amber-500/50 text-amber-700 dark:text-amber-400 sm:max-w-xs"
+                >
+                  {jugador.motivoConflicto}
+                </Badge>
+              ) : null}
               <Button
                 type="button"
                 variant="outline"

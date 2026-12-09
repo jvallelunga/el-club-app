@@ -15,7 +15,7 @@ import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { condicionEfectiva } from "@/dominio/condicion";
 import { deportesDelClub, textoCondicionEnElClub } from "@/dominio/deportes";
-import { opcionesParaAnotar } from "@/dominio/jugadores";
+import { jugadoresEnLista, opcionesParaAnotar } from "@/dominio/jugadores";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -34,10 +34,10 @@ export default async function PaginaJugadoresDelDeporte({
   await adminDelClubRequerido(club.id, ruta);
 
   const anioActual = new Date().getFullYear();
-  const [catalogo, elegidos, jugadores, socios, anotados, paneles] = await Promise.all([
+  const [catalogo, elegidos, sociosJugadores, socios, anotados, paneles] = await Promise.all([
     listarDeportes(),
     deportesElegidosPorElClub(club.id),
-    jugadoresDelDeporte(club.id, deporteId, anioActual),
+    jugadoresDelDeporte(club.id, deporteId),
     sociosParaJugar(club.id),
     sociosAnotadosEnDeporte(club.id, deporteId),
     panelesDeLaSesion(sesion),
@@ -49,6 +49,7 @@ export default async function PaginaJugadoresDelDeporte({
   if (!deporte) notFound();
 
   const efectiva = condicionEfectiva(deporte.condicion, deporte.condicionClub);
+  const jugadores = jugadoresEnLista(sociosJugadores, efectiva, anioActual);
   const opciones = opcionesParaAnotar(socios, new Set(anotados), efectiva, anioActual);
 
   const clubShell = {
