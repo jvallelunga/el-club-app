@@ -28,7 +28,11 @@ function archivoFoto(valor: FormDataEntryValue | null): File | null {
 async function revalidar(clubId: string) {
   const supabase = await supabaseServidor();
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
-  if (data?.slug) revalidatePath(`/c/${data.slug}/socios`);
+  if (data?.slug) {
+    revalidatePath(`/c/${data.slug}/socios`);
+    // Al borrar un socio, la cascada corta sus vínculos: «Jugadores (N)» baja.
+    revalidatePath(`/c/${data.slug}/deportes`, "layout");
+  }
 }
 
 export async function cargarSocio(

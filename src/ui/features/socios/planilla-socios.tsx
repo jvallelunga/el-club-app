@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { textoConfirmacionBorrarSocio } from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
   FOTO_ACCEPT,
@@ -71,10 +72,13 @@ function FotoSocio({
 
 export function PlanillaSocios({
   socios,
+  deportesPorSocio,
   cargar,
   borrar,
 }: {
   socios: Socio[];
+  /** Nombres de deportes en los que el socio es jugador (#106). */
+  deportesPorSocio: Record<string, string[]>;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   borrar: (socioId: string) => Promise<ResultadoSimple>;
 }) {
@@ -305,58 +309,71 @@ export function PlanillaSocios({
                 </td>
               </tr>
             ) : null}
-            {socios.map((socio) => (
-              <tr key={socio.id} className="border-b border-border last:border-0">
-                <td className="px-3 py-2">
-                  <FotoSocio
-                    nombre={socio.nombre}
-                    apellido={socio.apellido}
-                    foto={socio.fotoUrl}
-                    noSePudoMostrar={socio.fotoNoSePudoMostrar}
-                  />
-                </td>
-                <td className="px-3 py-2">{socio.apellido}</td>
-                <td className="px-3 py-2">{socio.nombre}</td>
-                <td className="px-3 py-2 tabular-nums">{socio.documento}</td>
-                <td className="px-3 py-2 whitespace-nowrap">{fechaCorta(socio.nacimiento)}</td>
-                <td className="px-3 py-2">{textoSexo(socio.sexo)}</td>
-                <td className="px-3 py-2">
-                  {confirmando === socio.id ? (
-                    <span className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">¿Borrar?</span>
+            {socios.map((socio) => {
+              const avisoBorrar =
+                confirmando === socio.id
+                  ? textoConfirmacionBorrarSocio(deportesPorSocio[socio.id] ?? [])
+                  : null;
+              return (
+                <tr key={socio.id} className="border-b border-border last:border-0">
+                  <td className="px-3 py-2">
+                    <FotoSocio
+                      nombre={socio.nombre}
+                      apellido={socio.apellido}
+                      foto={socio.fotoUrl}
+                      noSePudoMostrar={socio.fotoNoSePudoMostrar}
+                    />
+                  </td>
+                  <td className="px-3 py-2">{socio.apellido}</td>
+                  <td className="px-3 py-2">{socio.nombre}</td>
+                  <td className="px-3 py-2 tabular-nums">{socio.documento}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{fechaCorta(socio.nacimiento)}</td>
+                  <td className="px-3 py-2">{textoSexo(socio.sexo)}</td>
+                  <td className="px-3 py-2">
+                    {confirmando === socio.id ? (
+                      <span className="flex flex-col items-start gap-2">
+                        <span className="text-xs text-muted-foreground">¿Borrar?</span>
+                        {avisoBorrar ? (
+                          <span className="max-w-56 text-xs text-muted-foreground">
+                            {avisoBorrar}
+                          </span>
+                        ) : null}
+                        <span className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setConfirmando(null)}
+                            disabled={pending}
+                          >
+                            No
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={() => confirmarBorrado(socio.id)}
+                            disabled={pending}
+                          >
+                            Borrar
+                          </Button>
+                        </span>
+                      </span>
+                    ) : (
                       <Button
                         type="button"
-                        variant="outline"
-                        onClick={() => setConfirmando(null)}
-                        disabled={pending}
-                      >
-                        No
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={() => confirmarBorrado(socio.id)}
-                        disabled={pending}
+                        variant="ghost"
+                        className="text-destructive"
+                        onClick={() => {
+                          setErrorBorrado(null);
+                          setConfirmando(socio.id);
+                        }}
                       >
                         Borrar
                       </Button>
-                    </span>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      className="text-destructive"
-                      onClick={() => {
-                        setErrorBorrado(null);
-                        setConfirmando(socio.id);
-                      }}
-                    >
-                      Borrar
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            ))}
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

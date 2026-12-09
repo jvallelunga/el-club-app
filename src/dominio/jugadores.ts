@@ -1,9 +1,10 @@
 /**
- * Jugadores de un deporte del club (#104/#105/#107): el vínculo socio ↔ deporte
- * del club. Anotar exige cumplir la condición efectiva (deporte Y club) y que el
+ * Jugadores de un deporte del club (#104–#107): el vínculo socio ↔ deporte del
+ * club. Anotar exige cumplir la condición efectiva (deporte Y club) y que el
  * deporte no esté borrado del catálogo. Sacar corta el vínculo; el socio sigue
  * en el padrón. Quien ya no cumple queda en conflicto en el listado hasta que el
- * Admin lo saque.
+ * Admin lo saque. Quitar el deporte del club o borrar el socio corta los
+ * vínculos (cascada en la base); la UI avisa con los conteos (#106).
  */
 
 import {
@@ -67,6 +68,133 @@ export function nombreCompleto(socio: Pick<SocioParaJugar, "nombre" | "apellido"
 /** «Jugadores (N)» en Deportes del club. */
 export function textoJugadores(cantidad: number): string {
   return `Jugadores (${cantidad})`;
+}
+
+/** Una fila de jugador: socio anotado en un deporte del club. */
+export type VinculoJugador = {
+  socioId: string;
+  deporteId: string;
+};
+
+/** Impacto de quitar un deporte del club sobre sus jugadores (#106). */
+export type ImpactoQuitarDeporte = {
+  /** Socios anotados en ese deporte: pierden el vínculo. */
+  pierdenVinculo: number;
+  /** De ésos, los que no tienen otro deporte: dejan de ser jugadores. */
+  dejanDeSerJugadores: number;
+};
+
+/**
+ * Cuántos pierden el vínculo con el deporte y cuántos dejan de ser jugadores
+ * (no les queda otro). Todos siguen siendo socios.
+ */
+export function impactoAlQuitarDeporte(
+  vinculos: readonly VinculoJugador[],
+  deporteId: string,
+): ImpactoQuitarDeporte {
+  const deportesPorSocio = new Map<string, Set<string>>();
+  for (const vinculo of vinculos) {
+    let deportes = deportesPorSocio.get(vinculo.socioId);
+    if (!deportes) {
+      deportes = new Set();
+      deportesPorSocio.set(vinculo.socioId, deportes);
+    }
+    deportes.add(vinculo.deporteId);
+  }
+
+  let pierdenVinculo = 0;
+  let dejanDeSerJugadores = 0;
+  for (const deportes of deportesPorSocio.values()) {
+    if (!deportes.has(deporteId)) continue;
+    pierdenVinculo += 1;
+    if (deportes.size === 1) dejanDeSerJugadores += 1;
+  }
+  return { pierdenVinculo, dejanDeSerJugadores };
+}
+
+/**
+ * Texto de la confirmación al quitar un deporte del club con jugadores.
+ * Null si no hay nadie anotado (no hace falta avisar el corte).
+ */
+export function textoConfirmacionQuitarDeporte(
+  impacto: ImpactoQuitarDeporte,
+): string | null {
+  const { pierdenVinculo, dejanDeSerJugadores } = impacto;
+  if (pierdenVinculo <= 0) return null;
+
+  const corte =
+    pierdenVinculo === 1
+      ? "Se corta el vínculo de 1 jugador con este deporte."
+      : `Se cortan los vínculos de ${pierdenVinculo} jugadores con este deporte.`;
+
+  if (dejanDeSerJugadores <= 0) {
+    return pierdenVinculo === 1
+      ? `${corte} Sigue siendo socio y jugador de otros deportes.`
+      : `${corte} Siguen siendo socios y jugadores de otros deportes.`;
+  }
+
+  if (pierdenVinculo === 1 && dejanDeSerJugadores === 1) {
+    return `${corte} Deja de ser jugador porque no tiene otro deporte. Sigue siendo socio.`;
+  }
+
+  const dejan =
+    dejanDeSerJugadores === 1
+      ? "1 deja de ser jugador porque no tiene otro deporte."
+      : `${dejanDeSerJugadores} dejan de ser jugadores porque no tienen otro deporte.`;
+  return `${corte} ${dejan} Todos siguen siendo socios.`;
+}
+
+/**
+ * Texto extra al borrar un socio que es jugador. Null si no tiene vínculos.
+ * Los nombres ya vienen ordenados como los muestra el listado.
+ */
+export function textoConfirmacionBorrarSocio(
+  nombresDeportes: readonly string[],
+): string | null {
+  if (nombresDeportes.length === 0) return null;
+  if (nombresDeportes.length === 1) {
+    return `También deja de contar en ${nombresDeportes[0]}.`;
+  }
+  const ultimos = nombresDeportes.slice(0, -1).join(", ");
+  const ultimo = nombresDeportes[nombresDeportes.length - 1];
+  return `También deja de contar en ${ultimos} y ${ultimo}.`;
+}
+
+/** Cantidad de jugadores por deporte_id, a partir de los vínculos del club. */
+export function cantidadJugadoresPorDeporte(
+  vinculos: readonly VinculoJugador[],
+): Record<string, number> {
+  const cantidades: Record<string, number> = {};
+  for (const vinculo of vinculos) {
+    cantidades[vinculo.deporteId] = (cantidades[vinculo.deporteId] ?? 0) + 1;
+  }
+  return cantidades;
+}
+
+/**
+ * Nombres de deportes por socio_id, ordenados. Sirve para la confirmación al
+ * borrar un socio que es jugador.
+ */
+export function nombresDeportesPorSocio(
+  vinculos: readonly VinculoJugador[],
+  deportes: readonly { id: string; nombre: string }[],
+): Record<string, string[]> {
+  const nombrePorId = new Map(deportes.map((deporte) => [deporte.id, deporte.nombre]));
+  const porSocio = new Map<string, string[]>();
+  for (const vinculo of vinculos) {
+    const nombre = nombrePorId.get(vinculo.deporteId);
+    if (!nombre) continue;
+    const lista = porSocio.get(vinculo.socioId) ?? [];
+    lista.push(nombre);
+    porSocio.set(vinculo.socioId, lista);
+  }
+  const resultado: Record<string, string[]> = {};
+  for (const [socioId, nombres] of porSocio) {
+    resultado[socioId] = [...nombres].sort((a, b) =>
+      a.localeCompare(b, "es", { sensitivity: "base" }),
+    );
+  }
+  return resultado;
 }
 
 /**
