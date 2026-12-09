@@ -1,17 +1,26 @@
 import "server-only";
 
-import type { Sexo } from "@/dominio/condicion";
 import type { JugadoresPorDeporte } from "@/dominio/deportes";
-import {
-  cantidadJugadoresPorDeporte,
-  type SocioParaJugar,
-  type VinculoJugador,
-} from "@/dominio/jugadores";
+import type { SocioParaJugar, VinculoJugador } from "@/dominio/jugadores";
 import { supabaseServidor } from "../supabase-servidor";
+import { sexoGuardado } from "./socios";
 
-function sexoGuardado(valor: string): Sexo {
-  if (valor === "M" || valor === "F") return valor;
-  throw new Error("Sexo de socio desconocido.");
+type FilaSocioParaJugar = {
+  id: string;
+  nombre: string;
+  apellido: string;
+  nacimiento: string;
+  sexo: string;
+};
+
+function socioParaJugarDeFila(fila: FilaSocioParaJugar): SocioParaJugar {
+  return {
+    id: fila.id,
+    nombre: fila.nombre,
+    apellido: fila.apellido,
+    nacimiento: fila.nacimiento,
+    sexo: sexoGuardado(fila.sexo),
+  };
 }
 
 /** Ids de socios anotados en un deporte del club. */
@@ -56,13 +65,7 @@ export async function jugadoresDelDeporte(
     .order("nombre");
   if (error) throw error;
 
-  return (data ?? []).map((fila) => ({
-    id: fila.id,
-    nombre: fila.nombre,
-    apellido: fila.apellido,
-    nacimiento: fila.nacimiento,
-    sexo: sexoGuardado(fila.sexo),
-  }));
+  return (data ?? []).map(socioParaJugarDeFila);
 }
 
 /** Vínculos socio ↔ deporte del club (#106: impacto al quitar o borrar). */
@@ -79,13 +82,6 @@ export async function vinculosJugadorDelClub(
     socioId: fila.socio_id,
     deporteId: fila.deporte_id,
   }));
-}
-
-/** Cuántos jugadores tiene cada deporte del club, por deporte_id. */
-export async function jugadoresPorDeporteDelClub(
-  clubId: string,
-): Promise<Record<string, number>> {
-  return cantidadJugadoresPorDeporte(await vinculosJugadorDelClub(clubId));
 }
 
 /**
@@ -114,11 +110,5 @@ export async function sociosParaJugar(clubId: string): Promise<SocioParaJugar[]>
     .order("apellido")
     .order("nombre");
   if (error) throw error;
-  return (data ?? []).map((fila) => ({
-    id: fila.id,
-    nombre: fila.nombre,
-    apellido: fila.apellido,
-    nacimiento: fila.nacimiento,
-    sexo: sexoGuardado(fila.sexo),
-  }));
+  return (data ?? []).map(socioParaJugarDeFila);
 }

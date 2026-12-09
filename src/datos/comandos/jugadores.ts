@@ -6,11 +6,11 @@ import {
   CONDICION_VACIA,
   validarCondicion,
   type Condicion,
-  type Sexo,
 } from "@/dominio/condicion";
 import { errorAlAnotar, personaDelSocio } from "@/dominio/jugadores";
 import { errorSiNoPuedeAdministrarJugadores } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { sexoGuardado } from "../consultas/socios";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -26,11 +26,6 @@ async function revalidar(clubId: string, deporteId: string) {
     revalidatePath(`/c/${data.slug}/deportes`);
     revalidatePath(`/c/${data.slug}/deportes/${deporteId}/jugadores`);
   }
-}
-
-function sexoGuardado(valor: string): Sexo {
-  if (valor === "M" || valor === "F") return valor;
-  throw new Error("Sexo de socio desconocido.");
 }
 
 async function deporteParaAnotar(
