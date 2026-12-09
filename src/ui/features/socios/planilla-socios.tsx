@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { textoConfirmacionBorrarSocio } from "@/dominio/jugadores";
+import {
+  textoConfirmacionBorrarSocio,
+  type DeportesPorSocio,
+} from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
   FOTO_ACCEPT,
@@ -78,7 +81,7 @@ export function PlanillaSocios({
 }: {
   socios: Socio[];
   /** Nombres de deportes en los que el socio es jugador (#106). */
-  deportesPorSocio: Record<string, string[]>;
+  deportesPorSocio: DeportesPorSocio;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   borrar: (socioId: string) => Promise<ResultadoSimple>;
 }) {

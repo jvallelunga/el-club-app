@@ -291,16 +291,16 @@ describe("textoConfirmacionQuitarDeporte", () => {
     );
   });
 
-  it("si todos siguen siendo jugadores de otros deportes, lo dice", () => {
+  it("si ninguno deja de ser jugador, igual dice ambos conteos", () => {
     expect(
       textoConfirmacionQuitarDeporte({ pierdenVinculo: 3, dejanDeSerJugadores: 0 }),
     ).toBe(
-      "Se cortan los vínculos de 3 jugadores con este deporte. Siguen siendo socios y jugadores de otros deportes.",
+      "Se cortan los vínculos de 3 jugadores con este deporte. 0 dejan de ser jugadores porque no tienen otro deporte. Todos siguen siendo socios.",
     );
     expect(
       textoConfirmacionQuitarDeporte({ pierdenVinculo: 1, dejanDeSerJugadores: 0 }),
     ).toBe(
-      "Se corta el vínculo de 1 jugador con este deporte. Sigue siendo socio y jugador de otros deportes.",
+      "Se corta el vínculo de 1 jugador con este deporte. 0 dejan de ser jugadores porque no tienen otro deporte. Todos siguen siendo socios.",
     );
   });
 });

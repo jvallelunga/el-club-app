@@ -11,7 +11,11 @@ import {
   validarCondicion,
   type Condicion,
 } from "@/dominio/condicion";
-import { textoCondicionEnElClub, type DeporteDelClub } from "@/dominio/deportes";
+import {
+  textoCondicionEnElClub,
+  type DeporteDelClub,
+  type JugadoresPorDeporte,
+} from "@/dominio/deportes";
 import {
   impactoAlQuitarDeporte,
   textoConfirmacionQuitarDeporte,
@@ -53,7 +57,7 @@ export function DeportesDelClub({
   slugClub: string;
   deportes: DeporteDelClub[];
   /** Cantidad de jugadores por deporte_id. Sin entrada, 0. */
-  jugadoresPorDeporte: Record<string, number>;
+  jugadoresPorDeporte: JugadoresPorDeporte;
   /** Vínculos del club: la confirmación de quitar avisa el impacto (#106). */
   vinculosJugador: VinculoJugador[];
   sumar: (deporteId: string) => Promise<ResultadoSimple>;

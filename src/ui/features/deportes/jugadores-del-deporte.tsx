@@ -21,7 +21,10 @@ import {
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
-import type { ClaveIconoDeporte } from "@/dominio/deportes";
+import {
+  textoCantidadJugadores,
+  type ClaveIconoDeporte,
+} from "@/dominio/deportes";
 
 function textoSexo(sexo: "M" | "F"): string {
   return sexo === "M" ? "Masculino" : "Femenino";
@@ -106,8 +109,7 @@ export function JugadoresDelDeporte({
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-medium tracking-tight">{nombreDeporte}</h2>
           <p className="text-sm text-muted-foreground">
-            {jugadores.length === 1 ? "1 jugador" : `${jugadores.length} jugadores`} ·{" "}
-            {textoCondicion}
+            {textoCantidadJugadores(jugadores.length)} · {textoCondicion}
           </p>
         </div>
         {borradoDelCatalogo ? null : (

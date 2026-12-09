@@ -18,6 +18,7 @@ import {
   type Persona,
   type Sexo,
 } from "./condicion";
+import type { JugadoresPorDeporte } from "./deportes";
 
 /** Socio del padrón con lo mínimo para evaluar si puede anotarse. */
 export type SocioParaJugar = {
@@ -114,7 +115,8 @@ export function impactoAlQuitarDeporte(
 
 /**
  * Texto de la confirmación al quitar un deporte del club con jugadores.
- * Null si no hay nadie anotado (no hace falta avisar el corte).
+ * Null si no hay nadie anotado (no hace falta avisar el corte). Siempre dice
+ * cuántos pierden el vínculo y cuántos dejan de ser jugadores (#106).
  */
 export function textoConfirmacionQuitarDeporte(
   impacto: ImpactoQuitarDeporte,
@@ -126,12 +128,6 @@ export function textoConfirmacionQuitarDeporte(
     pierdenVinculo === 1
       ? "Se corta el vínculo de 1 jugador con este deporte."
       : `Se cortan los vínculos de ${pierdenVinculo} jugadores con este deporte.`;
-
-  if (dejanDeSerJugadores <= 0) {
-    return pierdenVinculo === 1
-      ? `${corte} Sigue siendo socio y jugador de otros deportes.`
-      : `${corte} Siguen siendo socios y jugadores de otros deportes.`;
-  }
 
   if (pierdenVinculo === 1 && dejanDeSerJugadores === 1) {
     return `${corte} Deja de ser jugador porque no tiene otro deporte. Sigue siendo socio.`;
@@ -163,13 +159,16 @@ export function textoConfirmacionBorrarSocio(
 /** Cantidad de jugadores por deporte_id, a partir de los vínculos del club. */
 export function cantidadJugadoresPorDeporte(
   vinculos: readonly VinculoJugador[],
-): Record<string, number> {
-  const cantidades: Record<string, number> = {};
+): JugadoresPorDeporte {
+  const cantidades: JugadoresPorDeporte = {};
   for (const vinculo of vinculos) {
     cantidades[vinculo.deporteId] = (cantidades[vinculo.deporteId] ?? 0) + 1;
   }
   return cantidades;
 }
+
+/** Nombres de deportes por socio_id. Sin entrada, el socio no es jugador. */
+export type DeportesPorSocio = Record<string, string[]>;
 
 /**
  * Nombres de deportes por socio_id, ordenados. Sirve para la confirmación al
@@ -178,7 +177,7 @@ export function cantidadJugadoresPorDeporte(
 export function nombresDeportesPorSocio(
   vinculos: readonly VinculoJugador[],
   deportes: readonly { id: string; nombre: string }[],
-): Record<string, string[]> {
+): DeportesPorSocio {
   const nombrePorId = new Map(deportes.map((deporte) => [deporte.id, deporte.nombre]));
   const porSocio = new Map<string, string[]>();
   for (const vinculo of vinculos) {
@@ -188,7 +187,7 @@ export function nombresDeportesPorSocio(
     lista.push(nombre);
     porSocio.set(vinculo.socioId, lista);
   }
-  const resultado: Record<string, string[]> = {};
+  const resultado: DeportesPorSocio = {};
   for (const [socioId, nombres] of porSocio) {
     resultado[socioId] = [...nombres].sort((a, b) =>
       a.localeCompare(b, "es", { sensitivity: "base" }),
