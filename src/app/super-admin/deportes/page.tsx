@@ -5,13 +5,18 @@ import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { clubesPorDeporte } from "@/datos/consultas/deportes-del-club";
+import { jugadoresPorDeporte } from "@/datos/consultas/jugadores";
 
 export const dynamic = "force-dynamic";
 
 export default async function PaginaDeportes() {
   const sesion = await superAdminRequerido("/super-admin/deportes");
   const paneles = await panelesDeLaSesion(sesion);
-  const [deportes, clubes] = await Promise.all([listarDeportes(), clubesPorDeporte()]);
+  const [deportes, clubes, jugadores] = await Promise.all([
+    listarDeportes(),
+    clubesPorDeporte(),
+    jugadoresPorDeporte(),
+  ]);
 
   return (
     <ShellAdmin
@@ -25,6 +30,7 @@ export default async function PaginaDeportes() {
       <CatalogoDeportes
         deportes={deportes}
         clubesPorDeporte={clubes}
+        jugadoresPorDeporte={jugadores}
         crear={crearDeporte}
         editar={editarDeporte}
         borrar={borrarDeporte}

@@ -10,8 +10,10 @@ import {
   textoCondicionEnElClub,
   ICONOS_DEPORTE,
   separarBorrados,
+  textoCantidadJugadores,
   textoClubes,
   textoUso,
+  textoUsoColumna,
   validarDeporte,
   type Deporte,
   type DeporteElegido,
@@ -112,6 +114,22 @@ describe("textoClubes", () => {
     expect(textoClubes(0)).toBe("0 clubes");
     expect(textoClubes(1)).toBe("1 club");
     expect(textoClubes(3)).toBe("3 clubes");
+  });
+});
+
+describe("textoCantidadJugadores", () => {
+  it("usa singular para uno", () => {
+    expect(textoCantidadJugadores(0)).toBe("0 jugadores");
+    expect(textoCantidadJugadores(1)).toBe("1 jugador");
+    expect(textoCantidadJugadores(12)).toBe("12 jugadores");
+  });
+});
+
+describe("textoUsoColumna", () => {
+  it("muestra clubes y jugadores para el «Uso» del catálogo", () => {
+    expect(textoUsoColumna(0, 0)).toBe("0 clubes · 0 jugadores");
+    expect(textoUsoColumna(1, 1)).toBe("1 club · 1 jugador");
+    expect(textoUsoColumna(3, 12)).toBe("3 clubes · 12 jugadores");
   });
 });
 
@@ -233,9 +251,9 @@ describe("textoCondicionEnElClub", () => {
 });
 
 describe("textoUso", () => {
-  it("concuerda el verbo con la cantidad", () => {
-    expect(textoUso(0)).toBe("Lo usan 0 clubes.");
-    expect(textoUso(1)).toBe("Lo usa 1 club.");
-    expect(textoUso(3)).toBe("Lo usan 3 clubes.");
+  it("menciona clubes y jugadores asociados al borrar del catálogo", () => {
+    expect(textoUso(0, 0)).toBe("Lo usan 0 clubes · 0 jugadores.");
+    expect(textoUso(1, 1)).toBe("Lo usa 1 club · 1 jugador.");
+    expect(textoUso(3, 12)).toBe("Lo usan 3 clubes · 12 jugadores.");
   });
 });

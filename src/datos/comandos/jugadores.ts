@@ -33,17 +33,22 @@ function sexoGuardado(valor: string): Sexo {
   throw new Error("Sexo de socio desconocido.");
 }
 
-async function condicionDelDeporte(deporteId: string): Promise<Condicion | null> {
+async function deporteParaAnotar(
+  deporteId: string,
+): Promise<{ condicion: Condicion; borrado: boolean } | null> {
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
     .from("deporte")
-    .select("condicion")
+    .select("condicion, borrado_en")
     .eq("id", deporteId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
   const validacion = validarCondicion(data.condicion);
-  return validacion.ok ? validacion.condicion : CONDICION_VACIA;
+  return {
+    condicion: validacion.ok ? validacion.condicion : CONDICION_VACIA,
+    borrado: data.borrado_en !== null,
+  };
 }
 
 async function condicionDelClub(clubId: string, deporteId: string): Promise<Condicion | null> {
@@ -73,19 +78,19 @@ export async function anotarJugador(
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
-  const [{ data: socio, error: errorSocio }, condicionDeporte, condicionClub] = await Promise.all([
+  const [{ data: socio, error: errorSocio }, deporte, condicionClub] = await Promise.all([
     supabase
       .from("socio")
       .select("id, nacimiento, sexo")
       .eq("id", socioId)
       .eq("club_id", clubId)
       .maybeSingle(),
-    condicionDelDeporte(deporteId),
+    deporteParaAnotar(deporteId),
     condicionDelClub(clubId, deporteId),
   ]);
   if (errorSocio) return { ok: false, error: "No se pudo leer el socio. Probá de nuevo." };
   if (!socio) return { ok: false, error: "Ese socio no está en el club." };
-  if (!condicionDeporte) return { ok: false, error: "Ese deporte no está en el catálogo." };
+  if (!deporte) return { ok: false, error: "Ese deporte no está en el catálogo." };
   if (!condicionClub) return { ok: false, error: "Ese deporte no está en el club." };
 
   const { data: yaAnotado, error: errorYa } = await supabase
@@ -98,13 +103,14 @@ export async function anotarJugador(
   if (errorYa) return { ok: false, error: "No se pudo verificar el listado. Probá de nuevo." };
 
   const rechazo = errorAlAnotar({
-    efectiva: condicionEfectiva(condicionDeporte, condicionClub),
+    efectiva: condicionEfectiva(deporte.condicion, condicionClub),
     persona: personaDelSocio({
       sexo: sexoGuardado(socio.sexo),
       nacimiento: socio.nacimiento,
     }),
     anioActual: new Date().getFullYear(),
     yaAnotado: yaAnotado !== null,
+    deporteBorrado: deporte.borrado,
   });
   if (rechazo) return { ok: false, error: rechazo };
 
