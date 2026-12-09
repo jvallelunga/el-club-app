@@ -13,6 +13,7 @@ El padrón de tu club: las personas que lo componen. Lo carga un Admin. Un socio
 
 1. En la fila del socio, tocá **Borrar**.
 2. La misma fila pregunta **¿Borrar?**. Tocá **Borrar** para confirmar, o **No** para dejarlo.
+3. Si era [jugador](Anotar-jugadores-de-un-deporte) de algún deporte, la confirmación dice en cuáles deja de contar.
 
 ## Notas
 

@@ -8,11 +8,16 @@ Los deportes de tu club se eligen de un catálogo que es el mismo para todos los
 2. Vas a ver todos los deportes del catálogo, cada uno con su condición debajo del nombre.
 3. Encendé el interruptor del deporte que se practica en tu club.
 
+## Jugadores de un deporte
+
+En cada deporte que tu club tiene, el enlace **Jugadores** abre la lista de socios anotados. Cómo anotarlos y sacarlos está en [Anotar jugadores de un deporte](Anotar-jugadores-de-un-deporte).
+
 ## Quitar un deporte
 
 1. En **Deportes**, apagá el interruptor del deporte.
 2. Te pide confirmar con **Quitar deporte**.
-3. Si le habías sumado una [condición del club](Sumar-una-condicion-del-club-a-un-deporte), también se pierde.
+3. Si había jugadores, la confirmación dice cuántos pierden el vínculo y cuántos dejan de ser jugadores. Siguen siendo socios.
+4. Si le habías sumado una [condición del club](Sumar-una-condicion-del-club-a-un-deporte), también se pierde.
 
 Lo podés volver a sumar cuando quieras, mientras siga en el catálogo.
 

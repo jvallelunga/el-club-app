@@ -6,6 +6,7 @@ Cómo usar la app de tu club.
 
 - [Cambiar de club](Cambiar-de-club)
 - [Cargar las instalaciones de una sede](Cargar-las-instalaciones-de-una-sede)
+- [Anotar jugadores de un deporte](Anotar-jugadores-de-un-deporte)
 - [Cargar y borrar socios](Cargar-y-borrar-socios)
 - [Elegir los deportes del club](Elegir-los-deportes-del-club)
 - [Quitar un Admin](Quitar-un-Admin)
