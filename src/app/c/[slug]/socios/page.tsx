@@ -4,9 +4,12 @@ import { PlanillaSocios } from "@/ui/features/socios/planilla-socios";
 import { borrarSocio, cargarSocio } from "@/datos/comandos/socios";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
+import { listarDeportes } from "@/datos/consultas/deportes";
+import { vinculosJugadorDelClub } from "@/datos/consultas/jugadores";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { sociosDelClub } from "@/datos/consultas/socios";
 import { urlYClaveAnon } from "@/datos/env-supabase";
+import { nombresDeportesPorSocio } from "@/dominio/jugadores";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -23,10 +26,13 @@ export default async function PaginaSocios({
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
-  const [socios, paneles] = await Promise.all([
+  const [socios, vinculosJugador, catalogo, paneles] = await Promise.all([
     sociosDelClub(club.id),
+    vinculosJugadorDelClub(club.id),
+    listarDeportes(),
     panelesDeLaSesion(sesion),
   ]);
+  const deportesPorSocio = nombresDeportesPorSocio(vinculosJugador, catalogo);
 
   const clubShell = {
     slug: club.slug,
@@ -47,6 +53,7 @@ export default async function PaginaSocios({
     >
       <PlanillaSocios
         socios={socios}
+        deportesPorSocio={deportesPorSocio}
         cargar={cargarSocio.bind(null, club.id)}
         borrar={borrarSocio.bind(null, club.id)}
       />

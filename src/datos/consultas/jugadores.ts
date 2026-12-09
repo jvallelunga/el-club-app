@@ -2,7 +2,9 @@ import "server-only";
 
 import type { Sexo } from "@/dominio/condicion";
 import {
+  cantidadJugadoresPorDeporte,
   type SocioParaJugar,
+  type VinculoJugador,
 } from "@/dominio/jugadores";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -62,21 +64,27 @@ export async function jugadoresDelDeporte(
   }));
 }
 
+/** Vínculos socio ↔ deporte del club (#106: impacto al quitar o borrar). */
+export async function vinculosJugadorDelClub(
+  clubId: string,
+): Promise<VinculoJugador[]> {
+  const supabase = await supabaseServidor();
+  const { data, error } = await supabase
+    .from("jugador")
+    .select("socio_id, deporte_id")
+    .eq("club_id", clubId);
+  if (error) throw error;
+  return (data ?? []).map((fila) => ({
+    socioId: fila.socio_id,
+    deporteId: fila.deporte_id,
+  }));
+}
+
 /** Cuántos jugadores tiene cada deporte del club, por deporte_id. */
 export async function jugadoresPorDeporteDelClub(
   clubId: string,
 ): Promise<Record<string, number>> {
-  const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("jugador")
-    .select("deporte_id")
-    .eq("club_id", clubId);
-  if (error) throw error;
-  const cantidades: Record<string, number> = {};
-  for (const fila of data ?? []) {
-    cantidades[fila.deporte_id] = (cantidades[fila.deporte_id] ?? 0) + 1;
-  }
-  return cantidades;
+  return cantidadJugadoresPorDeporte(await vinculosJugadorDelClub(clubId));
 }
 
 /** Socios del club listos para el picker de anotar (sin foto). */

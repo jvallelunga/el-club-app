@@ -12,7 +12,12 @@ import {
   type Condicion,
 } from "@/dominio/condicion";
 import { textoCondicionEnElClub, type DeporteDelClub } from "@/dominio/deportes";
-import { textoJugadores } from "@/dominio/jugadores";
+import {
+  impactoAlQuitarDeporte,
+  textoConfirmacionQuitarDeporte,
+  textoJugadores,
+  type VinculoJugador,
+} from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
@@ -39,6 +44,7 @@ export function DeportesDelClub({
   slugClub,
   deportes,
   jugadoresPorDeporte,
+  vinculosJugador,
   sumar,
   quitar,
   guardarCondicion,
@@ -48,6 +54,8 @@ export function DeportesDelClub({
   deportes: DeporteDelClub[];
   /** Cantidad de jugadores por deporte_id. Sin entrada, 0. */
   jugadoresPorDeporte: Record<string, number>;
+  /** Vínculos del club: la confirmación de quitar avisa el impacto (#106). */
+  vinculosJugador: VinculoJugador[];
   sumar: (deporteId: string) => Promise<ResultadoSimple>;
   quitar: (deporteId: string) => Promise<ResultadoSimple>;
   guardarCondicion: (deporteId: string, condicion: Condicion) => Promise<ResultadoSimple>;
@@ -94,6 +102,10 @@ export function DeportesDelClub({
       router.refresh();
     });
   }
+
+  const avisoQuitar = aQuitar
+    ? textoConfirmacionQuitarDeporte(impactoAlQuitarDeporte(vinculosJugador, aQuitar.id))
+    : null;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -216,6 +228,7 @@ export function DeportesDelClub({
         onConfirmar={confirmarQuitar}
       >
         <p>Deja de estar entre los deportes del club. Lo podés volver a sumar del catálogo.</p>
+        {avisoQuitar ? <p>{avisoQuitar}</p> : null}
         {aQuitar && !esCondicionVacia(aQuitar.condicionClub) ? (
           <p>
             También se pierde la condición que sumó el club: «

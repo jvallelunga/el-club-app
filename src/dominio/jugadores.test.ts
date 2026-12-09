@@ -6,10 +6,12 @@ import {
 } from "./condicion";
 import {
   errorAlAnotar,
+  cantidadJugadoresPorDeporte,
   impactoAlQuitarDeporte,
   jugadoresEnLista,
   motivoEnConflicto,
   motivoNoPuedeAnotar,
+  nombresDeportesPorSocio,
   opcionesParaAnotar,
   personaDelSocio,
   textoAvisoConflicto,
@@ -309,5 +311,28 @@ describe("textoConfirmacionBorrarSocio", () => {
     expect(textoConfirmacionBorrarSocio(["Hockey", "Rugby"])).toBe(
       "También deja de contar en Hockey y Rugby.",
     );
+  });
+});
+
+describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
+  const vinculos: VinculoJugador[] = [
+    { socioId: "a", deporteId: "r" },
+    { socioId: "b", deporteId: "r" },
+    { socioId: "a", deporteId: "h" },
+  ];
+  const deportes = [
+    { id: "r", nombre: "Rugby" },
+    { id: "h", nombre: "Hockey" },
+  ];
+
+  it("cuenta jugadores por deporte", () => {
+    expect(cantidadJugadoresPorDeporte(vinculos)).toEqual({ r: 2, h: 1 });
+  });
+
+  it("lista los nombres de deportes por socio, ordenados", () => {
+    expect(nombresDeportesPorSocio(vinculos, deportes)).toEqual({
+      a: ["Hockey", "Rugby"],
+      b: ["Rugby"],
+    });
   });
 });

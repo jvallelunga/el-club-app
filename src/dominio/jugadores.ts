@@ -160,6 +160,43 @@ export function textoConfirmacionBorrarSocio(
   return `También deja de contar en ${ultimos} y ${ultimo}.`;
 }
 
+/** Cantidad de jugadores por deporte_id, a partir de los vínculos del club. */
+export function cantidadJugadoresPorDeporte(
+  vinculos: readonly VinculoJugador[],
+): Record<string, number> {
+  const cantidades: Record<string, number> = {};
+  for (const vinculo of vinculos) {
+    cantidades[vinculo.deporteId] = (cantidades[vinculo.deporteId] ?? 0) + 1;
+  }
+  return cantidades;
+}
+
+/**
+ * Nombres de deportes por socio_id, ordenados. Sirve para la confirmación al
+ * borrar un socio que es jugador.
+ */
+export function nombresDeportesPorSocio(
+  vinculos: readonly VinculoJugador[],
+  deportes: readonly { id: string; nombre: string }[],
+): Record<string, string[]> {
+  const nombrePorId = new Map(deportes.map((deporte) => [deporte.id, deporte.nombre]));
+  const porSocio = new Map<string, string[]>();
+  for (const vinculo of vinculos) {
+    const nombre = nombrePorId.get(vinculo.deporteId);
+    if (!nombre) continue;
+    const lista = porSocio.get(vinculo.socioId) ?? [];
+    lista.push(nombre);
+    porSocio.set(vinculo.socioId, lista);
+  }
+  const resultado: Record<string, string[]> = {};
+  for (const [socioId, nombres] of porSocio) {
+    resultado[socioId] = [...nombres].sort((a, b) =>
+      a.localeCompare(b, "es", { sensitivity: "base" }),
+    );
+  }
+  return resultado;
+}
+
 /**
  * Motivos de primer nivel que no cumple una condición (como en el mock de
  * conflictos): con Y, cada chequeo o subgrupo que falla; con O, el bloque entero.
