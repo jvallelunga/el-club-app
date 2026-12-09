@@ -38,6 +38,8 @@ export function JugadoresDelDeporte({
   anioActual,
   jugadores,
   opcionesAnotar,
+  /** Soft-delete del catálogo: se lista y saca, no se anota (#107). */
+  borradoDelCatalogo = false,
   anotar,
   sacar,
 }: {
@@ -47,6 +49,7 @@ export function JugadoresDelDeporte({
   anioActual: number;
   jugadores: JugadorEnLista[];
   opcionesAnotar: OpcionAnotar[];
+  borradoDelCatalogo?: boolean;
   anotar: (socioId: string) => Promise<ResultadoSimple>;
   sacar: (socioId: string) => Promise<ResultadoSimple>;
 }) {
@@ -107,11 +110,20 @@ export function JugadoresDelDeporte({
             {textoCondicion}
           </p>
         </div>
-        <Button type="button" onClick={() => { setErrorAnotar(null); setAnotando(true); }}>
-          <UserPlus className="size-4" />
-          Anotar socio
-        </Button>
+        {borradoDelCatalogo ? null : (
+          <Button type="button" onClick={() => { setErrorAnotar(null); setAnotando(true); }}>
+            <UserPlus className="size-4" />
+            Anotar socio
+          </Button>
+        )}
       </div>
+
+      {borradoDelCatalogo ? (
+        <p className="text-sm text-muted-foreground">
+          Borrado del catálogo: no se pueden anotar jugadores nuevos. Sí se puede listar y
+          sacar.
+        </p>
+      ) : null}
 
       {avisoConflicto ? (
         <p className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400">
@@ -122,7 +134,9 @@ export function JugadoresDelDeporte({
 
       {jugadores.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-          Todavía no hay jugadores en este deporte. Anotá un socio del padrón.
+          {borradoDelCatalogo
+            ? "No hay jugadores en este deporte."
+            : "Todavía no hay jugadores en este deporte. Anotá un socio del padrón."}
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">

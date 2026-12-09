@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Sexo } from "@/dominio/condicion";
+import type { JugadoresPorDeporte } from "@/dominio/deportes";
 import {
   cantidadJugadoresPorDeporte,
   type SocioParaJugar,
@@ -85,6 +86,22 @@ export async function jugadoresPorDeporteDelClub(
   clubId: string,
 ): Promise<Record<string, number>> {
   return cantidadJugadoresPorDeporte(await vinculosJugadorDelClub(clubId));
+}
+
+/**
+ * Cuántos jugadores hay en cada deporte (todos los clubes), para el «Uso» del
+ * catálogo. Solo tiene sentido para el Super Admin: a un Admin la RLS le
+ * muestra los de su club.
+ */
+export async function jugadoresPorDeporte(): Promise<JugadoresPorDeporte> {
+  const supabase = await supabaseServidor();
+  const { data, error } = await supabase.from("jugador").select("deporte_id");
+  if (error) throw error;
+  const cantidades: JugadoresPorDeporte = {};
+  for (const fila of data ?? []) {
+    cantidades[fila.deporte_id] = (cantidades[fila.deporte_id] ?? 0) + 1;
+  }
+  return cantidades;
 }
 
 /** Socios del club listos para el picker de anotar (sin foto). */

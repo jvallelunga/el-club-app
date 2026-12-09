@@ -76,6 +76,7 @@ export default async function PaginaJugadoresDelDeporte({
         anioActual={anioActual}
         jugadores={jugadores}
         opcionesAnotar={opciones}
+        borradoDelCatalogo={deporte.borradoEn !== null}
         anotar={anotarJugador.bind(null, club.id, deporteId)}
         sacar={sacarJugador.bind(null, club.id, deporteId)}
       />
