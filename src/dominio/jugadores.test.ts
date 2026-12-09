@@ -6,14 +6,18 @@ import {
 } from "./condicion";
 import {
   errorAlAnotar,
+  impactoAlQuitarDeporte,
   jugadoresEnLista,
   motivoEnConflicto,
   motivoNoPuedeAnotar,
   opcionesParaAnotar,
   personaDelSocio,
   textoAvisoConflicto,
+  textoConfirmacionBorrarSocio,
+  textoConfirmacionQuitarDeporte,
   textoJugadores,
   type SocioParaJugar,
+  type VinculoJugador,
 } from "./jugadores";
 
 const masculino16: Condicion = {
@@ -223,5 +227,87 @@ describe("jugadoresEnLista", () => {
 
   it("singulariza el aviso cuando hay un solo conflicto", () => {
     expect(textoAvisoConflicto(1)).toBe("1 jugador ya no cumple la condición.");
+  });
+});
+
+describe("impactoAlQuitarDeporte", () => {
+  const vinculos: VinculoJugador[] = [
+    { socioId: "a", deporteId: "rugby" },
+    { socioId: "b", deporteId: "rugby" },
+    { socioId: "c", deporteId: "rugby" },
+    { socioId: "a", deporteId: "hockey" },
+    { socioId: "b", deporteId: "tenis" },
+  ];
+
+  it("cuenta quiénes pierden el vínculo y quiénes dejan de ser jugadores", () => {
+    expect(impactoAlQuitarDeporte(vinculos, "rugby")).toEqual({
+      pierdenVinculo: 3,
+      dejanDeSerJugadores: 1,
+    });
+  });
+
+  it("sin jugadores en ese deporte, ambos conteos son 0", () => {
+    expect(impactoAlQuitarDeporte(vinculos, "futbol")).toEqual({
+      pierdenVinculo: 0,
+      dejanDeSerJugadores: 0,
+    });
+  });
+});
+
+describe("textoConfirmacionQuitarDeporte", () => {
+  it("es null si nadie pierde el vínculo", () => {
+    expect(
+      textoConfirmacionQuitarDeporte({ pierdenVinculo: 0, dejanDeSerJugadores: 0 }),
+    ).toBeNull();
+  });
+
+  it("dice cuántos pierden el vínculo y cuántos dejan de ser jugadores", () => {
+    expect(
+      textoConfirmacionQuitarDeporte({ pierdenVinculo: 22, dejanDeSerJugadores: 3 }),
+    ).toBe(
+      "Se cortan los vínculos de 22 jugadores con este deporte. 3 dejan de ser jugadores porque no tienen otro deporte. Todos siguen siendo socios.",
+    );
+  });
+
+  it("singulariza cuando un solo jugador pierde el vínculo y deja de serlo", () => {
+    expect(
+      textoConfirmacionQuitarDeporte({ pierdenVinculo: 1, dejanDeSerJugadores: 1 }),
+    ).toBe(
+      "Se corta el vínculo de 1 jugador con este deporte. Deja de ser jugador porque no tiene otro deporte. Sigue siendo socio.",
+    );
+  });
+
+  it("si todos siguen siendo jugadores de otros deportes, lo dice", () => {
+    expect(
+      textoConfirmacionQuitarDeporte({ pierdenVinculo: 3, dejanDeSerJugadores: 0 }),
+    ).toBe(
+      "Se cortan los vínculos de 3 jugadores con este deporte. Siguen siendo socios y jugadores de otros deportes.",
+    );
+    expect(
+      textoConfirmacionQuitarDeporte({ pierdenVinculo: 1, dejanDeSerJugadores: 0 }),
+    ).toBe(
+      "Se corta el vínculo de 1 jugador con este deporte. Sigue siendo socio y jugador de otros deportes.",
+    );
+  });
+});
+
+describe("textoConfirmacionBorrarSocio", () => {
+  it("es null si el socio no tiene vínculos con deportes", () => {
+    expect(textoConfirmacionBorrarSocio([])).toBeNull();
+  });
+
+  it("menciona el deporte cuando tiene un solo vínculo", () => {
+    expect(textoConfirmacionBorrarSocio(["Rugby"])).toBe(
+      "También deja de contar en Rugby.",
+    );
+  });
+
+  it("enumera los deportes cuando tiene varios vínculos", () => {
+    expect(textoConfirmacionBorrarSocio(["Hockey", "Rugby", "Tenis"])).toBe(
+      "También deja de contar en Hockey, Rugby y Tenis.",
+    );
+    expect(textoConfirmacionBorrarSocio(["Hockey", "Rugby"])).toBe(
+      "También deja de contar en Hockey y Rugby.",
+    );
   });
 });
