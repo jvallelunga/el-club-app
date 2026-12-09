@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -11,6 +12,7 @@ import {
   type Condicion,
 } from "@/dominio/condicion";
 import { textoCondicionEnElClub, type DeporteDelClub } from "@/dominio/deportes";
+import { textoJugadores } from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
@@ -34,13 +36,18 @@ import { IconoDeporte } from "./icono-deporte";
  */
 export function DeportesDelClub({
   nombreClub,
+  slugClub,
   deportes,
+  jugadoresPorDeporte,
   sumar,
   quitar,
   guardarCondicion,
 }: {
   nombreClub: string;
+  slugClub: string;
   deportes: DeporteDelClub[];
+  /** Cantidad de jugadores por deporte_id. Sin entrada, 0. */
+  jugadoresPorDeporte: Record<string, number>;
   sumar: (deporteId: string) => Promise<ResultadoSimple>;
   quitar: (deporteId: string) => Promise<ResultadoSimple>;
   guardarCondicion: (deporteId: string, condicion: Condicion) => Promise<ResultadoSimple>;
@@ -53,6 +60,14 @@ export function DeportesDelClub({
   const [sumando, setSumando] = useState<string | null>(null);
   const [errorSumar, setErrorSumar] = useState<string | null>(null);
   const [, startSumar] = useTransition();
+
+  function rutaJugadores(deporteId: string) {
+    return `/c/${slugClub}/deportes/${deporteId}/jugadores`;
+  }
+
+  function cantidadJugadores(deporteId: string) {
+    return jugadoresPorDeporte[deporteId] ?? 0;
+  }
 
   function sumarDeporte(deporte: DeporteDelClub) {
     if (sumando) return;
@@ -137,6 +152,14 @@ export function DeportesDelClub({
                 ) : (
                   <div className="min-w-0 flex-1">{texto}</div>
                 )}
+                {deporte.enClub ? (
+                  <Link
+                    href={rutaJugadores(deporte.id)}
+                    className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {textoJugadores(cantidadJugadores(deporte.id))}
+                  </Link>
+                ) : null}
                 {borrado ? (
                   <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs">
                     Borrado
@@ -169,6 +192,8 @@ export function DeportesDelClub({
               key={editando.id}
               deporte={editando}
               nombreClub={nombreClub}
+              jugadoresHref={rutaJugadores(editando.id)}
+              jugadoresEtiqueta={textoJugadores(cantidadJugadores(editando.id))}
               guardar={(condicion) => guardarCondicion(editando.id, condicion)}
               onListo={() => {
                 setEditando(null);
@@ -209,12 +234,16 @@ export function DeportesDelClub({
 function PanelCondicionClub({
   deporte,
   nombreClub,
+  jugadoresHref,
+  jugadoresEtiqueta,
   guardar,
   onListo,
   onCancelar,
 }: {
   deporte: DeporteDelClub;
   nombreClub: string;
+  jugadoresHref: string;
+  jugadoresEtiqueta: string;
   guardar: (condicion: Condicion) => Promise<ResultadoSimple>;
   onListo: () => void;
   onCancelar: () => void;
@@ -282,6 +311,12 @@ function PanelCondicionClub({
                 )
               : "Completá la condición del club para ver quiénes pueden anotarse."}
           </p>
+        </div>
+
+        <div>
+          <Button asChild variant="outline" size="sm">
+            <Link href={jugadoresHref}>{jugadoresEtiqueta}</Link>
+          </Button>
         </div>
 
         {error ? (
