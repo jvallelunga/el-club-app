@@ -42,15 +42,22 @@ A **parent** is an issue split into tickets (GitHub sub-issues), like #26 and #4
   3. opens the PR into the **parent branch** (`Part of #<ticket>`), waits for CI green, and reports the PR link and the review findings **without merging** and without changing the ticket's label.
 - **Merge by the orchestrator:** when the child session reports, the orchestrator checks the PR (diff against the parent branch, CI, acceptance criteria, how each review finding was settled). Fixes go back to the same child session (`SendMessage` to its `local_…` id). Once the PR is green and settled, the orchestrator merges it into the parent branch and moves the ticket to `done`.
 - **End-user docs belong to the parent:** tickets don't write `docs/usuario/` and carry no acceptance criterion for it; the whole feature is documented once, when it's complete.
-- **Closing the parent:** when every ticket is `done`, the orchestrator updates the parent branch from `desarrollo`, writes the end-user docs for the whole feature on the parent branch with the `user-docs` skill, opens its PR into `desarrollo` (`Part of #<parent>`), merges it once `clean`, and moves the parent to `done`.
+- **Closing the parent:** when every ticket is `done`, the orchestrator (or `/implement-spec` when it built the parent) finishes the parent. Happy path: update the parent branch from `desarrollo`, write the end-user docs for the whole feature on the parent branch with the `user-docs` skill, open its PR into `desarrollo` (`Part of #<parent>`), merge it once `clean`, move the parent to `done`, and if that merge (or the branch) brought migrations, wait for «Migraciones en desarrollo» green.
+- **Parent close is done when all of these hold** (completion criterion — check what's missing and finish only that; don't reopen a path already done):
+  1. every ticket labelled `done`;
+  2. the parent's work (including `docs/usuario/` for the feature) is in `desarrollo`;
+  3. the parent labelled `done` (still open until production);
+  4. if the merge touched `supabase/migrations/`, the «Migraciones en desarrollo» run for that push is green (say so on the issue). If it failed, fix before calling the parent closed.
+- **Half-closed parent:** if the PR into `desarrollo` already merged but the label is still `in progress`, or migraciones are red, complete the missing items of the criterion above. Don't open a second parent PR for work already on `desarrollo`.
 
 ## Apply migrations to development
 
-The development Supabase project (`el-club-app-desarrollo`) follows `desarrollo` and the issue branches. The workflow `.github/workflows/migraciones-desarrollo.yml` does it on every push to `desarrollo` or `issue/*` that touches `supabase/migrations/`: it runs `scripts/probar-rls.sh`, then `scripts/aplicar-migraciones-desarrollo.sh`, which applies the migrations missing from `interno.migracion_aplicada`, in order, and records them. Production is never touched this way: it moves only with Jerónimo's OK.
+The development Supabase project (`el-club-app-desarrollo`, ref `paacpcdurdcmbamdhcmt`) follows `desarrollo` and the issue branches. The workflow `.github/workflows/migraciones-desarrollo.yml` does it on every push to `desarrollo` or `issue/*` that touches `supabase/migrations/`: it runs `scripts/probar-rls.sh`, then `scripts/aplicar-migraciones-desarrollo.sh`, which applies the migrations missing from `interno.migracion_aplicada`, in order, and records them. Production is never touched this way: it moves only with Jerónimo's OK.
 
 - **After a merge that brings migrations:** check that the run of «Migraciones en desarrollo» for that push went green, and say so on the issue. If it failed, fix it before going on.
 - **By hand** (CI down, or to check): `bash scripts/aplicar-migraciones-desarrollo.sh --pendientes` lists what's missing, and without arguments applies it. In a cloud session the network proxy adds the token (the environment's `api.supabase.com` secret): never send or print it.
 - **Without a token** (401/403, the host blocked, or the GitHub secret `SUPABASE_ACCESS_TOKEN` missing): say so on the issue and in your report so Jerónimo can fix it.
+- **Paused project** (`status=INACTIVE`, or `*.supabase.co` doesn't resolve; free-plan inactivity pause): `database/query` often returns HTTP 400. The apply script detects this and prints the restore path. Restore in the [dashboard](https://supabase.com/dashboard/project/paacpcdurdcmbamdhcmt) (Resume / Restore) or `POST /v1/projects/paacpcdurdcmbamdhcmt/restore` with the same token, wait for `ACTIVE_HEALTHY`, then re-run the workflow or the script.
 
 ## Conventions
 
