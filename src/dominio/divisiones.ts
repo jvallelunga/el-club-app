@@ -1,10 +1,17 @@
 /**
- * Divisiones de un deporte del club (#111): agrupaciones con nombre propio,
+ * Divisiones de un deporte del club (#111–#112): agrupaciones con nombre propio,
  * orden de visualización y condición. Las crea el Admin; el nombre es solo
- * descriptivo. Condición vacía = todos los jugadores de ese deporte.
+ * descriptivo. Condición vacía = todos los jugadores de ese deporte. Quién
+ * entra a cada una se deriva de la condición (#112): sin vínculo guardado.
  */
 
-import { validarCondicion, type Condicion } from "./condicion";
+import { cumpleCondicion, validarCondicion, type Condicion } from "./condicion";
+import {
+  jugadorDelDeporte,
+  personaDelSocio,
+  type JugadorDelDeporte,
+  type SocioParaJugar,
+} from "./jugadores";
 
 export const LARGO_MAXIMO_NOMBRE_DIVISION = 60;
 
@@ -124,4 +131,59 @@ export function siguienteOrden(divisiones: readonly { orden: number }[]): number
 /** «0 divisiones», «1 división», «3 divisiones». */
 export function textoCantidadDivisiones(cantidad: number): string {
   return cantidad === 1 ? "1 división" : `${cantidad} divisiones`;
+}
+
+/** Una división con los jugadores del deporte que cumplen su condición. */
+export type DivisionConJugadores = {
+  division: Division;
+  jugadores: JugadorDelDeporte[];
+};
+
+/**
+ * Pertenencia derivada (#112): cada jugador del deporte entra en todas las
+ * divisiones cuya condición cumple; si no cumple ninguna, queda sin división.
+ * Condición vacía = todos. Al cambiar el año o las condiciones, se recalcula.
+ */
+export type JugadoresPorDivisiones = {
+  porDivision: DivisionConJugadores[];
+  sinDivision: JugadorDelDeporte[];
+};
+
+export function jugadoresPorDivisiones(
+  divisiones: readonly Division[],
+  socios: readonly SocioParaJugar[],
+  anioActual: number,
+): JugadoresPorDivisiones {
+  const ordenadas = ordenarDivisiones(divisiones);
+  const porDivision: DivisionConJugadores[] = ordenadas.map((division) => ({
+    division,
+    jugadores: socios
+      .filter((socio) =>
+        cumpleCondicion(division.condicion, personaDelSocio(socio), anioActual),
+      )
+      .map((socio) => jugadorDelDeporte(socio, anioActual)),
+  }));
+
+  const sinDivision = socios
+    .filter((socio) => {
+      const persona = personaDelSocio(socio);
+      return !ordenadas.some((division) =>
+        cumpleCondicion(division.condicion, persona, anioActual),
+      );
+    })
+    .map((socio) => jugadorDelDeporte(socio, anioActual));
+
+  return { porDivision, sinDivision };
+}
+
+/**
+ * Aviso cuando hay jugadores del deporte que no entran en ninguna división.
+ * Null si no hace falta avisar.
+ */
+export function textoAvisoSinDivision(cantidad: number): string | null {
+  if (cantidad <= 0) return null;
+  if (cantidad === 1) {
+    return "1 jugador del deporte no entra en ninguna división: revisá las condiciones.";
+  }
+  return `${cantidad} jugadores del deporte no entran en ninguna división: revisá las condiciones.`;
 }
