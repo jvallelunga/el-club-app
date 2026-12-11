@@ -16,6 +16,7 @@ import {
   type DeporteDelClub,
   type JugadoresPorDeporte,
 } from "@/dominio/deportes";
+import { textoCantidadDivisiones } from "@/dominio/divisiones";
 import {
   impactoAlQuitarDeporte,
   textoConfirmacionQuitarDeporte,
@@ -48,6 +49,7 @@ export function DeportesDelClub({
   slugClub,
   deportes,
   jugadoresPorDeporte,
+  divisionesPorDeporte,
   vinculosJugador,
   sumar,
   quitar,
@@ -58,6 +60,8 @@ export function DeportesDelClub({
   deportes: DeporteDelClub[];
   /** Cantidad de jugadores por deporte_id. Sin entrada, 0. */
   jugadoresPorDeporte: JugadoresPorDeporte;
+  /** Cantidad de divisiones por deporte_id. Sin entrada, 0. */
+  divisionesPorDeporte: Record<string, number>;
   /** Vínculos del club: la confirmación de quitar avisa el impacto (#106). */
   vinculosJugador: VinculoJugador[];
   sumar: (deporteId: string) => Promise<ResultadoSimple>;
@@ -77,8 +81,16 @@ export function DeportesDelClub({
     return `/c/${slugClub}/deportes/${deporteId}/jugadores`;
   }
 
+  function rutaDivisiones(deporteId: string) {
+    return `/c/${slugClub}/deportes/${deporteId}/divisiones`;
+  }
+
   function cantidadJugadores(deporteId: string) {
     return jugadoresPorDeporte[deporteId] ?? 0;
+  }
+
+  function cantidadDivisiones(deporteId: string) {
+    return divisionesPorDeporte[deporteId] ?? 0;
   }
 
   function sumarDeporte(deporte: DeporteDelClub) {
@@ -169,12 +181,20 @@ export function DeportesDelClub({
                   <div className="min-w-0 flex-1">{texto}</div>
                 )}
                 {deporte.enClub ? (
-                  <Link
-                    href={rutaJugadores(deporte.id)}
-                    className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    {textoJugadores(cantidadJugadores(deporte.id))}
-                  </Link>
+                  <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-1">
+                    <Link
+                      href={rutaDivisiones(deporte.id)}
+                      className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      {textoCantidadDivisiones(cantidadDivisiones(deporte.id))}
+                    </Link>
+                    <Link
+                      href={rutaJugadores(deporte.id)}
+                      className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      {textoJugadores(cantidadJugadores(deporte.id))}
+                    </Link>
+                  </div>
                 ) : null}
                 {borrado ? (
                   <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs">
@@ -210,6 +230,8 @@ export function DeportesDelClub({
               nombreClub={nombreClub}
               jugadoresHref={rutaJugadores(editando.id)}
               jugadoresEtiqueta={textoJugadores(cantidadJugadores(editando.id))}
+              divisionesHref={rutaDivisiones(editando.id)}
+              divisionesEtiqueta={textoCantidadDivisiones(cantidadDivisiones(editando.id))}
               guardar={(condicion) => guardarCondicion(editando.id, condicion)}
               onListo={() => {
                 setEditando(null);
@@ -233,6 +255,12 @@ export function DeportesDelClub({
       >
         <p>Deja de estar entre los deportes del club. Lo podés volver a sumar del catálogo.</p>
         {avisoQuitar ? <p>{avisoQuitar}</p> : null}
+        {aQuitar && cantidadDivisiones(aQuitar.id) > 0 ? (
+          <p>
+            También se borran {textoCantidadDivisiones(cantidadDivisiones(aQuitar.id))} de este
+            deporte.
+          </p>
+        ) : null}
         {aQuitar && !esCondicionVacia(aQuitar.condicionClub) ? (
           <p>
             También se pierde la condición que sumó el club: «
@@ -253,6 +281,8 @@ function PanelCondicionClub({
   nombreClub,
   jugadoresHref,
   jugadoresEtiqueta,
+  divisionesHref,
+  divisionesEtiqueta,
   guardar,
   onListo,
   onCancelar,
@@ -261,6 +291,8 @@ function PanelCondicionClub({
   nombreClub: string;
   jugadoresHref: string;
   jugadoresEtiqueta: string;
+  divisionesHref: string;
+  divisionesEtiqueta: string;
   guardar: (condicion: Condicion) => Promise<ResultadoSimple>;
   onListo: () => void;
   onCancelar: () => void;
@@ -330,7 +362,10 @@ function PanelCondicionClub({
           </p>
         </div>
 
-        <div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href={divisionesHref}>{divisionesEtiqueta}</Link>
+          </Button>
           <Button asChild variant="outline" size="sm">
             <Link href={jugadoresHref}>{jugadoresEtiqueta}</Link>
           </Button>

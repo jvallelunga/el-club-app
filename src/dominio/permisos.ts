@@ -204,3 +204,15 @@ export function errorSiNoPuedeAdministrarJugadores(
   }
   return null;
 }
+
+/** Mensaje si no puede gestionar divisiones de ese club: su Admin o el Super Admin. */
+export function errorSiNoPuedeAdministrarDivisiones(
+  sesion: SesionApp | null,
+  clubId: string,
+): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!puedeAdministrarClub(sesion, clubId)) {
+    return "No tenés permiso para administrar las divisiones de este club.";
+  }
+  return null;
+}

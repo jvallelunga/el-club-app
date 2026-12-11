@@ -358,6 +358,44 @@ export type Database = {
           },
         ];
       };
+      division: {
+        Row: {
+          id: string;
+          club_id: string;
+          deporte_id: string;
+          nombre: string;
+          orden: number;
+          condicion: Json;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          deporte_id: string;
+          nombre: string;
+          orden: number;
+          condicion?: Json;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          deporte_id?: string;
+          nombre?: string;
+          orden?: number;
+          condicion?: Json;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "division_club_deporte_fkey";
+            columns: ["club_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "club_deporte";
+            referencedColumns: ["club_id", "deporte_id"];
+          },
+        ];
+      };
       sede: {
         Row: {
           id: string;
@@ -635,3 +673,4 @@ export type ClubRedSocial = Database["public"]["Tables"]["club_red_social"]["Row
 export type Sede = Database["public"]["Tables"]["sede"]["Row"];
 export type Instalacion = Database["public"]["Tables"]["instalacion"]["Row"];
 export type Predio = Database["public"]["Tables"]["predio"]["Row"];
+export type Division = Database["public"]["Tables"]["division"]["Row"];
