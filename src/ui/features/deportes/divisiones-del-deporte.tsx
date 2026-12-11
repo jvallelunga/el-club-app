@@ -93,7 +93,10 @@ export function DivisionesDelDeporte({
   ) => Promise<ResultadoSimple>;
 }) {
   const divisiones = porDivision.map((fila) => fila.division);
-  const avisoSinDivision = textoAvisoSinDivision(sinDivision.length);
+  const avisoSinDivision = textoAvisoSinDivision(
+    sinDivision.length,
+    divisiones.length,
+  );
   const router = useRouter();
   const [editando, setEditando] = useState<Edicion | null>(null);
   const [aBorrar, setABorrar] = useState<Division | null>(null);

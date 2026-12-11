@@ -250,14 +250,18 @@ describe("jugadoresPorDivisiones", () => {
 
 describe("textoAvisoSinDivision", () => {
   it("es null si nadie queda sin división", () => {
-    expect(textoAvisoSinDivision(0)).toBeNull();
+    expect(textoAvisoSinDivision(0, 2)).toBeNull();
   });
 
-  it("avisa en singular y plural", () => {
-    expect(textoAvisoSinDivision(1)).toBe(
+  it("es null si todavía no hay divisiones, aunque haya jugadores", () => {
+    expect(textoAvisoSinDivision(5, 0)).toBeNull();
+  });
+
+  it("avisa en singular y plural cuando hay divisiones", () => {
+    expect(textoAvisoSinDivision(1, 1)).toBe(
       "1 jugador del deporte no entra en ninguna división: revisá las condiciones.",
     );
-    expect(textoAvisoSinDivision(3)).toBe(
+    expect(textoAvisoSinDivision(3, 2)).toBe(
       "3 jugadores del deporte no entran en ninguna división: revisá las condiciones.",
     );
   });

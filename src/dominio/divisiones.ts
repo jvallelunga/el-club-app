@@ -177,13 +177,17 @@ export function jugadoresPorDivisiones(
 }
 
 /**
- * Aviso cuando hay jugadores del deporte que no entran en ninguna división.
- * Null si no hace falta avisar.
+ * Aviso cuando hay ≥1 división y jugadores del deporte que no entran en ninguna.
+ * Null si no hay divisiones aún (todos quedan “sin división” por vacío) o si
+ * nadie queda afuera.
  */
-export function textoAvisoSinDivision(cantidad: number): string | null {
-  if (cantidad <= 0) return null;
-  if (cantidad === 1) {
+export function textoAvisoSinDivision(
+  cantidadSinDivision: number,
+  cantidadDivisiones: number,
+): string | null {
+  if (cantidadDivisiones < 1 || cantidadSinDivision <= 0) return null;
+  if (cantidadSinDivision === 1) {
     return "1 jugador del deporte no entra en ninguna división: revisá las condiciones.";
   }
-  return `${cantidad} jugadores del deporte no entran en ninguna división: revisá las condiciones.`;
+  return `${cantidadSinDivision} jugadores del deporte no entran en ninguna división: revisá las condiciones.`;
 }
