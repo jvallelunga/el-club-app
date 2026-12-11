@@ -1,0 +1,779 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Pencil, Plus, UserMinus } from "lucide-react";
+import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+import { FOTO_ACCEPT, inicialesDelSocio } from "@/dominio/socios";
+import {
+  PUESTOS_STAFF,
+  textoCantidadStaff,
+  textoPuestoStaff,
+  validarArchivoFotoStaff,
+  validarFichaStaff,
+  type FichaStaffInput,
+  type IntegranteStaff,
+  type PersonaReferencia,
+} from "@/dominio/staff";
+import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { Button } from "@/ui/nativos/button";
+import { Input } from "@/ui/nativos/input";
+import { Label } from "@/ui/nativos/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/ui/nativos/sheet";
+
+const FICHA_VACIA: FichaStaffInput = {
+  nombre: "",
+  apellido: "",
+  documento: "",
+  nacimiento: "",
+  sexo: "",
+  email: "",
+  telefono: "",
+};
+
+function FotoMini({
+  nombre,
+  apellido,
+  fotoUrl,
+  noSePudoMostrar,
+}: {
+  nombre: string;
+  apellido: string;
+  fotoUrl: string | null;
+  noSePudoMostrar: boolean;
+}) {
+  if (fotoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={fotoUrl} alt="" className="size-8 rounded-full object-cover" />
+    );
+  }
+  return (
+    <span className="flex flex-col items-start gap-0.5">
+      <span className="flex size-8 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
+        {inicialesDelSocio(nombre, apellido)}
+      </span>
+      {noSePudoMostrar ? (
+        <span className="max-w-20 text-[10px] leading-tight text-muted-foreground">
+          Sin foto
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * Staff de una división: listar, asignar (socio o ficha), editar ficha no socio
+ * y quitar asignación (#113). Componente propio para que #112 pueda sumar
+ * jugadores sin pelear el mismo bloque de formulario.
+ */
+export function StaffDeLaDivision({
+  nombreDivision,
+  integrantes,
+  socios,
+  documentosStaff,
+  asignar,
+  quitar,
+  editarFicha,
+}: {
+  nombreDivision: string;
+  integrantes: IntegranteStaff[];
+  socios: PersonaReferencia[];
+  /** Documentos de fichas propias del club (para validar en cliente). */
+  documentosStaff: readonly string[];
+  asignar: (formData: FormData) => Promise<ResultadoConId>;
+  quitar: (asignacionId: string) => Promise<ResultadoSimple>;
+  editarFicha: (
+    staffPersonaId: string,
+    formData: FormData,
+  ) => Promise<ResultadoSimple>;
+}) {
+  const router = useRouter();
+  const [asignando, setAsignando] = useState(false);
+  const [editando, setEditando] = useState<IntegranteStaff | null>(null);
+  const [aQuitar, setAQuitar] = useState<IntegranteStaff | null>(null);
+  const [errorQuitar, setErrorQuitar] = useState<string | null>(null);
+  const [quitando, startQuitar] = useTransition();
+
+  function confirmarQuitar() {
+    if (!aQuitar) return;
+    const id = aQuitar.id;
+    startQuitar(async () => {
+      const resultado = await quitar(id);
+      if (!resultado.ok) {
+        setErrorQuitar(resultado.error);
+        return;
+      }
+      setAQuitar(null);
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-border pt-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">
+          Staff · {textoCantidadStaff(integrantes.length)}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8"
+          onClick={() => setAsignando(true)}
+        >
+          <Plus className="size-3.5" />
+          Asignar
+        </Button>
+      </div>
+
+      {integrantes.length === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          Todavía no hay staff en {nombreDivision}.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {integrantes.map((integrante) => (
+            <li
+              key={integrante.id}
+              className="flex items-center gap-2 rounded-lg bg-muted/40 px-2 py-1.5"
+            >
+              <FotoMini
+                nombre={integrante.nombre}
+                apellido={integrante.apellido}
+                fotoUrl={integrante.fotoUrl}
+                noSePudoMostrar={integrante.fotoNoSePudoMostrar}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">
+                  {integrante.apellido}, {integrante.nombre}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {textoPuestoStaff(integrante.puesto)}
+                  {integrante.socioId ? " · Socio" : " · Ficha"}
+                </p>
+              </div>
+              {integrante.staffPersonaId ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 shrink-0"
+                  aria-label={`Editar ficha de ${integrante.nombre}`}
+                  onClick={() => setEditando(integrante)}
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0"
+                aria-label={`Quitar a ${integrante.nombre}`}
+                onClick={() => {
+                  setErrorQuitar(null);
+                  setAQuitar(integrante);
+                }}
+              >
+                <UserMinus className="size-3.5" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Sheet open={asignando} onOpenChange={(abierto) => !abierto && setAsignando(false)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          {asignando ? (
+            <FormularioAsignarStaff
+              nombreDivision={nombreDivision}
+              socios={socios}
+              documentosStaff={documentosStaff}
+              documentosSocios={socios.map((s) => s.documento)}
+              asignar={asignar}
+              onListo={() => {
+                setAsignando(false);
+                router.refresh();
+              }}
+              onCancelar={() => setAsignando(false)}
+            />
+          ) : null}
+        </SheetContent>
+      </Sheet>
+
+      <Sheet
+        open={editando !== null}
+        onOpenChange={(abierto) => !abierto && setEditando(null)}
+      >
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          {editando?.staffPersonaId ? (
+            <FormularioEditarFicha
+              key={editando.staffPersonaId}
+              integrante={editando}
+              documentosStaff={documentosStaff}
+              documentosSocios={socios.map((s) => s.documento)}
+              guardar={(formData) => editarFicha(editando.staffPersonaId!, formData)}
+              onListo={() => {
+                setEditando(null);
+                router.refresh();
+              }}
+              onCancelar={() => setEditando(null)}
+            />
+          ) : null}
+        </SheetContent>
+      </Sheet>
+
+      <DialogoConfirmar
+        abierto={aQuitar !== null}
+        onCerrar={() => setAQuitar(null)}
+        titulo={`¿Quitar a ${aQuitar ? `${aQuitar.nombre} ${aQuitar.apellido}` : ""}?`}
+        accion="Quitar"
+        accionPendiente="Quitando…"
+        pendiente={quitando}
+        error={errorQuitar}
+        onConfirmar={confirmarQuitar}
+      >
+        <p>
+          Se saca el puesto de {aQuitar ? textoPuestoStaff(aQuitar.puesto) : ""} en{" "}
+          {nombreDivision}. La persona no se borra del club.
+        </p>
+      </DialogoConfirmar>
+    </div>
+  );
+}
+
+function FormularioAsignarStaff({
+  nombreDivision,
+  socios,
+  documentosStaff,
+  documentosSocios,
+  asignar,
+  onListo,
+  onCancelar,
+}: {
+  nombreDivision: string;
+  socios: PersonaReferencia[];
+  documentosStaff: readonly string[];
+  documentosSocios: readonly string[];
+  asignar: (formData: FormData) => Promise<ResultadoConId>;
+  onListo: () => void;
+  onCancelar: () => void;
+}) {
+  const [modo, setModo] = useState<"socio" | "ficha">("socio");
+  const [puesto, setPuesto] = useState(PUESTOS_STAFF[0].clave);
+  const [socioId, setSocioId] = useState(socios[0]?.id ?? "");
+  const [ficha, setFicha] = useState<FichaStaffInput>(FICHA_VACIA);
+  const [foto, setFoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const previewRef = useRef<string | null>(null);
+  const [errorFoto, setErrorFoto] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [intento, setIntento] = useState(false);
+  const [pendiente, startTransition] = useTransition();
+
+  useEffect(() => {
+    return () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    };
+  }, []);
+
+  const erroresFicha = intento
+    ? validarFichaStaff(ficha, { documentosStaff, documentosSocios })
+    : {};
+
+  function elegirFoto(archivo: File | undefined) {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = null;
+    if (!archivo) {
+      setFoto(null);
+      setPreview(null);
+      setErrorFoto(null);
+      return;
+    }
+    const mensaje = validarArchivoFotoStaff(archivo.type, archivo.size);
+    if (mensaje) {
+      setFoto(null);
+      setPreview(null);
+      setErrorFoto(mensaje);
+      return;
+    }
+    const url = URL.createObjectURL(archivo);
+    previewRef.current = url;
+    setFoto(archivo);
+    setPreview(url);
+    setErrorFoto(null);
+  }
+
+  function enviar(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (pendiente) return;
+    setIntento(true);
+    setError(null);
+
+    if (modo === "ficha") {
+      const errores = validarFichaStaff(ficha, { documentosStaff, documentosSocios });
+      // Documento de socio: se ofrece usar socio; acá redirigimos al modo socio.
+      if (errores.documento?.includes("socio")) {
+        const socio = socios.find((s) => s.documento.trim() === ficha.documento.trim());
+        if (socio) {
+          setModo("socio");
+          setSocioId(socio.id);
+          setError(
+            `Hay un socio con el documento ${ficha.documento.trim()}. Elegilo en la lista.`,
+          );
+          return;
+        }
+      }
+      if (Object.values(errores).some(Boolean)) return;
+    } else if (!socioId) {
+      setError("Elegí un socio del club.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.set("modo", modo);
+    formData.set("puesto", puesto);
+    if (modo === "socio") {
+      formData.set("socioId", socioId);
+    } else {
+      formData.set("nombre", ficha.nombre);
+      formData.set("apellido", ficha.apellido);
+      formData.set("documento", ficha.documento);
+      formData.set("nacimiento", ficha.nacimiento);
+      formData.set("sexo", ficha.sexo);
+      formData.set("email", ficha.email);
+      formData.set("telefono", ficha.telefono);
+      if (foto) formData.set("foto", foto);
+    }
+
+    startTransition(async () => {
+      const resultado = await asignar(formData);
+      if (!resultado.ok) {
+        setError(resultado.error);
+        return;
+      }
+      onListo();
+    });
+  }
+
+  return (
+    <form onSubmit={enviar} className="flex flex-1 flex-col">
+      <SheetHeader>
+        <SheetTitle>Asignar staff</SheetTitle>
+        <SheetDescription>
+          A {nombreDivision}. Puede ser un socio del club o alguien con ficha propia.
+        </SheetDescription>
+      </SheetHeader>
+
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="staff-puesto">Puesto</Label>
+          <select
+            id="staff-puesto"
+            value={puesto}
+            onChange={(e) => setPuesto(e.target.value as typeof puesto)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          >
+            {PUESTOS_STAFF.map((p) => (
+              <option key={p.clave} value={p.clave}>
+                {p.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant={modo === "socio" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setModo("socio")}
+          >
+            Socio del club
+          </Button>
+          <Button
+            type="button"
+            variant={modo === "ficha" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setModo("ficha")}
+          >
+            No es socio
+          </Button>
+        </div>
+
+        {modo === "socio" ? (
+          socios.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No hay socios cargados. Cargá el padrón o usá una ficha propia.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="staff-socio">Socio</Label>
+              <select
+                id="staff-socio"
+                value={socioId}
+                onChange={(e) => setSocioId(e.target.value)}
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {socios.map((socio) => (
+                  <option key={socio.id} value={socio.id}>
+                    {socio.apellido}, {socio.nombre} · {socio.documento}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )
+        ) : (
+          <CamposFicha
+            ficha={ficha}
+            onChange={setFicha}
+            errores={erroresFicha}
+            preview={preview}
+            errorFoto={errorFoto}
+            onFoto={elegirFoto}
+          />
+        )}
+
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+
+      <SheetFooter className="flex-row justify-end border-t border-border">
+        <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
+          Cancelar
+        </Button>
+        <Button
+          type="submit"
+          disabled={
+            pendiente ||
+            (modo === "socio" && (!socioId || socios.length === 0))
+          }
+        >
+          {pendiente ? "Asignando…" : "Asignar"}
+        </Button>
+      </SheetFooter>
+    </form>
+  );
+}
+
+function FormularioEditarFicha({
+  integrante,
+  documentosStaff,
+  documentosSocios,
+  guardar,
+  onListo,
+  onCancelar,
+}: {
+  integrante: IntegranteStaff;
+  documentosStaff: readonly string[];
+  documentosSocios: readonly string[];
+  guardar: (formData: FormData) => Promise<ResultadoSimple>;
+  onListo: () => void;
+  onCancelar: () => void;
+}) {
+  const [ficha, setFicha] = useState<FichaStaffInput>({
+    nombre: integrante.nombre,
+    apellido: integrante.apellido,
+    documento: integrante.documento,
+    nacimiento: integrante.nacimiento.slice(0, 10),
+    sexo: integrante.sexo,
+    email: integrante.email ?? "",
+    telefono: integrante.telefono ?? "",
+  });
+  const [foto, setFoto] = useState<File | null>(null);
+  const [quitarFoto, setQuitarFoto] = useState(false);
+  const [preview, setPreview] = useState<string | null>(integrante.fotoUrl);
+  const previewRef = useRef<string | null>(null);
+  const [errorFoto, setErrorFoto] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [intento, setIntento] = useState(false);
+  const [pendiente, startTransition] = useTransition();
+
+  useEffect(() => {
+    return () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    };
+  }, []);
+
+  const errores = intento
+    ? validarFichaStaff(ficha, {
+        documentosStaff,
+        documentosSocios,
+        documentoActual: integrante.documento,
+      })
+    : {};
+
+  function elegirFoto(archivo: File | undefined) {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = null;
+    if (!archivo) {
+      setFoto(null);
+      setPreview(quitarFoto ? null : integrante.fotoUrl);
+      setErrorFoto(null);
+      return;
+    }
+    const mensaje = validarArchivoFotoStaff(archivo.type, archivo.size);
+    if (mensaje) {
+      setErrorFoto(mensaje);
+      return;
+    }
+    const url = URL.createObjectURL(archivo);
+    previewRef.current = url;
+    setFoto(archivo);
+    setPreview(url);
+    setQuitarFoto(false);
+    setErrorFoto(null);
+  }
+
+  function enviar(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (pendiente) return;
+    setIntento(true);
+    setError(null);
+    const errs = validarFichaStaff(ficha, {
+      documentosStaff,
+      documentosSocios,
+      documentoActual: integrante.documento,
+    });
+    if (Object.values(errs).some(Boolean)) return;
+
+    const formData = new FormData();
+    formData.set("nombre", ficha.nombre);
+    formData.set("apellido", ficha.apellido);
+    formData.set("documento", ficha.documento);
+    formData.set("nacimiento", ficha.nacimiento);
+    formData.set("sexo", ficha.sexo);
+    formData.set("email", ficha.email);
+    formData.set("telefono", ficha.telefono);
+    if (foto) formData.set("foto", foto);
+    if (quitarFoto) formData.set("quitarFoto", "1");
+
+    startTransition(async () => {
+      const resultado = await guardar(formData);
+      if (!resultado.ok) {
+        setError(resultado.error);
+        return;
+      }
+      onListo();
+    });
+  }
+
+  return (
+    <form onSubmit={enviar} className="flex flex-1 flex-col">
+      <SheetHeader>
+        <SheetTitle>Editar ficha</SheetTitle>
+        <SheetDescription>
+          {integrante.apellido}, {integrante.nombre}. Solo las fichas que no son
+          socio se pueden editar.
+        </SheetDescription>
+      </SheetHeader>
+
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-4">
+        <CamposFicha
+          ficha={ficha}
+          onChange={setFicha}
+          errores={errores}
+          preview={preview}
+          errorFoto={errorFoto}
+          onFoto={elegirFoto}
+          fotoActual={!quitarFoto && !foto ? integrante.fotoUrl : null}
+          onQuitarFoto={() => {
+            setQuitarFoto(true);
+            setFoto(null);
+            setPreview(null);
+          }}
+        />
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+
+      <SheetFooter className="flex-row justify-end border-t border-border">
+        <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={pendiente}>
+          {pendiente ? "Guardando…" : "Guardar"}
+        </Button>
+      </SheetFooter>
+    </form>
+  );
+}
+
+function CamposFicha({
+  ficha,
+  onChange,
+  errores,
+  preview,
+  errorFoto,
+  onFoto,
+  fotoActual,
+  onQuitarFoto,
+}: {
+  ficha: FichaStaffInput;
+  onChange: (ficha: FichaStaffInput) => void;
+  errores: ReturnType<typeof validarFichaStaff>;
+  preview: string | null;
+  errorFoto: string | null;
+  onFoto: (archivo: File | undefined) => void;
+  fotoActual?: string | null;
+  onQuitarFoto?: () => void;
+}) {
+  function campo<K extends keyof FichaStaffInput>(clave: K, valor: FichaStaffInput[K]) {
+    onChange({ ...ficha, [clave]: valor });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="staff-nombre">Nombre</Label>
+          <Input
+            id="staff-nombre"
+            value={ficha.nombre}
+            onChange={(e) => campo("nombre", e.target.value)}
+            aria-invalid={Boolean(errores.nombre)}
+          />
+          {errores.nombre ? (
+            <p className="text-xs text-destructive">{errores.nombre}</p>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="staff-apellido">Apellido</Label>
+          <Input
+            id="staff-apellido"
+            value={ficha.apellido}
+            onChange={(e) => campo("apellido", e.target.value)}
+            aria-invalid={Boolean(errores.apellido)}
+          />
+          {errores.apellido ? (
+            <p className="text-xs text-destructive">{errores.apellido}</p>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="staff-documento">Documento</Label>
+          <Input
+            id="staff-documento"
+            value={ficha.documento}
+            onChange={(e) => campo("documento", e.target.value)}
+            aria-invalid={Boolean(errores.documento)}
+          />
+          {errores.documento ? (
+            <p className="text-xs text-destructive">{errores.documento}</p>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="staff-nacimiento">Nacimiento</Label>
+          <Input
+            id="staff-nacimiento"
+            type="date"
+            value={ficha.nacimiento}
+            onChange={(e) => campo("nacimiento", e.target.value)}
+            aria-invalid={Boolean(errores.nacimiento)}
+          />
+          {errores.nacimiento ? (
+            <p className="text-xs text-destructive">{errores.nacimiento}</p>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="staff-sexo">Sexo</Label>
+        <select
+          id="staff-sexo"
+          value={ficha.sexo}
+          onChange={(e) =>
+            campo(
+              "sexo",
+              e.target.value === "M" || e.target.value === "F" ? e.target.value : "",
+            )
+          }
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          aria-invalid={Boolean(errores.sexo)}
+        >
+          <option value="">Elegí…</option>
+          <option value="M">Masculino</option>
+          <option value="F">Femenino</option>
+        </select>
+        {errores.sexo ? (
+          <p className="text-xs text-destructive">{errores.sexo}</p>
+        ) : null}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="staff-email">Email (opcional)</Label>
+          <Input
+            id="staff-email"
+            type="email"
+            value={ficha.email}
+            onChange={(e) => campo("email", e.target.value)}
+            aria-invalid={Boolean(errores.email)}
+          />
+          {errores.email ? (
+            <p className="text-xs text-destructive">{errores.email}</p>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="staff-telefono">Teléfono (opcional)</Label>
+          <Input
+            id="staff-telefono"
+            value={ficha.telefono}
+            onChange={(e) => campo("telefono", e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="staff-foto">Foto (opcional)</Label>
+        <div className="flex items-center gap-3">
+          {preview || fotoActual ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={preview ?? fotoActual ?? ""}
+              alt=""
+              className="size-12 rounded-full object-cover"
+            />
+          ) : (
+            <span className="flex size-12 items-center justify-center rounded-full bg-muted text-xs text-muted-foreground">
+              {inicialesDelSocio(ficha.nombre, ficha.apellido)}
+            </span>
+          )}
+          <Input
+            id="staff-foto"
+            type="file"
+            accept={FOTO_ACCEPT}
+            onChange={(e) => onFoto(e.target.files?.[0])}
+            className="text-sm"
+          />
+        </div>
+        {onQuitarFoto && (preview || fotoActual) ? (
+          <button
+            type="button"
+            className="self-start text-xs text-muted-foreground underline"
+            onClick={onQuitarFoto}
+          >
+            Quitar foto
+          </button>
+        ) : null}
+        {errorFoto ? <p className="text-xs text-destructive">{errorFoto}</p> : null}
+      </div>
+    </div>
+  );
+}

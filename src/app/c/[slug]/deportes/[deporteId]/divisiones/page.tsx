@@ -7,12 +7,22 @@ import {
   editarDivision,
   reordenarDivision,
 } from "@/datos/comandos/divisiones";
+import {
+  asignarStaffADivision,
+  editarFichaStaff as guardarFichaStaff,
+  quitarStaffDeDivision,
+} from "@/datos/comandos/staff";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import {
+  fichasStaffDelClub,
+  sociosParaStaff,
+  staffPorDivisionDelDeporte,
+} from "@/datos/consultas/staff";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import type { Condicion } from "@/dominio/condicion";
 import { deportesDelClub } from "@/dominio/deportes";
@@ -33,12 +43,16 @@ export default async function PaginaDivisionesDelDeporte({
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
 
-  const [catalogo, elegidos, divisiones, paneles] = await Promise.all([
-    listarDeportes(),
-    deportesElegidosPorElClub(club.id),
-    divisionesDelDeporte(club.id, deporteId),
-    panelesDeLaSesion(sesion),
-  ]);
+  const [catalogo, elegidos, divisiones, paneles, staffPorDivision, socios, fichas] =
+    await Promise.all([
+      listarDeportes(),
+      deportesElegidosPorElClub(club.id),
+      divisionesDelDeporte(club.id, deporteId),
+      panelesDeLaSesion(sesion),
+      staffPorDivisionDelDeporte(club.id, deporteId),
+      sociosParaStaff(club.id),
+      fichasStaffDelClub(club.id),
+    ]);
 
   const deporte = deportesDelClub(catalogo, elegidos).find(
     (item) => item.id === deporteId && item.enClub,
@@ -73,6 +87,18 @@ export default async function PaginaDivisionesDelDeporte({
         borrar={(divisionId) => borrarDivision(club.id, deporteId, divisionId)}
         reordenar={(divisionId, delta) =>
           reordenarDivision(club.id, deporteId, divisionId, delta)
+        }
+        staffPorDivision={staffPorDivision}
+        sociosParaStaff={socios}
+        documentosStaff={fichas.map((ficha) => ficha.documento)}
+        asignarStaff={(divisionId, formData) =>
+          asignarStaffADivision(club.id, deporteId, divisionId, formData)
+        }
+        quitarStaff={(divisionId, asignacionId) =>
+          quitarStaffDeDivision(club.id, deporteId, divisionId, asignacionId)
+        }
+        editarFichaStaff={(staffPersonaId, formData) =>
+          guardarFichaStaff(club.id, deporteId, staffPersonaId, formData)
         }
       />
     </ShellAdmin>

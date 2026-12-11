@@ -396,6 +396,108 @@ export type Database = {
           },
         ];
       };
+      staff_persona: {
+        Row: {
+          id: string;
+          club_id: string;
+          nombre: string;
+          apellido: string;
+          documento: string;
+          nacimiento: string;
+          sexo: string;
+          foto_ruta: string | null;
+          email: string | null;
+          telefono: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          nombre: string;
+          apellido: string;
+          documento: string;
+          nacimiento: string;
+          sexo: string;
+          foto_ruta?: string | null;
+          email?: string | null;
+          telefono?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          nombre?: string;
+          apellido?: string;
+          documento?: string;
+          nacimiento?: string;
+          sexo?: string;
+          foto_ruta?: string | null;
+          email?: string | null;
+          telefono?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_persona_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_division: {
+        Row: {
+          id: string;
+          club_id: string;
+          division_id: string;
+          puesto: string;
+          socio_id: string | null;
+          staff_persona_id: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          division_id: string;
+          puesto: string;
+          socio_id?: string | null;
+          staff_persona_id?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          division_id?: string;
+          puesto?: string;
+          socio_id?: string | null;
+          staff_persona_id?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_division_division_club_fkey";
+            columns: ["division_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "staff_division_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "staff_division_staff_persona_club_fkey";
+            columns: ["staff_persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "staff_persona";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
       sede: {
         Row: {
           id: string;

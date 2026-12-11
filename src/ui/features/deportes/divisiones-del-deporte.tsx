@@ -15,6 +15,7 @@ import {
 } from "@/dominio/divisiones";
 import type { ClaveIconoDeporte } from "@/dominio/deportes";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
 import { Button } from "@/ui/nativos/button";
@@ -29,6 +30,7 @@ import {
   SheetTitle,
 } from "@/ui/nativos/sheet";
 import { IconoDeporte } from "./icono-deporte";
+import { StaffDeLaDivision } from "./staff-de-la-division";
 
 type Edicion = { id: string | null; nombre: string; condicion: Condicion };
 
@@ -44,6 +46,12 @@ export function DivisionesDelDeporte({
   editar,
   borrar,
   reordenar,
+  staffPorDivision = {},
+  sociosParaStaff = [],
+  documentosStaff = [],
+  asignarStaff,
+  quitarStaff,
+  editarFichaStaff,
 }: {
   nombreDeporte: string;
   icono: ClaveIconoDeporte;
@@ -55,6 +63,22 @@ export function DivisionesDelDeporte({
   ) => Promise<ResultadoSimple>;
   borrar: (divisionId: string) => Promise<ResultadoSimple>;
   reordenar: (divisionId: string, delta: -1 | 1) => Promise<ResultadoSimple>;
+  /** Staff por división (#113). Opcional para no pelear el merge con #112. */
+  staffPorDivision?: Record<string, IntegranteStaff[]>;
+  sociosParaStaff?: PersonaReferencia[];
+  documentosStaff?: readonly string[];
+  asignarStaff?: (
+    divisionId: string,
+    formData: FormData,
+  ) => Promise<ResultadoConId>;
+  quitarStaff?: (
+    divisionId: string,
+    asignacionId: string,
+  ) => Promise<ResultadoSimple>;
+  editarFichaStaff?: (
+    staffPersonaId: string,
+    formData: FormData,
+  ) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const [editando, setEditando] = useState<Edicion | null>(null);
@@ -128,57 +152,70 @@ export function DivisionesDelDeporte({
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {divisiones.map((division, indice) => (
-            <li key={division.id} className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
-              <div className="flex shrink-0 flex-col">
+            <li key={division.id} className="flex flex-col gap-2 px-3 py-3 sm:px-4">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex shrink-0 flex-col">
+                  <button
+                    type="button"
+                    disabled={indice === 0 || reordenando === division.id}
+                    onClick={() => mover(division, -1)}
+                    className="text-muted-foreground disabled:opacity-30"
+                    aria-label={`Subir ${division.nombre}`}
+                  >
+                    <ArrowUp className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={indice === divisiones.length - 1 || reordenando === division.id}
+                    onClick={() => mover(division, 1)}
+                    className="text-muted-foreground disabled:opacity-30"
+                    aria-label={`Bajar ${division.nombre}`}
+                  >
+                    <ArrowDown className="size-3.5" />
+                  </button>
+                </div>
                 <button
                   type="button"
-                  disabled={indice === 0 || reordenando === division.id}
-                  onClick={() => mover(division, -1)}
-                  className="text-muted-foreground disabled:opacity-30"
-                  aria-label={`Subir ${division.nombre}`}
+                  onClick={() =>
+                    setEditando({
+                      id: division.id,
+                      nombre: division.nombre,
+                      condicion: division.condicion,
+                    })
+                  }
+                  aria-label={`Editar ${division.nombre}`}
+                  className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <ArrowUp className="size-3.5" />
+                  <span className="block font-medium">{division.nombre}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {describirCondicion(division.condicion)}
+                  </span>
                 </button>
-                <button
+                <Button
                   type="button"
-                  disabled={indice === divisiones.length - 1 || reordenando === division.id}
-                  onClick={() => mover(division, 1)}
-                  className="text-muted-foreground disabled:opacity-30"
-                  aria-label={`Bajar ${division.nombre}`}
+                  variant="ghost"
+                  size="icon"
+                  className="size-9 shrink-0"
+                  aria-label={`Borrar ${division.nombre}`}
+                  onClick={() => {
+                    setErrorBorrar(null);
+                    setABorrar(division);
+                  }}
                 >
-                  <ArrowDown className="size-3.5" />
-                </button>
+                  <Trash2 className="size-4" />
+                </Button>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setEditando({
-                    id: division.id,
-                    nombre: division.nombre,
-                    condicion: division.condicion,
-                  })
-                }
-                aria-label={`Editar ${division.nombre}`}
-                className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <span className="block font-medium">{division.nombre}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {describirCondicion(division.condicion)}
-                </span>
-              </button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-9 shrink-0"
-                aria-label={`Borrar ${division.nombre}`}
-                onClick={() => {
-                  setErrorBorrar(null);
-                  setABorrar(division);
-                }}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {asignarStaff && quitarStaff && editarFichaStaff ? (
+                <StaffDeLaDivision
+                  nombreDivision={division.nombre}
+                  integrantes={staffPorDivision[division.id] ?? []}
+                  socios={sociosParaStaff}
+                  documentosStaff={documentosStaff}
+                  asignar={(formData) => asignarStaff(division.id, formData)}
+                  quitar={(asignacionId) => quitarStaff(division.id, asignacionId)}
+                  editarFicha={editarFichaStaff}
+                />
+              ) : null}
             </li>
           ))}
         </ul>
@@ -214,7 +251,10 @@ export function DivisionesDelDeporte({
         error={errorBorrar}
         onConfirmar={confirmarBorrado}
       >
-        <p>Se saca de {nombreDeporte}. Esta acción no se puede deshacer.</p>
+        <p>
+          Se saca de {nombreDeporte}. También se van sus asignaciones de staff. Esta
+          acción no se puede deshacer.
+        </p>
       </DialogoConfirmar>
     </div>
   );
