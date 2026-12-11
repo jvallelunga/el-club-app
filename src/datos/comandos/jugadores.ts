@@ -7,9 +7,10 @@ import {
   validarCondicion,
   type Condicion,
 } from "@/dominio/condicion";
-import { errorAlAnotar, personaDelSocio } from "@/dominio/jugadores";
+import { errorAlAnotar, idsParaSalidaAutomatica, personaDelSocio } from "@/dominio/jugadores";
 import { errorSiNoPuedeAdministrarJugadores } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { jugadoresDelDeporte } from "../consultas/jugadores";
 import { sexoGuardado } from "../consultas/socios";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
@@ -149,5 +150,69 @@ export async function sacarJugador(
   if (!data?.length) return { ok: false, error: "Ese socio ya no estaba anotado en este deporte." };
 
   await revalidar(clubId, deporteId);
+  return { ok: true };
+}
+
+/**
+ * Borra los vínculos de quienes ya no cumplen la condición efectiva (#110).
+ * Se llama al listar jugadores o al endurecer la condición del club/deporte.
+ * No toca el padrón: siguen siendo socios.
+ */
+export async function aplicarSalidaAutomatica(
+  clubId: string,
+  deporteId: string,
+): Promise<ResultadoSimple> {
+  const permiso = errorSiNoPuedeAdministrarJugadores(await cargarSesion(), clubId);
+  if (permiso) return { ok: false, error: permiso };
+
+  const [anotados, deporte, condicionClub] = await Promise.all([
+    jugadoresDelDeporte(clubId, deporteId),
+    deporteParaAnotar(deporteId),
+    condicionDelClub(clubId, deporteId),
+  ]);
+  if (!deporte) return { ok: false, error: "Ese deporte no está en el catálogo." };
+  if (!condicionClub) return { ok: false, error: "Ese deporte no está en el club." };
+
+  const aSalir = idsParaSalidaAutomatica(
+    anotados,
+    condicionEfectiva(deporte.condicion, condicionClub),
+    new Date().getFullYear(),
+  );
+  if (aSalir.length === 0) return { ok: true };
+
+  const supabase = await supabaseServidor();
+  const { error } = await supabase
+    .from("jugador")
+    .delete()
+    .eq("club_id", clubId)
+    .eq("deporte_id", deporteId)
+    .in("socio_id", aSalir);
+  if (error) {
+    return { ok: false, error: "No se pudo actualizar el listado de jugadores. Probá de nuevo." };
+  }
+
+  await revalidar(clubId, deporteId);
+  return { ok: true };
+}
+
+/**
+ * Aplica la salida automática en todos los clubes que tienen el deporte
+ * (p. ej. al endurecer la condición del catálogo, #110).
+ */
+export async function aplicarSalidaAutomaticaDelCatalogo(
+  deporteId: string,
+): Promise<ResultadoSimple> {
+  const supabase = await supabaseServidor();
+  const { data, error } = await supabase
+    .from("club_deporte")
+    .select("club_id")
+    .eq("deporte_id", deporteId);
+  if (error) {
+    return { ok: false, error: "No se pudo actualizar el listado de jugadores. Probá de nuevo." };
+  }
+  for (const fila of data ?? []) {
+    const resultado = await aplicarSalidaAutomatica(fila.club_id, deporteId);
+    if (!resultado.ok) return resultado;
+  }
   return { ok: true };
 }

@@ -1,7 +1,11 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { JugadoresDelDeporte } from "@/ui/features/deportes/jugadores-del-deporte";
-import { anotarJugador, sacarJugador } from "@/datos/comandos/jugadores";
+import {
+  anotarJugador,
+  aplicarSalidaAutomatica,
+  sacarJugador,
+} from "@/datos/comandos/jugadores";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
@@ -32,6 +36,9 @@ export default async function PaginaJugadoresDelDeporte({
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
+
+  // Quienes ya no cumplen la efectiva salen solos (#110).
+  await aplicarSalidaAutomatica(club.id, deporteId);
 
   const anioActual = new Date().getFullYear();
   const [catalogo, elegidos, sociosJugadores, socios, anotados, paneles] = await Promise.all([

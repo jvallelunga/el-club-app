@@ -10,6 +10,7 @@ import { errorSiNoPuedeAdministrarDeportes } from "@/dominio/permisos";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
+import { aplicarSalidaAutomaticaDelCatalogo } from "./jugadores";
 
 const RUTA_CATALOGO = "/super-admin/deportes";
 
@@ -103,6 +104,8 @@ export async function editarDeporte(
     return { ok: false, error: "Ese deporte está borrado: ya no se puede editar." };
   }
 
+  // Condición del catálogo más dura → salida automática en cada club (#110).
+  await aplicarSalidaAutomaticaDelCatalogo(deporteId);
   revalidatePath(RUTA_CATALOGO);
   return { ok: true };
 }
