@@ -113,16 +113,17 @@ declare
   v_orden int;
 begin
   insert into public.division (club_id, deporte_id, nombre, orden, condicion)
-  values
-    (
-      pg_temp.id('club'), pg_temp.id('rugby'), 'Los Charitos', 1,
-      '{"conector":"Y","items":[]}'::jsonb
-    ),
-    (
-      pg_temp.id('club'), pg_temp.id('rugby'), 'M18', 2,
-      '{"conector":"Y","items":[{"campo":"edad","hasta":18}]}'::jsonb
-    )
-  returning id into v_id;
+  values (
+    pg_temp.id('club'), pg_temp.id('rugby'), 'Los Charitos', 1,
+    '{"conector":"Y","items":[]}'::jsonb
+  )
+  returning id into strict v_id;
+
+  insert into public.division (club_id, deporte_id, nombre, orden, condicion)
+  values (
+    pg_temp.id('club'), pg_temp.id('rugby'), 'M18', 2,
+    '{"conector":"Y","items":[{"campo":"edad","hasta":18}]}'::jsonb
+  );
 
   select count(*) into v_n from public.division
   where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
