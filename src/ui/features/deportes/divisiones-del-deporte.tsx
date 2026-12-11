@@ -9,11 +9,14 @@ import {
   validarCondicion,
   type Condicion,
 } from "@/dominio/condicion";
+import { textoCantidadJugadores, type ClaveIconoDeporte } from "@/dominio/deportes";
 import {
   LARGO_MAXIMO_NOMBRE_DIVISION,
+  textoAvisoSinDivision,
   type Division,
+  type DivisionConJugadores,
 } from "@/dominio/divisiones";
-import type { ClaveIconoDeporte } from "@/dominio/deportes";
+import type { JugadorDelDeporte } from "@/dominio/jugadores";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
@@ -32,14 +35,21 @@ import { IconoDeporte } from "./icono-deporte";
 
 type Edicion = { id: string | null; nombre: string; condicion: Condicion };
 
+function textoSexo(sexo: "M" | "F"): string {
+  return sexo === "M" ? "Masculino" : "Femenino";
+}
+
 /**
  * Divisiones de un deporte del club: crear, editar nombre/condición, reordenar
- * y borrar con confirmación (#111).
+ * y borrar (#111). Los jugadores por división se derivan de la condición (#112):
+ * sin metida a mano.
  */
 export function DivisionesDelDeporte({
   nombreDeporte,
   icono,
-  divisiones,
+  anioActual,
+  porDivision,
+  sinDivision,
   crear,
   editar,
   borrar,
@@ -47,7 +57,9 @@ export function DivisionesDelDeporte({
 }: {
   nombreDeporte: string;
   icono: ClaveIconoDeporte;
-  divisiones: Division[];
+  anioActual: number;
+  porDivision: DivisionConJugadores[];
+  sinDivision: JugadorDelDeporte[];
   crear: (input: { nombre: string; condicion: Condicion }) => Promise<ResultadoConId>;
   editar: (
     divisionId: string,
@@ -56,6 +68,8 @@ export function DivisionesDelDeporte({
   borrar: (divisionId: string) => Promise<ResultadoSimple>;
   reordenar: (divisionId: string, delta: -1 | 1) => Promise<ResultadoSimple>;
 }) {
+  const divisiones = porDivision.map((fila) => fila.division);
+  const avisoSinDivision = textoAvisoSinDivision(sinDivision.length);
   const router = useRouter();
   const [editando, setEditando] = useState<Edicion | null>(null);
   const [aBorrar, setABorrar] = useState<Division | null>(null);
@@ -121,66 +135,112 @@ export function DivisionesDelDeporte({
         </p>
       ) : null}
 
+      {avisoSinDivision ? (
+        <div
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+          role="status"
+        >
+          <p className="font-medium">{avisoSinDivision}</p>
+          {sinDivision.length > 0 ? (
+            <ul className="mt-2 space-y-1 text-xs">
+              {sinDivision.map((jugador) => (
+                <li key={jugador.socioId}>
+                  {jugador.nombre} · {textoSexo(jugador.sexo)} · {jugador.edad} años en{" "}
+                  {anioActual}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
       {divisiones.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Todavía no hay divisiones. Creá la primera, por ejemplo «Los Charitos» o «M18».
         </p>
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-          {divisiones.map((division, indice) => (
-            <li key={division.id} className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
-              <div className="flex shrink-0 flex-col">
-                <button
-                  type="button"
-                  disabled={indice === 0 || reordenando === division.id}
-                  onClick={() => mover(division, -1)}
-                  className="text-muted-foreground disabled:opacity-30"
-                  aria-label={`Subir ${division.nombre}`}
-                >
-                  <ArrowUp className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={indice === divisiones.length - 1 || reordenando === division.id}
-                  onClick={() => mover(division, 1)}
-                  className="text-muted-foreground disabled:opacity-30"
-                  aria-label={`Bajar ${division.nombre}`}
-                >
-                  <ArrowDown className="size-3.5" />
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setEditando({
-                    id: division.id,
-                    nombre: division.nombre,
-                    condicion: division.condicion,
-                  })
-                }
-                aria-label={`Editar ${division.nombre}`}
-                className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        <ul className="flex flex-col gap-4">
+          {porDivision.map((fila, indice) => {
+            const { division, jugadores } = fila;
+            return (
+              <li
+                key={division.id}
+                className="rounded-xl border border-border bg-card"
               >
-                <span className="block font-medium">{division.nombre}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {describirCondicion(division.condicion)}
-                </span>
-              </button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-9 shrink-0"
-                aria-label={`Borrar ${division.nombre}`}
-                onClick={() => {
-                  setErrorBorrar(null);
-                  setABorrar(division);
-                }}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            </li>
-          ))}
+                <div className="flex items-center gap-2 border-b border-border px-3 py-3 sm:gap-3 sm:px-4">
+                  <div className="flex shrink-0 flex-col">
+                    <button
+                      type="button"
+                      disabled={indice === 0 || reordenando === division.id}
+                      onClick={() => mover(division, -1)}
+                      className="text-muted-foreground disabled:opacity-30"
+                      aria-label={`Subir ${division.nombre}`}
+                    >
+                      <ArrowUp className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        indice === divisiones.length - 1 || reordenando === division.id
+                      }
+                      onClick={() => mover(division, 1)}
+                      className="text-muted-foreground disabled:opacity-30"
+                      aria-label={`Bajar ${division.nombre}`}
+                    >
+                      <ArrowDown className="size-3.5" />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditando({
+                        id: division.id,
+                        nombre: division.nombre,
+                        condicion: division.condicion,
+                      })
+                    }
+                    aria-label={`Editar ${division.nombre}`}
+                    className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <span className="block font-medium">{division.nombre}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {describirCondicion(division.condicion)} ·{" "}
+                      {textoCantidadJugadores(jugadores.length)}
+                    </span>
+                  </button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-9 shrink-0"
+                    aria-label={`Borrar ${division.nombre}`}
+                    onClick={() => {
+                      setErrorBorrar(null);
+                      setABorrar(division);
+                    }}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+                {jugadores.length === 0 ? (
+                  <p className="px-4 py-3 text-sm text-muted-foreground">
+                    Ningún jugador del deporte cumple esta condición.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {jugadores.map((jugador) => (
+                      <li key={jugador.socioId} className="px-4 py-2.5">
+                        <p className="text-sm font-medium">{jugador.nombre}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {textoSexo(jugador.sexo)} · {jugador.edad} años en {anioActual}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 

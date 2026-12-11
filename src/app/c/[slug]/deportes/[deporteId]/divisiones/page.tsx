@@ -7,15 +7,19 @@ import {
   editarDivision,
   reordenarDivision,
 } from "@/datos/comandos/divisiones";
+import { aplicarSalidaAutomatica } from "@/datos/comandos/jugadores";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
+import { jugadoresDelDeporte } from "@/datos/consultas/jugadores";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
-import type { Condicion } from "@/dominio/condicion";
+import { condicionEfectiva, type Condicion } from "@/dominio/condicion";
 import { deportesDelClub } from "@/dominio/deportes";
+import { jugadoresPorDivisiones } from "@/dominio/divisiones";
+import { motivoNoPuedeAnotar, personaDelSocio } from "@/dominio/jugadores";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -33,10 +37,15 @@ export default async function PaginaDivisionesDelDeporte({
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
 
-  const [catalogo, elegidos, divisiones, paneles] = await Promise.all([
+  // Quienes ya no cumplen la efectiva salen del deporte (y de las divisiones) (#110/#112).
+  await aplicarSalidaAutomatica(club.id, deporteId);
+
+  const anioActual = new Date().getFullYear();
+  const [catalogo, elegidos, divisiones, sociosJugadores, paneles] = await Promise.all([
     listarDeportes(),
     deportesElegidosPorElClub(club.id),
     divisionesDelDeporte(club.id, deporteId),
+    jugadoresDelDeporte(club.id, deporteId),
     panelesDeLaSesion(sesion),
   ]);
 
@@ -44,6 +53,17 @@ export default async function PaginaDivisionesDelDeporte({
     (item) => item.id === deporteId && item.enClub,
   );
   if (!deporte) notFound();
+
+  const efectiva = condicionEfectiva(deporte.condicion, deporte.condicionClub);
+  const sociosQueSiguen = sociosJugadores.filter(
+    (socio) =>
+      motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), anioActual) === null,
+  );
+  const { porDivision, sinDivision } = jugadoresPorDivisiones(
+    divisiones,
+    sociosQueSiguen,
+    anioActual,
+  );
 
   const clubShell = {
     slug: club.slug,
@@ -65,7 +85,9 @@ export default async function PaginaDivisionesDelDeporte({
       <DivisionesDelDeporte
         nombreDeporte={deporte.nombre}
         icono={deporte.icono}
-        divisiones={divisiones}
+        anioActual={anioActual}
+        porDivision={porDivision}
+        sinDivision={sinDivision}
         crear={(input: { nombre: string; condicion: Condicion }) =>
           crearDivision(club.id, deporteId, input)
         }

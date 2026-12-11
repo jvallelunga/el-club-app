@@ -2,26 +2,47 @@ import { describe, expect, it } from "vitest";
 import { CONDICION_VACIA, type Condicion } from "./condicion";
 import {
   divisionParaGuardar,
+  jugadoresPorDivisiones,
   LARGO_MAXIMO_NOMBRE_DIVISION,
   MENSAJE_NOMBRE_DIVISION_REPETIDO,
   moverDivision,
   ordenarDivisiones,
   siguienteOrden,
+  textoAvisoSinDivision,
   textoCantidadDivisiones,
   validarDivision,
   type Division,
 } from "./divisiones";
+import type { SocioParaJugar } from "./jugadores";
 
 const condicionEdad: Condicion = {
   conector: "Y",
   items: [{ campo: "edad", hasta: 6 }],
 };
 
+const hasta6: Condicion = { conector: "Y", items: [{ campo: "edad", hasta: 6 }] };
+const desde16: Condicion = { conector: "Y", items: [{ campo: "edad", desde: 16 }] };
+const masculino: Condicion = { conector: "Y", items: [{ campo: "sexo", valor: "M" }] };
+
+const anio = 2026;
+
 function division(parcial: Partial<Division> & Pick<Division, "id" | "nombre" | "orden">): Division {
   return {
     clubId: "club-1",
     deporteId: "dep-1",
     condicion: CONDICION_VACIA,
+    ...parcial,
+  };
+}
+
+function socio(
+  parcial: Partial<SocioParaJugar> & Pick<SocioParaJugar, "id">,
+): SocioParaJugar {
+  return {
+    nombre: "Juan",
+    apellido: "Pérez",
+    sexo: "M",
+    nacimiento: "2000-05-10",
     ...parcial,
   };
 }
@@ -119,5 +140,125 @@ describe("textoCantidadDivisiones", () => {
     expect(textoCantidadDivisiones(0)).toBe("0 divisiones");
     expect(textoCantidadDivisiones(1)).toBe("1 división");
     expect(textoCantidadDivisiones(3)).toBe("3 divisiones");
+  });
+});
+
+describe("jugadoresPorDivisiones", () => {
+  const charitos = division({
+    id: "d1",
+    nombre: "Los Charitos",
+    orden: 1,
+    condicion: hasta6,
+  });
+  const m18 = division({
+    id: "d2",
+    nombre: "M18",
+    orden: 2,
+    condicion: desde16,
+  });
+  const todos = division({
+    id: "d3",
+    nombre: "Todos",
+    orden: 3,
+    condicion: CONDICION_VACIA,
+  });
+
+  // En 2026: nacido 2020 → 6 años; 2010 → 16; 2008 → 18; 2015 → 11.
+  const nene = socio({ id: "s1", nombre: "Tomi", apellido: "Álvarez", nacimiento: "2020-03-01" });
+  const juvenil = socio({
+    id: "s2",
+    nombre: "Leo",
+    apellido: "Benítez",
+    sexo: "M",
+    nacimiento: "2010-06-15",
+  });
+  const mayor = socio({ id: "s3", nombre: "Ana", apellido: "Cruz", sexo: "F", nacimiento: "2008-01-01" });
+  const medio = socio({
+    id: "s4",
+    nombre: "Sol",
+    apellido: "Díaz",
+    sexo: "F",
+    nacimiento: "2015-08-20",
+  });
+
+  it("lista en cada división a los jugadores del deporte que cumplen su condición", () => {
+    const resultado = jugadoresPorDivisiones([charitos, m18], [nene, juvenil, mayor], anio);
+    expect(resultado.porDivision.map((fila) => fila.division.id)).toEqual(["d1", "d2"]);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s1"]);
+    expect(resultado.porDivision[1]!.jugadores.map((j) => j.socioId)).toEqual(["s2", "s3"]);
+  });
+
+  it("un jugador que cumple varias divisiones aparece en todas", () => {
+    const varones = division({
+      id: "d4",
+      nombre: "Varones",
+      orden: 3,
+      condicion: masculino,
+    });
+    // Leo (s2): M18 y Varones. Ana (s3): solo M18. Nadie sin división.
+    const resultado = jugadoresPorDivisiones([m18, varones], [juvenil, mayor], anio);
+    expect(resultado.porDivision.map((fila) => fila.division.id)).toEqual(["d2", "d4"]);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s2", "s3"]);
+    expect(resultado.porDivision[1]!.jugadores.map((j) => j.socioId)).toEqual(["s2"]);
+    expect(resultado.sinDivision).toEqual([]);
+  });
+
+  it("condición vacía incluye a todos los jugadores del deporte", () => {
+    const resultado = jugadoresPorDivisiones([todos], [nene, medio], anio);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s1", "s4"]);
+    expect(resultado.sinDivision).toEqual([]);
+  });
+
+  it("quien no cumple ninguna queda sin división", () => {
+    const resultado = jugadoresPorDivisiones([charitos, m18], [nene, medio, juvenil], anio);
+    expect(resultado.sinDivision.map((j) => j.socioId)).toEqual(["s4"]);
+    expect(resultado.sinDivision[0]).toMatchObject({
+      socioId: "s4",
+      nombre: "Sol Díaz",
+      sexo: "F",
+      edad: 11,
+    });
+  });
+
+  it("sin divisiones, todos los jugadores quedan sin división", () => {
+    const resultado = jugadoresPorDivisiones([], [nene, juvenil], anio);
+    expect(resultado.porDivision).toEqual([]);
+    expect(resultado.sinDivision.map((j) => j.socioId)).toEqual(["s1", "s2"]);
+  });
+
+  it("al cambiar el año de evaluación, entran y salen solos", () => {
+    // Nacido 2020: en 2026 tiene 6 (entra a Charitos); en 2027 tiene 7 (sale).
+    const en2026 = jugadoresPorDivisiones([charitos], [nene], 2026);
+    const en2027 = jugadoresPorDivisiones([charitos], [nene], 2027);
+    expect(en2026.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s1"]);
+    expect(en2026.sinDivision).toEqual([]);
+    expect(en2027.porDivision[0]!.jugadores).toEqual([]);
+    expect(en2027.sinDivision.map((j) => j.socioId)).toEqual(["s1"]);
+  });
+
+  it("respeta el orden de visualización de las divisiones", () => {
+    const desordenadas = [m18, charitos];
+    const resultado = jugadoresPorDivisiones(desordenadas, [], anio);
+    expect(resultado.porDivision.map((fila) => fila.division.id)).toEqual(["d1", "d2"]);
+  });
+
+  it("mantiene el orden de los socios anotados dentro de cada lista", () => {
+    const resultado = jugadoresPorDivisiones([m18], [mayor, juvenil], anio);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s3", "s2"]);
+  });
+});
+
+describe("textoAvisoSinDivision", () => {
+  it("es null si nadie queda sin división", () => {
+    expect(textoAvisoSinDivision(0)).toBeNull();
+  });
+
+  it("avisa en singular y plural", () => {
+    expect(textoAvisoSinDivision(1)).toBe(
+      "1 jugador del deporte no entra en ninguna división: revisá las condiciones.",
+    );
+    expect(textoAvisoSinDivision(3)).toBe(
+      "3 jugadores del deporte no entran en ninguna división: revisá las condiciones.",
+    );
   });
 });
