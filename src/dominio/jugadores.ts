@@ -1,10 +1,11 @@
 /**
- * Jugadores de un deporte del club (#104–#107): el vínculo socio ↔ deporte del
- * club. Anotar exige cumplir la condición efectiva (deporte Y club) y que el
- * deporte no esté borrado del catálogo. Sacar corta el vínculo; el socio sigue
- * en el padrón. Quien ya no cumple queda en conflicto en el listado hasta que el
- * Admin lo saque. Quitar el deporte del club o borrar el socio corta los
- * vínculos (cascada en la base); la UI avisa con los conteos (#106).
+ * Jugadores de un deporte del club (#104–#107, #110): el vínculo socio ↔
+ * deporte del club. Anotar exige cumplir la condición efectiva (deporte Y club)
+ * y que el deporte no esté borrado del catálogo. Sacar corta el vínculo; el
+ * socio sigue en el padrón. Quien deja de cumplir la efectiva sale solo
+ * (salida automática): se borra el vínculo al listar o tocar jugadores. Quitar
+ * el deporte del club o borrar el socio corta los vínculos (cascada en la
+ * base); la UI avisa con los conteos (#106).
  */
 
 import {
@@ -39,14 +40,8 @@ export type JugadorDelDeporte = {
   edad: number;
 };
 
-/**
- * Fila del listado de jugadores (#105): si ya no cumple la condición efectiva
- * queda en conflicto (sigue anotado hasta que el Admin lo saque).
- */
-export type JugadorEnLista = JugadorDelDeporte & {
-  enConflicto: boolean;
-  motivoConflicto: string | null;
-};
+/** Fila del listado de jugadores: solo quienes siguen cumpliendo la efectiva. */
+export type JugadorEnLista = JugadorDelDeporte;
 
 /** Fila del picker «Anotar socio»: deshabilitada si no cumple, con el motivo. */
 export type OpcionAnotar = {
@@ -294,46 +289,35 @@ export function jugadorDelDeporte(
 }
 
 /**
- * Null si sigue cumpliendo. Si no, el texto del listado (mock D):
- * «En conflicto: no cumple «16 años o más»».
+ * Ids de socios anotados que ya no cumplen la condición efectiva y deben
+ * salir solos del deporte (#110).
  */
-export function motivoEnConflicto(
+export function idsParaSalidaAutomatica(
+  socios: readonly SocioParaJugar[],
   efectiva: CondicionEfectiva,
-  persona: Persona,
   anioActual: number,
-): string | null {
-  const motivo = motivoNoPuedeAnotar(efectiva, persona, anioActual);
-  if (!motivo) return null;
-  return `En conflicto: ${motivo.charAt(0).toLowerCase()}${motivo.slice(1)}`;
+): string[] {
+  return socios
+    .filter(
+      (socio) =>
+        motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), anioActual) !== null,
+    )
+    .map((socio) => socio.id);
 }
 
 /**
- * Jugadores anotados con estado de conflicto según la condición efectiva
- * (deporte Y club). Quien cumple no se marca en conflicto.
+ * Jugadores anotados que siguen cumpliendo la condición efectiva (deporte Y
+ * club). Quienes no cumplen salen solos: no figuran acá (#110).
  */
 export function jugadoresEnLista(
   socios: readonly SocioParaJugar[],
   efectiva: CondicionEfectiva,
   anioActual: number,
 ): JugadorEnLista[] {
-  return socios.map((socio) => {
-    const base = jugadorDelDeporte(socio, anioActual);
-    const motivoConflicto = motivoEnConflicto(
-      efectiva,
-      personaDelSocio(socio),
-      anioActual,
-    );
-    return {
-      ...base,
-      enConflicto: motivoConflicto !== null,
-      motivoConflicto,
-    };
-  });
-}
-
-/** Aviso arriba del listado; null si nadie está en conflicto. */
-export function textoAvisoConflicto(cantidad: number): string | null {
-  if (cantidad <= 0) return null;
-  if (cantidad === 1) return "1 jugador ya no cumple la condición.";
-  return `${cantidad} jugadores ya no cumplen la condición.`;
+  return socios
+    .filter(
+      (socio) =>
+        motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), anioActual) === null,
+    )
+    .map((socio) => jugadorDelDeporte(socio, anioActual));
 }

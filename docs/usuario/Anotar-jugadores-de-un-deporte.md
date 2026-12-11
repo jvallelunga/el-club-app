@@ -19,9 +19,13 @@ Un **jugador** es un socio de tu club anotado en al menos un deporte. Lo anota y
 2. Confirmá con **Sacar del deporte**.
 3. Sigue siendo socio. Deja de ser jugador solo si no le queda otro deporte.
 
-## Jugadores en conflicto
+## Si deja de cumplir la condición
 
-Si cambia la condición del deporte o la del club, al abrir la lista se vuelve a chequear. Quienes ya no cumplen aparecen en gris, con un aviso arriba y el motivo («En conflicto: no cumple «…»»). Seguí pudiendo **Sacar**los.
+Si cambia la condición del deporte o la del club (o cambia el año y con eso la edad), al abrir la lista o al guardar la condición quien ya no cumple **sale solo** de ese deporte. Sigue siendo socio. Deja de ser jugador solo si no le queda otro deporte. También podés **Sacar**lo a mano.
+
+## Divisiones
+
+Los jugadores de un deporte se ubican solos en las [divisiones](Gestionar-divisiones-de-un-deporte) según la condición de cada una.
 
 ## Notas
 

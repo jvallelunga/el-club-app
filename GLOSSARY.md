@@ -20,7 +20,7 @@ Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Socios y Admins. Es el
 _Avoid_: dashboard, admin del club, modo club
 
 **Socio**:
-Una persona del padrón del club, cargada a mano por un Admin: nombre, apellido, documento, fecha de nacimiento y sexo. La foto es opcional. No entra a la app. El documento no se repite dentro del club, y un socio ya cargado no se edita: se borra y, si hace falta, se vuelve a cargar.
+Una persona del padrón del club, cargada a mano por un Admin: nombre, apellido, documento, fecha de nacimiento y sexo. La foto es opcional. No entra a la app. El documento no se repite dentro del club. Sus datos se pueden editar.
 _Avoid_: usuario, miembro
 
 **Selector de panel**:
@@ -100,7 +100,7 @@ Los deportes del catálogo que eligió un club. Los elige su Admin: sumar un dep
 _Avoid_: deportes habilitados, deportes activos
 
 **Condición**:
-Lo que tiene que cumplir un socio para anotarse, por ejemplo en un deporte: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, puede anotarse cualquier socio. Se lee en texto: «Masculino y 16 años o más». Es la misma para deportes, clubes y categorías.
+Lo que tiene que cumplir un socio para anotarse, por ejemplo en un deporte: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, puede anotarse cualquier socio. Se lee en texto: «Masculino y 16 años o más». Es la misma para deportes, clubes y divisiones.
 _Avoid_: requisito, regla, filtro
 
 **Condición del club**:
@@ -111,14 +111,27 @@ _Avoid_: condición propia, condición local
 Todo lo que tiene que cumplir un socio para anotarse en un deporte de un club: la condición del deporte y la del club. Se lee «Hasta 12 años, y además 6 años o más».
 
 **Jugador**:
-Un socio del club anotado en al menos un deporte del club. Puede serlo de varios a la vez; deja de serlo solo cuando no le queda ninguno. Sacar o perder el vínculo con un deporte no lo saca del padrón: sigue siendo socio.
+Un socio del club anotado en al menos un deporte del club. Puede serlo de varios a la vez; deja de serlo cuando el Admin lo saca o cuando deja de cumplir la condición efectiva de ese deporte (salida automática). Sacar o perder el vínculo con un deporte no lo saca del padrón: sigue siendo socio.
 _Avoid_: deportista, atleta
-
-**Jugador en conflicto**:
-Un jugador de un deporte del club que ya no cumple la condición efectiva de ese deporte. Sigue anotado hasta que el Admin lo saque; en la lista se ve deshabilitado, con el motivo.
 
 **Chequeo**:
 Una pregunta de una condición sobre un dato del socio: el sexo, la edad que cumple en el año (año actual menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
 
 **Deporte borrado**:
 Un deporte que el Super Admin sacó del catálogo. No desaparece (soft delete): queda en «Ver borrados», ya no se edita y los clubes no lo pueden elegir.
+
+**División**:
+Agrupación de un deporte del club (por edad, sexo u otra condición) con nombre propio del club — por ejemplo «Los Charitos» o «M18». La crea su Admin; el nombre es solo descriptivo: quién entra lo define la condición. Tiene un orden de visualización que define el Admin. Un jugador del deporte está en todas las divisiones cuya condición cumple (puede ser más de una, o ninguna).
+_Avoid_: categoría del club, categoría (para lo del club)
+
+**Categoría**:
+Agrupación que define un torneo para presentar equipos (por ejemplo «M18»). Tiene su propia condición; no es de un club.
+_Avoid_: división (para lo del torneo)
+
+**Puesto del staff**:
+Función de alguien en el staff de una división. En la app hay cuatro: entrenador, manager, director técnico y preparador físico.
+_Avoid_: rol (eso queda para permisos de la app, #67)
+
+**Integrante del staff**:
+Persona asignada a una división con un puesto del staff. Si es socia del club, se usa su ficha de socio; si no, una ficha propia (nombre, apellido, nacimiento, documento y sexo obligatorios; foto, email y teléfono opcionales). Puede estar en varias divisiones y con más de un puesto en la misma.
+_Avoid_: staff (a secas), miembro del staff, usuario del staff

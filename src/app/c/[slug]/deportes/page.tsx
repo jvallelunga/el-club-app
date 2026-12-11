@@ -11,6 +11,7 @@ import { clubPorSlug } from "@/datos/consultas/clubes";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
+import { cantidadDivisionesPorDeporte } from "@/datos/consultas/divisiones";
 import { vinculosJugadorDelClub } from "@/datos/consultas/jugadores";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { deportesDelClub } from "@/dominio/deportes";
@@ -31,12 +32,14 @@ export default async function PaginaDeportesDelClub({
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
-  const [catalogo, elegidos, vinculosJugador, paneles] = await Promise.all([
-    listarDeportes(),
-    deportesElegidosPorElClub(club.id),
-    vinculosJugadorDelClub(club.id),
-    panelesDeLaSesion(sesion),
-  ]);
+  const [catalogo, elegidos, vinculosJugador, divisionesPorDeporte, paneles] =
+    await Promise.all([
+      listarDeportes(),
+      deportesElegidosPorElClub(club.id),
+      vinculosJugadorDelClub(club.id),
+      cantidadDivisionesPorDeporte(club.id),
+      panelesDeLaSesion(sesion),
+    ]);
   const jugadoresPorDeporte = cantidadJugadoresPorDeporte(vinculosJugador);
 
   const clubShell = {
@@ -61,6 +64,7 @@ export default async function PaginaDeportesDelClub({
         slugClub={club.slug}
         deportes={deportesDelClub(catalogo, elegidos)}
         jugadoresPorDeporte={jugadoresPorDeporte}
+        divisionesPorDeporte={divisionesPorDeporte}
         vinculosJugador={vinculosJugador}
         sumar={sumarDeporteAlClub.bind(null, club.id)}
         quitar={quitarDeporteDelClub.bind(null, club.id)}
