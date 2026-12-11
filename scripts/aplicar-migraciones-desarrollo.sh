@@ -102,15 +102,15 @@ asegurar_proyecto_activo() {
         ;;
     esac
   fi
-  # Falló el GET: token, red o API — no adivinar pause. mgmt ya escribió status/body en err.
+  # Falló el GET: el token de Actions a menudo puede database/query pero no
+  # project_admin_read. Avisamos y seguimos; si el proyecto está pausado,
+  # database/query fallará después con un error más claro.
   cat "$err" >&2 || true
   rm -f "$err"
   cat >&2 <<EOF
-No se pudo verificar el status del proyecto de desarrollo.
-Si falta o falló el token: SUPABASE_ACCESS_TOKEN (secreto de Actions o variable local).
-Si el plan free lo pausó: ${DASHBOARD} → Resume / Restore, o POST ${MGMT}/restore.
+No se pudo verificar el status del proyecto (seguimos con database/query).
+Si el apply falla: token (SUPABASE_ACCESS_TOKEN) o proyecto pausado → ${DASHBOARD}.
 EOF
-  exit 1
 }
 
 consulta() {
