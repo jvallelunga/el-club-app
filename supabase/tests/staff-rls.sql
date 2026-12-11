@@ -133,8 +133,6 @@ begin
     'juan@club.test', '115555'
   )
   returning id into v_ficha;
-  insert into _t values ('ficha_juan', v_ficha)
-  on conflict (clave) do update set id = excluded.id;
 
   update public.staff_persona
   set telefono = '119999', email = 'juan2@club.test'
