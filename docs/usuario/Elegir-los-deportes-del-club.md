@@ -12,12 +12,17 @@ Los deportes de tu club se eligen de un catálogo que es el mismo para todos los
 
 En cada deporte que tu club tiene, el enlace **Jugadores** abre la lista de socios anotados. Cómo anotarlos y sacarlos está en [Anotar jugadores de un deporte](Anotar-jugadores-de-un-deporte).
 
+## Divisiones de un deporte
+
+También vas a ver el enlace de **divisiones** de ese deporte. Cómo crearlas, ordenarlas y asignar staff está en [Gestionar divisiones de un deporte](Gestionar-divisiones-de-un-deporte).
+
 ## Quitar un deporte
 
 1. En **Deportes**, apagá el interruptor del deporte.
 2. Te pide confirmar con **Quitar deporte**.
 3. Si había jugadores, la confirmación dice cuántos pierden el vínculo y cuántos dejan de ser jugadores. Siguen siendo socios.
-4. Si le habías sumado una [condición del club](Sumar-una-condicion-del-club-a-un-deporte), también se pierde.
+4. Si había divisiones, también se borran (y el staff de esas divisiones).
+5. Si le habías sumado una [condición del club](Sumar-una-condicion-del-club-a-un-deporte), también se pierde.
 
 Lo podés volver a sumar cuando quieras, mientras siga en el catálogo.
 
