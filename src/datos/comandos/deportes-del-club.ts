@@ -6,6 +6,7 @@ import { errorSiNoPuedeElegirDeportesDelClub } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
+import { aplicarSalidaAutomatica } from "./jugadores";
 
 /** Violación de unicidad de Postgres: el club ya tenía el deporte. */
 const YA_ESTABA = "23505";
@@ -100,6 +101,8 @@ export async function guardarCondicionDelClub(
     return { ok: false, error: "Ese deporte ya no está en el club o se borró del catálogo." };
   }
 
+  // Condición más dura → quienes ya no cumplen salen solos (#110).
+  await aplicarSalidaAutomatica(clubId, deporteId);
   await revalidar(clubId);
   return { ok: true };
 }

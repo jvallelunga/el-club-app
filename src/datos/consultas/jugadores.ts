@@ -40,7 +40,8 @@ export async function sociosAnotadosEnDeporte(
 
 /**
  * Socios anotados en un deporte del club, por apellido y nombre. El dominio
- * arma el listado (edad y conflicto) con la condición efectiva.
+ * arma el listado (edad) y aplica la salida automática con la condición
+ * efectiva (#110).
  */
 export async function jugadoresDelDeporte(
   clubId: string,
