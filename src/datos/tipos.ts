@@ -209,18 +209,21 @@ export type Database = {
           club_id: string;
           deporte_id: string;
           condicion: Json;
+          archivado_en: string | null;
           creado_en: string;
         };
         Insert: {
           club_id: string;
           deporte_id: string;
           condicion?: Json;
+          archivado_en?: string | null;
           creado_en?: string;
         };
         Update: {
           club_id?: string;
           deporte_id?: string;
           condicion?: Json;
+          archivado_en?: string | null;
           creado_en?: string;
         };
         Relationships: [
@@ -322,42 +325,6 @@ export type Database = {
           },
         ];
       };
-      jugador: {
-        Row: {
-          club_id: string;
-          deporte_id: string;
-          socio_id: string;
-          creado_en: string;
-        };
-        Insert: {
-          club_id: string;
-          deporte_id: string;
-          socio_id: string;
-          creado_en?: string;
-        };
-        Update: {
-          club_id?: string;
-          deporte_id?: string;
-          socio_id?: string;
-          creado_en?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "jugador_club_deporte_fkey";
-            columns: ["club_id", "deporte_id"];
-            isOneToOne: false;
-            referencedRelation: "club_deporte";
-            referencedColumns: ["club_id", "deporte_id"];
-          },
-          {
-            foreignKeyName: "jugador_socio_club_fkey";
-            columns: ["socio_id", "club_id"];
-            isOneToOne: false;
-            referencedRelation: "socio";
-            referencedColumns: ["id", "club_id"];
-          },
-        ];
-      };
       division: {
         Row: {
           id: string;
@@ -366,6 +333,7 @@ export type Database = {
           nombre: string;
           orden: number;
           condicion: Json;
+          archivado_en: string | null;
           creado_en: string;
         };
         Insert: {
@@ -375,6 +343,7 @@ export type Database = {
           nombre: string;
           orden: number;
           condicion?: Json;
+          archivado_en?: string | null;
           creado_en?: string;
         };
         Update: {
@@ -384,6 +353,7 @@ export type Database = {
           nombre?: string;
           orden?: number;
           condicion?: Json;
+          archivado_en?: string | null;
           creado_en?: string;
         };
         Relationships: [
@@ -393,6 +363,179 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "club_deporte";
             referencedColumns: ["club_id", "deporte_id"];
+          },
+        ];
+      };
+      division_anio: {
+        Row: {
+          id: string;
+          division_id: string;
+          club_id: string;
+          deporte_id: string;
+          anio: number;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          division_id: string;
+          club_id: string;
+          deporte_id: string;
+          anio: number;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          division_id?: string;
+          club_id?: string;
+          deporte_id?: string;
+          anio?: number;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "division_anio_division_fkey";
+            columns: ["division_id", "club_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "division";
+            referencedColumns: ["id", "club_id", "deporte_id"];
+          },
+        ];
+      };
+      plantel_jugador: {
+        Row: {
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          division_anio_id?: string;
+          club_id?: string;
+          socio_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plantel_jugador_division_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "plantel_jugador_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      historial_socio: {
+        Row: {
+          id: string;
+          club_id: string;
+          socio_id: string;
+          division_anio_id: string;
+          tipo: string;
+          nombre_deporte: string;
+          nombre_division: string;
+          anio: number;
+          puesto: string | null;
+          motivo: string | null;
+          ocurrido_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          socio_id: string;
+          division_anio_id: string;
+          tipo: string;
+          nombre_deporte: string;
+          nombre_division: string;
+          anio: number;
+          puesto?: string | null;
+          motivo?: string | null;
+          ocurrido_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          socio_id?: string;
+          division_anio_id?: string;
+          tipo?: string;
+          nombre_deporte?: string;
+          nombre_division?: string;
+          anio?: number;
+          puesto?: string | null;
+          motivo?: string | null;
+          ocurrido_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "historial_socio_division_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "historial_socio_socio_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      exclusion_jugador: {
+        Row: {
+          id: string;
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          motivo: string;
+          excluido_en: string;
+          reincorporado_en: string | null;
+        };
+        Insert: {
+          id?: string;
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          motivo: string;
+          excluido_en?: string;
+          reincorporado_en?: string | null;
+        };
+        Update: {
+          id?: string;
+          division_anio_id?: string;
+          club_id?: string;
+          socio_id?: string;
+          motivo?: string;
+          excluido_en?: string;
+          reincorporado_en?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exclusion_jugador_division_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "exclusion_jugador_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
           },
         ];
       };
@@ -446,11 +589,11 @@ export type Database = {
           },
         ];
       };
-      staff_division: {
+      staff_division_anio: {
         Row: {
           id: string;
           club_id: string;
-          division_id: string;
+          division_anio_id: string;
           puesto: string;
           socio_id: string | null;
           staff_persona_id: string | null;
@@ -459,7 +602,7 @@ export type Database = {
         Insert: {
           id?: string;
           club_id: string;
-          division_id: string;
+          division_anio_id: string;
           puesto: string;
           socio_id?: string | null;
           staff_persona_id?: string | null;
@@ -468,7 +611,7 @@ export type Database = {
         Update: {
           id?: string;
           club_id?: string;
-          division_id?: string;
+          division_anio_id?: string;
           puesto?: string;
           socio_id?: string | null;
           staff_persona_id?: string | null;
@@ -476,21 +619,21 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "staff_division_division_club_fkey";
-            columns: ["division_id", "club_id"];
+            foreignKeyName: "staff_division_anio_anio_club_fkey";
+            columns: ["division_anio_id", "club_id"];
             isOneToOne: false;
-            referencedRelation: "division";
+            referencedRelation: "division_anio";
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "staff_division_socio_club_fkey";
+            foreignKeyName: "staff_division_anio_socio_club_fkey";
             columns: ["socio_id", "club_id"];
             isOneToOne: false;
             referencedRelation: "socio";
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "staff_division_staff_persona_club_fkey";
+            foreignKeyName: "staff_division_anio_staff_persona_club_fkey";
             columns: ["staff_persona_id", "club_id"];
             isOneToOne: false;
             referencedRelation: "staff_persona";

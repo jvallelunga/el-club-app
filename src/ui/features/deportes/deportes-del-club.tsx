@@ -11,6 +11,7 @@ import {
   validarCondicion,
   type Condicion,
 } from "@/dominio/condicion";
+import { textoAlRetirarDeporte } from "@/dominio/archivado";
 import {
   textoCondicionEnElClub,
   type DeporteDelClub,
@@ -51,6 +52,7 @@ export function DeportesDelClub({
   jugadoresPorDeporte,
   divisionesPorDeporte,
   vinculosJugador,
+  deportesConPlantel = [],
   sumar,
   quitar,
   guardarCondicion,
@@ -64,6 +66,8 @@ export function DeportesDelClub({
   divisionesPorDeporte: Record<string, number>;
   /** Vínculos del club: la confirmación de quitar avisa el impacto (#106). */
   vinculosJugador: VinculoJugador[];
+  /** Deportes que ya tuvieron jugadores, staff o historial. */
+  deportesConPlantel?: readonly string[];
   sumar: (deporteId: string) => Promise<ResultadoSimple>;
   quitar: (deporteId: string) => Promise<ResultadoSimple>;
   guardarCondicion: (deporteId: string, condicion: Condicion) => Promise<ResultadoSimple>;
@@ -122,6 +126,9 @@ export function DeportesDelClub({
   const avisoQuitar = aQuitar
     ? textoConfirmacionQuitarDeporte(impactoAlQuitarDeporte(vinculosJugador, aQuitar.id))
     : null;
+  const tuvoPlantel = aQuitar ? deportesConPlantel.includes(aQuitar.id) : false;
+  const paraElegir = deportes.filter((deporte) => !deporte.archivado);
+  const archivados = deportes.filter((deporte) => deporte.archivado);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -140,9 +147,9 @@ export function DeportesDelClub({
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Todavía no hay deportes en el catálogo. Los crea el Super Admin.
         </p>
-      ) : (
+      ) : paraElegir.length === 0 ? null : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-          {deportes.map((deporte) => {
+          {paraElegir.map((deporte) => {
             const borrado = deporte.borradoEn !== null;
             const editable = deporte.enClub && !borrado;
             const texto = (
@@ -221,6 +228,39 @@ export function DeportesDelClub({
         </ul>
       )}
 
+      {archivados.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-sm font-medium">Archivados</h2>
+            <p className="text-sm text-muted-foreground">
+              No se usan para armar el año en curso. Los años pasados se consultan en solo
+              lectura.
+            </p>
+          </div>
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+            {archivados.map((deporte) => (
+              <li key={deporte.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                  <IconoDeporte clave={deporte.icono} className="size-5" />
+                </span>
+                <Link
+                  href={rutaDivisiones(deporte.id)}
+                  className="min-w-0 flex-1 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span className="block font-medium">{deporte.nombre}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {textoCantidadDivisiones(cantidadDivisiones(deporte.id))}
+                  </span>
+                </Link>
+                <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                  Archivado
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <Sheet open={editando !== null} onOpenChange={(abierto) => !abierto && setEditando(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           {editando ? (
@@ -246,22 +286,26 @@ export function DeportesDelClub({
       <DialogoConfirmar
         abierto={aQuitar !== null}
         onCerrar={() => setAQuitar(null)}
-        titulo={`¿Quitar «${aQuitar?.nombre ?? ""}» del club?`}
-        accion="Quitar deporte"
-        accionPendiente="Quitando…"
+        titulo={
+          tuvoPlantel
+            ? `¿Archivar «${aQuitar?.nombre ?? ""}»?`
+            : `¿Quitar «${aQuitar?.nombre ?? ""}» del club?`
+        }
+        accion={tuvoPlantel ? "Archivar" : "Quitar deporte"}
+        accionPendiente={tuvoPlantel ? "Archivando…" : "Quitando…"}
         pendiente={quitando}
         error={errorQuitar}
         onConfirmar={confirmarQuitar}
       >
-        <p>Deja de estar entre los deportes del club. Lo podés volver a sumar del catálogo.</p>
-        {avisoQuitar ? <p>{avisoQuitar}</p> : null}
-        {aQuitar && cantidadDivisiones(aQuitar.id) > 0 ? (
+        <p>{textoAlRetirarDeporte(tuvoPlantel)}</p>
+        {tuvoPlantel ? null : avisoQuitar ? <p>{avisoQuitar}</p> : null}
+        {!tuvoPlantel && aQuitar && cantidadDivisiones(aQuitar.id) > 0 ? (
           <p>
             También se borran {textoCantidadDivisiones(cantidadDivisiones(aQuitar.id))} de este
-            deporte.
+            deporte, que nunca tuvieron plantel.
           </p>
         ) : null}
-        {aQuitar && !esCondicionVacia(aQuitar.condicionClub) ? (
+        {!tuvoPlantel && aQuitar && !esCondicionVacia(aQuitar.condicionClub) ? (
           <p>
             También se pierde la condición que sumó el club: «
             {describirCondicion(aQuitar.condicionClub)}».

@@ -1,8 +1,8 @@
--- Pruebas de RLS del staff de una división (#113).
--- El Admin del club y el Super Admin crean fichas, asignan y quitan staff.
--- El Admin de otro club y alguien sin rol no. Al borrar la división, se van
--- sus asignaciones (FK en cascada). La misma persona puede tener varios
--- puestos; el mismo puesto no se repite.
+-- Pruebas de RLS del staff de una división-año (#124, antes #113).
+-- No queda la tabla de asignaciones sin año. El Admin asigna y quita puestos
+-- en una división-año de su club; el de otro club y alguien sin rol no.
+-- El mismo puesto se puede repetir en otro año de la misma división, no en
+-- el mismo. Al borrar la división se van sus años y el staff. La ficha queda.
 -- Corre dentro de una transacción que hace rollback. No deja datos atrás.
 
 begin;
@@ -79,7 +79,43 @@ insert into _t select 'div', id from public.division
 insert into _t select 'div_otra', id from public.division
   where club_id = (select id from _t where clave = 'club_otro') and nombre = 'M18';
 
+-- Años de la división, como el dueño de la tabla. El staff cuelga de acá.
+insert into public.division_anio (club_id, division_id, deporte_id, anio)
+values
+  (
+    (select id from _t where clave = 'club'),
+    (select id from _t where clave = 'div'),
+    (select id from _t where clave = 'rugby'),
+    2026
+  ),
+  (
+    (select id from _t where clave = 'club'),
+    (select id from _t where clave = 'div'),
+    (select id from _t where clave = 'rugby'),
+    2025
+  ),
+  (
+    (select id from _t where clave = 'club_otro'),
+    (select id from _t where clave = 'div_otra'),
+    (select id from _t where clave = 'rugby'),
+    2026
+  );
+insert into _t select 'anio', id from public.division_anio
+  where division_id = (select id from _t where clave = 'div') and anio = 2026;
+insert into _t select 'anio_pasado', id from public.division_anio
+  where division_id = (select id from _t where clave = 'div') and anio = 2025;
+insert into _t select 'anio_otro', id from public.division_anio
+  where division_id = (select id from _t where clave = 'div_otra') and anio = 2026;
+
 grant select, insert on _t to authenticated;
+
+do $$
+begin
+  if to_regclass('public.staff_division') is not null then
+    raise exception 'No debería quedar la tabla de staff sin año';
+  end if;
+end;
+$$;
 
 create or replace function pg_temp.entrar(p_clave text)
 returns void
@@ -142,33 +178,37 @@ begin
     raise exception 'El Admin debería poder editar una ficha de staff';
   end if;
 
-  insert into public.staff_division (club_id, division_id, puesto, socio_id)
-  values (pg_temp.id('club'), pg_temp.id('div'), 'entrenador', pg_temp.id('socio_ana'));
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, socio_id)
+  values (pg_temp.id('club'), pg_temp.id('anio'), 'entrenador', pg_temp.id('socio_ana'));
 
-  insert into public.staff_division (club_id, division_id, puesto, staff_persona_id)
-  values (pg_temp.id('club'), pg_temp.id('div'), 'manager', v_ficha)
+  -- El mismo puesto en otro año de la misma división: sí.
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, socio_id)
+  values (pg_temp.id('club'), pg_temp.id('anio_pasado'), 'entrenador', pg_temp.id('socio_ana'));
+
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, staff_persona_id)
+  values (pg_temp.id('club'), pg_temp.id('anio'), 'manager', v_ficha)
   returning id into v_asig;
 
   -- Misma persona, otro puesto: ok.
-  insert into public.staff_division (club_id, division_id, puesto, staff_persona_id)
-  values (pg_temp.id('club'), pg_temp.id('div'), 'preparador_fisico', v_ficha);
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, staff_persona_id)
+  values (pg_temp.id('club'), pg_temp.id('anio'), 'preparador_fisico', v_ficha);
 
-  -- Mismo puesto + misma persona: no.
+  -- Mismo puesto + misma persona en el mismo año: no.
   begin
-    insert into public.staff_division (club_id, division_id, puesto, staff_persona_id)
-    values (pg_temp.id('club'), pg_temp.id('div'), 'manager', v_ficha);
-    raise exception 'No debería repetirse persona+puesto en la división';
+    insert into public.staff_division_anio (club_id, division_anio_id, puesto, staff_persona_id)
+    values (pg_temp.id('club'), pg_temp.id('anio'), 'manager', v_ficha);
+    raise exception 'No debería repetirse persona+puesto en la división-año';
   exception
     when unique_violation then null;
   end;
 
-  select count(*) into v_n from public.staff_division
-  where division_id = pg_temp.id('div');
+  select count(*) into v_n from public.staff_division_anio
+  where division_anio_id = pg_temp.id('anio');
   if v_n <> 3 then
-    raise exception 'El Admin debería leer las asignaciones de su división, vio %', v_n;
+    raise exception 'El Admin debería leer el staff de su división-año, vio %', v_n;
   end if;
 
-  delete from public.staff_division where id = v_asig;
+  delete from public.staff_division_anio where id = v_asig;
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Admin debería poder quitar una asignación';
@@ -198,7 +238,7 @@ do $$
 declare
   v_n int;
 begin
-  select count(*) into v_n from public.staff_division where club_id = pg_temp.id('club');
+  select count(*) into v_n from public.staff_division_anio where club_id = pg_temp.id('club');
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería ver staff de este club, vio %', v_n;
   end if;
@@ -214,8 +254,8 @@ select pg_temp.salir();
 select pg_temp.entrar('nadie');
 do $$
 begin
-  if exists (select 1 from public.staff_division) then
-    raise exception 'Alguien sin rol no debería ver staff_division';
+  if exists (select 1 from public.staff_division_anio) then
+    raise exception 'Alguien sin rol no debería ver el staff de la división-año';
   end if;
   if exists (select 1 from public.staff_persona) then
     raise exception 'Alguien sin rol no debería ver staff_persona';
@@ -230,10 +270,10 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.staff_division (club_id, division_id, puesto, socio_id)
-  values (pg_temp.id('club'), pg_temp.id('div'), 'director_tecnico', pg_temp.id('socio_ana'));
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, socio_id)
+  values (pg_temp.id('club'), pg_temp.id('anio'), 'director_tecnico', pg_temp.id('socio_ana'));
 
-  select count(*) into v_n from public.staff_division
+  select count(*) into v_n from public.staff_division_anio
   where club_id = pg_temp.id('club');
   if v_n < 2 then
     raise exception 'El Super Admin debería ver asignaciones, vio %', v_n;
@@ -250,10 +290,13 @@ declare
 begin
   delete from public.division where id = (select id from _t where clave = 'div');
 
-  select count(*) into v_n from public.staff_division
-  where division_id = (select id from _t where clave = 'div');
+  select count(*) into v_n from public.staff_division_anio
+  where division_anio_id in (
+    (select id from _t where clave = 'anio'),
+    (select id from _t where clave = 'anio_pasado')
+  );
   if v_n <> 0 then
-    raise exception 'Al borrar la división deberían irse sus asignaciones, quedaron %', v_n;
+    raise exception 'Al borrar la división debería irse el staff de sus años, quedaron %', v_n;
   end if;
 
   -- La ficha propia sigue (no se borra con la división).
@@ -266,6 +309,6 @@ begin
 end;
 $$;
 
-select 'Pruebas de RLS del staff de la división: ok' as resultado;
+select 'Pruebas de RLS del staff de la división-año: ok' as resultado;
 
 rollback;

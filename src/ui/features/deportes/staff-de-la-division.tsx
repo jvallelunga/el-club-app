@@ -5,6 +5,12 @@ import { useRouter } from "next/navigation";
 import { Pencil, Plus, UserMinus } from "lucide-react";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { FOTO_ACCEPT, inicialesDelSocio } from "@/dominio/socios";
+import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
+import {
+  MENSAJE_STAFF_SOLO_LECTURA,
+  TEXTO_STAFF_VACIO,
+  accionesStaffDelAnio,
+} from "@/dominio/staff-anio";
 import {
   PUESTOS_STAFF,
   textoCantidadStaff,
@@ -70,20 +76,29 @@ function FotoMini({
 }
 
 /**
- * Staff de una división: listar, asignar (socio o ficha), editar ficha no socio
- * y quitar asignación (#113). Componente propio para que #112 pueda sumar
- * jugadores sin pelear el mismo bloque de formulario.
+ * Staff de una división-año: listar, asignar, traer del año anterior, editar
+ * ficha no socio y quitar el puesto (#124). Un año pasado es solo lectura y
+ * nadie se marca «en conflicto».
  */
 export function StaffDeLaDivision({
   nombreDivision,
+  anio,
+  anioEnCurso,
+  archivado = false,
   integrantes,
   socios,
   documentosStaff,
   asignar,
   quitar,
   editarFicha,
+  traerStaff,
 }: {
   nombreDivision: string;
+  /** Si viene, el staff es de esa división-año. */
+  anio?: number;
+  anioEnCurso?: number;
+  /** Deporte o división archivados: ni el año en curso se edita. */
+  archivado?: boolean;
   integrantes: IntegranteStaff[];
   socios: PersonaReferencia[];
   /** Documentos de fichas propias del club (para validar en cliente). */
@@ -94,13 +109,34 @@ export function StaffDeLaDivision({
     staffPersonaId: string,
     formData: FormData,
   ) => Promise<ResultadoSimple>;
+  traerStaff?: () => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const [asignando, setAsignando] = useState(false);
   const [editando, setEditando] = useState<IntegranteStaff | null>(null);
   const [aQuitar, setAQuitar] = useState<IntegranteStaff | null>(null);
   const [errorQuitar, setErrorQuitar] = useState<string | null>(null);
+  const [errorTraer, setErrorTraer] = useState<string | null>(null);
   const [quitando, startQuitar] = useTransition();
+  const [trayendo, startTraer] = useTransition();
+  const acciones = archivado
+    ? { soloLectura: true, puedeAsignar: false, puedeQuitar: false, puedeTraer: false }
+    : anio === undefined
+      ? { soloLectura: false, puedeAsignar: true, puedeQuitar: true, puedeTraer: false }
+      : accionesStaffDelAnio(anio, anioEnCurso ?? anio);
+
+  function traer() {
+    if (!traerStaff || trayendo) return;
+    setErrorTraer(null);
+    startTraer(async () => {
+      const resultado = await traerStaff();
+      if (!resultado.ok) {
+        setErrorTraer(resultado.error);
+        return;
+      }
+      router.refresh();
+    });
+  }
 
   function confirmarQuitar() {
     if (!aQuitar) return;
@@ -117,26 +153,59 @@ export function StaffDeLaDivision({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-3">
-      <div className="flex items-center justify-between gap-2">
+    <div
+      className={
+        anio === undefined
+          ? "flex flex-col gap-3 border-t border-border pt-3"
+          : "flex flex-col gap-3 pt-3"
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground">
-          Staff · {textoCantidadStaff(integrantes.length)}
+          Staff{anio !== undefined ? ` ${anio}` : ""} · {textoCantidadStaff(integrantes.length)}
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="h-8"
-          onClick={() => setAsignando(true)}
-        >
-          <Plus className="size-3.5" />
-          Asignar
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {acciones.puedeTraer && traerStaff ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8"
+              disabled={trayendo}
+              onClick={traer}
+            >
+              {trayendo ? "Trayendo…" : "Traer staff del año anterior"}
+            </Button>
+          ) : null}
+          {acciones.puedeAsignar ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8"
+              onClick={() => setAsignando(true)}
+            >
+              <Plus className="size-3.5" />
+              Asignar
+            </Button>
+          ) : null}
+        </div>
       </div>
+
+      {acciones.soloLectura ? (
+        <p className="text-xs text-muted-foreground" role="status">
+          {archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : MENSAJE_STAFF_SOLO_LECTURA}
+        </p>
+      ) : null}
+      {errorTraer ? (
+        <p className="text-xs text-destructive" role="alert">
+          {errorTraer}
+        </p>
+      ) : null}
 
       {integrantes.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          Todavía no hay staff en {nombreDivision}.
+          {anio !== undefined ? TEXTO_STAFF_VACIO : `Todavía no hay staff en ${nombreDivision}.`}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -160,7 +229,7 @@ export function StaffDeLaDivision({
                   {integrante.socioId ? " · Socio" : " · Ficha"}
                 </p>
               </div>
-              {integrante.staffPersonaId ? (
+              {acciones.puedeQuitar && integrante.staffPersonaId ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -172,19 +241,21 @@ export function StaffDeLaDivision({
                   <Pencil className="size-3.5" />
                 </Button>
               ) : null}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-8 shrink-0"
-                aria-label={`Quitar a ${integrante.nombre}`}
-                onClick={() => {
-                  setErrorQuitar(null);
-                  setAQuitar(integrante);
-                }}
-              >
-                <UserMinus className="size-3.5" />
-              </Button>
+              {acciones.puedeQuitar ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 shrink-0"
+                  aria-label={`Quitar a ${integrante.nombre}`}
+                  onClick={() => {
+                    setErrorQuitar(null);
+                    setAQuitar(integrante);
+                  }}
+                >
+                  <UserMinus className="size-3.5" />
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>

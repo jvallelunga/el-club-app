@@ -1,38 +1,44 @@
 # Gestionar divisiones de un deporte
 
-Una **división** agrupa a los jugadores de un deporte de tu club (por edad, sexo u otra condición) con un nombre propio — por ejemplo «Los Charitos» o «M18». Las crea un Admin del club. El nombre es solo descriptivo: quién entra lo define la condición.
+Una **división** agrupa un deporte de tu club con un nombre propio — por ejemplo «Los Charitos» o «M18». La crea un Admin del club. El nombre es solo descriptivo: la condición sugiere **candidatos** para cada año. El plantel se confirma en la [división-año](Armar-el-plantel-de-una-division).
 
 ## Abrir las divisiones
 
 1. En el menú, entrá a **Deportes**.
-2. En un deporte que tu club ya tenga, tocá el enlace de divisiones (por ejemplo **0 divisiones** o **3 divisiones**).
+2. En un deporte que tu club ya tenga, tocá el enlace de divisiones (por ejemplo **0 divisiones**, **1 división** o **3 divisiones**).
+
+La pantalla dice que son agrupaciones con nombre propio, que la condición sugiere candidatos para cada año y que el plantel se confirma en la división-año.
 
 ## Crear una división
 
 1. Tocá **Nueva división**.
-2. Completá el **nombre** (no se puede repetir en ese deporte de tu club).
-3. Armá la **Condición de la división** con los mismos chequeos que en un deporte (sexo, edad que cumple en el año, año de nacimiento). Si la dejás vacía, entran todos los jugadores de ese deporte.
+2. Completá el **Nombre** (no se puede repetir en ese deporte de tu club).
+3. Armá la **Condición de la división** con los mismos chequeos que en un deporte: **Sexo**, **Edad que cumple en el año** y **Año de nacimiento**. Sin chequeos, se sugiere a quien cumpla la condición del deporte y la del club.
 4. Tocá **Guardar**.
 
-## Editar, reordenar o borrar
+El panel aclara que el nombre es solo descriptivo: la condición sugiere candidatos y no arma el plantel.
 
-1. En cada división podés editar el nombre y la condición.
-2. Reordená la lista para definir cómo se muestran (por ejemplo de menores a mayores).
-3. Para borrar, confirmá con **Borrar división**. Se pierden las asignaciones de staff de esa división; los jugadores no «viven» guardados ahí: dejan de matchearla solos.
+## Abrir el plantel de un año
 
-## Jugadores en cada división
+Tocá el nombre de la división. Se abre esa división en el año en curso, para armar el plantel y el staff. El paso a paso está en [Armar el plantel de una división](Armar-el-plantel-de-una-division) y en [Asignar staff a una división](Asignar-staff-a-una-division).
 
-Los jugadores del deporte aparecen solos en **todas** las divisiones cuya condición cumplen. No se meten ni se sacan a mano de una división.
+## Editar o reordenar
 
-Si ya hay al menos una división y algún jugador no cumple ninguna, ves un aviso de jugadores **sin división**: hay que ajustar las condiciones (o anotarlos en el deporte cuando corresponda).
+1. Tocá el lápiz de la división (**Editar** y el nombre). Cambiá el **Nombre** o la **Condición de la división** y tocá **Guardar**.
+2. Con las flechas **Subir** y **Bajar** definís el orden en que se muestran (por ejemplo de menores a mayores).
 
-Cómo anotar y sacar jugadores del deporte está en [Anotar jugadores de un deporte](Anotar-jugadores-de-un-deporte).
+## Borrar o archivar
 
-## Staff de una división
+Tocá **Borrar** en la división.
 
-Cada división puede tener integrantes del staff. Cómo asignarlos está en [Asignar staff a una división](Asignar-staff-a-una-division).
+- Si nunca tuvo jugadores ni staff, el diálogo pregunta «¿Borrar …?» y dice que se borra del todo. Confirmá con **Borrar división**.
+- Si ya tuvo plantel en alguna división-año, pregunta «¿Archivar …?» y dice que se archiva: deja de aparecer para armar el año en curso, y el historial y los años pasados quedan en solo lectura. Confirmá con **Archivar**.
+
+Las archivadas quedan abajo, en **Archivadas**, con la marca **Archivada**. Al abrir una, ves el año anterior en solo lectura. Con **Año** podés mirar otros años; ninguno se edita. El cartel dice «Archivado: se consulta en solo lectura.»
 
 ## Notas
 
-- Al [quitar el deporte del club](Elegir-los-deportes-del-club) también se borran sus divisiones y el staff de esas divisiones.
+- Si el deporte está archivado, sus divisiones aparecen todas en **Archivadas** y no aparece **Nueva división**.
+- Al [archivar el deporte](Elegir-los-deportes-del-club) tampoco se arma el año en curso. Si el deporte se quita del todo (nunca tuvo plantel), sus divisiones se borran con él.
+- Quiénes están en los planteles de ese deporte, en un año, se listan en [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte).
 - Solo un Admin del club gestiona las divisiones.

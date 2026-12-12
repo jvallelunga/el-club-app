@@ -1,7 +1,11 @@
 %% El Club — modelo aplicado.
 %% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
-%% sede, instalacion, predio, elemento_predio, deporte, club_deporte y socio.
+%% sede, instalacion, predio, elemento_predio, deporte, club_deporte, division,
+%% division_anio, plantel_jugador, staff_persona, staff_division_anio,
+%% exclusion_jugador, historial_socio y socio.
+%% No hay tabla jugador: se eliminó. Un socio es jugador de un deporte en un
+%% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
 %% rol_club es un enum que por ahora solo tiene el valor admin.
 %%
@@ -74,6 +78,30 @@
 %% club_deporte.condicion (#77) es la condición del club: chequeos que el
 %% club suma a la del deporte, con la misma forma (interno.es_condicion_valida).
 %% Hay que cumplir las dos. La cambian el Admin del club y el Super Admin.
+%% club_deporte.archivado_en (#126) y division.archivado_en: si ya tuvo
+%% plantel (jugadores, staff, eventos de historial o una exclusión que sigue
+%% abierta) no se borra la fila, se archiva. Una exclusión reincorporada
+%% (reincorporado_en) no alcanza para archivar. Archivado, deja de usarse
+%% para armar el año en curso; los años pasados quedan en solo lectura.
+%% division (#111) es una división de un deporte del club: nombre propio
+%% (único en ese deporte del club), orden y condición. No hay catálogo
+%% global. La FK a club_deporte la borra en cascada si el deporte se quita
+%% del club sin estar archivado.
+%% division_anio (#120) es esa división en un año calendario. Nace vacía.
+%% El año es único por división. No se reescribe: se crea o se borra.
+%% plantel_jugador es quien está confirmado en esa división-año. Reemplaza
+%% a la inscripción jugador (la tabla ya no existe).
+%% staff_persona (#113) es la ficha de alguien del staff que no es socio.
+%% staff_division_anio (#124) es un puesto en el año (entrenador, manager,
+%% director_tecnico, preparador_fisico): o un socio o una ficha, nunca los
+%% dos. El año arranca sin puestos. staff_division, sin año, ya no existe.
+%% exclusion_jugador (#122) saca a un socio del plantel con motivo. Sigue
+%% activa mientras reincorporado_en es null. Reincorporar fecha la fila y
+%% no la borra. No es lo mismo que quitar.
+%% historial_socio (#126) guarda eventos fechados: alta al plantel,
+%% exclusión, reincorporación, alta y baja de puesto. Quitar del plantel
+%% borra el rastro de jugador de esa división-año. La FK a division_anio
+%% es ON DELETE RESTRICT: borrar el año no se lleva el historial.
 %% socio (#55) es el padrón del club. Lo carga el Admin a mano: nombre,
 %% apellido, documento (único dentro del club), fecha de nacimiento y sexo.
 %% No se edita: se borra la fila. foto_ruta es la ruta en el bucket privado
@@ -164,7 +192,76 @@ erDiagram
         uuid club_id PK,FK
         uuid deporte_id PK,FK
         jsonb condicion
+        timestamptz archivado_en
         timestamptz creado_en
+    }
+    DIVISION {
+        uuid id PK
+        uuid club_id FK
+        uuid deporte_id FK
+        string nombre
+        int orden
+        jsonb condicion
+        timestamptz archivado_en
+        timestamptz creado_en
+    }
+    DIVISION_ANIO {
+        uuid id PK
+        uuid division_id FK
+        uuid club_id FK
+        uuid deporte_id FK
+        int anio
+        timestamptz creado_en
+    }
+    PLANTEL_JUGADOR {
+        uuid division_anio_id PK,FK
+        uuid socio_id PK,FK
+        uuid club_id FK
+        timestamptz creado_en
+    }
+    STAFF_PERSONA {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        string apellido
+        string documento
+        date nacimiento
+        string sexo
+        string foto_ruta
+        string email
+        string telefono
+        timestamptz creado_en
+    }
+    STAFF_DIVISION_ANIO {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        string puesto
+        uuid socio_id FK
+        uuid staff_persona_id FK
+        timestamptz creado_en
+    }
+    EXCLUSION_JUGADOR {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        uuid socio_id FK
+        string motivo
+        timestamptz excluido_en
+        timestamptz reincorporado_en
+    }
+    HISTORIAL_SOCIO {
+        uuid id PK
+        uuid club_id FK
+        uuid socio_id FK
+        uuid division_anio_id FK
+        string tipo
+        string nombre_deporte
+        string nombre_division
+        int anio
+        string puesto
+        string motivo
+        timestamptz ocurrido_en
     }
     SOCIO {
         uuid id PK
@@ -219,4 +316,16 @@ erDiagram
     INSTALACION ||--o| ELEMENTO_PREDIO : "se ubica en"
     CLUB ||--o{ CLUB_DEPORTE : elige
     DEPORTE ||--o{ CLUB_DEPORTE : "lo eligen"
+    CLUB_DEPORTE ||--o{ DIVISION : arma
+    DIVISION ||--o{ DIVISION_ANIO : "se abre en"
+    DIVISION_ANIO ||--o{ PLANTEL_JUGADOR : confirma
+    SOCIO ||--o{ PLANTEL_JUGADOR : juega
+    CLUB ||--o{ STAFF_PERSONA : tiene
+    DIVISION_ANIO ||--o{ STAFF_DIVISION_ANIO : asigna
+    SOCIO |o--o{ STAFF_DIVISION_ANIO : "cubre un puesto"
+    STAFF_PERSONA |o--o{ STAFF_DIVISION_ANIO : "cubre un puesto"
+    DIVISION_ANIO ||--o{ EXCLUSION_JUGADOR : excluye
+    SOCIO ||--o{ EXCLUSION_JUGADOR : "queda fuera"
+    DIVISION_ANIO ||--o{ HISTORIAL_SOCIO : registra
+    SOCIO ||--o{ HISTORIAL_SOCIO : acumula
     CLUB ||--o{ SOCIO : tiene

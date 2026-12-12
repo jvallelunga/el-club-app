@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import type { FichaHistorial } from "@/dominio/historial-socio";
 import {
   textoConfirmacionBorrarSocio,
   type DeportesPorSocio,
@@ -15,6 +16,7 @@ import {
   type AltaSocio,
   type Socio,
 } from "@/dominio/socios";
+import { HistorialDelSocio } from "@/ui/features/socios/historial-del-socio";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -84,10 +86,13 @@ export function PlanillaSocios({
   cargar,
   editar,
   borrar,
+  historialPorSocio = {},
 }: {
   socios: Socio[];
   /** Nombres de deportes en los que el socio es jugador (#106). */
   deportesPorSocio: DeportesPorSocio;
+  /** Historial como jugador y como staff (#126). */
+  historialPorSocio?: Record<string, FichaHistorial>;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   editar: (socioId: string, formData: FormData) => Promise<ResultadoSimple>;
   borrar: (socioId: string) => Promise<ResultadoSimple>;
@@ -240,11 +245,12 @@ export function PlanillaSocios({
           if (!abierto) setPanel(null);
         }}
       >
-        <SheetContent className="flex w-full flex-col sm:max-w-md">
+        <SheetContent className="flex w-full flex-col overflow-y-auto sm:max-w-lg">
           {panel ? (
             <FormularioSocio
               key={panel.modo === "alta" ? "alta" : panel.socio.id}
               panel={panel}
+              historial={panel.modo === "editar" ? historialPorSocio[panel.socio.id] : undefined}
               documentos={socios.map((item) => item.documento)}
               guardar={(formData) =>
                 panel.modo === "alta"
@@ -266,12 +272,14 @@ export function PlanillaSocios({
 
 function FormularioSocio({
   panel,
+  historial,
   documentos,
   guardar,
   onListo,
   onCancelar,
 }: {
   panel: PanelSocio;
+  historial?: FichaHistorial;
   documentos: readonly string[];
   guardar: (formData: FormData) => Promise<ResultadoSimple>;
   onListo: () => void;
@@ -498,6 +506,8 @@ function FormularioSocio({
             {error}
           </p>
         ) : null}
+
+        {socio ? <HistorialDelSocio ficha={historial} /> : null}
       </div>
 
       <SheetFooter className="flex-row justify-end border-t border-border">

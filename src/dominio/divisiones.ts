@@ -1,8 +1,8 @@
 /**
  * Divisiones de un deporte del club (#111–#112): agrupaciones con nombre propio,
  * orden de visualización y condición. Las crea el Admin; el nombre es solo
- * descriptivo. Condición vacía = todos los jugadores de ese deporte. Quién
- * entra a cada una se deriva de la condición (#112): sin vínculo guardado.
+ * descriptivo. La condición no asigna pertenencia: sugiere candidatos de la
+ * división-año (#120).
  */
 
 import { cumpleCondicion, validarCondicion, type Condicion } from "./condicion";
@@ -27,6 +27,8 @@ export type Division = {
   /** Lugar en la lista (1, 2, 3…). */
   orden: number;
   condicion: Condicion;
+  /** Archivada: no entra en la lista para armar el año en curso (#126). */
+  archivada?: boolean;
 };
 
 export type DivisionInput = {
@@ -140,9 +142,8 @@ export type DivisionConJugadores = {
 };
 
 /**
- * Pertenencia derivada (#112): cada jugador del deporte entra en todas las
- * divisiones cuya condición cumple; si no cumple ninguna, queda sin división.
- * Condición vacía = todos. Al cambiar el año o las condiciones, se recalcula.
+ * Pertenencia derivada (#112). La pantalla ya no la usa: el plantel es el de
+ * la división-año y los candidatos se listan aparte (#120).
  */
 export type JugadoresPorDivisiones = {
   porDivision: DivisionConJugadores[];

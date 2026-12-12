@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { resolucionAlRetirar } from "@/dominio/archivado";
 import { validarCondicion } from "@/dominio/condicion";
 import { errorSiNoPuedeElegirDeportesDelClub } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { conteosDeDeporte } from "../consultas/historial";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
-import { aplicarSalidaAutomatica } from "./jugadores";
 
 /** Violación de unicidad de Postgres: el club ya tenía el deporte. */
 const YA_ESTABA = "23505";
@@ -43,8 +44,8 @@ export async function sumarDeporteAlClub(
 }
 
 /**
- * Quita el deporte del club. La FK en cascada corta los vínculos de sus
- * jugadores (#106); la confirmación de la UI avisa el impacto.
+ * Quita el deporte del club. Si ya tuvo plantel, lo archiva y conserva el
+ * historial. Si nunca tuvo jugadores ni staff, borra la fila y sus divisiones.
  */
 export async function quitarDeporteDelClub(
   clubId: string,
@@ -54,6 +55,34 @@ export async function quitarDeporteDelClub(
   if (error) return { ok: false, error };
 
   const supabase = await supabaseServidor();
+  const actual = await supabase
+    .from("club_deporte")
+    .select("archivado_en")
+    .eq("club_id", clubId)
+    .eq("deporte_id", deporteId)
+    .maybeSingle();
+  if (actual.error) {
+    return { ok: false, error: "No se pudo quitar el deporte. Probá de nuevo." };
+  }
+  if (!actual.data) return { ok: false, error: "Ese deporte ya no estaba en el club." };
+  if (actual.data.archivado_en) {
+    return { ok: false, error: "Ese deporte ya está archivado." };
+  }
+
+  if (resolucionAlRetirar(await conteosDeDeporte(clubId, deporteId)) === "archivar") {
+    const { data, error: errorBase } = await supabase
+      .from("club_deporte")
+      .update({ archivado_en: new Date().toISOString() })
+      .eq("club_id", clubId)
+      .eq("deporte_id", deporteId)
+      .is("archivado_en", null)
+      .select("deporte_id");
+    if (errorBase) return { ok: false, error: "No se pudo archivar el deporte. Probá de nuevo." };
+    if (!data?.length) return { ok: false, error: "Ese deporte ya no estaba en el club." };
+    await revalidar(clubId);
+    return { ok: true };
+  }
+
   const { data, error: errorBase } = await supabase
     .from("club_deporte")
     .delete()
@@ -101,8 +130,6 @@ export async function guardarCondicionDelClub(
     return { ok: false, error: "Ese deporte ya no está en el club o se borró del catálogo." };
   }
 
-  // Condición más dura → quienes ya no cumplen salen solos (#110).
-  await aplicarSalidaAutomatica(clubId, deporteId);
   await revalidar(clubId);
   return { ok: true };
 }

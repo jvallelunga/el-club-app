@@ -12,7 +12,7 @@ export async function divisionesDelDeporte(
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
     .from("division")
-    .select("id, club_id, deporte_id, nombre, orden, condicion")
+    .select("id, club_id, deporte_id, nombre, orden, condicion, archivado_en")
     .eq("club_id", clubId)
     .eq("deporte_id", deporteId);
   if (error) throw error;
@@ -26,6 +26,7 @@ export async function divisionesDelDeporte(
       nombre: fila.nombre,
       orden: fila.orden,
       condicion: condicion.ok ? condicion.condicion : CONDICION_VACIA,
+      archivada: fila.archivado_en !== null,
     };
   });
   return ordenarDivisiones(divisiones);
