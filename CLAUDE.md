@@ -16,7 +16,7 @@ Before moving an issue to `done`, update the end-user docs in `docs/usuario/` wi
 
 ### Issue tracker
 
-Issues live in GitHub Issues of `jvallelunga/el-club-app`, using the label flow `backlog` → `refinement` → `ready` → `in progress` → `done`. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues of `jvallelunga/el-club-app`, using the label flow `backlog` → `refinement` → `ready` → `in progress` → `done`. Whenever a state label changes, sync **Status** on the project board [El Club App](https://github.com/users/jvallelunga/projects/2) (same name: Refinement / Ready / In progress / Done). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
