@@ -18,6 +18,7 @@ import {
   type FichaStaffInput,
 } from "@/dominio/staff";
 import { fichasStaffDelClub, sociosParaStaff } from "../consultas/staff";
+import { mensajeSiArchivado } from "../mensaje-archivado";
 import { cargarSesion } from "../consultas/sesion";
 import { almacenStaffAnio } from "../almacen-staff-anio";
 import {
@@ -152,6 +153,12 @@ export async function asignarStaffADivisionAnio(
   if (anioSoloLectura(anio, anioEnCurso)) {
     return { ok: false, error: MENSAJE_STAFF_SOLO_LECTURA };
   }
+  const archivado = await mensajeSiArchivado(await supabaseServidor(), {
+    clubId,
+    deporteId,
+    divisionId,
+  });
+  if (archivado) return { ok: false, error: archivado };
 
   const puestoRaw = String(formData.get("puesto") ?? "");
   const modo = String(formData.get("modo") ?? "");
@@ -249,6 +256,12 @@ export async function quitarStaffDeDivisionAnio(
   if (anioSoloLectura(anio, new Date().getFullYear())) {
     return { ok: false, error: MENSAJE_STAFF_SOLO_LECTURA };
   }
+  const archivado = await mensajeSiArchivado(await supabaseServidor(), {
+    clubId,
+    deporteId,
+    divisionId,
+  });
+  if (archivado) return { ok: false, error: archivado };
 
   try {
     if (!(await divisionDelDeporte(clubId, deporteId, divisionId))) {
@@ -283,6 +296,12 @@ export async function traerStaffDeDivisionAnio(
   if (anioSoloLectura(anio, new Date().getFullYear())) {
     return { ok: false, error: MENSAJE_STAFF_SOLO_LECTURA };
   }
+  const archivado = await mensajeSiArchivado(await supabaseServidor(), {
+    clubId,
+    deporteId,
+    divisionId,
+  });
+  if (archivado) return { ok: false, error: archivado };
 
   try {
     if (!(await divisionDelDeporte(clubId, deporteId, divisionId))) {

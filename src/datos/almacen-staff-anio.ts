@@ -1,5 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { esClavePuestoStaff, type ClavePuestoStaff } from "@/dominio/staff";
+import {
+  almacenHistorial,
+  etiquetasDeDivisionAnio,
+} from "./almacen-historial-socio";
+import { registrarAltaPuesto, registrarBajaPuesto } from "./historial-socio";
 import type {
   AlmacenStaffAnio,
   AnioDeDivision,
@@ -76,6 +81,23 @@ export function almacenStaffAnio(supabase: Cliente): AlmacenStaffAnio {
       if (error || !data || !esClavePuestoStaff(data.puesto)) {
         throw error ?? new Error("No se pudo asignar el staff.");
       }
+      if (data.socio_id) {
+        const etiquetas = await etiquetasDeDivisionAnio(supabase, data.division_anio_id);
+        if (!etiquetas) throw new Error("No se pudo leer la división-año.");
+        await registrarAltaPuesto(
+            almacenHistorial(supabase),
+            {
+              clubId: data.club_id,
+              socioId: data.socio_id,
+              divisionAnioId: data.division_anio_id,
+              deporte: etiquetas.deporte,
+              division: etiquetas.division,
+              anio: etiquetas.anio,
+              puesto: data.puesto,
+            },
+            () => new Date().toISOString(),
+          );
+      }
       return {
         id: data.id,
         divisionAnioId: data.division_anio_id,
@@ -91,9 +113,28 @@ export function almacenStaffAnio(supabase: Cliente): AlmacenStaffAnio {
         .delete()
         .eq("id", asignacionId)
         .eq("division_anio_id", divisionAnioId)
-        .select("id");
+        .select("id, club_id, division_anio_id, puesto, socio_id");
       if (error) throw error;
-      return (data?.length ?? 0) > 0;
+      const fila = data?.[0];
+      if (!fila) return false;
+      if (fila.socio_id && esClavePuestoStaff(fila.puesto)) {
+        const etiquetas = await etiquetasDeDivisionAnio(supabase, fila.division_anio_id);
+        if (!etiquetas) throw new Error("No se pudo leer la división-año.");
+        await registrarBajaPuesto(
+            almacenHistorial(supabase),
+            {
+              clubId: fila.club_id,
+              socioId: fila.socio_id,
+              divisionAnioId: fila.division_anio_id,
+              deporte: etiquetas.deporte,
+              division: etiquetas.division,
+              anio: etiquetas.anio,
+              puesto: fila.puesto,
+            },
+            () => new Date().toISOString(),
+          );
+      }
+      return true;
     },
   };
 }

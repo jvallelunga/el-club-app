@@ -1,7 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SocioParaJugar } from "@/dominio/jugadores";
+import {
+  almacenHistorial,
+  etiquetasDeDivisionAnio,
+} from "./almacen-historial-socio";
 import { sexoGuardado } from "./consultas/socios";
 import type { AlmacenDivisionAnio, DivisionAnio } from "./division-anio";
+import { borrarRastroDeJugador, registrarAltaPlantel } from "./historial-socio";
 import type { Database } from "./tipos";
 
 type Cliente = SupabaseClient<Database>;
@@ -86,6 +91,8 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
       return (data ?? []).map((fila) => fila.socio_id);
     },
     async anotarEnPlantel(divisionAnioId, clubId, socioId) {
+      const etiquetas = await etiquetasDeDivisionAnio(supabase, divisionAnioId);
+      if (!etiquetas) throw new Error("No se pudo leer la división-año.");
       const { error } = await supabase.from("plantel_jugador").insert({
         division_anio_id: divisionAnioId,
         club_id: clubId,
@@ -93,6 +100,18 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
       });
       if (error?.code === YA_EXISTE) throw new Error("ya-estaba");
       if (error) throw error;
+      await registrarAltaPlantel(
+        almacenHistorial(supabase),
+        {
+          clubId,
+          socioId,
+          divisionAnioId,
+          deporte: etiquetas.deporte,
+          division: etiquetas.division,
+          anio: etiquetas.anio,
+        },
+        () => new Date().toISOString(),
+      );
     },
     async quitarDelPlantel(divisionAnioId, socioId) {
       const { data, error } = await supabase
@@ -102,7 +121,10 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
         .eq("socio_id", socioId)
         .select("socio_id");
       if (error) throw error;
-      return (data ?? []).length > 0;
+      const borro = (data ?? []).length > 0;
+      // Quitar no deja rastro. La exclusión no pasa por acá: usa puertoPlantel.
+      if (borro) await borrarRastroDeJugador(almacenHistorial(supabase), socioId, divisionAnioId);
+      return borro;
     },
   };
 }

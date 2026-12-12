@@ -13,6 +13,7 @@ import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
+import { plantelPorClub } from "@/datos/consultas/historial";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { deportesDelClub } from "@/dominio/deportes";
@@ -36,11 +37,12 @@ export default async function PaginaDivisionesDelDeporte({
   // Quienes ya no cumplen la efectiva salen del deporte (#110).
   await aplicarSalidaAutomatica(club.id, deporteId);
 
-  const [catalogo, elegidos, divisiones, paneles] = await Promise.all([
+  const [catalogo, elegidos, divisiones, paneles, plantel] = await Promise.all([
     listarDeportes(),
     deportesElegidosPorElClub(club.id),
     divisionesDelDeporte(club.id, deporteId),
     panelesDeLaSesion(sesion),
+    plantelPorClub(club.id),
   ]);
 
   const deporte = deportesDelClub(catalogo, elegidos).find(
@@ -74,6 +76,9 @@ export default async function PaginaDivisionesDelDeporte({
         editar={editarDivision.bind(null, club.id, deporteId)}
         borrar={borrarDivision.bind(null, club.id, deporteId)}
         reordenar={reordenarDivision.bind(null, club.id, deporteId)}
+        idsConPlantel={plantel.divisionIds}
+        deporteArchivado={deporte.archivado}
+        anioPasado={new Date().getFullYear() - 1}
       />
     </ShellAdmin>
   );

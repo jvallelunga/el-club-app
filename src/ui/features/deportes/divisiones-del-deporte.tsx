@@ -10,6 +10,7 @@ import {
   validarCondicion,
   type Condicion,
 } from "@/dominio/condicion";
+import { listasParaElAnioEnCurso, textoAlRetirarDivision } from "@/dominio/archivado";
 import type { ClaveIconoDeporte } from "@/dominio/deportes";
 import { LARGO_MAXIMO_NOMBRE_DIVISION, type Division } from "@/dominio/divisiones";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
@@ -46,6 +47,9 @@ export function DivisionesDelDeporte({
   editar,
   borrar,
   reordenar,
+  idsConPlantel = [],
+  deporteArchivado = false,
+  anioPasado,
   staffPorDivision = {},
   sociosParaStaff = [],
   documentosStaff = [],
@@ -64,6 +68,12 @@ export function DivisionesDelDeporte({
   ) => Promise<ResultadoSimple>;
   borrar: (divisionId: string) => Promise<ResultadoSimple>;
   reordenar: (divisionId: string, delta: -1 | 1) => Promise<ResultadoSimple>;
+  /** Divisiones que ya tuvieron jugadores, staff o historial. */
+  idsConPlantel?: readonly string[];
+  /** El deporte del club está archivado: ninguna división se arma. */
+  deporteArchivado?: boolean;
+  /** Año pasado al que abre una división archivada. */
+  anioPasado?: number;
   /** Staff por división (#113). Opcional para no pelear el merge con #112. */
   staffPorDivision?: Record<string, IntegranteStaff[]>;
   sociosParaStaff?: PersonaReferencia[];
@@ -89,6 +99,11 @@ export function DivisionesDelDeporte({
   const [borrando, startBorrar] = useTransition();
   const [reordenando, setReordenando] = useState<string | null>(null);
   const [, startReordenar] = useTransition();
+  const listas = listasParaElAnioEnCurso(
+    divisiones.map((division) => ({ ...division, archivado: division.archivada === true })),
+    deporteArchivado,
+  );
+  const tuvoPlantel = aBorrar ? idsConPlantel.includes(aBorrar.id) : false;
 
   function confirmarBorrado() {
     if (!aBorrar) return;
@@ -128,16 +143,18 @@ export function DivisionesDelDeporte({
             candidatos para cada año; el plantel se confirma en la división-año.
           </p>
         </div>
-        <Button
-          type="button"
-          className="h-10"
-          onClick={() =>
-            setEditando({ id: null, nombre: "", condicion: CONDICION_VACIA })
-          }
-        >
-          <Plus className="size-4" />
-          Nueva división
-        </Button>
+        {deporteArchivado ? null : (
+          <Button
+            type="button"
+            className="h-10"
+            onClick={() =>
+              setEditando({ id: null, nombre: "", condicion: CONDICION_VACIA })
+            }
+          >
+            <Plus className="size-4" />
+            Nueva división
+          </Button>
+        )}
       </div>
 
       {errorLista ? (
@@ -146,13 +163,13 @@ export function DivisionesDelDeporte({
         </p>
       ) : null}
 
-      {divisiones.length === 0 ? (
+      {listas.paraArmar.length === 0 && listas.archivados.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Todavía no hay divisiones. Creá la primera, por ejemplo «Los Charitos» o «M18».
         </p>
-      ) : (
+      ) : listas.paraArmar.length === 0 ? null : (
         <ul className="flex flex-col gap-4">
-          {divisiones.map((division, indice) => {
+          {listas.paraArmar.map((division, indice) => {
             return (
               <li
                 key={division.id}
@@ -172,7 +189,7 @@ export function DivisionesDelDeporte({
                     <button
                       type="button"
                       disabled={
-                        indice === divisiones.length - 1 || reordenando === division.id
+                        indice === listas.paraArmar.length - 1 || reordenando === division.id
                       }
                       onClick={() => mover(division, 1)}
                       className="text-muted-foreground disabled:opacity-30"
@@ -239,6 +256,36 @@ export function DivisionesDelDeporte({
         </ul>
       )}
 
+      {listas.archivados.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-sm font-medium">Archivadas</h2>
+            <p className="text-sm text-muted-foreground">
+              No se usan para armar el año en curso. Los años pasados se consultan en solo
+              lectura.
+            </p>
+          </div>
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+            {listas.archivados.map((division) => (
+              <li key={division.id} className="flex items-center gap-3 px-4 py-3">
+                <Link
+                  href={`${rutaDivision(division.id)}?anio=${anioPasado ?? ""}`}
+                  className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span className="block font-medium">{division.nombre}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {describirCondicion(division.condicion)}
+                  </span>
+                </Link>
+                <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                  Archivada
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <Sheet open={editando !== null} onOpenChange={(abierto) => !abierto && setEditando(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           {editando ? (
@@ -262,17 +309,18 @@ export function DivisionesDelDeporte({
       <DialogoConfirmar
         abierto={aBorrar !== null}
         onCerrar={() => setABorrar(null)}
-        titulo={`¿Borrar «${aBorrar?.nombre ?? ""}»?`}
-        accion="Borrar división"
-        accionPendiente="Borrando…"
+        titulo={
+          tuvoPlantel
+            ? `¿Archivar «${aBorrar?.nombre ?? ""}»?`
+            : `¿Borrar «${aBorrar?.nombre ?? ""}»?`
+        }
+        accion={tuvoPlantel ? "Archivar" : "Borrar división"}
+        accionPendiente={tuvoPlantel ? "Archivando…" : "Borrando…"}
         pendiente={borrando}
         error={errorBorrar}
         onConfirmar={confirmarBorrado}
       >
-        <p>
-          Se saca de {nombreDeporte}. También se van sus años y el staff. Esta acción
-          no se puede deshacer.
-        </p>
+        <p>{textoAlRetirarDivision(tuvoPlantel)}</p>
       </DialogoConfirmar>
     </div>
   );

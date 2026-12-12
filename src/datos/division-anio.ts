@@ -1,7 +1,8 @@
 /**
  * División-año (#120, #121): abrir materializa el año vacío. Agregar y quitar
  * cambian el plantel de esa instancia. El conflicto no se guarda: al abrir se
- * calcula con la condición efectiva. Quitar borra la fila, sin historial.
+ * calcula con la condición efectiva. Quitar borra la fila; el almacén de
+ * Supabase también borra el rastro del historial.
  * El almacén es el borde con la base; los tests usan uno en memoria.
  */
 
@@ -145,7 +146,10 @@ export async function agregarJugadorAlPlantel(
   return { ok: true };
 }
 
-/** Borra la participación de esa división-año. No escribe historial. */
+/**
+ * Borra la participación de esa división-año. El almacén de Supabase también
+ * borra el rastro en el historial. Excluir no usa esta función (#122).
+ */
 export async function quitarJugadorDelPlantel(
   input: {
     divisionAnioId: string;

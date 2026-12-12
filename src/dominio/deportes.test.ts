@@ -217,6 +217,17 @@ describe("deportesDelClub", () => {
     ]);
   });
 
+  it("marca archivado el deporte que el club ya no usa para el año en curso", () => {
+    const lista = deportesDelClub(
+      [deporte("Rugby"), deporte("Hockey")],
+      [{ ...elegido("Rugby"), archivado: true }, elegido("Hockey")],
+    );
+    expect(lista.map((d) => [d.nombre, d.enClub, d.archivado])).toEqual([
+      ["Hockey", true, false],
+      ["Rugby", true, true],
+    ]);
+  });
+
   it("ignora ids del club que no están en el catálogo", () => {
     expect(deportesDelClub([deporte("Rugby")], [elegido("Fantasma")]).map((d) => d.nombre)).toEqual([
       "Rugby",

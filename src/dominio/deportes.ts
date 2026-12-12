@@ -160,13 +160,23 @@ export function separarBorrados(deportes: Deporte[]): {
 }
 
 /** Un deporte que eligió el club, con la condición que el club le suma (#77). */
-export type DeporteElegido = { deporteId: string; condicion: Condicion };
+export type DeporteElegido = {
+  deporteId: string;
+  condicion: Condicion;
+  /** Archivado: no se usa para armar el año en curso (#126). */
+  archivado?: boolean;
+};
 
 /**
  * Un deporte como lo ve un club: `enClub` dice si el club lo eligió y
  * `condicionClub` es lo que el club le suma (vacía si no lo eligió).
+ * `archivado` es el deporte del club que ya tuvo plantel y se quitó.
  */
-export type DeporteDelClub = Deporte & { enClub: boolean; condicionClub: Condicion };
+export type DeporteDelClub = Deporte & {
+  enClub: boolean;
+  condicionClub: Condicion;
+  archivado: boolean;
+};
 
 /**
  * La lista de deportes de la pantalla del club: todo el catálogo activo, con
@@ -177,12 +187,16 @@ export function deportesDelClub(
   catalogo: Deporte[],
   elegidos: readonly DeporteElegido[],
 ): DeporteDelClub[] {
-  const delClub = new Map(elegidos.map((elegido) => [elegido.deporteId, elegido.condicion]));
-  const comoDelClub = (deporte: Deporte): DeporteDelClub => ({
-    ...deporte,
-    enClub: delClub.has(deporte.id),
-    condicionClub: delClub.get(deporte.id) ?? CONDICION_VACIA,
-  });
+  const delClub = new Map(elegidos.map((elegido) => [elegido.deporteId, elegido]));
+  const comoDelClub = (deporte: Deporte): DeporteDelClub => {
+    const elegido = delClub.get(deporte.id);
+    return {
+      ...deporte,
+      enClub: elegido !== undefined,
+      condicionClub: elegido?.condicion ?? CONDICION_VACIA,
+      archivado: elegido?.archivado ?? false,
+    };
+  };
   const { activos, borrados } = separarBorrados(catalogo);
   return [
     ...activos.map(comoDelClub),

@@ -27,6 +27,8 @@ export type Division = {
   /** Lugar en la lista (1, 2, 3…). */
   orden: number;
   condicion: Condicion;
+  /** Archivada: no entra en la lista para armar el año en curso (#126). */
+  archivada?: boolean;
 };
 
 export type DivisionInput = {

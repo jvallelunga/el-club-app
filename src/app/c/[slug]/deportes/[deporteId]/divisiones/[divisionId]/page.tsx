@@ -25,6 +25,7 @@ import {
   staffDeDivisionAnio,
 } from "@/datos/consultas/staff";
 import { urlYClaveAnon } from "@/datos/env-supabase";
+import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
 import { anioPedido } from "@/dominio/division-anio";
 import { deportesDelClub } from "@/dominio/deportes";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
@@ -78,6 +79,7 @@ export default async function PaginaDivisionAnio({
     ? await staffDeDivisionAnio(club.id, abierta.divisionAnio.id, division.id)
     : [];
 
+  const archivado = division.archivada === true || deporte.archivado;
   const clubShell = {
     slug: club.slug,
     nombre: club.nombre,
@@ -103,7 +105,16 @@ export default async function PaginaDivisionAnio({
           <DivisionAnio
             anio={abierta.vista.anio}
             anios={abierta.vista.anios}
-            soloLectura={abierta.vista.soloLectura}
+            soloLectura={
+              !sePuedeArmarElAnio({
+                anio: abierta.vista.anio,
+                anioEnCurso,
+                archivado,
+              })
+            }
+            avisoSoloLectura={
+              archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : "Año pasado: solo lectura."
+            }
             plantel={abierta.vista.plantel}
             candidatos={abierta.vista.candidatos}
             paraAgregar={abierta.vista.paraAgregar}
@@ -128,6 +139,7 @@ export default async function PaginaDivisionAnio({
               nombreDivision={division.nombre}
               anio={abierta.vista.anio}
               anioEnCurso={anioEnCurso}
+              archivado={archivado}
               integrantes={staff}
               socios={socios}
               documentosStaff={fichas.map((ficha) => ficha.documento)}

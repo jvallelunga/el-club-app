@@ -12,7 +12,7 @@ export async function deportesElegidosPorElClub(clubId: string): Promise<Deporte
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
     .from("club_deporte")
-    .select("deporte_id, condicion")
+    .select("deporte_id, condicion, archivado_en")
     .eq("club_id", clubId);
   if (error) throw error;
   return (data ?? []).map((fila) => {
@@ -21,6 +21,7 @@ export async function deportesElegidosPorElClub(clubId: string): Promise<Deporte
     return {
       deporteId: fila.deporte_id,
       condicion: condicion.ok ? condicion.condicion : CONDICION_VACIA,
+      archivado: fila.archivado_en !== null,
     };
   });
 }

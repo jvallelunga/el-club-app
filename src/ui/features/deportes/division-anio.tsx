@@ -38,6 +38,7 @@ export function DivisionAnio({
   anio,
   anios,
   soloLectura,
+  avisoSoloLectura = "Año pasado: solo lectura.",
   plantel,
   candidatos,
   paraAgregar,
@@ -48,6 +49,8 @@ export function DivisionAnio({
   anio: number;
   anios: number[];
   soloLectura: boolean;
+  /** Texto del cartel cuando no se puede editar. */
+  avisoSoloLectura?: string;
   plantel: JugadorEnPlantel[];
   candidatos: SocioEnDivisionAnio[];
   paraAgregar: SocioParaAgregar[];
@@ -122,7 +125,7 @@ export function DivisionAnio({
             className="rounded-xl border border-border bg-muted px-4 py-3 text-sm"
             role="status"
           >
-            Año pasado: solo lectura.
+            {avisoSoloLectura}
           </p>
         ) : (
           <p className="text-sm text-muted-foreground" role="status">

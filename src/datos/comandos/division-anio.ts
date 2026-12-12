@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { CONDICION_VACIA, validarCondicion, type Condicion } from "@/dominio/condicion";
 import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
 import { cargarSesion } from "../consultas/sesion";
 import {
@@ -99,7 +100,7 @@ async function contextoParaEditarPlantel(
   const [division, deporte, clubDeporte, divisionAnio] = await Promise.all([
     supabase
       .from("division")
-      .select("id")
+      .select("id, archivado_en")
       .eq("id", divisionId)
       .eq("club_id", clubId)
       .eq("deporte_id", deporteId)
@@ -107,7 +108,7 @@ async function contextoParaEditarPlantel(
     supabase.from("deporte").select("id").eq("id", deporteId).maybeSingle(),
     supabase
       .from("club_deporte")
-      .select("deporte_id")
+      .select("deporte_id, archivado_en")
       .eq("club_id", clubId)
       .eq("deporte_id", deporteId)
       .maybeSingle(),
@@ -128,6 +129,9 @@ async function contextoParaEditarPlantel(
   }
   if (!divisionAnio.data) {
     return { ok: false, error: "Abrí el año de nuevo antes de cambiar el plantel." };
+  }
+  if (division.data.archivado_en || clubDeporte.data.archivado_en) {
+    return { ok: false, error: MENSAJE_ARCHIVADO_SOLO_LECTURA };
   }
 
   return {

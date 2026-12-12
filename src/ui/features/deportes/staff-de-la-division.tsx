@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil, Plus, UserMinus } from "lucide-react";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { FOTO_ACCEPT, inicialesDelSocio } from "@/dominio/socios";
+import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
 import {
   MENSAJE_STAFF_SOLO_LECTURA,
   TEXTO_STAFF_VACIO,
@@ -83,6 +84,7 @@ export function StaffDeLaDivision({
   nombreDivision,
   anio,
   anioEnCurso,
+  archivado = false,
   integrantes,
   socios,
   documentosStaff,
@@ -95,6 +97,8 @@ export function StaffDeLaDivision({
   /** Si viene, el staff es de esa división-año. */
   anio?: number;
   anioEnCurso?: number;
+  /** Deporte o división archivados: ni el año en curso se edita. */
+  archivado?: boolean;
   integrantes: IntegranteStaff[];
   socios: PersonaReferencia[];
   /** Documentos de fichas propias del club (para validar en cliente). */
@@ -115,8 +119,9 @@ export function StaffDeLaDivision({
   const [errorTraer, setErrorTraer] = useState<string | null>(null);
   const [quitando, startQuitar] = useTransition();
   const [trayendo, startTraer] = useTransition();
-  const acciones =
-    anio === undefined
+  const acciones = archivado
+    ? { soloLectura: true, puedeAsignar: false, puedeQuitar: false, puedeTraer: false }
+    : anio === undefined
       ? { soloLectura: false, puedeAsignar: true, puedeQuitar: true, puedeTraer: false }
       : accionesStaffDelAnio(anio, anioEnCurso ?? anio);
 
@@ -189,7 +194,7 @@ export function StaffDeLaDivision({
 
       {acciones.soloLectura ? (
         <p className="text-xs text-muted-foreground" role="status">
-          {MENSAJE_STAFF_SOLO_LECTURA}
+          {archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : MENSAJE_STAFF_SOLO_LECTURA}
         </p>
       ) : null}
       {errorTraer ? (
