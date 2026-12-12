@@ -517,11 +517,11 @@ export type Database = {
           },
         ];
       };
-      staff_division: {
+      staff_division_anio: {
         Row: {
           id: string;
           club_id: string;
-          division_id: string;
+          division_anio_id: string;
           puesto: string;
           socio_id: string | null;
           staff_persona_id: string | null;
@@ -530,7 +530,7 @@ export type Database = {
         Insert: {
           id?: string;
           club_id: string;
-          division_id: string;
+          division_anio_id: string;
           puesto: string;
           socio_id?: string | null;
           staff_persona_id?: string | null;
@@ -539,7 +539,7 @@ export type Database = {
         Update: {
           id?: string;
           club_id?: string;
-          division_id?: string;
+          division_anio_id?: string;
           puesto?: string;
           socio_id?: string | null;
           staff_persona_id?: string | null;
@@ -547,21 +547,21 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "staff_division_division_club_fkey";
-            columns: ["division_id", "club_id"];
+            foreignKeyName: "staff_division_anio_anio_club_fkey";
+            columns: ["division_anio_id", "club_id"];
             isOneToOne: false;
-            referencedRelation: "division";
+            referencedRelation: "division_anio";
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "staff_division_socio_club_fkey";
+            foreignKeyName: "staff_division_anio_socio_club_fkey";
             columns: ["socio_id", "club_id"];
             isOneToOne: false;
             referencedRelation: "socio";
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "staff_division_staff_persona_club_fkey";
+            foreignKeyName: "staff_division_anio_staff_persona_club_fkey";
             columns: ["staff_persona_id", "club_id"];
             isOneToOne: false;
             referencedRelation: "staff_persona";
