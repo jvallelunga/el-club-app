@@ -431,6 +431,51 @@ export type Database = {
           },
         ];
       };
+      exclusion_jugador: {
+        Row: {
+          id: string;
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          motivo: string;
+          excluido_en: string;
+          reincorporado_en: string | null;
+        };
+        Insert: {
+          id?: string;
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          motivo: string;
+          excluido_en?: string;
+          reincorporado_en?: string | null;
+        };
+        Update: {
+          id?: string;
+          division_anio_id?: string;
+          club_id?: string;
+          socio_id?: string;
+          motivo?: string;
+          excluido_en?: string;
+          reincorporado_en?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exclusion_jugador_division_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "exclusion_jugador_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
       staff_persona: {
         Row: {
           id: string;

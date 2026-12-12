@@ -9,6 +9,10 @@ import {
   traerJugadoresDeDivisionAnio,
 } from "@/datos/comandos/division-anio";
 import {
+  excluirDelPlantelDeLaDivision,
+  reincorporarAlPlantelDeLaDivision,
+} from "@/datos/comandos/exclusion";
+import {
   asignarStaffADivisionAnio,
   quitarStaffDeDivisionAnio,
   traerStaffDeDivisionAnio,
@@ -106,7 +110,9 @@ export default async function PaginaDivisionAnio({
             anios={abierta.vista.anios}
             soloLectura={abierta.vista.soloLectura}
             plantel={abierta.vista.plantel}
+            excluidos={abierta.vista.excluidos}
             candidatos={abierta.vista.candidatos}
+            cumplen={abierta.vista.cumplen}
             paraAgregar={abierta.vista.paraAgregar}
             rutaConAnio={(elegido) => `${ruta}?anio=${elegido}`}
             agregar={agregarAlPlantelDeLaDivision.bind(
@@ -117,6 +123,20 @@ export default async function PaginaDivisionAnio({
               anio,
             )}
             quitar={quitarDelPlantelDeLaDivision.bind(
+              null,
+              club.id,
+              deporteId,
+              divisionId,
+              anio,
+            )}
+            excluir={excluirDelPlantelDeLaDivision.bind(
+              null,
+              club.id,
+              deporteId,
+              divisionId,
+              anio,
+            )}
+            reincorporar={reincorporarAlPlantelDeLaDivision.bind(
               null,
               club.id,
               deporteId,

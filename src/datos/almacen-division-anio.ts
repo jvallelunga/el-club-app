@@ -85,10 +85,14 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
       if (error) throw error;
       return (data ?? []).map((fila) => fila.socio_id);
     },
-    async socioIdsExcluidos() {
-      // Excluir saca al socio del plantel (#122). Hasta que esa lista se lea
-      // acá, traer solo ve plantel_jugador: un excluido no es una fila a copiar.
-      return [];
+    async socioIdsExcluidos(divisionAnioId) {
+      const { data, error } = await supabase
+        .from("exclusion_jugador")
+        .select("socio_id")
+        .eq("division_anio_id", divisionAnioId)
+        .is("reincorporado_en", null);
+      if (error) throw error;
+      return (data ?? []).map((fila) => fila.socio_id);
     },
     async anotarEnPlantel(divisionAnioId, clubId, socioId) {
       const { error } = await supabase.from("plantel_jugador").insert({
