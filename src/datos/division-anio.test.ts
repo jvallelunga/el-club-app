@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import { CONDICION_VACIA, type Condicion } from "@/dominio/condicion";
+import type { SocioParaJugar } from "@/dominio/jugadores";
+import {
+  abrirDivisionAnio,
+  type AlmacenDivisionAnio,
+  type DivisionAnio,
+} from "./division-anio";
+
+const hasta12: Condicion = { conector: "Y", items: [{ campo: "edad", hasta: 12 }] };
+
+const division = { id: "div-1", clubId: "club-1", deporteId: "dep-1" };
+
+const tomi: SocioParaJugar = {
+  id: "s-tomi",
+  nombre: "Tomi",
+  apellido: "Álvarez",
+  sexo: "M",
+  nacimiento: "2016-04-02",
+};
+
+const teo: SocioParaJugar = {
+  id: "s-teo",
+  nombre: "Teo",
+  apellido: "Gómez",
+  sexo: "M",
+  nacimiento: "2015-08-20",
+};
+
+function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
+  const filas: DivisionAnio[] = [];
+  const plantel = new Map<string, string[]>();
+  let n = 0;
+  const almacen: AlmacenDivisionAnio = {
+    async buscar(divisionId, anio) {
+      return filas.find((fila) => fila.divisionId === divisionId && fila.anio === anio) ?? null;
+    },
+    async crear(datos) {
+      const ya = filas.find((fila) => fila.divisionId === datos.divisionId && fila.anio === datos.anio);
+      if (ya) throw new Error("El año ya estaba materializado.");
+      const creada: DivisionAnio = { ...datos, id: `da-${++n}` };
+      filas.push(creada);
+      plantel.set(creada.id, []);
+      return creada;
+    },
+    async sociosDelClub() {
+      return socios;
+    },
+    async socioIdsEnPlantel(divisionAnioId) {
+      return plantel.get(divisionAnioId) ?? [];
+    },
+  };
+  return { almacen, filas, plantel };
+}
+
+describe("abrir una división-año", () => {
+  const condiciones = {
+    condicionDeporte: CONDICION_VACIA,
+    condicionClub: CONDICION_VACIA,
+    condicionDivision: hasta12,
+  };
+
+  it("si el año no existía, lo crea vacío y lista los candidatos de ese año", async () => {
+    const { almacen, filas } = almacenVacio();
+
+    const abierta = await abrirDivisionAnio(
+      { division, anio: 2026, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+
+    expect(abierta.ok).toBe(true);
+    if (!abierta.ok) return;
+    expect(abierta.divisionAnio).toMatchObject({
+      divisionId: "div-1",
+      clubId: "club-1",
+      deporteId: "dep-1",
+      anio: 2026,
+    });
+    expect(abierta.vista.plantel).toEqual([]);
+    expect(abierta.vista.soloLectura).toBe(false);
+    expect(abierta.vista.candidatos).toEqual([
+      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
+      { socioId: "s-teo", nombre: "Teo Gómez", sexo: "M", edad: 11 },
+    ]);
+    expect(filas).toHaveLength(1);
+
+    const otraVez = await abrirDivisionAnio(
+      { division, anio: 2026, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+    expect(otraVez.ok).toBe(true);
+    if (!otraVez.ok) return;
+    expect(otraVez.divisionAnio.id).toBe(abierta.divisionAnio.id);
+    expect(filas).toHaveLength(1);
+  });
+
+  it("un año pasado también se materializa al elegirlo, y queda solo lectura", async () => {
+    const { almacen } = almacenVacio();
+    const abierta = await abrirDivisionAnio(
+      { division, anio: 2025, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+    expect(abierta.ok).toBe(true);
+    if (!abierta.ok) return;
+    expect(abierta.divisionAnio.anio).toBe(2025);
+    expect(abierta.vista.soloLectura).toBe(true);
+    expect(abierta.vista.candidatos.map((candidato) => candidato.edad)).toEqual([9, 10]);
+  });
+
+  it("quien ya está en el plantel no sale entre los candidatos", async () => {
+    const { almacen, plantel } = almacenVacio();
+    const primera = await abrirDivisionAnio(
+      { division, anio: 2026, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+    if (!primera.ok) throw new Error(primera.error);
+    plantel.set(primera.divisionAnio.id, [teo.id]);
+
+    const abierta = await abrirDivisionAnio(
+      { division, anio: 2026, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+    expect(abierta.ok).toBe(true);
+    if (!abierta.ok) return;
+    expect(abierta.vista.plantel.map((socio) => socio.nombre)).toEqual(["Teo Gómez"]);
+    expect(abierta.vista.candidatos.map((socio) => socio.nombre)).toEqual(["Tomi Álvarez"]);
+  });
+
+  it("no crea una división-año si el año no es válido", async () => {
+    const { almacen, filas } = almacenVacio();
+    const abierta = await abrirDivisionAnio(
+      { division, anio: 1800, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+    expect(abierta).toEqual({
+      ok: false,
+      error: "Elegí un año entre 1900 y 2100.",
+    });
+    expect(filas).toHaveLength(0);
+  });
+});

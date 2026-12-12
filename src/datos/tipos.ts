@@ -396,6 +396,77 @@ export type Database = {
           },
         ];
       };
+      division_anio: {
+        Row: {
+          id: string;
+          division_id: string;
+          club_id: string;
+          deporte_id: string;
+          anio: number;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          division_id: string;
+          club_id: string;
+          deporte_id: string;
+          anio: number;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          division_id?: string;
+          club_id?: string;
+          deporte_id?: string;
+          anio?: number;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "division_anio_division_fkey";
+            columns: ["division_id", "club_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "division";
+            referencedColumns: ["id", "club_id", "deporte_id"];
+          },
+        ];
+      };
+      plantel_jugador: {
+        Row: {
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          division_anio_id: string;
+          club_id: string;
+          socio_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          division_anio_id?: string;
+          club_id?: string;
+          socio_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plantel_jugador_division_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "plantel_jugador_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
       staff_persona: {
         Row: {
           id: string;

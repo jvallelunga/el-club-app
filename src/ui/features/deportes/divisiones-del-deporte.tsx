@@ -1,22 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   CONDICION_VACIA,
   describirCondicion,
   validarCondicion,
   type Condicion,
 } from "@/dominio/condicion";
-import { textoCantidadJugadores, type ClaveIconoDeporte } from "@/dominio/deportes";
-import {
-  LARGO_MAXIMO_NOMBRE_DIVISION,
-  textoAvisoSinDivision,
-  type Division,
-  type DivisionConJugadores,
-} from "@/dominio/divisiones";
-import type { JugadorDelDeporte } from "@/dominio/jugadores";
+import type { ClaveIconoDeporte } from "@/dominio/deportes";
+import { LARGO_MAXIMO_NOMBRE_DIVISION, type Division } from "@/dominio/divisiones";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
@@ -37,21 +32,16 @@ import { StaffDeLaDivision } from "./staff-de-la-division";
 
 type Edicion = { id: string | null; nombre: string; condicion: Condicion };
 
-function textoSexo(sexo: "M" | "F"): string {
-  return sexo === "M" ? "Masculino" : "Femenino";
-}
-
 /**
  * Divisiones de un deporte del club: crear, editar nombre/condición, reordenar
- * y borrar (#111). Los jugadores por división se derivan de la condición (#112):
- * sin metida a mano.
+ * y borrar (#111). El plantel no se arma por condición: cada división abre su
+ * año, vacío, con candidatos (#120).
  */
 export function DivisionesDelDeporte({
   nombreDeporte,
   icono,
-  anioActual,
-  porDivision,
-  sinDivision,
+  divisiones,
+  rutaDivision,
   crear,
   editar,
   borrar,
@@ -65,9 +55,8 @@ export function DivisionesDelDeporte({
 }: {
   nombreDeporte: string;
   icono: ClaveIconoDeporte;
-  anioActual: number;
-  porDivision: DivisionConJugadores[];
-  sinDivision: JugadorDelDeporte[];
+  divisiones: Division[];
+  rutaDivision: (divisionId: string) => string;
   crear: (input: { nombre: string; condicion: Condicion }) => Promise<ResultadoConId>;
   editar: (
     divisionId: string,
@@ -92,11 +81,6 @@ export function DivisionesDelDeporte({
     formData: FormData,
   ) => Promise<ResultadoSimple>;
 }) {
-  const divisiones = porDivision.map((fila) => fila.division);
-  const avisoSinDivision = textoAvisoSinDivision(
-    sinDivision.length,
-    divisiones.length,
-  );
   const router = useRouter();
   const [editando, setEditando] = useState<Edicion | null>(null);
   const [aBorrar, setABorrar] = useState<Division | null>(null);
@@ -140,8 +124,8 @@ export function DivisionesDelDeporte({
             <IconoDeporte clave={icono} className="size-5" />
           </span>
           <p className="max-w-xl text-sm text-muted-foreground">
-            Agrupaciones de {nombreDeporte} con nombre propio. Quién entra lo define la
-            condición; sin chequeos, entran todos los jugadores del deporte.
+            Agrupaciones de {nombreDeporte} con nombre propio. La condición sugiere
+            candidatos para cada año; el plantel se confirma en la división-año.
           </p>
         </div>
         <Button
@@ -162,33 +146,13 @@ export function DivisionesDelDeporte({
         </p>
       ) : null}
 
-      {avisoSinDivision ? (
-        <div
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
-          role="status"
-        >
-          <p className="font-medium">{avisoSinDivision}</p>
-          {sinDivision.length > 0 ? (
-            <ul className="mt-2 space-y-1 text-xs">
-              {sinDivision.map((jugador) => (
-                <li key={jugador.socioId}>
-                  {jugador.nombre} · {textoSexo(jugador.sexo)} · {jugador.edad} años en{" "}
-                  {anioActual}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-
       {divisiones.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Todavía no hay divisiones. Creá la primera, por ejemplo «Los Charitos» o «M18».
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {porDivision.map((fila, indice) => {
-            const { division, jugadores } = fila;
+          {divisiones.map((division, indice) => {
             return (
               <li
                 key={division.id}
@@ -217,8 +181,21 @@ export function DivisionesDelDeporte({
                       <ArrowDown className="size-3.5" />
                     </button>
                   </div>
-                  <button
+                  <Link
+                    href={rutaDivision(division.id)}
+                    className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <span className="block font-medium">{division.nombre}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {describirCondicion(division.condicion)}
+                    </span>
+                  </Link>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-9 shrink-0"
+                    aria-label={`Editar ${division.nombre}`}
                     onClick={() =>
                       setEditando({
                         id: division.id,
@@ -226,15 +203,9 @@ export function DivisionesDelDeporte({
                         condicion: division.condicion,
                       })
                     }
-                    aria-label={`Editar ${division.nombre}`}
-                    className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
-                    <span className="block font-medium">{division.nombre}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {describirCondicion(division.condicion)} ·{" "}
-                      {textoCantidadJugadores(jugadores.length)}
-                    </span>
-                  </button>
+                    <Pencil className="size-4" />
+                  </Button>
                   <Button
                     type="button"
                     variant="ghost"
@@ -249,22 +220,6 @@ export function DivisionesDelDeporte({
                     <Trash2 className="size-4" />
                   </Button>
                 </div>
-                {jugadores.length === 0 ? (
-                  <p className="px-4 py-3 text-sm text-muted-foreground">
-                    Ningún jugador del deporte cumple esta condición.
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-border">
-                    {jugadores.map((jugador) => (
-                      <li key={jugador.socioId} className="px-4 py-2.5">
-                        <p className="text-sm font-medium">{jugador.nombre}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {textoSexo(jugador.sexo)} · {jugador.edad} años en {anioActual}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
                 {asignarStaff && quitarStaff && editarFichaStaff ? (
                   <div className="px-3 pb-3 sm:px-4">
                     <StaffDeLaDivision
@@ -315,8 +270,8 @@ export function DivisionesDelDeporte({
         onConfirmar={confirmarBorrado}
       >
         <p>
-          Se saca de {nombreDeporte}. También se van sus asignaciones de staff. Esta
-          acción no se puede deshacer.
+          Se saca de {nombreDeporte}. También se van sus años y el staff. Esta acción
+          no se puede deshacer.
         </p>
       </DialogoConfirmar>
     </div>
@@ -365,8 +320,8 @@ function FormularioDivision({
       <SheetHeader>
         <SheetTitle>{esNueva ? "Nueva división" : `Editar ${inicial.nombre}`}</SheetTitle>
         <SheetDescription>
-          De {nombreDeporte}. El nombre es solo descriptivo: quién entra lo define la
-          condición.
+          De {nombreDeporte}. El nombre es solo descriptivo: la condición sugiere
+          candidatos, no arma el plantel.
         </SheetDescription>
       </SheetHeader>
 
@@ -389,7 +344,7 @@ function FormularioDivision({
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Condición</span>
           <p className="text-xs text-muted-foreground">
-            Sin chequeos, entran todos los jugadores de este deporte.
+            Sin chequeos, se sugiere a quien cumpla la condición del deporte y la del club.
           </p>
           <EditorCondicion
             condicion={condicion}

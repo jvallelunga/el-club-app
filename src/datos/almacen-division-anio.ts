@@ -1,0 +1,89 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SocioParaJugar } from "@/dominio/jugadores";
+import { sexoGuardado } from "./consultas/socios";
+import type { AlmacenDivisionAnio, DivisionAnio } from "./division-anio";
+import type { Database } from "./tipos";
+
+type Cliente = SupabaseClient<Database>;
+
+const ANIO_YA_EXISTE = "23505";
+
+type FilaDivisionAnio = {
+  id: string;
+  division_id: string;
+  club_id: string;
+  deporte_id: string;
+  anio: number;
+};
+
+function divisionAnioDeFila(fila: FilaDivisionAnio): DivisionAnio {
+  return {
+    id: fila.id,
+    divisionId: fila.division_id,
+    clubId: fila.club_id,
+    deporteId: fila.deporte_id,
+    anio: fila.anio,
+  };
+}
+
+/** Borde con Supabase para abrir una división-año y leer el plantel. */
+export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
+  async function buscar(divisionId: string, anio: number): Promise<DivisionAnio | null> {
+    const { data, error } = await supabase
+      .from("division_anio")
+      .select("id, division_id, club_id, deporte_id, anio")
+      .eq("division_id", divisionId)
+      .eq("anio", anio)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? divisionAnioDeFila(data) : null;
+  }
+
+  return {
+    buscar,
+    async crear(datos) {
+      const { data, error } = await supabase
+        .from("division_anio")
+        .insert({
+          division_id: datos.divisionId,
+          club_id: datos.clubId,
+          deporte_id: datos.deporteId,
+          anio: datos.anio,
+        })
+        .select("id, division_id, club_id, deporte_id, anio")
+        .single();
+      if (error?.code === ANIO_YA_EXISTE) {
+        const existente = await buscar(datos.divisionId, datos.anio);
+        if (existente) return existente;
+      }
+      if (error || !data) throw error ?? new Error("No se pudo crear la división-año.");
+      return divisionAnioDeFila(data);
+    },
+    async sociosDelClub(clubId) {
+      const { data, error } = await supabase
+        .from("socio")
+        .select("id, nombre, apellido, nacimiento, sexo")
+        .eq("club_id", clubId)
+        .order("apellido")
+        .order("nombre");
+      if (error) throw error;
+      return (data ?? []).map(
+        (fila): SocioParaJugar => ({
+          id: fila.id,
+          nombre: fila.nombre,
+          apellido: fila.apellido,
+          nacimiento: fila.nacimiento,
+          sexo: sexoGuardado(fila.sexo),
+        }),
+      );
+    },
+    async socioIdsEnPlantel(divisionAnioId) {
+      const { data, error } = await supabase
+        .from("plantel_jugador")
+        .select("socio_id")
+        .eq("division_anio_id", divisionAnioId);
+      if (error) throw error;
+      return (data ?? []).map((fila) => fila.socio_id);
+    },
+  };
+}
