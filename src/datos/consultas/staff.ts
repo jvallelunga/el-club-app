@@ -15,7 +15,6 @@ const VIGENCIA_FOTO_SEGUNDOS = 60 * 60;
 
 type FilaAsignacion = {
   id: string;
-  division_id: string;
   puesto: string;
   socio_id: string | null;
   staff_persona_id: string | null;
@@ -87,44 +86,33 @@ export async function sociosParaStaff(
 }
 
 /**
- * Integrantes del staff de las divisiones del deporte, agrupados por división.
+ * Staff confirmado de una división-año. Vacío hasta asignar o traer.
  * Fotos firmadas (socio o ficha); si falla una firma, la fila igual se muestra.
  */
-export async function staffPorDivisionDelDeporte(
+export async function staffDeDivisionAnio(
   clubId: string,
-  deporteId: string,
-): Promise<Record<string, IntegranteStaff[]>> {
+  divisionAnioId: string,
+  divisionId: string,
+): Promise<IntegranteStaff[]> {
   const supabase = await supabaseServidor();
-  const { data: divisiones, error: errorDiv } = await supabase
-    .from("division")
-    .select("id")
-    .eq("club_id", clubId)
-    .eq("deporte_id", deporteId);
-  if (errorDiv) throw errorDiv;
-  const ids = (divisiones ?? []).map((fila) => fila.id);
-  const porDivision: Record<string, IntegranteStaff[]> = {};
-  for (const id of ids) porDivision[id] = [];
-  if (ids.length === 0) return porDivision;
-
   const { data, error } = await supabase
-    .from("staff_division")
+    .from("staff_division_anio")
     .select(
       `
       id,
-      division_id,
       puesto,
       socio_id,
       staff_persona_id,
-      socio!staff_division_socio_club_fkey (
+      socio!staff_division_anio_socio_club_fkey (
         nombre, apellido, documento, nacimiento, sexo, foto_ruta
       ),
-      staff_persona!staff_division_staff_persona_club_fkey (
+      staff_persona!staff_division_anio_staff_persona_club_fkey (
         nombre, apellido, documento, nacimiento, sexo, email, telefono, foto_ruta
       )
     `,
     )
     .eq("club_id", clubId)
-    .in("division_id", ids);
+    .eq("division_anio_id", divisionAnioId);
   if (error) throw error;
 
   const filas = (data ?? []) as unknown as FilaAsignacion[];
@@ -150,6 +138,7 @@ export async function staffPorDivisionDelDeporte(
     if (!errorFirmas) firmasStaff = fotosFirmadas(firmadas ?? []);
   }
 
+  const lista: IntegranteStaff[] = [];
   for (const fila of filas) {
     const puesto = puestoGuardado(fila.puesto);
     let integrante: IntegranteStaff;
@@ -157,7 +146,7 @@ export async function staffPorDivisionDelDeporte(
       const foto = fotoParaMostrar(fila.socio.foto_ruta, firmasSocios);
       integrante = {
         id: fila.id,
-        divisionId: fila.division_id,
+        divisionId,
         puesto,
         nombre: fila.socio.nombre,
         apellido: fila.socio.apellido,
@@ -174,7 +163,7 @@ export async function staffPorDivisionDelDeporte(
       const foto = fotoParaMostrar(fila.staff_persona.foto_ruta, firmasStaff);
       integrante = {
         id: fila.id,
-        divisionId: fila.division_id,
+        divisionId,
         puesto,
         nombre: fila.staff_persona.nombre,
         apellido: fila.staff_persona.apellido,
@@ -190,17 +179,14 @@ export async function staffPorDivisionDelDeporte(
     } else {
       continue;
     }
-    const lista = porDivision[fila.division_id] ?? (porDivision[fila.division_id] = []);
     lista.push(integrante);
   }
 
-  for (const lista of Object.values(porDivision)) {
-    lista.sort(
-      (a, b) =>
-        a.puesto.localeCompare(b.puesto) ||
-        a.apellido.localeCompare(b.apellido, "es") ||
-        a.nombre.localeCompare(b.nombre, "es"),
-    );
-  }
-  return porDivision;
+  lista.sort(
+    (a, b) =>
+      a.puesto.localeCompare(b.puesto) ||
+      a.apellido.localeCompare(b.apellido, "es") ||
+      a.nombre.localeCompare(b.nombre, "es"),
+  );
+  return lista;
 }
