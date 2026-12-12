@@ -22,6 +22,28 @@ The issue closes when it reaches production (`main`), never on an earlier merge.
 
 **Release to production** (only with Jerónimo's OK): open a PR from `desarrollo` to `main` whose body has one `Closes #<n>` line per open issue labelled `done` whose work is already in `desarrollo`: a standalone issue, or a parent in `done` together with each of its sub-issues. A ticket whose parent is still `in progress` waits for the next release. Merging the PR closes them all.
 
+## Project board (Status)
+
+The board [El Club App](https://github.com/users/jvallelunga/projects/2) (user project **#2**) has a **Status** column that mirrors the state labels. Labels alone do **not** move the card: whenever you change a state label, set Status to the matching option in the same step.
+
+| Label | Status on the board |
+| --- | --- |
+| `backlog` | Backlog |
+| `refinement` | Refinement |
+| `ready` | Ready |
+| `in progress` | In progress |
+| `done` | Done |
+
+In particular: when a session **starts** an issue (takes it for refinement, takes it for implementation, or marks it done after merge), move the card to **Refinement**, **In progress**, or **Done** as that transition requires. Same for tickets and parents.
+
+The GitHub MCP plugin has no Projects tools. Use `gh` (needs scopes `read:project` and `project`; if missing: `gh auth refresh -s read:project,project`). Typical flow:
+
+1. `PROJECT_ID=$(gh project list --owner jvallelunga --format json --jq '.projects[] | select(.number==2) | .id')`
+2. Resolve the item id for the issue (`gh project item-list 2 --owner jvallelunga --format json` / filter by content number) and the Status field + option ids (`gh project field-list 2 --owner jvallelunga --format json`).
+3. `gh project item-edit --project-id "$PROJECT_ID" --id <ITEM_ID> --field-id <STATUS_FIELD_ID> --single-select-option-id <OPTION_ID>`
+
+If the issue is not on the project yet, add it (`gh project item-add 2 --owner jvallelunga --url <issue-html-url>`) and then set Status. Do not use the browser for this when `gh` has project scopes.
+
 ## Issue branches
 
 Every issue taken from `ready`, and every parent, gets its own **issue branch** `issue/<n>-<slug>` (kebab-case) off the latest `desarrollo`, created by the session that takes it. Record it on the issue in the «Tomado. Rama: <rama>» comment.
@@ -65,7 +87,7 @@ The development Supabase project (`el-club-app-desarrollo`, ref `paacpcdurdcmbam
 - **Read an issue**: `gh api repos/jvallelunga/el-club-app/issues/<n>` and its comments with `gh api repos/jvallelunga/el-club-app/issues/<n>/comments`.
 - **List issues**: `gh api 'repos/jvallelunga/el-club-app/issues?state=open&labels=<label>&sort=created&direction=asc' --jq '.[] | select(.pull_request | not)'` (the endpoint also returns pull requests; filter them out).
 - **Comment on an issue**: `gh api repos/jvallelunga/el-club-app/issues/<n>/comments -F body=@comment.md`.
-- **Apply / remove labels**: `gh api repos/jvallelunga/el-club-app/issues/<n>/labels -f "labels[]=<label>"` / `gh api -X DELETE "repos/jvallelunga/el-club-app/issues/<n>/labels/<label>"` (URL-encode spaces: `in%20progress`).
+- **Apply / remove labels**: `gh api repos/jvallelunga/el-club-app/issues/<n>/labels -f "labels[]=<label>"` / `gh api -X DELETE "repos/jvallelunga/el-club-app/issues/<n>/labels/<label>"` (URL-encode spaces: `in%20progress`). After any state-label change, sync the project **Status** (see **Project board (Status)**).
 - **Make an issue a sub-issue of a parent**: `gh api --method POST repos/jvallelunga/el-club-app/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` at the top of the child body.
 - **Blocking**: GitHub's native issue dependencies: `gh api --method POST repos/jvallelunga/el-club-app/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric database id (`gh api repos/jvallelunga/el-club-app/issues/<n> --jq .id`, not the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is **resolved**: closed, or open with the `done` label (merged into its target branch, waiting for production).
 - **Count open blockers**: an open blocker is one that is open and **not** labelled `done`. `issue_dependencies_summary.blocked_by` counts every open blocker, `done` ones included, so don't use it for this. Count them with `gh api repos/jvallelunga/el-club-app/issues/<n>/dependencies/blocked_by --jq '[.[] | select(.state == "open" and ([.labels[].name] | index("done") | not))] | length'`. Also read the body's `Blocked by` section: every issue listed there that is open and not `done` counts too. The ticket is startable only when both are 0.

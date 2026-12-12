@@ -17,6 +17,8 @@ Machete para las personas del equipo: qué escribir en cada momento y qué hace 
 
 `backlog` (idea, no se toca) → `refinement` (se está refinando) → `ready` (listo para el agente) → `in progress` (se está implementando) → `done` (mergeado a su rama destino, sigue abierto) → cerrado (llegó a producción).
 
+El tablero [El Club App](https://github.com/users/jvallelunga/projects/2) usa las mismas columnas (Backlog → Done). Cuando el agente arranca o cierra un issue, mueve la tarjeta al Status que corresponde (`Refinement`, `In progress` o `Done`), no solo la etiqueta.
+
 Un ticket está en `done` cuando su PR entra en la rama del padre; el padre, cuando su rama entra en `desarrollo`. Los issues en `done` que ya están en `desarrollo` son lo que sale en el próximo pase a producción.
 
 ## Desarrollar: siempre con `/next-issue`

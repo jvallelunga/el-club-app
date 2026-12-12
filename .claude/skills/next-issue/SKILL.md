@@ -12,7 +12,7 @@ Talk to the user in Spanish.
 
 ## Tools
 
-- **GitHub**: use the GitHub MCP tools when the session has them (`list_issues` with `labels` and `state: OPEN`, `issue_read` with `get` / `get_comments` / `get_sub_issues` / `get_parent`, `add_issue_comment`, `issue_write` for labels). Otherwise use the `gh api` calls in `docs/agents/issue-tracker.md`; plain `gh issue` fails in cloud sessions. To count open blockers, follow **Count open blockers** in `docs/agents/issue-tracker.md`: a blocker labelled `done` is already merged into its target branch and doesn't block, even though it stays open until production.
+- **GitHub**: use the GitHub MCP tools when the session has them (`list_issues` with `labels` and `state: OPEN`, `issue_read` with `get` / `get_comments` / `get_sub_issues` / `get_parent`, `add_issue_comment`, `issue_write` for labels). Otherwise use the `gh api` calls in `docs/agents/issue-tracker.md`; plain `gh issue` fails in cloud sessions. To count open blockers, follow **Count open blockers** in `docs/agents/issue-tracker.md`: a blocker labelled `done` is already merged into its target branch and doesn't block, even though it stays open until production. Whenever you change a state label (`refinement` / `ready` / `in progress` / `done`), sync the project board Status in the same step (**Project board (Status)** in that doc); the MCP has no Projects tools — use `gh project …`.
 - **Session**: `get_session` (no id) gives this session's id; its link is `https://claude.ai/code/<id>`. `set_session_title` renames it. Without these tools, ask the user for the link and tell them the title to set by hand.
 - **Skills**: the Skill tool can call only model-invocable skills. These are user-invoked only (`disable-model-invocation: true`): `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `triage`, `wayfinder`. When the route needs one, ask the user to type it and wait.
 
@@ -40,7 +40,7 @@ Build three lists:
 
 Also show any ticket or standalone issue already `in progress`: the repo works one at a time, so say it before the user picks. Ask with `AskUserQuestion` (or a numbered list if there are more options than it fits). Done when the user has chosen; then by choice:
 
-- **An issue to refine with no session**: this session becomes its refinement session. Comment «Sesión de refinamiento: <link>» on the issue, rename the session to `#<n> <issue title>`, and ask the user to type `/grill-with-docs #<n>`. Stop.
+- **An issue to refine with no session**: this session becomes its refinement session. Comment «Sesión de refinamiento: <link>» on the issue, ensure the label is `refinement` and the board Status is **Refinement**, rename the session to `#<n> <issue title>`, and ask the user to type `/grill-with-docs #<n>`. Stop.
 - **An issue to refine that already has a session**: give the user that session's link to go on there. Stop.
 - **A ticket**: give the user the parent's refinement session link and tell them to run `/next-issue` there. Stop.
 - **A standalone issue**: go on to step 3.
@@ -85,10 +85,10 @@ On OK:
 - **A ticket (2A)**: follow **Parent issues and their tickets** in `docs/agents/issue-tracker.md`:
   1. Make sure the parent branch exists and is pushed; create it off `origin/desarrollo` if missing.
   2. Start the ticket as a **child session** (`start_session`, `initiation: "user_asked"`, `context: "fresh"`, own worktree with `source_branch` = the parent branch, title `#<ticket> <ticket title>`), never as an Agent-tool subagent: the user follows the tickets as a tree of child sessions in the sidebar. Brief it with the issue number and link, the route, the parent and the parent branch. It runs `/implement` in full, review included, and stops at a green PR into the parent branch.
-  3. When it reports, check the PR and how the review findings were settled; send fixes back to the same child session (`SendMessage`). Then merge into the parent branch and move the ticket to `done`. Show the user the PR link. The session keeps the parent's title.
-- **Closing a parent** (every ticket `done`): follow **Closing the parent** and **Parent close is done when** in `docs/agents/issue-tracker.md`. Happy path: update the parent branch from `desarrollo`, write the end-user docs with the `user-docs` skill, open the PR into `desarrollo`, merge once `clean`, move the parent to `done`, and if migrations shipped, wait for «Migraciones en desarrollo» green. If the PR already merged (half-closed), only finish what's missing from the completion criterion — label, docs already on `desarrollo`, migraciones — and stop when all four hold.
+  3. When it reports, check the PR and how the review findings were settled; send fixes back to the same child session (`SendMessage`). Then merge into the parent branch and move the ticket to `done` (label **and** board Status **Done**). Show the user the PR link. The session keeps the parent's title.
+- **Closing a parent** (every ticket `done`): follow **Closing the parent** and **Parent close is done when** in `docs/agents/issue-tracker.md`. Happy path: update the parent branch from `desarrollo`, write the end-user docs with the `user-docs` skill, open the PR into `desarrollo`, merge once `clean`, move the parent to `done` (label **and** board Status **Done**), and if migrations shipped, wait for «Migraciones en desarrollo» green. If the PR already merged (half-closed), only finish what's missing from the completion criterion — label, board Status, docs already on `desarrollo`, migraciones — and stop when all four hold.
 - **A standalone issue (2B)**:
   1. Create the issue branch `issue/<n>-<slug>` from `origin/desarrollo` after `git fetch origin desarrollo`, and push it.
-  2. Take the issue as `docs/agents/issue-tracker.md` says: `ready` → `in progress`, with the comment «Tomado. Rama: <rama>».
+  2. Take the issue as `docs/agents/issue-tracker.md` says: `ready` → `in progress`, with the comment «Tomado. Rama: <rama>», and board Status **In progress**.
   3. Rename the session to `#<n> <issue title>`.
   4. Start the first skill of the route, passing the issue number and link; the issue and its comments are the spec. A model-invocable skill: call it with the Skill tool. A user-invoked one: ask the user to type it (e.g. `/implement #45`) and wait.
