@@ -26,7 +26,7 @@ import {
   staffPorDivisionDelDeporte,
 } from "@/datos/consultas/staff";
 import { urlYClaveAnon } from "@/datos/env-supabase";
-import { condicionEfectiva, type Condicion } from "@/dominio/condicion";
+import { condicionEfectiva } from "@/dominio/condicion";
 import { deportesDelClub } from "@/dominio/deportes";
 import { jugadoresPorDivisiones } from "@/dominio/divisiones";
 import { motivoNoPuedeAnotar, personaDelSocio } from "@/dominio/jugadores";
@@ -110,26 +110,16 @@ export default async function PaginaDivisionesDelDeporte({
         anioActual={anioActual}
         porDivision={porDivision}
         sinDivision={sinDivision}
-        crear={(input: { nombre: string; condicion: Condicion }) =>
-          crearDivision(club.id, deporteId, input)
-        }
-        editar={(divisionId, input) => editarDivision(club.id, deporteId, divisionId, input)}
-        borrar={(divisionId) => borrarDivision(club.id, deporteId, divisionId)}
-        reordenar={(divisionId, delta) =>
-          reordenarDivision(club.id, deporteId, divisionId, delta)
-        }
+        crear={crearDivision.bind(null, club.id, deporteId)}
+        editar={editarDivision.bind(null, club.id, deporteId)}
+        borrar={borrarDivision.bind(null, club.id, deporteId)}
+        reordenar={reordenarDivision.bind(null, club.id, deporteId)}
         staffPorDivision={staffPorDivision}
         sociosParaStaff={socios}
         documentosStaff={fichas.map((ficha) => ficha.documento)}
-        asignarStaff={(divisionId, formData) =>
-          asignarStaffADivision(club.id, deporteId, divisionId, formData)
-        }
-        quitarStaff={(divisionId, asignacionId) =>
-          quitarStaffDeDivision(club.id, deporteId, divisionId, asignacionId)
-        }
-        editarFichaStaff={(staffPersonaId, formData) =>
-          guardarFichaStaff(club.id, deporteId, staffPersonaId, formData)
-        }
+        asignarStaff={asignarStaffADivision.bind(null, club.id, deporteId)}
+        quitarStaff={quitarStaffDeDivision.bind(null, club.id, deporteId)}
+        editarFichaStaff={guardarFichaStaff.bind(null, club.id, deporteId)}
       />
     </ShellAdmin>
   );

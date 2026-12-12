@@ -115,8 +115,10 @@ export async function staffPorDivisionDelDeporte(
       puesto,
       socio_id,
       staff_persona_id,
-      socio:socio_id ( nombre, apellido, documento, nacimiento, sexo, foto_ruta ),
-      staff_persona:staff_persona_id (
+      socio!staff_division_socio_club_fkey (
+        nombre, apellido, documento, nacimiento, sexo, foto_ruta
+      ),
+      staff_persona!staff_division_staff_persona_club_fkey (
         nombre, apellido, documento, nacimiento, sexo, email, telefono, foto_ruta
       )
     `,
