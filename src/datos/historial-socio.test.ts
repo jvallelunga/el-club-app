@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { EventoHistorial, EventoNuevo } from "@/dominio/historial-socio";
+import { MENSAJE_NO_HAY_EXCLUSION } from "@/dominio/historial-socio";
 import {
+  anotarExclusionEnHistorial,
+  anotarReincorporacionEnHistorial,
   borrarRastroDeJugador,
   historialDelSocio,
   registrarAltaPlantel,
@@ -137,5 +140,41 @@ describe("registro del historial", () => {
       "01/11/2026 · Baja de puesto · Manager · Rugby masculino · M18 · 2026",
     ]);
     expect(ficha.jugador).toEqual([]);
+  });
+
+  it("anotar exclusión y reincorporación no mueve la fila del plantel", async () => {
+    const { almacen, puerto, plantel, clave } = memoria();
+    await puerto.anotarFila("da-m18-2026", CLUB, "s-tomi");
+    await registrarAltaPlantel(almacen, PARTICIPACION, RELOJ);
+
+    const exclusion = await anotarExclusionEnHistorial(
+      almacen,
+      { ...PARTICIPACION, motivo: "No quiere jugar este año" },
+      () => "2026-06-01T15:00:00.000Z",
+    );
+    expect(exclusion).toEqual({ ok: true });
+    expect(plantel.has(clave("da-m18-2026", "s-tomi"))).toBe(true);
+
+    const sinExclusion = await anotarReincorporacionEnHistorial(
+      almacen,
+      { ...PARTICIPACION, divisionAnioId: "da-m18-2025", anio: 2025 },
+      () => "2026-07-15T15:00:00.000Z",
+    );
+    expect(sinExclusion).toEqual({ ok: false, error: MENSAJE_NO_HAY_EXCLUSION });
+
+    const vuelta = await anotarReincorporacionEnHistorial(
+      almacen,
+      PARTICIPACION,
+      () => "2026-07-15T15:00:00.000Z",
+    );
+    expect(vuelta).toEqual({ ok: true });
+    expect(plantel.has(clave("da-m18-2026", "s-tomi"))).toBe(true);
+
+    const ficha = await historialDelSocio(almacen, "s-tomi");
+    expect(ficha.jugador.map((linea) => linea.texto)).toEqual([
+      "12/03/2026 · Alta al plantel · Rugby masculino · M18 · 2026",
+      "01/06/2026 · Exclusión · Rugby masculino · M18 · 2026 · No quiere jugar este año",
+      "15/07/2026 · Reincorporación · Rugby masculino · M18 · 2026",
+    ]);
   });
 });

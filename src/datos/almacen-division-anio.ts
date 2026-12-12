@@ -6,7 +6,7 @@ import {
 } from "./almacen-historial-socio";
 import { sexoGuardado } from "./consultas/socios";
 import type { AlmacenDivisionAnio, DivisionAnio } from "./division-anio";
-import { borrarRastroDeJugador, registrarAltaPlantel } from "./historial-socio";
+import { registrarAltaPlantel } from "./historial-socio";
 import type { Database } from "./tipos";
 
 type Cliente = SupabaseClient<Database>;
@@ -90,6 +90,15 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
       if (error) throw error;
       return (data ?? []).map((fila) => fila.socio_id);
     },
+    async socioIdsExcluidos(divisionAnioId) {
+      const { data, error } = await supabase
+        .from("exclusion_jugador")
+        .select("socio_id")
+        .eq("division_anio_id", divisionAnioId)
+        .is("reincorporado_en", null);
+      if (error) throw error;
+      return (data ?? []).map((fila) => fila.socio_id);
+    },
     async anotarEnPlantel(divisionAnioId, clubId, socioId) {
       const etiquetas = await etiquetasDeDivisionAnio(supabase, divisionAnioId);
       if (!etiquetas) throw new Error("No se pudo leer la división-año.");
@@ -121,10 +130,9 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
         .eq("socio_id", socioId)
         .select("socio_id");
       if (error) throw error;
-      const borro = (data ?? []).length > 0;
-      // Quitar no deja rastro. La exclusión no pasa por acá: usa puertoPlantel.
-      if (borro) await borrarRastroDeJugador(almacenHistorial(supabase), socioId, divisionAnioId);
-      return borro;
+      // La fila sale acá. El rastro del historial lo borra solo el comando de
+      // quitar: excluir también llama a esto y tiene que conservar el alta.
+      return (data ?? []).length > 0;
     },
   };
 }

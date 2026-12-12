@@ -7,7 +7,6 @@ import {
   editarDivision,
   reordenarDivision,
 } from "@/datos/comandos/divisiones";
-import { aplicarSalidaAutomatica } from "@/datos/comandos/jugadores";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
@@ -33,9 +32,6 @@ export default async function PaginaDivisionesDelDeporte({
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
-
-  // Quienes ya no cumplen la efectiva salen del deporte (#110).
-  await aplicarSalidaAutomatica(club.id, deporteId);
 
   const [catalogo, elegidos, divisiones, paneles, plantel] = await Promise.all([
     listarDeportes(),

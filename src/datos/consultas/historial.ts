@@ -42,7 +42,7 @@ async function idsDeAnios(
 }
 
 async function contarEn(
-  tabla: "plantel_jugador" | "staff_division_anio" | "historial_socio",
+  tabla: "plantel_jugador" | "staff_division_anio" | "historial_socio" | "exclusion_jugador",
   ids: readonly string[],
 ): Promise<number> {
   if (ids.length === 0) return 0;
@@ -56,12 +56,13 @@ async function contarEn(
 }
 
 async function conteosDe(ids: readonly string[]): Promise<ConteosDePlantel> {
-  const [jugadores, staff, eventos] = await Promise.all([
+  const [jugadores, staff, eventos, exclusiones] = await Promise.all([
     contarEn("plantel_jugador", ids),
     contarEn("staff_division_anio", ids),
     contarEn("historial_socio", ids),
+    contarEn("exclusion_jugador", ids),
   ]);
-  return { jugadores, staff, eventos };
+  return { jugadores, staff, eventos: eventos + exclusiones };
 }
 
 export async function conteosDeDivision(
@@ -84,16 +85,18 @@ export async function plantelPorClub(clubId: string): Promise<{
   deporteIds: string[];
 }> {
   const supabase = await supabaseServidor();
-  const [anios, jugadores, staff, eventos] = await Promise.all([
+  const [anios, jugadores, staff, eventos, exclusiones] = await Promise.all([
     supabase.from("division_anio").select("id, division_id, deporte_id").eq("club_id", clubId),
     supabase.from("plantel_jugador").select("division_anio_id").eq("club_id", clubId),
     supabase.from("staff_division_anio").select("division_anio_id").eq("club_id", clubId),
     supabase.from("historial_socio").select("division_anio_id").eq("club_id", clubId),
+    supabase.from("exclusion_jugador").select("division_anio_id").eq("club_id", clubId),
   ]);
   if (anios.error) throw anios.error;
   if (jugadores.error) throw jugadores.error;
   if (staff.error) throw staff.error;
   if (eventos.error) throw eventos.error;
+  if (exclusiones.error) throw exclusiones.error;
 
   const porId = new Map(
     (anios.data ?? []).map((fila) => [fila.id, fila] as const),
@@ -104,6 +107,7 @@ export async function plantelPorClub(clubId: string): Promise<{
     ...(jugadores.data ?? []),
     ...(staff.data ?? []),
     ...(eventos.data ?? []),
+    ...(exclusiones.data ?? []),
   ]) {
     const anio = porId.get(fila.division_anio_id);
     if (!anio) continue;

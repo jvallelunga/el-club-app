@@ -13,10 +13,10 @@ import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { cantidadDivisionesPorDeporte } from "@/datos/consultas/divisiones";
 import { plantelPorClub } from "@/datos/consultas/historial";
-import { vinculosJugadorDelClub } from "@/datos/consultas/jugadores";
+import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { deportesDelClub } from "@/dominio/deportes";
-import { cantidadJugadoresPorDeporte } from "@/dominio/jugadores";
+import { cantidadJugadoresPorDeporteEnElAnio } from "@/dominio/jugadores";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -33,16 +33,20 @@ export default async function PaginaDeportesDelClub({
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
-  const [catalogo, elegidos, vinculosJugador, divisionesPorDeporte, paneles, plantel] =
+  const anioEnCurso = new Date().getFullYear();
+  const [catalogo, elegidos, participaciones, divisionesPorDeporte, paneles, plantel] =
     await Promise.all([
       listarDeportes(),
       deportesElegidosPorElClub(club.id),
-      vinculosJugadorDelClub(club.id),
+      participacionesEnPlantelDelClub(club.id),
       cantidadDivisionesPorDeporte(club.id),
       panelesDeLaSesion(sesion),
       plantelPorClub(club.id),
     ]);
-  const jugadoresPorDeporte = cantidadJugadoresPorDeporte(vinculosJugador);
+  const jugadoresPorDeporte = cantidadJugadoresPorDeporteEnElAnio(
+    participaciones,
+    anioEnCurso,
+  );
 
   const clubShell = {
     slug: club.slug,
@@ -67,7 +71,7 @@ export default async function PaginaDeportesDelClub({
         deportes={deportesDelClub(catalogo, elegidos)}
         jugadoresPorDeporte={jugadoresPorDeporte}
         divisionesPorDeporte={divisionesPorDeporte}
-        vinculosJugador={vinculosJugador}
+        vinculosJugador={participaciones}
         deportesConPlantel={plantel.deporteIds}
         sumar={sumarDeporteAlClub.bind(null, club.id)}
         quitar={quitarDeporteDelClub.bind(null, club.id)}

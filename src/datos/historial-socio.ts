@@ -1,8 +1,8 @@
 /**
  * Historial del socio (#126), contra un almacén. El alta y la quita del
- * plantel y los puestos de staff lo usan desde los comandos. Exclusión y
- * reincorporación quedan para #122: sacan o vuelven a anotar la fila del
- * plantel sin borrar el rastro (quitar sí lo borra).
+ * plantel y los puestos de staff lo usan desde los comandos. #122 mueve la
+ * fila del plantel por su cuenta: anotar exclusión y reincorporación solo
+ * fechan el evento. registrar* sigue siendo el gancho que además toca la fila.
  */
 
 import type { ResultadoSimple } from "@/dominio/resultado";
@@ -79,9 +79,23 @@ export async function borrarRastroDeJugador(
   await almacen.borrarEventosDeJugador(socioId, divisionAnioId);
 }
 
+/** Fecha la exclusión, con motivo. No toca la fila del plantel ni el alta. */
+export async function anotarExclusionEnHistorial(
+  almacen: AlmacenHistorial,
+  datos: DatosParticipacion & { motivo: string },
+  reloj: Reloj,
+): Promise<ResultadoSimple> {
+  const eventos = await almacen.deSocio(datos.socioId);
+  return guardarSiHay(
+    almacen,
+    datos.clubId,
+    exclusionDelPlantel(eventos, { ...datos, ocurridoEn: reloj() }),
+  );
+}
+
 /**
- * Gancho de #122. Deja la exclusión fechada, con motivo, y saca la fila del
- * plantel. No borra el alta.
+ * Gancho que además saca la fila del plantel. #122 ya la saca: el comando
+ * usa anotarExclusionEnHistorial.
  */
 export async function registrarExclusion(
   almacen: AlmacenHistorial,
@@ -89,17 +103,29 @@ export async function registrarExclusion(
   datos: DatosParticipacion & { motivo: string },
   reloj: Reloj,
 ): Promise<ResultadoSimple> {
-  const eventos = await almacen.deSocio(datos.socioId);
-  const decision = exclusionDelPlantel(eventos, { ...datos, ocurridoEn: reloj() });
-  const guardado = await guardarSiHay(almacen, datos.clubId, decision);
+  const guardado = await anotarExclusionEnHistorial(almacen, datos, reloj);
   if (!guardado.ok) return guardado;
   await plantel.quitarFila(datos.divisionAnioId, datos.socioId);
   return { ok: true };
 }
 
+/** Fecha la reincorporación. No anota otra alta ni toca la fila del plantel. */
+export async function anotarReincorporacionEnHistorial(
+  almacen: AlmacenHistorial,
+  datos: DatosParticipacion,
+  reloj: Reloj,
+): Promise<ResultadoSimple> {
+  const eventos = await almacen.deSocio(datos.socioId);
+  return guardarSiHay(
+    almacen,
+    datos.clubId,
+    reincorporacionAlPlantel(eventos, { ...datos, ocurridoEn: reloj() }),
+  );
+}
+
 /**
- * Gancho de #122. Anota de nuevo la fila del plantel y deja la
- * reincorporación. No escribe otra alta.
+ * Gancho que además vuelve a anotar la fila del plantel, sin otra alta.
+ * #122 ya la anota: el comando usa anotarReincorporacionEnHistorial.
  */
 export async function registrarReincorporacion(
   almacen: AlmacenHistorial,
@@ -107,9 +133,7 @@ export async function registrarReincorporacion(
   datos: DatosParticipacion,
   reloj: Reloj,
 ): Promise<ResultadoSimple> {
-  const eventos = await almacen.deSocio(datos.socioId);
-  const decision = reincorporacionAlPlantel(eventos, { ...datos, ocurridoEn: reloj() });
-  const guardado = await guardarSiHay(almacen, datos.clubId, decision);
+  const guardado = await anotarReincorporacionEnHistorial(almacen, datos, reloj);
   if (!guardado.ok) return guardado;
   await plantel.anotarFila(datos.divisionAnioId, datos.clubId, datos.socioId);
   return { ok: true };

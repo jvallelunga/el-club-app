@@ -1,9 +1,11 @@
 /**
- * División-año (#120, #121): la instancia de una división en un año calendario.
- * Nace vacía al elegir el año. Los pasados son solo lectura; el en curso y
- * los futuros se pueden editar. El plantel es explícito. Quien está y no
- * cumple la condición efectiva queda en conflicto, con el motivo: no se lo
- * saca solo. Los candidatos cumplen esa condición y todavía no están.
+ * División-año (#120, #121, #123): la instancia de una división en un año
+ * calendario. Nace vacía al elegir el año. Los pasados son solo lectura; el
+ * en curso y los futuros se pueden editar. El plantel es explícito. Quien
+ * está y no cumple la condición efectiva queda en conflicto, con el motivo:
+ * no se lo saca solo. Traer el año anterior copia socios del plantel, no
+ * excluidos ni una marca de conflicto: el conflicto se calcula al leer.
+ * Los candidatos cumplen esa condición y todavía no están.
  */
 
 import {
@@ -122,7 +124,8 @@ function jugadorEnPlantel(
 
 /**
  * Socios que cumplen la condición efectiva en ese año calendario y todavía
- * no están en el plantel. La exclusión no se filtra acá (#122).
+ * no están en el plantel. La exclusión y el arrastre se filtran después, en
+ * aplicarExclusiones (#122): esta lista es «quienes cumplen».
  */
 export function candidatosDeDivisionAnio(
   input: CondicionesDeLaDivisionAnio & {
@@ -173,6 +176,50 @@ export function errorAlAgregarAlPlantel(input: {
   return null;
 }
 
+export const MENSAJE_SIN_JUGADORES_ANTERIOR =
+  "El año anterior no tiene jugadores para traer.";
+
+/**
+ * Socio del plantel del año anterior. `excluido` no se copia: salió con
+ * motivo y no vuelve con el traer. No hay campo de conflicto: esa marca no
+ * se guarda ni se arrastra.
+ */
+export type JugadorParaTraer = {
+  socioId: string;
+  excluido: boolean;
+};
+
+export type ResultadoTraerJugadores =
+  | { ok: true; socioIds: string[] }
+  | { ok: false; error: string };
+
+/**
+ * Socios del plantel anterior que todavía no están en este año.
+ * No incluye excluidos. El resultado son ids: el conflicto del año nuevo
+ * se reevalúa al abrir, no se copia.
+ */
+export function traerJugadoresDelAnioAnterior(input: {
+  anio: number;
+  anioEnCurso: number;
+  anterior: readonly JugadorParaTraer[];
+  socioIdsActuales: readonly string[];
+}): ResultadoTraerJugadores {
+  if (anioSoloLectura(input.anio, input.anioEnCurso)) {
+    return { ok: false, error: "Ese año es solo lectura." };
+  }
+  const enPlantel = input.anterior.filter((jugador) => !jugador.excluido);
+  if (enPlantel.length === 0) {
+    return { ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR };
+  }
+  const ya = new Set(input.socioIdsActuales);
+  const socioIds: string[] = [];
+  for (const jugador of enPlantel) {
+    if (ya.has(jugador.socioId) || socioIds.includes(jugador.socioId)) continue;
+    socioIds.push(jugador.socioId);
+  }
+  return { ok: true, socioIds };
+}
+
 /** Null si se puede quitar. Quitar borra la participación: no deja historial. */
 export function errorAlQuitarDelPlantel(input: {
   anio: number;
@@ -207,10 +254,10 @@ function sinAcentos(texto: string): string {
 }
 
 /** Coincidencias del buscador. Sin texto, no lista el padrón entero. */
-export function filtrarParaAgregar(
-  socios: readonly SocioParaAgregar[],
+export function filtrarParaAgregar<T extends SocioParaAgregar>(
+  socios: readonly T[],
   texto: string,
-): SocioParaAgregar[] {
+): T[] {
   const consulta = sinAcentos(texto.trim());
   if (!consulta) return [];
   return socios.filter((socio) => sinAcentos(socio.nombre).includes(consulta));

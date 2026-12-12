@@ -2,17 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 import { CONDICION_VACIA, validarCondicion, type Condicion } from "@/dominio/condicion";
+import { anioSoloLectura } from "@/dominio/division-anio";
 import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
+import { almacenHistorial } from "../almacen-historial-socio";
+import { borrarRastroDeJugador } from "../historial-socio";
+import { almacenExclusion } from "../almacen-exclusion";
 import { cargarSesion } from "../consultas/sesion";
+import { quitarJugadorDelPlantel, traerJugadoresEnDivisionAnio } from "../division-anio";
 import {
-  abrirDivisionAnio,
-  agregarJugadorAlPlantel,
-  quitarJugadorDelPlantel,
-  type ResultadoAbrirDivisionAnio,
-} from "../division-anio";
+  abrirConExclusiones,
+  agregarJugadorSiNoExcluido,
+  type ResultadoAbrirConExclusiones,
+} from "../exclusion";
 import { supabaseServidor } from "../supabase-servidor";
 
 function condicionGuardada(valor: unknown): Condicion {
@@ -22,14 +26,15 @@ function condicionGuardada(valor: unknown): Condicion {
 
 /**
  * Abre la división-año de ese año calendario. Si no existía, la crea vacía.
- * Los candidatos salen de la condición efectiva evaluada en ese año.
+ * Los candidatos salen de la condición efectiva de ese año, sin quienes están
+ * excluidos ni quienes arrastran la exclusión del año anterior.
  */
 export async function abrirDivisionAnioDelClub(
   clubId: string,
   deporteId: string,
   divisionId: string,
   anio: number,
-): Promise<ResultadoAbrirDivisionAnio> {
+): Promise<ResultadoAbrirConExclusiones> {
   const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
   if (permiso) return { ok: false, error: permiso };
 
@@ -59,7 +64,7 @@ export async function abrirDivisionAnioDelClub(
   }
 
   try {
-    const abierta = await abrirDivisionAnio(
+    const abierta = await abrirConExclusiones(
       {
         division: { id: divisionId, clubId, deporteId },
         anio,
@@ -69,6 +74,7 @@ export async function abrirDivisionAnioDelClub(
         condicionDivision: condicionGuardada(division.data.condicion),
       },
       almacenDivisionAnio(supabase),
+      almacenExclusion(supabase),
     );
     if (!abierta.ok) return abierta;
 
@@ -161,7 +167,8 @@ export async function agregarAlPlantelDeLaDivision(
   if (!contexto.ok) return contexto;
 
   try {
-    const resultado = await agregarJugadorAlPlantel(
+    const supabase = await supabaseServidor();
+    const resultado = await agregarJugadorSiNoExcluido(
       {
         divisionAnioId: contexto.divisionAnioId,
         clubId,
@@ -169,7 +176,8 @@ export async function agregarAlPlantelDeLaDivision(
         anioEnCurso: contexto.anioEnCurso,
         socioId,
       },
-      almacenDivisionAnio(await supabaseServidor()),
+      almacenDivisionAnio(supabase),
+      almacenExclusion(supabase),
     );
     if (resultado.ok) await revalidarDivision(clubId, deporteId, divisionId);
     return resultado;
@@ -190,6 +198,7 @@ export async function quitarDelPlantelDeLaDivision(
   if (!contexto.ok) return contexto;
 
   try {
+    const supabase = await supabaseServidor();
     const resultado = await quitarJugadorDelPlantel(
       {
         divisionAnioId: contexto.divisionAnioId,
@@ -197,11 +206,56 @@ export async function quitarDelPlantelDeLaDivision(
         anioEnCurso: contexto.anioEnCurso,
         socioId,
       },
+      almacenDivisionAnio(supabase),
+    );
+    if (resultado.ok) {
+      await borrarRastroDeJugador(almacenHistorial(supabase), socioId, contexto.divisionAnioId);
+      await revalidarDivision(clubId, deporteId, divisionId);
+    }
+    return resultado;
+  } catch {
+    return { ok: false, error: "No se pudo quitar del plantel. Probá de nuevo." };
+  }
+}
+
+const YA_ESTABA = "23505";
+
+function esUnico(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === YA_ESTABA
+  );
+}
+
+/** Copia los jugadores del plantel del año anterior. No trae staff ni excluidos. */
+export async function traerJugadoresDeDivisionAnio(
+  clubId: string,
+  deporteId: string,
+  divisionId: string,
+  anio: number,
+): Promise<ResultadoSimple> {
+  const contexto = await contextoParaEditarPlantel(clubId, deporteId, divisionId, anio);
+  if (!contexto.ok) return contexto;
+  if (anioSoloLectura(anio, contexto.anioEnCurso)) {
+    return { ok: false, error: "Ese año es solo lectura." };
+  }
+
+  try {
+    const resultado = await traerJugadoresEnDivisionAnio(
+      {
+        divisionId,
+        clubId,
+        anio,
+        anioEnCurso: contexto.anioEnCurso,
+      },
       almacenDivisionAnio(await supabaseServidor()),
     );
     if (resultado.ok) await revalidarDivision(clubId, deporteId, divisionId);
     return resultado;
-  } catch {
-    return { ok: false, error: "No se pudo quitar del plantel. Probá de nuevo." };
+  } catch (error) {
+    if (esUnico(error)) return { ok: true };
+    return { ok: false, error: "No se pudieron traer los jugadores. Probá de nuevo." };
   }
 }

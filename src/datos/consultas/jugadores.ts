@@ -1,115 +1,118 @@
 import "server-only";
 
 import type { JugadoresPorDeporte } from "@/dominio/deportes";
-import type { SocioParaJugar, VinculoJugador } from "@/dominio/jugadores";
+import {
+  cantidadJugadoresPorDeporte,
+  type ParticipacionEnPlantel,
+  type VinculoJugador,
+} from "@/dominio/jugadores";
 import { supabaseServidor } from "../supabase-servidor";
 import { sexoGuardado } from "./socios";
 
-type FilaSocioParaJugar = {
+type FilaDivisionAnio = {
   id: string;
-  nombre: string;
-  apellido: string;
-  nacimiento: string;
-  sexo: string;
+  deporte_id: string;
+  anio: number;
+  division_id: string;
 };
 
-function socioParaJugarDeFila(fila: FilaSocioParaJugar): SocioParaJugar {
-  return {
-    id: fila.id,
-    nombre: fila.nombre,
-    apellido: fila.apellido,
-    nacimiento: fila.nacimiento,
-    sexo: sexoGuardado(fila.sexo),
-  };
-}
-
-/** Ids de socios anotados en un deporte del club. */
-export async function sociosAnotadosEnDeporte(
-  clubId: string,
-  deporteId: string,
-): Promise<string[]> {
-  const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("jugador")
-    .select("socio_id")
-    .eq("club_id", clubId)
-    .eq("deporte_id", deporteId);
-  if (error) throw error;
-  return (data ?? []).map((fila) => fila.socio_id);
-}
-
 /**
- * Socios anotados en un deporte del club, por apellido y nombre. El dominio
- * arma el listado (edad) y aplica la salida automática con la condición
- * efectiva (#110).
+ * Planteles del club. Con deporte y año, solo esa división-año. La unión la
+ * arma el dominio: un socio en dos divisiones es un jugador de ese deporte.
  */
-export async function jugadoresDelDeporte(
+export async function participacionesEnPlantelDelClub(
   clubId: string,
-  deporteId: string,
-): Promise<SocioParaJugar[]> {
+  filtro?: { deporteId?: string; anio?: number },
+): Promise<ParticipacionEnPlantel[]> {
   const supabase = await supabaseServidor();
-  const { data: vinculos, error: errorVinculos } = await supabase
-    .from("jugador")
-    .select("socio_id")
-    .eq("club_id", clubId)
-    .eq("deporte_id", deporteId);
-  if (errorVinculos) throw errorVinculos;
-  const ids = (vinculos ?? []).map((fila) => fila.socio_id);
-  if (ids.length === 0) return [];
+  let consulta = supabase
+    .from("division_anio")
+    .select("id, deporte_id, anio, division_id")
+    .eq("club_id", clubId);
+  if (filtro?.deporteId) consulta = consulta.eq("deporte_id", filtro.deporteId);
+  if (filtro?.anio !== undefined) consulta = consulta.eq("anio", filtro.anio);
 
-  const { data, error } = await supabase
-    .from("socio")
-    .select("id, nombre, apellido, nacimiento, sexo")
-    .eq("club_id", clubId)
-    .in("id", ids)
-    .order("apellido")
-    .order("nombre");
-  if (error) throw error;
-
-  return (data ?? []).map(socioParaJugarDeFila);
+  const { data: anios, error: errorAnios } = await consulta;
+  if (errorAnios) throw errorAnios;
+  return participacionesDe(anios ?? [], clubId);
 }
 
-/** Vínculos socio ↔ deporte del club (#106: impacto al quitar o borrar). */
-export async function vinculosJugadorDelClub(
+async function participacionesDe(
+  anios: FilaDivisionAnio[],
   clubId: string,
-): Promise<VinculoJugador[]> {
+): Promise<ParticipacionEnPlantel[]> {
+  if (anios.length === 0) return [];
+
   const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("jugador")
-    .select("socio_id, deporte_id")
-    .eq("club_id", clubId);
-  if (error) throw error;
-  return (data ?? []).map((fila) => ({
-    socioId: fila.socio_id,
-    deporteId: fila.deporte_id,
-  }));
+  const anioIds = anios.map((fila) => fila.id);
+  const divisionIds = [...new Set(anios.map((fila) => fila.division_id))];
+
+  const { data: plantel, error: errorPlantel } = await supabase
+    .from("plantel_jugador")
+    .select("division_anio_id, socio_id")
+    .eq("club_id", clubId)
+    .in("division_anio_id", anioIds);
+  if (errorPlantel) throw errorPlantel;
+  if (!plantel?.length) return [];
+
+  const socioIds = [...new Set(plantel.map((fila) => fila.socio_id))];
+  const [{ data: divisiones, error: errorDivisiones }, { data: socios, error: errorSocios }] =
+    await Promise.all([
+      supabase.from("division").select("id, nombre").in("id", divisionIds),
+      supabase
+        .from("socio")
+        .select("id, nombre, apellido, nacimiento, sexo")
+        .in("id", socioIds),
+    ]);
+  if (errorDivisiones) throw errorDivisiones;
+  if (errorSocios) throw errorSocios;
+
+  const anioPorId = new Map(anios.map((fila) => [fila.id, fila]));
+  const divisionPorId = new Map((divisiones ?? []).map((fila) => [fila.id, fila.nombre]));
+  const socioPorId = new Map((socios ?? []).map((fila) => [fila.id, fila]));
+
+  const participaciones: ParticipacionEnPlantel[] = [];
+  for (const fila of plantel) {
+    const anio = anioPorId.get(fila.division_anio_id);
+    const socio = socioPorId.get(fila.socio_id);
+    const division = anio ? divisionPorId.get(anio.division_id) : undefined;
+    if (!anio || !socio || !division) continue;
+    participaciones.push({
+      socioId: socio.id,
+      nombre: socio.nombre,
+      apellido: socio.apellido,
+      nacimiento: socio.nacimiento,
+      sexo: sexoGuardado(socio.sexo),
+      deporteId: anio.deporte_id,
+      anio: anio.anio,
+      division,
+    });
+  }
+  return participaciones;
 }
 
 /**
  * Cuántos jugadores hay en cada deporte (todos los clubes), para el «Uso» del
- * catálogo. Solo tiene sentido para el Super Admin: a un Admin la RLS le
- * muestra los de su club.
+ * catálogo. Un socio en varios planteles del mismo deporte cuenta una vez.
+ * Solo tiene sentido para el Super Admin: a un Admin la RLS le muestra los de
+ * su club.
  */
 export async function jugadoresPorDeporte(): Promise<JugadoresPorDeporte> {
   const supabase = await supabaseServidor();
-  const { data, error } = await supabase.from("jugador").select("deporte_id");
-  if (error) throw error;
-  const cantidades: JugadoresPorDeporte = {};
-  for (const fila of data ?? []) {
-    cantidades[fila.deporte_id] = (cantidades[fila.deporte_id] ?? 0) + 1;
-  }
-  return cantidades;
-}
+  const [{ data: anios, error: errorAnios }, { data: plantel, error: errorPlantel }] =
+    await Promise.all([
+      supabase.from("division_anio").select("id, deporte_id"),
+      supabase.from("plantel_jugador").select("division_anio_id, socio_id"),
+    ]);
+  if (errorAnios) throw errorAnios;
+  if (errorPlantel) throw errorPlantel;
 
-/** Socios del club listos para el picker de anotar (sin foto). */
-export async function sociosParaJugar(clubId: string): Promise<SocioParaJugar[]> {
-  const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("socio")
-    .select("id, nombre, apellido, nacimiento, sexo")
-    .eq("club_id", clubId)
-    .order("apellido")
-    .order("nombre");
-  if (error) throw error;
-  return (data ?? []).map(socioParaJugarDeFila);
+  const deportePorAnio = new Map((anios ?? []).map((fila) => [fila.id, fila.deporte_id]));
+  const pares: VinculoJugador[] = [];
+  for (const fila of plantel ?? []) {
+    const deporteId = deportePorAnio.get(fila.division_anio_id);
+    if (!deporteId) continue;
+    pares.push({ socioId: fila.socio_id, deporteId });
+  }
+  return cantidadJugadoresPorDeporte(pares);
 }
