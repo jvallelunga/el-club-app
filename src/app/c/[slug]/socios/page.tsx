@@ -5,7 +5,7 @@ import { borrarSocio, cargarSocio, editarSocio } from "@/datos/comandos/socios";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
-import { vinculosJugadorDelClub } from "@/datos/consultas/jugadores";
+import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { sociosDelClub } from "@/datos/consultas/socios";
 import { urlYClaveAnon } from "@/datos/env-supabase";
@@ -26,13 +26,13 @@ export default async function PaginaSocios({
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
-  const [socios, vinculosJugador, catalogo, paneles] = await Promise.all([
+  const [socios, participaciones, catalogo, paneles] = await Promise.all([
     sociosDelClub(club.id),
-    vinculosJugadorDelClub(club.id),
+    participacionesEnPlantelDelClub(club.id),
     listarDeportes(),
     panelesDeLaSesion(sesion),
   ]);
-  const deportesPorSocio = nombresDeportesPorSocio(vinculosJugador, catalogo);
+  const deportesPorSocio = nombresDeportesPorSocio(participaciones, catalogo);
 
   const clubShell = {
     slug: club.slug,

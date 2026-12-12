@@ -1,11 +1,9 @@
 /**
- * Jugadores de un deporte del club (#104–#107, #110): el vínculo socio ↔
- * deporte del club. Anotar exige cumplir la condición efectiva (deporte Y club)
- * y que el deporte no esté borrado del catálogo. Sacar corta el vínculo; el
- * socio sigue en el padrón. Quien deja de cumplir la efectiva sale solo
- * (salida automática): se borra el vínculo al listar o tocar jugadores. Quitar
- * el deporte del club o borrar el socio corta los vínculos (cascada en la
- * base); la UI avisa con los conteos (#106).
+ * Jugadores de un deporte del club (#125): un socio es jugador de un deporte
+ * en un año si está en el plantel de alguna división-año de ese deporte ese
+ * año. No hay inscripción aparte, ni salida automática por la condición.
+ * Quitar el deporte del club o borrar el socio corta esos planteles en
+ * cascada; la UI avisa con los conteos (#106).
  */
 
 import {
@@ -19,6 +17,10 @@ import {
   type Persona,
   type Sexo,
 } from "./condicion";
+
+function porNombreEs(a: string, b: string): number {
+  return a.localeCompare(b, "es", { sensitivity: "base" });
+}
 import type { JugadoresPorDeporte } from "./deportes";
 
 /** Socio del padrón con lo mínimo para evaluar si puede anotarse. */
@@ -40,18 +42,72 @@ export type JugadorDelDeporte = {
   edad: number;
 };
 
-/** Fila del listado de jugadores: solo quienes siguen cumpliendo la efectiva. */
-export type JugadorEnLista = JugadorDelDeporte;
+/**
+ * Una fila del plantel de una división-año. La pertenencia al deporte sale de
+ * acá: no hay inscripción aparte.
+ */
+export type ParticipacionEnPlantel = {
+  socioId: string;
+  nombre: string;
+  apellido: string;
+  sexo: Sexo;
+  /** Fecha ISO, `AAAA-MM-DD`. */
+  nacimiento: string;
+  deporteId: string;
+  anio: number;
+  /** Nombre de la división, por ejemplo «M18». */
+  division: string;
+};
 
-/** Fila del picker «Anotar socio»: deshabilitada si no cumple, con el motivo. */
-export type OpcionAnotar = {
+/** Un socio jugador de un deporte en un año: la unión de sus planteles. */
+export type JugadorDelDeporteEnAnio = {
   socioId: string;
   nombre: string;
   sexo: Sexo;
+  /** Edad que cumple en el año elegido. */
   edad: number;
-  puede: boolean;
-  motivo: string | null;
+  /** Divisiones de ese deporte en las que está ese año, por nombre. */
+  divisiones: string[];
 };
+
+/**
+ * Quiénes son jugadores de ese deporte en ese año: la unión de los planteles
+ * de sus división-año. Quien está en dos divisiones aparece una sola vez.
+ * No mira la condición: estar en el plantel alcanza, aunque no la cumpla.
+ */
+export function jugadoresDelDeporteEnElAnio(
+  participaciones: readonly ParticipacionEnPlantel[],
+  deporteId: string,
+  anio: number,
+): JugadorDelDeporteEnAnio[] {
+  const porSocio = new Map<
+    string,
+    { socio: ParticipacionEnPlantel; divisiones: Set<string> }
+  >();
+  for (const participacion of participaciones) {
+    if (participacion.deporteId !== deporteId || participacion.anio !== anio) continue;
+    let grupo = porSocio.get(participacion.socioId);
+    if (!grupo) {
+      grupo = { socio: participacion, divisiones: new Set() };
+      porSocio.set(participacion.socioId, grupo);
+    }
+    grupo.divisiones.add(participacion.division);
+  }
+
+  return [...porSocio.values()]
+    .sort((a, b) => {
+      const porApellido = porNombreEs(a.socio.apellido, b.socio.apellido);
+      if (porApellido !== 0) return porApellido;
+      return porNombreEs(a.socio.nombre, b.socio.nombre);
+    })
+    .map(({ socio, divisiones }) => ({
+      socioId: socio.socioId,
+      nombre: nombreCompleto(socio),
+      sexo: socio.sexo,
+      edad: edadEnElAnio(socio.nacimiento, anio),
+      divisiones: [...divisiones].sort(porNombreEs),
+    }));
+}
 
 export function personaDelSocio(socio: Pick<SocioParaJugar, "sexo" | "nacimiento">): Persona {
   return { sexo: socio.sexo, fechaNacimiento: socio.nacimiento };
@@ -66,7 +122,7 @@ export function textoJugadores(cantidad: number): string {
   return `Jugadores (${cantidad})`;
 }
 
-/** Una fila de jugador: socio anotado en un deporte del club. */
+/** Socio que está en algún plantel de ese deporte. */
 export type VinculoJugador = {
   socioId: string;
   deporteId: string;
@@ -151,15 +207,34 @@ export function textoConfirmacionBorrarSocio(
   return `También deja de contar en ${ultimos} y ${ultimo}.`;
 }
 
-/** Cantidad de jugadores por deporte_id, a partir de los vínculos del club. */
+/** Cantidad de jugadores por deporte_id. Un socio en varios planteles cuenta una vez. */
 export function cantidadJugadoresPorDeporte(
   vinculos: readonly VinculoJugador[],
 ): JugadoresPorDeporte {
-  const cantidades: JugadoresPorDeporte = {};
+  const sociosPorDeporte = new Map<string, Set<string>>();
   for (const vinculo of vinculos) {
-    cantidades[vinculo.deporteId] = (cantidades[vinculo.deporteId] ?? 0) + 1;
+    let socios = sociosPorDeporte.get(vinculo.deporteId);
+    if (!socios) {
+      socios = new Set();
+      sociosPorDeporte.set(vinculo.deporteId, socios);
+    }
+    socios.add(vinculo.socioId);
+  }
+  const cantidades: JugadoresPorDeporte = {};
+  for (const [deporteId, socios] of sociosPorDeporte) {
+    cantidades[deporteId] = socios.size;
   }
   return cantidades;
+}
+
+/** Jugadores de cada deporte en un año: solo los planteles de ese año. */
+export function cantidadJugadoresPorDeporteEnElAnio(
+  participaciones: readonly (VinculoJugador & { anio: number })[],
+  anio: number,
+): JugadoresPorDeporte {
+  return cantidadJugadoresPorDeporte(
+    participaciones.filter((participacion) => participacion.anio === anio),
+  );
 }
 
 /** Nombres de deportes por socio_id. Sin entrada, el socio no es jugador. */
@@ -174,12 +249,12 @@ export function nombresDeportesPorSocio(
   deportes: readonly { id: string; nombre: string }[],
 ): DeportesPorSocio {
   const nombrePorId = new Map(deportes.map((deporte) => [deporte.id, deporte.nombre]));
-  const porSocio = new Map<string, string[]>();
+  const porSocio = new Map<string, Set<string>>();
   for (const vinculo of vinculos) {
     const nombre = nombrePorId.get(vinculo.deporteId);
     if (!nombre) continue;
-    const lista = porSocio.get(vinculo.socioId) ?? [];
-    lista.push(nombre);
+    const lista = porSocio.get(vinculo.socioId) ?? new Set<string>();
+    lista.add(nombre);
     porSocio.set(vinculo.socioId, lista);
   }
   const resultado: DeportesPorSocio = {};
@@ -218,8 +293,9 @@ function motivosDeCondicion(
 }
 
 /**
- * Null si puede anotarse. Si no, el motivo para el picker o el rechazo del
- * comando: «No cumple «16 años o más»».
+ * Null si cumple la condición efectiva. Si no, el motivo («No cumple «16 años
+ * o más»»). La condición no saca del plantel: la división-año lo usa para
+ * marcar en conflicto.
  */
 export function motivoNoPuedeAnotar(
   efectiva: CondicionEfectiva,
@@ -234,48 +310,6 @@ export function motivoNoPuedeAnotar(
   return `No cumple «${partes.join(", y además ")}»`;
 }
 
-/** Null si se puede anotar; si no, el mensaje de error del comando. */
-export function errorAlAnotar(params: {
-  efectiva: CondicionEfectiva;
-  persona: Persona;
-  anioActual: number;
-  yaAnotado: boolean;
-  /** Soft-delete del catálogo: se puede listar y sacar, no anotar (#107). */
-  deporteBorrado?: boolean;
-}): string | null {
-  if (params.deporteBorrado) {
-    return "Ese deporte está borrado del catálogo: no se pueden anotar jugadores.";
-  }
-  if (params.yaAnotado) return "Ese socio ya está anotado en este deporte.";
-  return motivoNoPuedeAnotar(params.efectiva, params.persona, params.anioActual);
-}
-
-/**
- * Socios del padrón que aún no están en el deporte: los que no cumplen quedan
- * deshabilitados con el motivo.
- */
-export function opcionesParaAnotar(
-  socios: readonly SocioParaJugar[],
-  anotadosIds: ReadonlySet<string>,
-  efectiva: CondicionEfectiva,
-  anioActual: number,
-): OpcionAnotar[] {
-  return socios
-    .filter((socio) => !anotadosIds.has(socio.id))
-    .map((socio) => {
-      const persona = personaDelSocio(socio);
-      const motivo = motivoNoPuedeAnotar(efectiva, persona, anioActual);
-      return {
-        socioId: socio.id,
-        nombre: nombreCompleto(socio),
-        sexo: socio.sexo,
-        edad: edadEnElAnio(socio.nacimiento, anioActual),
-        puede: motivo === null,
-        motivo,
-      };
-    });
-}
-
 export function jugadorDelDeporte(
   socio: SocioParaJugar,
   anioActual: number,
@@ -288,36 +322,3 @@ export function jugadorDelDeporte(
   };
 }
 
-/**
- * Ids de socios anotados que ya no cumplen la condición efectiva y deben
- * salir solos del deporte (#110).
- */
-export function idsParaSalidaAutomatica(
-  socios: readonly SocioParaJugar[],
-  efectiva: CondicionEfectiva,
-  anioActual: number,
-): string[] {
-  return socios
-    .filter(
-      (socio) =>
-        motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), anioActual) !== null,
-    )
-    .map((socio) => socio.id);
-}
-
-/**
- * Jugadores anotados que siguen cumpliendo la condición efectiva (deporte Y
- * club). Quienes no cumplen salen solos: no figuran acá (#110).
- */
-export function jugadoresEnLista(
-  socios: readonly SocioParaJugar[],
-  efectiva: CondicionEfectiva,
-  anioActual: number,
-): JugadorEnLista[] {
-  return socios
-    .filter(
-      (socio) =>
-        motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), anioActual) === null,
-    )
-    .map((socio) => jugadorDelDeporte(socio, anioActual));
-}
