@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { CONDICION_VACIA, type Condicion } from "@/dominio/condicion";
 import type { SocioParaJugar } from "@/dominio/jugadores";
+import { MENSAJE_SIN_JUGADORES_ANTERIOR } from "@/dominio/division-anio";
 import {
   abrirDivisionAnio,
   agregarJugadorAlPlantel,
   quitarJugadorDelPlantel,
+  traerJugadoresEnDivisionAnio,
   type AlmacenDivisionAnio,
   type DivisionAnio,
 } from "./division-anio";
@@ -40,6 +42,7 @@ const teo: SocioParaJugar = {
 function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
   const filas: DivisionAnio[] = [];
   const plantel = new Map<string, string[]>();
+  const excluidos = new Map<string, string[]>();
   let n = 0;
   const almacen: AlmacenDivisionAnio = {
     async buscar(divisionId, anio) {
@@ -59,6 +62,9 @@ function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
     async socioIdsEnPlantel(divisionAnioId) {
       return plantel.get(divisionAnioId) ?? [];
     },
+    async socioIdsExcluidos(divisionAnioId) {
+      return excluidos.get(divisionAnioId) ?? [];
+    },
     async anotarEnPlantel(divisionAnioId, clubId, socioId) {
       const ids = plantel.get(divisionAnioId) ?? [];
       if (ids.includes(socioId)) throw new Error("ya-estaba");
@@ -75,7 +81,7 @@ function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
       return true;
     },
   };
-  return { almacen, filas, plantel };
+  return { almacen, filas, plantel, excluidos };
 }
 
 describe("abrir una división-año", () => {
@@ -346,5 +352,126 @@ describe("plantel de la división-año", () => {
     expect(alta).toEqual({ ok: false, error: "Ese año es solo lectura." });
     expect(baja).toEqual({ ok: false, error: "Ese año es solo lectura." });
     expect(await almacen.socioIdsEnPlantel(abierta.divisionAnio.id)).toEqual([tomi.id]);
+  });
+});
+
+describe("traer jugadores del año anterior", () => {
+  const desde13: Condicion = { conector: "Y", items: [{ campo: "edad", desde: 13 }] };
+  const condiciones = {
+    condicionDeporte: CONDICION_VACIA,
+    condicionClub: CONDICION_VACIA,
+    condicionDivision: desde13,
+  };
+  const lola: SocioParaJugar = {
+    id: "s-lola",
+    nombre: "Lola",
+    apellido: "Paz",
+    sexo: "F",
+    nacimiento: "2013-03-01",
+  };
+  const bruno: SocioParaJugar = {
+    id: "s-bruno",
+    nombre: "Bruno",
+    apellido: "Acosta",
+    sexo: "M",
+    nacimiento: "2012-01-15",
+  };
+
+  async function abrir(
+    almacen: AlmacenDivisionAnio,
+    anio: number,
+    divisionLocal: { id: string; clubId: string; deporteId: string } = division,
+  ) {
+    const abierta = await abrirDivisionAnio(
+      { division: divisionLocal, anio, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+    if (!abierta.ok) throw new Error(abierta.error);
+    return abierta;
+  }
+
+  it("copia el plantel anterior sin excluidos y reevalúa el conflicto del año nuevo", async () => {
+    const { almacen, plantel, excluidos } = almacenVacio([tomi, teo, lola, mateo, bruno]);
+    const anterior = await abrir(almacen, 2025);
+    plantel.set(anterior.divisionAnio.id, [lola.id, tomi.id, teo.id]);
+    excluidos.set(anterior.divisionAnio.id, [teo.id]);
+    const actual = await abrir(almacen, 2026);
+    plantel.set(actual.divisionAnio.id, [mateo.id]);
+    const otra = await abrir(almacen, 2025, { id: "div-2", clubId: "club-1", deporteId: "dep-1" });
+    plantel.set(otra.divisionAnio.id, [bruno.id]);
+
+    const traido = await traerJugadoresEnDivisionAnio(
+      {
+        divisionId: division.id,
+        clubId: division.clubId,
+        anio: 2026,
+        anioEnCurso: 2026,
+      },
+      almacen,
+    );
+
+    expect(traido).toEqual({ ok: true });
+    const despues = await abrir(almacen, 2026);
+    expect(despues.vista.plantel).toEqual([
+      {
+        socioId: "s-tomi",
+        nombre: "Tomi Álvarez",
+        sexo: "M",
+        edad: 10,
+        enConflicto: true,
+        motivo: "No cumple «13 años o más»",
+      },
+      {
+        socioId: "s-lola",
+        nombre: "Lola Paz",
+        sexo: "F",
+        edad: 13,
+        enConflicto: false,
+        motivo: null,
+      },
+      {
+        socioId: "s-mateo",
+        nombre: "Mateo Ruiz",
+        sexo: "M",
+        edad: 16,
+        enConflicto: false,
+        motivo: null,
+      },
+    ]);
+    expect(await almacen.socioIdsEnPlantel(otra.divisionAnio.id)).toEqual([bruno.id]);
+  });
+
+  it("traer de nuevo no duplica, y un año sin plantel anterior o pasado no copia", async () => {
+    const { almacen, plantel } = almacenVacio([tomi, lola]);
+    const anterior = await abrir(almacen, 2025);
+    plantel.set(anterior.divisionAnio.id, [lola.id]);
+    await abrir(almacen, 2026);
+
+    await traerJugadoresEnDivisionAnio(
+      { divisionId: division.id, clubId: division.clubId, anio: 2026, anioEnCurso: 2026 },
+      almacen,
+    );
+    const otraVez = await traerJugadoresEnDivisionAnio(
+      { divisionId: division.id, clubId: division.clubId, anio: 2026, anioEnCurso: 2026 },
+      almacen,
+    );
+    expect(otraVez).toEqual({ ok: true });
+    const despues = await abrir(almacen, 2026);
+    expect(despues.vista.plantel.map((socio) => socio.socioId)).toEqual([lola.id]);
+
+    const pasado = await traerJugadoresEnDivisionAnio(
+      { divisionId: division.id, clubId: division.clubId, anio: 2025, anioEnCurso: 2026 },
+      almacen,
+    );
+    expect(pasado).toEqual({ ok: false, error: "Ese año es solo lectura." });
+    expect(await almacen.socioIdsEnPlantel(anterior.divisionAnio.id)).toEqual([lola.id]);
+
+    const { almacen: vacio } = almacenVacio([tomi]);
+    await abrir(vacio, 2026);
+    const sinAnterior = await traerJugadoresEnDivisionAnio(
+      { divisionId: division.id, clubId: division.clubId, anio: 2026, anioEnCurso: 2026 },
+      vacio,
+    );
+    expect(sinAnterior).toEqual({ ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR });
   });
 });

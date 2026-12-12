@@ -85,6 +85,15 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
       if (error) throw error;
       return (data ?? []).map((fila) => fila.socio_id);
     },
+    async socioIdsExcluidos(divisionAnioId) {
+      const { data, error } = await supabase
+        .from("exclusion_jugador")
+        .select("socio_id")
+        .eq("division_anio_id", divisionAnioId)
+        .is("reincorporado_en", null);
+      if (error) throw error;
+      return (data ?? []).map((fila) => fila.socio_id);
+    },
     async anotarEnPlantel(divisionAnioId, clubId, socioId) {
       const { error } = await supabase.from("plantel_jugador").insert({
         division_anio_id: divisionAnioId,

@@ -76,6 +76,11 @@ function escenario(socios: SocioParaJugar[] = [tomi, teo, mateo]) {
     async socioIdsEnPlantel(divisionAnioId) {
       return plantel.get(divisionAnioId) ?? [];
     },
+    async socioIdsExcluidos(divisionAnioId) {
+      return exclusiones
+        .filter((fila) => fila.divisionAnioId === divisionAnioId && !fila.reincorporado)
+        .map((fila) => fila.socioId);
+    },
     async anotarEnPlantel(divisionAnioId, _clubId, socioId) {
       const ids = plantel.get(divisionAnioId) ?? [];
       if (ids.includes(socioId)) throw new Error("ya-estaba");

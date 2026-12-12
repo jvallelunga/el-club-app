@@ -57,9 +57,10 @@ function detalle(socio: SocioEnDivisionAnio, anio: number): string {
 }
 
 /**
- * Una división en un año: plantel (alta, quita, conflicto y exclusión),
- * excluidos, candidatos sugeridos y quienes cumplen. El buscador también
- * reincorpora. Un año pasado no se edita.
+ * Una división en un año: plantel (alta, quita, traer el año anterior,
+ * conflicto y exclusión), excluidos, candidatos y quienes cumplen. Traer no
+ * copia excluidos. El buscador reincorpora a quien está excluido o arrastra.
+ * Un año pasado no se edita.
  */
 export function DivisionAnio({
   anio,
@@ -75,6 +76,7 @@ export function DivisionAnio({
   quitar,
   excluir,
   reincorporar,
+  traer,
 }: {
   anio: number;
   anios: number[];
@@ -89,6 +91,7 @@ export function DivisionAnio({
   quitar: (socioId: string) => Promise<ResultadoSimple>;
   excluir: (socioId: string, motivo: string) => Promise<ResultadoSimple>;
   reincorporar: (socioId: string) => Promise<ResultadoSimple>;
+  traer?: () => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
@@ -96,16 +99,31 @@ export function DivisionAnio({
   const [pendienteSumar, setPendienteSumar] = useState<string | null>(null);
   const [aQuitar, setAQuitar] = useState<JugadorEnPlantel | null>(null);
   const [errorQuitar, setErrorQuitar] = useState<string | null>(null);
+  const [errorTraer, setErrorTraer] = useState<string | null>(null);
   const [quitando, startQuitar] = useTransition();
   const [aExcluir, setAExcluir] = useState<JugadorEnPlantel | null>(null);
   const [motivoExcluir, setMotivoExcluir] = useState("");
   const [errorExcluir, setErrorExcluir] = useState<string | null>(null);
   const [excluyendo, startExcluir] = useTransition();
+  const [trayendo, startTraer] = useTransition();
   const [, startSumar] = useTransition();
   const coincidencias = filtrarParaAgregar(paraAgregar, busqueda);
 
   function datosDe(socioId: string): SocioParaBuscar | undefined {
     return paraAgregar.find((socio) => socio.socioId === socioId);
+  }
+
+  function traerJugadores() {
+    if (!traer || soloLectura || trayendo) return;
+    setErrorTraer(null);
+    startTraer(async () => {
+      const resultado = await traer();
+      if (!resultado.ok) {
+        setErrorTraer(resultado.error);
+        return;
+      }
+      router.refresh();
+    });
   }
 
   function reincorporarSocio(socioId: string) {
@@ -230,7 +248,25 @@ export function DivisionAnio({
       </div>
 
       <section className="rounded-xl border border-border bg-card">
-        <h2 className="border-b border-border px-4 py-3 text-sm font-medium">Plantel</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+          <h2 className="text-sm font-medium">Plantel</h2>
+          {soloLectura || !traer ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={trayendo}
+              onClick={traerJugadores}
+            >
+              {trayendo ? "Trayendo…" : "Traer jugadores del año anterior"}
+            </Button>
+          )}
+        </div>
+        {errorTraer ? (
+          <p className="px-4 pt-3 text-sm text-destructive" role="alert">
+            {errorTraer}
+          </p>
+        ) : null}
         {plantel.length === 0 ? (
           <p className="px-4 py-3 text-sm text-muted-foreground">
             Todavía no hay nadie en el plantel.
