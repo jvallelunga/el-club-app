@@ -6,6 +6,7 @@ import {
   abrirDivisionAnioDelClub,
   agregarAlPlantelDeLaDivision,
   quitarDelPlantelDeLaDivision,
+  traerJugadoresDeDivisionAnio,
 } from "@/datos/comandos/division-anio";
 import {
   asignarStaffADivisionAnio,
@@ -116,6 +117,13 @@ export default async function PaginaDivisionAnio({
               anio,
             )}
             quitar={quitarDelPlantelDeLaDivision.bind(
+              null,
+              club.id,
+              deporteId,
+              divisionId,
+              anio,
+            )}
+            traer={traerJugadoresDeDivisionAnio.bind(
               null,
               club.id,
               deporteId,

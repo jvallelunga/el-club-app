@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { CONDICION_VACIA, validarCondicion, type Condicion } from "@/dominio/condicion";
+import { anioSoloLectura } from "@/dominio/division-anio";
 import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
@@ -10,6 +11,7 @@ import {
   abrirDivisionAnio,
   agregarJugadorAlPlantel,
   quitarJugadorDelPlantel,
+  traerJugadoresEnDivisionAnio,
   type ResultadoAbrirDivisionAnio,
 } from "../division-anio";
 import { supabaseServidor } from "../supabase-servidor";
@@ -199,5 +201,47 @@ export async function quitarDelPlantelDeLaDivision(
     return resultado;
   } catch {
     return { ok: false, error: "No se pudo quitar del plantel. Probá de nuevo." };
+  }
+}
+
+const YA_ESTABA = "23505";
+
+function esUnico(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === YA_ESTABA
+  );
+}
+
+/** Copia los jugadores del plantel del año anterior. No trae staff ni excluidos. */
+export async function traerJugadoresDeDivisionAnio(
+  clubId: string,
+  deporteId: string,
+  divisionId: string,
+  anio: number,
+): Promise<ResultadoSimple> {
+  const contexto = await contextoParaEditarPlantel(clubId, deporteId, divisionId, anio);
+  if (!contexto.ok) return contexto;
+  if (anioSoloLectura(anio, contexto.anioEnCurso)) {
+    return { ok: false, error: "Ese año es solo lectura." };
+  }
+
+  try {
+    const resultado = await traerJugadoresEnDivisionAnio(
+      {
+        divisionId,
+        clubId,
+        anio,
+        anioEnCurso: contexto.anioEnCurso,
+      },
+      almacenDivisionAnio(await supabaseServidor()),
+    );
+    if (resultado.ok) await revalidarDivision(clubId, deporteId, divisionId);
+    return resultado;
+  } catch (error) {
+    if (esUnico(error)) return { ok: true };
+    return { ok: false, error: "No se pudieron traer los jugadores. Probá de nuevo." };
   }
 }

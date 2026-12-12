@@ -1,7 +1,8 @@
 /**
- * División-año (#120, #121): abrir materializa el año vacío. Agregar y quitar
- * cambian el plantel de esa instancia. El conflicto no se guarda: al abrir se
- * calcula con la condición efectiva. Quitar borra la fila, sin historial.
+ * División-año (#120, #121, #123): abrir materializa el año vacío. Agregar,
+ * quitar y traer el plantel del año anterior cambian esa instancia. El
+ * conflicto no se guarda: al abrir se calcula con la condición efectiva del
+ * año nuevo. Traer no copia excluidos. Quitar borra la fila, sin historial.
  * El almacén es el borde con la base; los tests usan uno en memoria.
  */
 
@@ -10,8 +11,10 @@ import {
   ANIO_MINIMO,
   errorAlAgregarAlPlantel,
   errorAlQuitarDelPlantel,
+  traerJugadoresDelAnioAnterior,
   vistaDeDivisionAnio,
   type CondicionesDeLaDivisionAnio,
+  type JugadorParaTraer,
   type VistaDivisionAnio,
 } from "@/dominio/division-anio";
 import type { SocioParaJugar } from "@/dominio/jugadores";
@@ -30,6 +33,11 @@ export type AlmacenDivisionAnio = {
   crear(datos: Omit<DivisionAnio, "id">): Promise<DivisionAnio>;
   sociosDelClub(clubId: string): Promise<SocioParaJugar[]>;
   socioIdsEnPlantel(divisionAnioId: string): Promise<string[]>;
+  /**
+   * Excluidos de esa división-año. No están para copiar: si además figuran
+   * en el plantel, traer los saltea. Vacío mientras no haya lista (#122).
+   */
+  socioIdsExcluidos(divisionAnioId: string): Promise<string[]>;
   anotarEnPlantel(divisionAnioId: string, clubId: string, socioId: string): Promise<void>;
   /** False si esa participación ya no estaba. */
   quitarDelPlantel(divisionAnioId: string, socioId: string): Promise<boolean>;
@@ -166,6 +174,56 @@ export async function quitarJugadorDelPlantel(
   const borrado = await almacen.quitarDelPlantel(input.divisionAnioId, input.socioId);
   if (!borrado) {
     return { ok: false, error: "Ese socio no está en el plantel de esta división-año." };
+  }
+  return { ok: true };
+}
+
+const ANIO_NO_ABIERTO = "Abrí el año de nuevo antes de cambiar el plantel.";
+
+/**
+ * Copia los jugadores del plantel del año anterior de la misma división.
+ * No copia excluidos ni una marca de conflicto: al volver a abrir, quien no
+ * cumple la condición efectiva del año nuevo queda en conflicto.
+ */
+export async function traerJugadoresEnDivisionAnio(
+  input: {
+    divisionId: string;
+    clubId: string;
+    anio: number;
+    anioEnCurso: number;
+  },
+  almacen: AlmacenDivisionAnio,
+): Promise<ResultadoSimple> {
+  const actual = await almacen.buscar(input.divisionId, input.anio);
+  if (!actual) return { ok: false, error: ANIO_NO_ABIERTO };
+  const anterior = await almacen.buscar(input.divisionId, input.anio - 1);
+  const [idsActuales, idsAnteriores, idsExcluidos] = await Promise.all([
+    almacen.socioIdsEnPlantel(actual.id),
+    anterior ? almacen.socioIdsEnPlantel(anterior.id) : Promise.resolve([]),
+    anterior ? almacen.socioIdsExcluidos(anterior.id) : Promise.resolve([]),
+  ]);
+  const excluidos = new Set(idsExcluidos);
+  const vistos = new Set<string>();
+  const lista: JugadorParaTraer[] = [];
+  for (const socioId of [...idsAnteriores, ...idsExcluidos]) {
+    if (vistos.has(socioId)) continue;
+    vistos.add(socioId);
+    lista.push({ socioId, excluido: excluidos.has(socioId) });
+  }
+  const decision = traerJugadoresDelAnioAnterior({
+    anio: input.anio,
+    anioEnCurso: input.anioEnCurso,
+    anterior: lista,
+    socioIdsActuales: idsActuales,
+  });
+  if (!decision.ok) return decision;
+  for (const socioId of decision.socioIds) {
+    try {
+      await almacen.anotarEnPlantel(actual.id, input.clubId, socioId);
+    } catch (causa) {
+      if (causa instanceof Error && causa.message === YA_ESTABA) continue;
+      throw causa;
+    }
   }
   return { ok: true };
 }
