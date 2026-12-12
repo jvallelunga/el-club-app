@@ -4,6 +4,7 @@ import {
   anioPedido,
   anioSoloLectura,
   aniosDelSelector,
+  aniosDelSelectorDeDivision,
   candidatosDeDivisionAnio,
   errorAlAgregarAlPlantel,
   errorAlQuitarDelPlantel,
@@ -42,12 +43,22 @@ describe("año de la división-año", () => {
     expect(anioSoloLectura(2027, 2026)).toBe(false);
   });
 
-  it("el selector ofrece unos años alrededor del en curso e incluye el elegido", () => {
+  it("el selector de jugadores ofrece unos años alrededor del en curso e incluye el elegido", () => {
     expect(aniosDelSelector(2026, 2026)).toEqual([
       2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028,
     ]);
     expect(aniosDelSelector(2026, 2019)).toEqual([
       2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028,
+    ]);
+  });
+
+  it("el selector de una división lista los grabados, el en curso, el siguiente y el elegido", () => {
+    expect(aniosDelSelectorDeDivision([], 2026, 2026)).toEqual([2026, 2027]);
+    expect(aniosDelSelectorDeDivision([2024, 2025], 2026, 2026)).toEqual([
+      2024, 2025, 2026, 2027,
+    ]);
+    expect(aniosDelSelectorDeDivision([2024], 2026, 2023)).toEqual([
+      2023, 2024, 2026, 2027,
     ]);
   });
 });
@@ -157,6 +168,7 @@ describe("vista de la división-año", () => {
     const vista = vistaDeDivisionAnio({
       anio: 2026,
       anioEnCurso: 2026,
+      aniosGrabados: [2024],
       socios: [tomi],
       condicionDeporte: masculino,
       condicionClub: desde6,
@@ -169,7 +181,7 @@ describe("vista de la división-año", () => {
     expect(vista.candidatos).toEqual([
       { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
     ]);
-    expect(vista.anios).toContain(2026);
+    expect(vista.anios).toEqual([2024, 2026, 2027]);
   });
 
   it("un año pasado es solo lectura y no muestra en candidatos a quien ya está en el plantel", () => {

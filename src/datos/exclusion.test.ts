@@ -65,6 +65,12 @@ function escenario(socios: SocioParaJugar[] = [tomi, teo, mateo]) {
     async buscar(divisionId, anio) {
       return filas.find((fila) => fila.divisionId === divisionId && fila.anio === anio) ?? null;
     },
+    async aniosDeLaDivision(divisionId) {
+      return filas
+        .filter((fila) => fila.divisionId === divisionId)
+        .map((fila) => fila.anio)
+        .sort((a, b) => a - b);
+    },
     async crear(datos) {
       const creada: DivisionAnioGrabada = { ...datos, id: `da-${++n}` };
       filas.push(creada);

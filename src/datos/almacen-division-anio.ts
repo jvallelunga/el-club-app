@@ -46,6 +46,15 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
 
   return {
     buscar,
+    async aniosDeLaDivision(divisionId) {
+      const { data, error } = await supabase
+        .from("division_anio")
+        .select("anio")
+        .eq("division_id", divisionId)
+        .order("anio");
+      if (error) throw error;
+      return (data ?? []).map((fila) => fila.anio);
+    },
     async crear(datos) {
       const { data, error } = await supabase
         .from("division_anio")

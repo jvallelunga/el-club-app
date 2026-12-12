@@ -49,6 +49,12 @@ function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
     async buscar(divisionId, anio) {
       return filas.find((fila) => fila.divisionId === divisionId && fila.anio === anio) ?? null;
     },
+    async aniosDeLaDivision(divisionId) {
+      return filas
+        .filter((fila) => fila.divisionId === divisionId)
+        .map((fila) => fila.anio)
+        .sort((a, b) => a - b);
+    },
     async crear(datos) {
       const ya = filas.find((fila) => fila.divisionId === datos.divisionId && fila.anio === datos.anio);
       if (ya) throw new Error("El año ya estaba materializado.");

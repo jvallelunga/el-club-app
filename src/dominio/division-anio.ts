@@ -48,8 +48,9 @@ export function anioSoloLectura(anio: number, anioEnCurso: number): boolean {
 }
 
 /**
- * Años del selector: una ventana alrededor del en curso. Si el elegido cae
- * afuera (un link viejo), igual entra para que se pueda ver.
+ * Años del selector de jugadores del deporte: una ventana alrededor del en
+ * curso. Si el elegido cae afuera (un link viejo), igual entra para que se
+ * pueda ver.
  */
 export function aniosDelSelector(anioEnCurso: number, anioElegido: number): number[] {
   const desde = Math.min(anioEnCurso - ANIOS_ATRAS, anioElegido);
@@ -57,6 +58,22 @@ export function aniosDelSelector(anioEnCurso: number, anioElegido: number): numb
   const anios: number[] = [];
   for (let anio = desde; anio <= hasta; anio += 1) anios.push(anio);
   return anios;
+}
+
+/**
+ * Años del selector de una división: los que ya tienen división-año grabada,
+ * más el en curso, el siguiente (para prepararlo) y el elegido (por si llegó
+ * por URL sin estar grabado). Sin grabados, quedan al menos el en curso y
+ * el siguiente. La página sin `?anio=` sigue abriendo el en curso.
+ */
+export function aniosDelSelectorDeDivision(
+  aniosGrabados: readonly number[],
+  anioEnCurso: number,
+  anioElegido: number,
+): number[] {
+  return [
+    ...new Set([...aniosGrabados, anioEnCurso, anioEnCurso + 1, anioElegido]),
+  ].sort((a, b) => a - b);
 }
 
 /** Un socio como se muestra en el plantel o entre los candidatos. */
@@ -269,6 +286,8 @@ export function vistaDeDivisionAnio(
   input: CondicionesDeLaDivisionAnio & {
     anio: number;
     anioEnCurso: number;
+    /** Años con división-año ya grabada en esta división. */
+    aniosGrabados?: readonly number[];
     socios: readonly SocioParaJugar[];
     socioIdsEnPlantel: readonly string[];
   },
@@ -280,7 +299,11 @@ export function vistaDeDivisionAnio(
   );
   return {
     anio: input.anio,
-    anios: aniosDelSelector(input.anioEnCurso, input.anio),
+    anios: aniosDelSelectorDeDivision(
+      input.aniosGrabados ?? [],
+      input.anioEnCurso,
+      input.anio,
+    ),
     soloLectura: anioSoloLectura(input.anio, input.anioEnCurso),
     plantel,
     candidatos: candidatosDeDivisionAnio(input),

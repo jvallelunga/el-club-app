@@ -35,6 +35,8 @@ export type DivisionAnioGrabada = DivisionAnio & { id: string };
 
 export type AlmacenDivisionAnio = {
   buscar(divisionId: string, anio: number): Promise<DivisionAnioGrabada | null>;
+  /** Años con fila grabada de esa división, ordenados. */
+  aniosDeLaDivision(divisionId: string): Promise<number[]>;
   crear(datos: Omit<DivisionAnio, "id">): Promise<DivisionAnioGrabada>;
   sociosDelClub(clubId: string): Promise<SocioParaJugar[]>;
   socioIdsEnPlantel(divisionAnioId: string): Promise<string[]>;
@@ -82,8 +84,11 @@ export async function abrirDivisionAnio(
     return { ok: false, error: MENSAJE_ANIO_INVALIDO };
   }
 
-  const existente = await almacen.buscar(input.division.id, input.anio);
-  const socios = await almacen.sociosDelClub(input.division.clubId);
+  const [existente, socios, aniosGrabados] = await Promise.all([
+    almacen.buscar(input.division.id, input.anio),
+    almacen.sociosDelClub(input.division.clubId),
+    almacen.aniosDeLaDivision(input.division.id),
+  ]);
   const socioIdsEnPlantel = existente
     ? await almacen.socioIdsEnPlantel(existente.id)
     : [];
@@ -101,6 +106,7 @@ export async function abrirDivisionAnio(
     vista: vistaDeDivisionAnio({
       anio: input.anio,
       anioEnCurso: input.anioEnCurso,
+      aniosGrabados,
       socios,
       socioIdsEnPlantel,
       condicionDeporte: input.condicionDeporte,

@@ -244,11 +244,7 @@ export function DivisionAnio({
           <p className="rounded-xl border border-border bg-muted px-4 py-3 text-sm" role="status">
             {avisoSoloLectura}
           </p>
-        ) : (
-          <p className="text-sm text-muted-foreground" role="status">
-            Este año se puede editar.
-          </p>
-        )}
+        ) : null}
       </div>
 
       <section className="rounded-xl border border-border bg-card">
