@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { StaffDeLaDivision } from "@/ui/features/deportes/staff-de-la-division";
-import { abrirDivisionAnioDelClub } from "@/datos/comandos/division-anio";
+import {
+  abrirDivisionAnioDelClub,
+  agregarAlPlantelDeLaDivision,
+  quitarDelPlantelDeLaDivision,
+} from "@/datos/comandos/division-anio";
 import {
   asignarStaffADivisionAnio,
   quitarStaffDeDivisionAnio,
@@ -102,7 +106,22 @@ export default async function PaginaDivisionAnio({
             soloLectura={abierta.vista.soloLectura}
             plantel={abierta.vista.plantel}
             candidatos={abierta.vista.candidatos}
+            paraAgregar={abierta.vista.paraAgregar}
             rutaConAnio={(elegido) => `${ruta}?anio=${elegido}`}
+            agregar={agregarAlPlantelDeLaDivision.bind(
+              null,
+              club.id,
+              deporteId,
+              divisionId,
+              anio,
+            )}
+            quitar={quitarDelPlantelDeLaDivision.bind(
+              null,
+              club.id,
+              deporteId,
+              divisionId,
+              anio,
+            )}
           />
           <section className="mx-auto mt-6 w-full max-w-3xl rounded-xl border border-border bg-card px-4 pb-4">
             <StaffDeLaDivision

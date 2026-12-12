@@ -3,6 +3,8 @@ import { CONDICION_VACIA, type Condicion } from "@/dominio/condicion";
 import type { SocioParaJugar } from "@/dominio/jugadores";
 import {
   abrirDivisionAnio,
+  agregarJugadorAlPlantel,
+  quitarJugadorDelPlantel,
   type AlmacenDivisionAnio,
   type DivisionAnio,
 } from "./division-anio";
@@ -10,6 +12,14 @@ import {
 const hasta12: Condicion = { conector: "Y", items: [{ campo: "edad", hasta: 12 }] };
 
 const division = { id: "div-1", clubId: "club-1", deporteId: "dep-1" };
+
+const mateo: SocioParaJugar = {
+  id: "s-mateo",
+  nombre: "Mateo",
+  apellido: "Ruiz",
+  sexo: "M",
+  nacimiento: "2010-06-01",
+};
 
 const tomi: SocioParaJugar = {
   id: "s-tomi",
@@ -48,6 +58,21 @@ function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
     },
     async socioIdsEnPlantel(divisionAnioId) {
       return plantel.get(divisionAnioId) ?? [];
+    },
+    async anotarEnPlantel(divisionAnioId, clubId, socioId) {
+      const ids = plantel.get(divisionAnioId) ?? [];
+      if (ids.includes(socioId)) throw new Error("ya-estaba");
+      plantel.set(divisionAnioId, [...ids, socioId]);
+      void clubId;
+    },
+    async quitarDelPlantel(divisionAnioId, socioId) {
+      const ids = plantel.get(divisionAnioId) ?? [];
+      if (!ids.includes(socioId)) return false;
+      plantel.set(
+        divisionAnioId,
+        ids.filter((id) => id !== socioId),
+      );
+      return true;
     },
   };
   return { almacen, filas, plantel };
@@ -137,5 +162,189 @@ describe("abrir una división-año", () => {
       error: "Elegí un año entre 1900 y 2100.",
     });
     expect(filas).toHaveLength(0);
+  });
+});
+
+describe("plantel de la división-año", () => {
+  const condiciones = {
+    condicionDeporte: CONDICION_VACIA,
+    condicionClub: CONDICION_VACIA,
+    condicionDivision: hasta12,
+  };
+
+  async function anioAbierto(
+    almacen: AlmacenDivisionAnio,
+    anio = 2026,
+    sociosDivision = division,
+  ) {
+    const abierta = await abrirDivisionAnio(
+      { division: sociosDivision, anio, anioEnCurso: 2026, ...condiciones },
+      almacen,
+    );
+    if (!abierta.ok) throw new Error(abierta.error);
+    return abierta;
+  }
+
+  it("agrega un candidato y pasa a figurar en el plantel de esa división-año", async () => {
+    const { almacen } = almacenVacio();
+    const abierta = await anioAbierto(almacen);
+
+    const alta = await agregarJugadorAlPlantel(
+      {
+        divisionAnioId: abierta.divisionAnio.id,
+        clubId: division.clubId,
+        anio: 2026,
+        anioEnCurso: 2026,
+        socioId: tomi.id,
+      },
+      almacen,
+    );
+
+    expect(alta).toEqual({ ok: true });
+    const despues = await anioAbierto(almacen);
+    expect(despues.vista.plantel).toEqual([
+      {
+        socioId: "s-tomi",
+        nombre: "Tomi Álvarez",
+        sexo: "M",
+        edad: 10,
+        enConflicto: false,
+        motivo: null,
+      },
+    ]);
+    expect(despues.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-teo"]);
+  });
+
+  it("agrega a quien no cumple y lo deja en conflicto con el motivo", async () => {
+    const { almacen } = almacenVacio([tomi, mateo]);
+    const abierta = await anioAbierto(almacen);
+
+    const alta = await agregarJugadorAlPlantel(
+      {
+        divisionAnioId: abierta.divisionAnio.id,
+        clubId: division.clubId,
+        anio: 2026,
+        anioEnCurso: 2026,
+        socioId: mateo.id,
+      },
+      almacen,
+    );
+
+    expect(alta).toEqual({ ok: true });
+    const despues = await anioAbierto(almacen);
+    expect(despues.vista.plantel).toEqual([
+      {
+        socioId: "s-mateo",
+        nombre: "Mateo Ruiz",
+        sexo: "M",
+        edad: 16,
+        enConflicto: true,
+        motivo: "No cumple «hasta 12 años»",
+      },
+    ]);
+    expect(despues.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-tomi"]);
+    expect(despues.vista.paraAgregar.map((socio) => socio.socioId)).toEqual(["s-tomi"]);
+  });
+
+  it("quitar borra esa participación y no deja otra marca en el plantel", async () => {
+    const { almacen } = almacenVacio();
+    const abierta = await anioAbierto(almacen);
+    await agregarJugadorAlPlantel(
+      {
+        divisionAnioId: abierta.divisionAnio.id,
+        clubId: division.clubId,
+        anio: 2026,
+        anioEnCurso: 2026,
+        socioId: tomi.id,
+      },
+      almacen,
+    );
+
+    const baja = await quitarJugadorDelPlantel(
+      {
+        divisionAnioId: abierta.divisionAnio.id,
+        anio: 2026,
+        anioEnCurso: 2026,
+        socioId: tomi.id,
+      },
+      almacen,
+    );
+
+    expect(baja).toEqual({ ok: true });
+    const despues = await anioAbierto(almacen);
+    expect(despues.vista.plantel).toEqual([]);
+    expect(despues.vista.candidatos.map((socio) => socio.nombre)).toEqual([
+      "Tomi Álvarez",
+      "Teo Gómez",
+    ]);
+    expect(await almacen.socioIdsEnPlantel(abierta.divisionAnio.id)).toEqual([]);
+  });
+
+  it("el mismo socio puede estar en dos división-año del mismo año", async () => {
+    const { almacen } = almacenVacio();
+    const otra = { id: "div-2", clubId: "club-1", deporteId: "dep-1" };
+    const charitos = await anioAbierto(almacen);
+    const m14 = await anioAbierto(almacen, 2026, otra);
+
+    for (const divisionAnioId of [charitos.divisionAnio.id, m14.divisionAnio.id]) {
+      const alta = await agregarJugadorAlPlantel(
+        {
+          divisionAnioId,
+          clubId: division.clubId,
+          anio: 2026,
+          anioEnCurso: 2026,
+          socioId: tomi.id,
+        },
+        almacen,
+      );
+      expect(alta).toEqual({ ok: true });
+    }
+
+    const charitosDespues = await anioAbierto(almacen);
+    const m14Despues = await anioAbierto(almacen, 2026, otra);
+    expect(charitosDespues.vista.plantel.map((socio) => socio.socioId)).toEqual([tomi.id]);
+    expect(m14Despues.vista.plantel.map((socio) => socio.socioId)).toEqual([tomi.id]);
+
+    await quitarJugadorDelPlantel(
+      {
+        divisionAnioId: charitos.divisionAnio.id,
+        anio: 2026,
+        anioEnCurso: 2026,
+        socioId: tomi.id,
+      },
+      almacen,
+    );
+    const m14Sigue = await anioAbierto(almacen, 2026, otra);
+    expect(m14Sigue.vista.plantel.map((socio) => socio.socioId)).toEqual([tomi.id]);
+  });
+
+  it("un año pasado no acepta alta ni quita", async () => {
+    const { almacen, plantel } = almacenVacio();
+    const abierta = await anioAbierto(almacen, 2025);
+    plantel.set(abierta.divisionAnio.id, [tomi.id]);
+
+    const alta = await agregarJugadorAlPlantel(
+      {
+        divisionAnioId: abierta.divisionAnio.id,
+        clubId: division.clubId,
+        anio: 2025,
+        anioEnCurso: 2026,
+        socioId: teo.id,
+      },
+      almacen,
+    );
+    const baja = await quitarJugadorDelPlantel(
+      {
+        divisionAnioId: abierta.divisionAnio.id,
+        anio: 2025,
+        anioEnCurso: 2026,
+        socioId: tomi.id,
+      },
+      almacen,
+    );
+
+    expect(alta).toEqual({ ok: false, error: "Ese año es solo lectura." });
+    expect(baja).toEqual({ ok: false, error: "Ese año es solo lectura." });
+    expect(await almacen.socioIdsEnPlantel(abierta.divisionAnio.id)).toEqual([tomi.id]);
   });
 });

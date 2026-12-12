@@ -1,42 +1,38 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { SocioEnDivisionAnio } from "@/dominio/division-anio";
+import { UserMinus, UserPlus } from "lucide-react";
+import {
+  filtrarParaAgregar,
+  type JugadorEnPlantel,
+  type SocioEnDivisionAnio,
+  type SocioParaAgregar,
+} from "@/dominio/division-anio";
+import type { ResultadoSimple } from "@/dominio/resultado";
+import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { Button } from "@/ui/nativos/button";
+import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 
 function textoSexo(sexo: "M" | "F"): string {
   return sexo === "M" ? "Masculino" : "Femenino";
 }
 
-function ListaSocios({
-  socios,
-  anio,
-  vacio,
-}: {
-  socios: SocioEnDivisionAnio[];
-  anio: number;
-  vacio: string;
-}) {
-  if (socios.length === 0) {
-    return <p className="px-4 py-3 text-sm text-muted-foreground">{vacio}</p>;
-  }
-  return (
-    <ul className="divide-y divide-border">
-      {socios.map((socio) => (
-        <li key={socio.socioId} className="px-4 py-2.5">
-          <p className="text-sm font-medium">{socio.nombre}</p>
-          <p className="text-xs text-muted-foreground">
-            {textoSexo(socio.sexo)} · {socio.edad} años en {anio}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
+/** Null si cumple. Si no, el texto que ve el Admin junto a Quitar. */
+export function textoConflictoEnPlantel(jugador: JugadorEnPlantel): string | null {
+  if (!jugador.enConflicto || !jugador.motivo) return null;
+  return `En conflicto: ${jugador.motivo}. Podés dejarlo en el plantel o quitarlo.`;
+}
+
+function detalle(socio: SocioEnDivisionAnio, anio: number): string {
+  return `${textoSexo(socio.sexo)} · ${socio.edad} años en ${anio}`;
 }
 
 /**
- * Una división en un año: selector, plantel (vacío hasta que se confirme gente)
- * y candidatos de la condición efectiva. Sin alta: eso es otro paso.
+ * Una división en un año: selector, plantel (alta, quita y conflicto) y
+ * candidatos. El buscador agrega a quien no está sugerido; si no cumple,
+ * entra en conflicto. Un año pasado no se edita.
  */
 export function DivisionAnio({
   anio,
@@ -44,16 +40,61 @@ export function DivisionAnio({
   soloLectura,
   plantel,
   candidatos,
+  paraAgregar,
   rutaConAnio,
+  agregar,
+  quitar,
 }: {
   anio: number;
   anios: number[];
   soloLectura: boolean;
-  plantel: SocioEnDivisionAnio[];
+  plantel: JugadorEnPlantel[];
   candidatos: SocioEnDivisionAnio[];
+  paraAgregar: SocioParaAgregar[];
   rutaConAnio: (anio: number) => string;
+  agregar: (socioId: string) => Promise<ResultadoSimple>;
+  quitar: (socioId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
+  const [busqueda, setBusqueda] = useState("");
+  const [errorAgregar, setErrorAgregar] = useState<string | null>(null);
+  const [pendienteAgregar, setPendienteAgregar] = useState<string | null>(null);
+  const [aQuitar, setAQuitar] = useState<JugadorEnPlantel | null>(null);
+  const [errorQuitar, setErrorQuitar] = useState<string | null>(null);
+  const [quitando, startQuitar] = useTransition();
+  const [, startAgregar] = useTransition();
+  const coincidencias = filtrarParaAgregar(paraAgregar, busqueda);
+
+  function agregarSocio(socioId: string) {
+    if (soloLectura || pendienteAgregar) return;
+    setErrorAgregar(null);
+    setPendienteAgregar(socioId);
+    startAgregar(async () => {
+      const resultado = await agregar(socioId);
+      if (!resultado.ok) {
+        setErrorAgregar(resultado.error);
+        setPendienteAgregar(null);
+        return;
+      }
+      setPendienteAgregar(null);
+      setBusqueda("");
+      router.refresh();
+    });
+  }
+
+  function confirmarQuitar() {
+    if (!aQuitar || soloLectura) return;
+    const id = aQuitar.socioId;
+    startQuitar(async () => {
+      const resultado = await quitar(id);
+      if (!resultado.ok) {
+        setErrorQuitar(resultado.error);
+        return;
+      }
+      setAQuitar(null);
+      router.refresh();
+    });
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -92,21 +133,153 @@ export function DivisionAnio({
 
       <section className="rounded-xl border border-border bg-card">
         <h2 className="border-b border-border px-4 py-3 text-sm font-medium">Plantel</h2>
-        <ListaSocios
-          socios={plantel}
-          anio={anio}
-          vacio="Todavía no hay nadie en el plantel."
-        />
+        {plantel.length === 0 ? (
+          <p className="px-4 py-3 text-sm text-muted-foreground">
+            Todavía no hay nadie en el plantel.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {plantel.map((socio) => {
+              const conflicto = textoConflictoEnPlantel(socio);
+              return (
+                <li key={socio.socioId} className="flex items-center gap-3 px-4 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">{socio.nombre}</p>
+                    <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
+                    {conflicto ? (
+                      <p className="mt-1 text-xs text-destructive">{conflicto}</p>
+                    ) : null}
+                  </div>
+                  {soloLectura ? null : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setErrorQuitar(null);
+                        setAQuitar(socio);
+                      }}
+                    >
+                      <UserMinus className="size-3.5" />
+                      Quitar
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
+
+      {errorAgregar ? (
+        <p className="text-sm text-destructive" role="alert">
+          {errorAgregar}
+        </p>
+      ) : null}
+
+      {soloLectura ? null : (
+        <section className="rounded-xl border border-border bg-card">
+          <h2 className="border-b border-border px-4 py-3 text-sm font-medium">
+            Buscar socio
+          </h2>
+          <div className="flex flex-col gap-3 px-4 py-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="buscar-plantel">Nombre o apellido</Label>
+              <Input
+                id="buscar-plantel"
+                value={busqueda}
+                onChange={(evento) => setBusqueda(evento.target.value)}
+                placeholder="Por ejemplo Álvarez"
+                autoComplete="off"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Si no cumple la condición efectiva, entra igual, marcado en conflicto.
+            </p>
+            {busqueda.trim() ? (
+              coincidencias.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Nadie coincide con esa búsqueda, o ya está en el plantel.
+                </p>
+              ) : (
+                <ul className="divide-y divide-border rounded-lg border border-border">
+                  {coincidencias.map((socio) => (
+                    <li key={socio.socioId} className="flex items-center gap-3 px-3 py-2.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium">{socio.nombre}</p>
+                        <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
+                        {socio.motivo ? (
+                          <p className="mt-1 text-xs text-destructive">
+                            Entraría en conflicto: {socio.motivo}
+                          </p>
+                        ) : null}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={pendienteAgregar !== null}
+                        onClick={() => agregarSocio(socio.socioId)}
+                      >
+                        <UserPlus className="size-3.5" />
+                        {pendienteAgregar === socio.socioId ? "Agregando…" : "Agregar"}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )
+            ) : null}
+          </div>
+        </section>
+      )}
 
       <section className="rounded-xl border border-border bg-card">
         <h2 className="border-b border-border px-4 py-3 text-sm font-medium">Candidatos</h2>
-        <ListaSocios
-          socios={candidatos}
-          anio={anio}
-          vacio="Ningún socio cumple la condición efectiva de este año."
-        />
+        {candidatos.length === 0 ? (
+          <p className="px-4 py-3 text-sm text-muted-foreground">
+            Ningún socio cumple la condición efectiva de este año.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {candidatos.map((socio) => (
+              <li key={socio.socioId} className="flex items-center gap-3 px-4 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{socio.nombre}</p>
+                  <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
+                </div>
+                {soloLectura ? null : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={pendienteAgregar !== null}
+                    onClick={() => agregarSocio(socio.socioId)}
+                  >
+                    <UserPlus className="size-3.5" />
+                    {pendienteAgregar === socio.socioId ? "Agregando…" : "Agregar"}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
+
+      <DialogoConfirmar
+        abierto={aQuitar !== null}
+        onCerrar={() => setAQuitar(null)}
+        titulo={`¿Quitar a ${aQuitar?.nombre ?? ""} del plantel?`}
+        accion="Quitar del plantel"
+        accionPendiente="Quitando…"
+        pendiente={quitando}
+        error={errorQuitar}
+        onConfirmar={confirmarQuitar}
+      >
+        <p>
+          Se borra de esta división-año como si nunca hubiera estado. No queda en el
+          historial.
+        </p>
+      </DialogoConfirmar>
     </div>
   );
 }

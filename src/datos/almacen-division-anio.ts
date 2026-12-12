@@ -6,7 +6,7 @@ import type { Database } from "./tipos";
 
 type Cliente = SupabaseClient<Database>;
 
-const ANIO_YA_EXISTE = "23505";
+const YA_EXISTE = "23505";
 
 type FilaDivisionAnio = {
   id: string;
@@ -52,7 +52,7 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
         })
         .select("id, division_id, club_id, deporte_id, anio")
         .single();
-      if (error?.code === ANIO_YA_EXISTE) {
+      if (error?.code === YA_EXISTE) {
         const existente = await buscar(datos.divisionId, datos.anio);
         if (existente) return existente;
       }
@@ -84,6 +84,25 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
         .eq("division_anio_id", divisionAnioId);
       if (error) throw error;
       return (data ?? []).map((fila) => fila.socio_id);
+    },
+    async anotarEnPlantel(divisionAnioId, clubId, socioId) {
+      const { error } = await supabase.from("plantel_jugador").insert({
+        division_anio_id: divisionAnioId,
+        club_id: clubId,
+        socio_id: socioId,
+      });
+      if (error?.code === YA_EXISTE) throw new Error("ya-estaba");
+      if (error) throw error;
+    },
+    async quitarDelPlantel(divisionAnioId, socioId) {
+      const { data, error } = await supabase
+        .from("plantel_jugador")
+        .delete()
+        .eq("division_anio_id", divisionAnioId)
+        .eq("socio_id", socioId)
+        .select("socio_id");
+      if (error) throw error;
+      return (data ?? []).length > 0;
     },
   };
 }
