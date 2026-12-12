@@ -8,7 +8,9 @@ import {
   errorAlAgregarAlPlantel,
   errorAlQuitarDelPlantel,
   filtrarParaAgregar,
+  MENSAJE_SIN_JUGADORES_ANTERIOR,
   sociosParaAgregar,
+  traerJugadoresDelAnioAnterior,
   vistaDeDivisionAnio,
 } from "./division-anio";
 import type { SocioParaJugar } from "./jugadores";
@@ -340,5 +342,67 @@ describe("buscador para agregar al plantel", () => {
     expect(filtrarParaAgregar(paraAgregar, "RUIZ").map((socio) => socio.nombre)).toEqual([
       "Mateo Ruiz",
     ]);
+  });
+});
+
+describe("traer jugadores del año anterior", () => {
+  it("copia el plantel y deja afuera a los excluidos, sin marca de conflicto", () => {
+    const resultado = traerJugadoresDelAnioAnterior({
+      anio: 2026,
+      anioEnCurso: 2026,
+      anterior: [
+        { socioId: "s-tomi", excluido: false },
+        { socioId: "s-teo", excluido: true },
+        { socioId: "s-mateo", excluido: false },
+      ],
+      socioIdsActuales: [],
+    });
+
+    expect(resultado).toEqual({ ok: true, socioIds: ["s-tomi", "s-mateo"] });
+    expect(resultado).not.toHaveProperty("enConflicto");
+  });
+
+  it("en un plantel ya parcial no vuelve a copiar a quien está", () => {
+    expect(
+      traerJugadoresDelAnioAnterior({
+        anio: 2027,
+        anioEnCurso: 2026,
+        anterior: [
+          { socioId: "s-tomi", excluido: false },
+          { socioId: "s-mateo", excluido: false },
+        ],
+        socioIdsActuales: ["s-tomi"],
+      }),
+    ).toEqual({ ok: true, socioIds: ["s-mateo"] });
+  });
+
+  it("un año pasado no se puede traer", () => {
+    expect(
+      traerJugadoresDelAnioAnterior({
+        anio: 2025,
+        anioEnCurso: 2026,
+        anterior: [{ socioId: "s-tomi", excluido: false }],
+        socioIdsActuales: [],
+      }),
+    ).toEqual({ ok: false, error: "Ese año es solo lectura." });
+  });
+
+  it("si el año anterior no tiene jugadores en el plantel, no inventa socios", () => {
+    expect(
+      traerJugadoresDelAnioAnterior({
+        anio: 2026,
+        anioEnCurso: 2026,
+        anterior: [],
+        socioIdsActuales: [],
+      }),
+    ).toEqual({ ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR });
+    expect(
+      traerJugadoresDelAnioAnterior({
+        anio: 2026,
+        anioEnCurso: 2026,
+        anterior: [{ socioId: "s-teo", excluido: true }],
+        socioIdsActuales: [],
+      }),
+    ).toEqual({ ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR });
   });
 });

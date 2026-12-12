@@ -30,9 +30,10 @@ function detalle(socio: SocioEnDivisionAnio, anio: number): string {
 }
 
 /**
- * Una división en un año: selector, plantel (alta, quita y conflicto) y
- * candidatos. El buscador agrega a quien no está sugerido; si no cumple,
- * entra en conflicto. Un año pasado no se edita.
+ * Una división en un año: selector, plantel (alta, quita, traer el año
+ * anterior y conflicto) y candidatos. Traer no copia excluidos; si no
+ * cumplen la condición de este año, entran en conflicto. El buscador agrega
+ * a quien no está sugerido. Un año pasado no se edita.
  */
 export function DivisionAnio({
   anio,
@@ -44,6 +45,7 @@ export function DivisionAnio({
   rutaConAnio,
   agregar,
   quitar,
+  traer,
 }: {
   anio: number;
   anios: number[];
@@ -54,6 +56,7 @@ export function DivisionAnio({
   rutaConAnio: (anio: number) => string;
   agregar: (socioId: string) => Promise<ResultadoSimple>;
   quitar: (socioId: string) => Promise<ResultadoSimple>;
+  traer?: () => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
@@ -61,9 +64,24 @@ export function DivisionAnio({
   const [pendienteAgregar, setPendienteAgregar] = useState<string | null>(null);
   const [aQuitar, setAQuitar] = useState<JugadorEnPlantel | null>(null);
   const [errorQuitar, setErrorQuitar] = useState<string | null>(null);
+  const [errorTraer, setErrorTraer] = useState<string | null>(null);
   const [quitando, startQuitar] = useTransition();
+  const [trayendo, startTraer] = useTransition();
   const [, startAgregar] = useTransition();
   const coincidencias = filtrarParaAgregar(paraAgregar, busqueda);
+
+  function traerJugadores() {
+    if (!traer || soloLectura || trayendo) return;
+    setErrorTraer(null);
+    startTraer(async () => {
+      const resultado = await traer();
+      if (!resultado.ok) {
+        setErrorTraer(resultado.error);
+        return;
+      }
+      router.refresh();
+    });
+  }
 
   function agregarSocio(socioId: string) {
     if (soloLectura || pendienteAgregar) return;
@@ -132,7 +150,25 @@ export function DivisionAnio({
       </div>
 
       <section className="rounded-xl border border-border bg-card">
-        <h2 className="border-b border-border px-4 py-3 text-sm font-medium">Plantel</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+          <h2 className="text-sm font-medium">Plantel</h2>
+          {soloLectura || !traer ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={trayendo}
+              onClick={traerJugadores}
+            >
+              {trayendo ? "Trayendo…" : "Traer jugadores del año anterior"}
+            </Button>
+          )}
+        </div>
+        {errorTraer ? (
+          <p className="px-4 pt-3 text-sm text-destructive" role="alert">
+            {errorTraer}
+          </p>
+        ) : null}
         {plantel.length === 0 ? (
           <p className="px-4 py-3 text-sm text-muted-foreground">
             Todavía no hay nadie en el plantel.
