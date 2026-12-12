@@ -13,7 +13,6 @@ import {
   validarAltaSocio,
   validarArchivoFoto,
   type AltaSocio,
-  type ErroresAltaSocio,
   type Socio,
 } from "@/dominio/socios";
 import { Button } from "@/ui/nativos/button";
@@ -36,6 +35,8 @@ const VACIO: AltaSocio = {
   sexo: "",
 };
 
+type PanelSocio = { modo: "alta" } | { modo: "editar"; socio: Socio };
+
 function fechaCorta(iso: string): string {
   const [anio, mes, dia] = iso.slice(0, 10).split("-");
   if (!anio || !mes || !dia) return iso;
@@ -44,11 +45,6 @@ function fechaCorta(iso: string): string {
 
 function textoSexo(sexo: Socio["sexo"]): string {
   return sexo === "M" ? "Masculino" : "Femenino";
-}
-
-function ErrorCampo({ texto }: { texto?: string }) {
-  if (!texto) return null;
-  return <p className="mt-1 text-xs text-destructive">{texto}</p>;
 }
 
 function FotoSocio({
@@ -97,99 +93,10 @@ export function PlanillaSocios({
   borrar: (socioId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
-  const [borrador, setBorrador] = useState<AltaSocio>(VACIO);
-  const [foto, setFoto] = useState<File | null>(null);
-  const [fotoKey, setFotoKey] = useState(0);
-  const [preview, setPreview] = useState<string | null>(null);
-  const previewRef = useRef<string | null>(null);
-  const [errorFoto, setErrorFoto] = useState<string | null>(null);
-  const [errorServidor, setErrorServidor] = useState<string | null>(null);
-  const [intento, setIntento] = useState(false);
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [errorBorrado, setErrorBorrado] = useState<string | null>(null);
-  const [editando, setEditando] = useState<Socio | null>(null);
+  const [panel, setPanel] = useState<PanelSocio | null>(null);
   const [pending, startTransition] = useTransition();
-  const errores: ErroresAltaSocio = intento
-    ? validarAltaSocio(
-        borrador,
-        socios.map((socio) => socio.documento),
-      )
-    : {};
-  const visibles = errores;
-
-  useEffect(() => {
-    return () => {
-      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-    };
-  }, []);
-
-  function cambiar(parcial: Partial<AltaSocio>) {
-    setBorrador({ ...borrador, ...parcial });
-  }
-
-  function elegirFoto(archivo: File | undefined) {
-    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-    previewRef.current = null;
-    if (!archivo) {
-      setFoto(null);
-      setPreview(null);
-      setErrorFoto(null);
-      setFotoKey((n) => n + 1);
-      return;
-    }
-    const error = validarArchivoFoto(archivo.type, archivo.size);
-    setErrorFoto(error);
-    if (error) {
-      setFoto(null);
-      setPreview(null);
-      setFotoKey((n) => n + 1);
-      return;
-    }
-    const url = URL.createObjectURL(archivo);
-    previewRef.current = url;
-    setFoto(archivo);
-    setPreview(url);
-  }
-
-  function limpiarAlta() {
-    setBorrador(VACIO);
-    setErrorFoto(null);
-    setErrorServidor(null);
-    setIntento(false);
-    elegirFoto(undefined);
-  }
-
-  function enviar() {
-    setIntento(true);
-    setErrorServidor(null);
-    const siguientes = validarAltaSocio(
-      borrador,
-      socios.map((socio) => socio.documento),
-    );
-    if (Object.keys(siguientes).length > 0 || errorFoto) return;
-
-    const formData = new FormData();
-    formData.set("nombre", borrador.nombre);
-    formData.set("apellido", borrador.apellido);
-    formData.set("documento", borrador.documento);
-    formData.set("nacimiento", borrador.nacimiento);
-    formData.set("sexo", borrador.sexo);
-    if (foto) formData.set("foto", foto);
-
-    startTransition(async () => {
-      try {
-        const resultado = await cargar(formData);
-        if (!resultado.ok) {
-          setErrorServidor(resultado.error);
-          return;
-        }
-        limpiarAlta();
-        router.refresh();
-      } catch {
-        setErrorServidor("No se pudo cargar el socio. Probá de nuevo.");
-      }
-    });
-  }
 
   function confirmarBorrado(socioId: string) {
     setErrorBorrado(null);
@@ -210,11 +117,20 @@ export function PlanillaSocios({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="max-w-2xl text-sm text-muted-foreground">
-        El padrón es una planilla. La primera fila es el alta: se completa y se carga ahí mismo.
-        En cada fila podés editar o borrar.
-      </p>
-      {errorServidor ? <p className="text-sm text-destructive">{errorServidor}</p> : null}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          El padrón de tu club. Cargá un socio nuevo o editá y borrá desde cada fila.
+        </p>
+        <Button
+          type="button"
+          onClick={() => {
+            setConfirmando(null);
+            setPanel({ modo: "alta" });
+          }}
+        >
+          Cargar socio
+        </Button>
+      </div>
       {errorBorrado ? <p className="text-sm text-destructive">{errorBorrado}</p> : null}
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full min-w-[52rem] border-collapse text-sm">
@@ -230,102 +146,6 @@ export function PlanillaSocios({
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-border bg-muted/40 align-top">
-              <td className="px-3 py-3">
-                <label className="flex flex-col items-start gap-1 text-xs text-muted-foreground">
-                  <FotoSocio
-                    nombre={borrador.nombre}
-                    apellido={borrador.apellido}
-                    foto={preview}
-                  />
-                  Foto
-                  <input
-                    key={fotoKey}
-                    type="file"
-                    accept={FOTO_ACCEPT}
-                    aria-label="Foto del socio nuevo"
-                    className="sr-only"
-                    onChange={(evento) => elegirFoto(evento.target.files?.[0])}
-                  />
-                </label>
-                <ErrorCampo texto={errorFoto ?? undefined} />
-                {errorFoto ? (
-                  <button
-                    type="button"
-                    className="mt-1 text-xs underline"
-                    onClick={() => elegirFoto(undefined)}
-                  >
-                    Seguir sin foto
-                  </button>
-                ) : null}
-              </td>
-              <td className="px-3 py-3">
-                <Input
-                  aria-label="Apellido"
-                  value={borrador.apellido}
-                  onChange={(evento) => cambiar({ apellido: evento.target.value })}
-                  aria-invalid={Boolean(visibles.apellido)}
-                  autoComplete="off"
-                />
-                <ErrorCampo texto={visibles.apellido} />
-              </td>
-              <td className="px-3 py-3">
-                <Input
-                  aria-label="Nombre"
-                  value={borrador.nombre}
-                  onChange={(evento) => cambiar({ nombre: evento.target.value })}
-                  aria-invalid={Boolean(visibles.nombre)}
-                  autoComplete="off"
-                />
-                <ErrorCampo texto={visibles.nombre} />
-              </td>
-              <td className="px-3 py-3">
-                <Input
-                  aria-label="Documento"
-                  value={borrador.documento}
-                  onChange={(evento) => cambiar({ documento: evento.target.value })}
-                  aria-invalid={Boolean(visibles.documento)}
-                  autoComplete="off"
-                />
-                <ErrorCampo texto={visibles.documento} />
-              </td>
-              <td className="px-3 py-3">
-                <Input
-                  aria-label="Fecha de nacimiento"
-                  type="date"
-                  value={borrador.nacimiento}
-                  onChange={(evento) => cambiar({ nacimiento: evento.target.value })}
-                  aria-invalid={Boolean(visibles.nacimiento)}
-                />
-                <ErrorCampo texto={visibles.nacimiento} />
-              </td>
-              <td className="px-3 py-3">
-                <select
-                  aria-label="Sexo"
-                  value={borrador.sexo}
-                  onChange={(evento) =>
-                    cambiar({
-                      sexo:
-                        evento.target.value === "M" || evento.target.value === "F"
-                          ? evento.target.value
-                          : "",
-                    })
-                  }
-                  className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
-                  aria-invalid={Boolean(visibles.sexo)}
-                >
-                  <option value="">Elegí</option>
-                  <option value="M">Masculino</option>
-                  <option value="F">Femenino</option>
-                </select>
-                <ErrorCampo texto={visibles.sexo} />
-              </td>
-              <td className="px-3 py-3">
-                <Button type="button" onClick={enviar} disabled={pending}>
-                  Cargar
-                </Button>
-              </td>
-            </tr>
             {socios.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 py-6 text-muted-foreground">
@@ -388,7 +208,7 @@ export function PlanillaSocios({
                           variant="ghost"
                           onClick={() => {
                             setConfirmando(null);
-                            setEditando(socio);
+                            setPanel({ modo: "editar", socio });
                           }}
                         >
                           Editar
@@ -415,23 +235,27 @@ export function PlanillaSocios({
       </div>
 
       <Sheet
-        open={editando !== null}
+        open={panel !== null}
         onOpenChange={(abierto) => {
-          if (!abierto) setEditando(null);
+          if (!abierto) setPanel(null);
         }}
       >
         <SheetContent className="flex w-full flex-col sm:max-w-md">
-          {editando ? (
-            <FormularioEditarSocio
-              key={editando.id}
-              socio={editando}
+          {panel ? (
+            <FormularioSocio
+              key={panel.modo === "alta" ? "alta" : panel.socio.id}
+              panel={panel}
               documentos={socios.map((item) => item.documento)}
-              guardar={(formData) => editar(editando.id, formData)}
+              guardar={(formData) =>
+                panel.modo === "alta"
+                  ? cargar(formData)
+                  : editar(panel.socio.id, formData)
+              }
               onListo={() => {
-                setEditando(null);
+                setPanel(null);
                 router.refresh();
               }}
-              onCancelar={() => setEditando(null)}
+              onCancelar={() => setPanel(null)}
             />
           ) : null}
         </SheetContent>
@@ -440,29 +264,34 @@ export function PlanillaSocios({
   );
 }
 
-function FormularioEditarSocio({
-  socio,
+function FormularioSocio({
+  panel,
   documentos,
   guardar,
   onListo,
   onCancelar,
 }: {
-  socio: Socio;
+  panel: PanelSocio;
   documentos: readonly string[];
   guardar: (formData: FormData) => Promise<ResultadoSimple>;
   onListo: () => void;
   onCancelar: () => void;
 }) {
-  const [ficha, setFicha] = useState<AltaSocio>({
-    nombre: socio.nombre,
-    apellido: socio.apellido,
-    documento: socio.documento,
-    nacimiento: socio.nacimiento.slice(0, 10),
-    sexo: socio.sexo,
-  });
+  const socio = panel.modo === "editar" ? panel.socio : null;
+  const [ficha, setFicha] = useState<AltaSocio>(
+    socio
+      ? {
+          nombre: socio.nombre,
+          apellido: socio.apellido,
+          documento: socio.documento,
+          nacimiento: socio.nacimiento.slice(0, 10),
+          sexo: socio.sexo,
+        }
+      : VACIO,
+  );
   const [foto, setFoto] = useState<File | null>(null);
   const [quitarFoto, setQuitarFoto] = useState(false);
-  const [preview, setPreview] = useState<string | null>(socio.fotoUrl);
+  const [preview, setPreview] = useState<string | null>(socio?.fotoUrl ?? null);
   const previewRef = useRef<string | null>(null);
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -475,9 +304,9 @@ function FormularioEditarSocio({
     };
   }, []);
 
-  const errores = intento
-    ? validarAltaSocio(ficha, documentos, socio.documento)
-    : {};
+  const documentoActual = socio?.documento;
+  const errores = intento ? validarAltaSocio(ficha, documentos, documentoActual) : {};
+  const esAlta = panel.modo === "alta";
 
   function campo<K extends keyof AltaSocio>(clave: K, valor: AltaSocio[K]) {
     setFicha({ ...ficha, [clave]: valor });
@@ -488,7 +317,7 @@ function FormularioEditarSocio({
     previewRef.current = null;
     if (!archivo) {
       setFoto(null);
-      setPreview(quitarFoto ? null : socio.fotoUrl);
+      setPreview(quitarFoto ? null : (socio?.fotoUrl ?? null));
       setErrorFoto(null);
       return;
     }
@@ -510,7 +339,7 @@ function FormularioEditarSocio({
     if (pendiente) return;
     setIntento(true);
     setError(null);
-    const errs = validarAltaSocio(ficha, documentos, socio.documento);
+    const errs = validarAltaSocio(ficha, documentos, documentoActual);
     if (Object.values(errs).some(Boolean) || errorFoto) return;
 
     const formData = new FormData();
@@ -532,12 +361,17 @@ function FormularioEditarSocio({
     });
   }
 
+  const mostrandoFoto =
+    Boolean(preview) || (!quitarFoto && !foto && Boolean(socio?.fotoUrl));
+
   return (
     <form onSubmit={enviar} className="flex flex-1 flex-col">
       <SheetHeader>
-        <SheetTitle>Editar socio</SheetTitle>
+        <SheetTitle>{esAlta ? "Cargar socio" : "Editar socio"}</SheetTitle>
         <SheetDescription>
-          {socio.apellido}, {socio.nombre}. El socio sigue sin entrar a la app.
+          {esAlta
+            ? "Completá los datos. El socio no entra a la app."
+            : `${socio!.apellido}, ${socio!.nombre}. El socio sigue sin entrar a la app.`}
         </SheetDescription>
       </SheetHeader>
 
@@ -623,10 +457,10 @@ function FormularioEditarSocio({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="socio-foto">Foto (opcional)</Label>
           <div className="flex items-center gap-3">
-            {preview || (!quitarFoto && !foto && socio.fotoUrl) ? (
+            {mostrandoFoto ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={preview ?? socio.fotoUrl ?? ""}
+                src={preview ?? socio?.fotoUrl ?? ""}
                 alt=""
                 className="size-12 rounded-full object-cover"
               />
@@ -643,7 +477,7 @@ function FormularioEditarSocio({
               className="text-sm"
             />
           </div>
-          {(preview || socio.fotoUrl) && !quitarFoto ? (
+          {mostrandoFoto ? (
             <button
               type="button"
               className="self-start text-xs text-muted-foreground underline"
@@ -671,7 +505,13 @@ function FormularioEditarSocio({
           Cancelar
         </Button>
         <Button type="submit" disabled={pendiente}>
-          {pendiente ? "Guardando…" : "Guardar"}
+          {pendiente
+            ? esAlta
+              ? "Cargando…"
+              : "Guardando…"
+            : esAlta
+              ? "Cargar"
+              : "Guardar"}
         </Button>
       </SheetFooter>
     </form>

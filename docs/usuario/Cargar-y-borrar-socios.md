@@ -5,9 +5,10 @@ El padrón de tu club: las personas que lo componen. Lo carga un Admin. Un socio
 ## Cargar un socio
 
 1. En el menú, entrá a **Socios**.
-2. La primera fila de la planilla es el alta. Completá **Apellido**, **Nombre**, **Documento**, **Nacimiento** y **Sexo**.
-3. La **Foto** es opcional. Si no subís una, se ven las iniciales.
-4. Tocá **Cargar**.
+2. Tocá **Cargar socio**.
+3. Completá **Nombre**, **Apellido**, **Documento**, **Nacimiento** y **Sexo**.
+4. La **Foto** es opcional. Si no subís una, se ven las iniciales.
+5. Tocá **Cargar**.
 
 ## Editar un socio
 
