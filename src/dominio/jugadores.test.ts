@@ -5,18 +5,17 @@ import {
   type Persona,
 } from "./condicion";
 import {
-  errorAlAnotar,
   cantidadJugadoresPorDeporte,
-  idsParaSalidaAutomatica,
+  cantidadJugadoresPorDeporteEnElAnio,
   impactoAlQuitarDeporte,
-  jugadoresEnLista,
+  jugadoresDelDeporteEnElAnio,
   motivoNoPuedeAnotar,
   nombresDeportesPorSocio,
-  opcionesParaAnotar,
   personaDelSocio,
   textoConfirmacionBorrarSocio,
   textoConfirmacionQuitarDeporte,
   textoJugadores,
+  type ParticipacionEnPlantel,
   type SocioParaJugar,
   type VinculoJugador,
 } from "./jugadores";
@@ -42,6 +41,90 @@ function socio(parcial: Partial<SocioParaJugar> & Pick<SocioParaJugar, "id">): S
     ...parcial,
   };
 }
+
+function participacion(
+  parcial: Partial<ParticipacionEnPlantel> &
+    Pick<ParticipacionEnPlantel, "socioId" | "deporteId" | "anio" | "division">,
+): ParticipacionEnPlantel {
+  return {
+    nombre: "Juan",
+    apellido: "Pérez",
+    sexo: "M",
+    nacimiento: "2000-05-10",
+    ...parcial,
+  };
+}
+
+describe("jugadoresDelDeporteEnElAnio", () => {
+  it("une los planteles de ese año, deja una fila si está en dos divisiones y no saca a quien no cumpliría la edad", () => {
+    const lista = jugadoresDelDeporteEnElAnio(
+      [
+        participacion({
+          socioId: "luis",
+          nombre: "Luis",
+          apellido: "Gómez",
+          deporteId: "rugby",
+          anio: 2026,
+          division: "M18",
+        }),
+        participacion({
+          socioId: "luis",
+          nombre: "Luis",
+          apellido: "Gómez",
+          deporteId: "rugby",
+          anio: 2026,
+          division: "Los Charitos",
+        }),
+        participacion({
+          socioId: "ana",
+          nombre: "Ana",
+          apellido: "López",
+          sexo: "F",
+          nacimiento: "2018-03-01",
+          deporteId: "rugby",
+          anio: 2026,
+          division: "M18",
+        }),
+        participacion({
+          socioId: "pedro",
+          nombre: "Pedro",
+          apellido: "Ruiz",
+          deporteId: "rugby",
+          anio: 2025,
+          division: "M18",
+        }),
+        participacion({
+          socioId: "marta",
+          nombre: "Marta",
+          apellido: "Díaz",
+          sexo: "F",
+          deporteId: "hockey",
+          anio: 2026,
+          division: "Primera",
+        }),
+      ],
+      "rugby",
+      2026,
+    );
+
+    expect(lista).toEqual([
+      {
+        socioId: "luis",
+        nombre: "Luis Gómez",
+        sexo: "M",
+        edad: 26,
+        divisiones: ["Los Charitos", "M18"],
+      },
+      {
+        socioId: "ana",
+        nombre: "Ana López",
+        sexo: "F",
+        edad: 8,
+        divisiones: ["M18"],
+      },
+    ]);
+  });
+});
 
 describe("personaDelSocio", () => {
   it("arma la Persona con sexo y fecha de nacimiento", () => {
@@ -79,157 +162,11 @@ describe("motivoNoPuedeAnotar", () => {
   });
 });
 
-describe("errorAlAnotar", () => {
-  it("rechaza si el deporte está borrado del catálogo", () => {
-    expect(
-      errorAlAnotar({
-        efectiva: condicionEfectiva(masculino16),
-        persona: personaDelSocio(socio({ id: "s1" })),
-        anioActual: anio,
-        yaAnotado: false,
-        deporteBorrado: true,
-      }),
-    ).toBe("Ese deporte está borrado del catálogo: no se pueden anotar jugadores.");
-  });
-
-  it("rechaza si ya está anotado", () => {
-    expect(
-      errorAlAnotar({
-        efectiva: condicionEfectiva(masculino16),
-        persona: personaDelSocio(socio({ id: "s1" })),
-        anioActual: anio,
-        yaAnotado: true,
-      }),
-    ).toBe("Ese socio ya está anotado en este deporte.");
-  });
-
-  it("rechaza con el motivo si no cumple la condición efectiva", () => {
-    expect(
-      errorAlAnotar({
-        efectiva: condicionEfectiva(masculino16),
-        persona: personaDelSocio(socio({ id: "s1", sexo: "F" })),
-        anioActual: anio,
-        yaAnotado: false,
-      }),
-    ).toBe("No cumple «masculino»");
-  });
-
-  it("acepta si cumple y no está anotado", () => {
-    expect(
-      errorAlAnotar({
-        efectiva: condicionEfectiva(masculino16),
-        persona: personaDelSocio(socio({ id: "s1" })),
-        anioActual: anio,
-        yaAnotado: false,
-      }),
-    ).toBeNull();
-  });
-});
-
-describe("opcionesParaAnotar", () => {
-  it("omite a los ya anotados y deshabilita a los que no cumplen, con motivo", () => {
-    const efectiva = condicionEfectiva(masculino16);
-    const socios = [
-      socio({ id: "ok", nombre: "Luis", apellido: "Gómez" }),
-      socio({ id: "ya", nombre: "Pedro", apellido: "Ruiz" }),
-      socio({ id: "no", nombre: "Ana", apellido: "López", sexo: "F" }),
-    ];
-    const opciones = opcionesParaAnotar(socios, new Set(["ya"]), efectiva, anio);
-    expect(opciones).toEqual([
-      {
-        socioId: "ok",
-        nombre: "Luis Gómez",
-        sexo: "M",
-        edad: 26,
-        puede: true,
-        motivo: null,
-      },
-      {
-        socioId: "no",
-        nombre: "Ana López",
-        sexo: "F",
-        edad: 26,
-        puede: false,
-        motivo: "No cumple «masculino»",
-      },
-    ]);
-  });
-});
-
 describe("textoJugadores", () => {
   it("arma la etiqueta con el conteo", () => {
     expect(textoJugadores(0)).toBe("Jugadores (0)");
     expect(textoJugadores(1)).toBe("Jugadores (1)");
     expect(textoJugadores(12)).toBe("Jugadores (12)");
-  });
-});
-
-describe("idsParaSalidaAutomatica", () => {
-  it("devuelve los anotados que ya no cumplen la condición efectiva", () => {
-    const efectiva = condicionEfectiva(masculino16);
-    const socios = [
-      socio({ id: "ok", nombre: "Luis", apellido: "Gómez", nacimiento: "2000-01-01" }),
-      socio({ id: "no", nombre: "Ana", apellido: "López", sexo: "F", nacimiento: "2000-01-01" }),
-      socio({ id: "menor", nombre: "Pedro", apellido: "Ruiz", nacimiento: "2015-01-01" }),
-    ];
-    expect(idsParaSalidaAutomatica(socios, efectiva, anio)).toEqual(["no", "menor"]);
-  });
-
-  it("incluye a quien deja de cumplir al endurecer la del club (efectiva = deporte Y club)", () => {
-    const efectiva = condicionEfectiva(masculino16, desde6);
-    const socios = [
-      socio({ id: "ok", nacimiento: "2000-01-01" }),
-      socio({ id: "pequenio", nacimiento: "2022-01-01" }),
-    ];
-    expect(idsParaSalidaAutomatica(socios, efectiva, anio)).toEqual(["pequenio"]);
-  });
-
-  it("sin nadie que salga, la lista queda vacía", () => {
-    const efectiva = condicionEfectiva(masculino16);
-    expect(
-      idsParaSalidaAutomatica(
-        [socio({ id: "ok", nombre: "Luis", apellido: "Gómez" })],
-        efectiva,
-        anio,
-      ),
-    ).toEqual([]);
-  });
-});
-
-describe("jugadoresEnLista", () => {
-  it("omite a quienes ya no cumplen: salen solos, sin quedar en conflicto", () => {
-    const efectiva = condicionEfectiva(masculino16);
-    const socios = [
-      socio({ id: "ok", nombre: "Luis", apellido: "Gómez", nacimiento: "2000-01-01" }),
-      socio({ id: "no", nombre: "Ana", apellido: "López", sexo: "F", nacimiento: "2000-01-01" }),
-      socio({ id: "menor", nombre: "Pedro", apellido: "Ruiz", nacimiento: "2015-01-01" }),
-    ];
-    expect(jugadoresEnLista(socios, efectiva, anio)).toEqual([
-      {
-        socioId: "ok",
-        nombre: "Luis Gómez",
-        sexo: "M",
-        edad: 26,
-      },
-    ]);
-  });
-
-  it("lista a todos si siguen cumpliendo", () => {
-    const efectiva = condicionEfectiva(masculino16);
-    expect(
-      jugadoresEnLista(
-        [socio({ id: "ok", nombre: "Luis", apellido: "Gómez" })],
-        efectiva,
-        anio,
-      ),
-    ).toEqual([
-      {
-        socioId: "ok",
-        nombre: "Luis Gómez",
-        sexo: "M",
-        edad: 26,
-      },
-    ]);
   });
 });
 
@@ -330,8 +267,43 @@ describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
     expect(cantidadJugadoresPorDeporte(vinculos)).toEqual({ r: 2, h: 1 });
   });
 
+  it("cuenta una sola vez a quien está en dos planteles del mismo deporte", () => {
+    expect(
+      cantidadJugadoresPorDeporte([
+        ...vinculos,
+        { socioId: "a", deporteId: "r" },
+      ]),
+    ).toEqual({ r: 2, h: 1 });
+  });
+
+  it("en un año cuenta solo los planteles de ese año", () => {
+    expect(
+      cantidadJugadoresPorDeporteEnElAnio(
+        [
+          { socioId: "a", deporteId: "r", anio: 2026 },
+          { socioId: "a", deporteId: "r", anio: 2026 },
+          { socioId: "b", deporteId: "r", anio: 2025 },
+          { socioId: "c", deporteId: "h", anio: 2026 },
+        ],
+        2026,
+      ),
+    ).toEqual({ r: 1, h: 1 });
+  });
+
   it("lista los nombres de deportes por socio, ordenados", () => {
     expect(nombresDeportesPorSocio(vinculos, deportes)).toEqual({
+      a: ["Hockey", "Rugby"],
+      b: ["Rugby"],
+    });
+  });
+
+  it("no repite un deporte si el socio está en dos planteles", () => {
+    expect(
+      nombresDeportesPorSocio(
+        [...vinculos, { socioId: "a", deporteId: "r" }],
+        deportes,
+      ),
+    ).toEqual({
       a: ["Hockey", "Rugby"],
       b: ["Rugby"],
     });

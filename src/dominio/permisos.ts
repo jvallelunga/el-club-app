@@ -193,7 +193,7 @@ export function errorSiNoPuedeElegirDeportesDelClub(
   return null;
 }
 
-/** Mensaje si no puede anotar o sacar jugadores de ese club: su Admin o el Super Admin. */
+/** Mensaje si no puede administrar los jugadores de ese club: su Admin o el Super Admin. */
 export function errorSiNoPuedeAdministrarJugadores(
   sesion: SesionApp | null,
   clubId: string,

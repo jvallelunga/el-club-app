@@ -247,7 +247,7 @@ describe("errorSiNoPuedeElegirDeportesDelClub", () => {
 });
 
 describe("errorSiNoPuedeAdministrarJugadores", () => {
-  it("el Admin del club y el Super Admin anotan y sacan jugadores", () => {
+  it("el Admin del club y el Super Admin administran los jugadores", () => {
     expect(
       errorSiNoPuedeAdministrarJugadores(sesion({ membresias: [norte] }), norte.clubId),
     ).toBeNull();

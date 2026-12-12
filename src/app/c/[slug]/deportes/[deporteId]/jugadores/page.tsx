@@ -1,25 +1,16 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { JugadoresDelDeporte } from "@/ui/features/deportes/jugadores-del-deporte";
-import {
-  anotarJugador,
-  aplicarSalidaAutomatica,
-  sacarJugador,
-} from "@/datos/comandos/jugadores";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
-import {
-  jugadoresDelDeporte,
-  sociosAnotadosEnDeporte,
-  sociosParaJugar,
-} from "@/datos/consultas/jugadores";
+import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
-import { condicionEfectiva } from "@/dominio/condicion";
-import { deportesDelClub, textoCondicionEnElClub } from "@/dominio/deportes";
-import { jugadoresEnLista, opcionesParaAnotar } from "@/dominio/jugadores";
+import { anioPedido, aniosDelSelector } from "@/dominio/division-anio";
+import { deportesDelClub } from "@/dominio/deportes";
+import { jugadoresDelDeporteEnElAnio } from "@/dominio/jugadores";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -27,26 +18,25 @@ export const dynamic = "force-dynamic";
 
 export default async function PaginaJugadoresDelDeporte({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; deporteId: string }>;
+  searchParams: Promise<{ anio?: string }>;
 }) {
   const { slug, deporteId } = await params;
+  const { anio: anioEnLaUrl } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/jugadores`;
   const sesion = await sesionRequerida(ruta);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
 
-  // Quienes ya no cumplen la efectiva salen solos (#110).
-  await aplicarSalidaAutomatica(club.id, deporteId);
-
-  const anioActual = new Date().getFullYear();
-  const [catalogo, elegidos, sociosJugadores, socios, anotados, paneles] = await Promise.all([
+  const anioEnCurso = new Date().getFullYear();
+  const anio = anioPedido(anioEnLaUrl, anioEnCurso);
+  const [catalogo, elegidos, participaciones, paneles] = await Promise.all([
     listarDeportes(),
     deportesElegidosPorElClub(club.id),
-    jugadoresDelDeporte(club.id, deporteId),
-    sociosParaJugar(club.id),
-    sociosAnotadosEnDeporte(club.id, deporteId),
+    participacionesEnPlantelDelClub(club.id, { deporteId, anio }),
     panelesDeLaSesion(sesion),
   ]);
 
@@ -54,10 +44,6 @@ export default async function PaginaJugadoresDelDeporte({
     (item) => item.id === deporteId && item.enClub,
   );
   if (!deporte) notFound();
-
-  const efectiva = condicionEfectiva(deporte.condicion, deporte.condicionClub);
-  const jugadores = jugadoresEnLista(sociosJugadores, efectiva, anioActual);
-  const opciones = opcionesParaAnotar(socios, new Set(anotados), efectiva, anioActual);
 
   const clubShell = {
     slug: club.slug,
@@ -79,13 +65,10 @@ export default async function PaginaJugadoresDelDeporte({
       <JugadoresDelDeporte
         nombreDeporte={deporte.nombre}
         icono={deporte.icono}
-        textoCondicion={textoCondicionEnElClub(deporte)}
-        anioActual={anioActual}
-        jugadores={jugadores}
-        opcionesAnotar={opciones}
-        borradoDelCatalogo={deporte.borradoEn !== null}
-        anotar={anotarJugador.bind(null, club.id, deporteId)}
-        sacar={sacarJugador.bind(null, club.id, deporteId)}
+        anio={anio}
+        anios={aniosDelSelector(anioEnCurso, anio)}
+        rutaConAnio={(elegido) => `${ruta}?anio=${elegido}`}
+        jugadores={jugadoresDelDeporteEnElAnio(participaciones, deporteId, anio)}
       />
     </ShellAdmin>
   );
