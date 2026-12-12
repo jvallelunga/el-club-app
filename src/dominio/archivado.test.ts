@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  eventosQueArchivan,
   listasParaElAnioEnCurso,
   resolucionAlRetirar,
   sePuedeArmarElAnio,
@@ -16,6 +17,25 @@ describe("archivar un deporte del club o una división", () => {
 
   it("sin plantel se borra, aunque la división-año exista vacía", () => {
     expect(resolucionAlRetirar({ jugadores: 0, staff: 0, eventos: 0 })).toBe("borrar");
+  });
+
+  it("después de excluir, reincorporar y quitar, la exclusión cerrada no archiva", () => {
+    const eventos = eventosQueArchivan(0, [
+      { reincorporadoEn: "2026-07-15T15:00:00.000Z" },
+    ]);
+    expect(resolucionAlRetirar({ jugadores: 0, staff: 0, eventos })).toBe("borrar");
+  });
+
+  it("una exclusión que sigue abierta archiva, aunque no quede plantel", () => {
+    const eventos = eventosQueArchivan(0, [{ reincorporadoEn: null }]);
+    expect(resolucionAlRetirar({ jugadores: 0, staff: 0, eventos })).toBe("archivar");
+  });
+
+  it("el historial de eventos sigue archivando junto con una exclusión cerrada", () => {
+    const eventos = eventosQueArchivan(1, [
+      { reincorporadoEn: "2026-07-15T15:00:00.000Z" },
+    ]);
+    expect(resolucionAlRetirar({ jugadores: 0, staff: 0, eventos })).toBe("archivar");
   });
 
   it("lo archivado no está en la lista para armar el año en curso", () => {

@@ -1,9 +1,16 @@
 import "server-only";
 
-import { historialEnFicha, type EventoHistorial } from "@/dominio/historial-socio";
-import type { ConteosDePlantel } from "@/dominio/archivado";
+import {
+  eventosQueArchivan,
+  exclusionCuentaComoHistorial,
+  type ConteosDePlantel,
+} from "@/dominio/archivado";
+import {
+  historialEnFicha,
+  type EventoHistorial,
+  type FichaHistorial,
+} from "@/dominio/historial-socio";
 import { eventosDelClub } from "../almacen-historial-socio";
-import type { FichaHistorial } from "../historial-socio";
 import { supabaseServidor } from "../supabase-servidor";
 
 function agrupar(eventos: readonly EventoHistorial[]): Record<string, FichaHistorial> {
@@ -42,7 +49,7 @@ async function idsDeAnios(
 }
 
 async function contarEn(
-  tabla: "plantel_jugador" | "staff_division_anio" | "historial_socio" | "exclusion_jugador",
+  tabla: "plantel_jugador" | "staff_division_anio" | "historial_socio",
   ids: readonly string[],
 ): Promise<number> {
   if (ids.length === 0) return 0;
@@ -55,14 +62,27 @@ async function contarEn(
   return count ?? 0;
 }
 
+async function exclusionesDe(
+  ids: readonly string[],
+): Promise<{ reincorporadoEn: string | null }[]> {
+  if (ids.length === 0) return [];
+  const supabase = await supabaseServidor();
+  const { data, error } = await supabase
+    .from("exclusion_jugador")
+    .select("reincorporado_en")
+    .in("division_anio_id", ids);
+  if (error) throw error;
+  return (data ?? []).map((fila) => ({ reincorporadoEn: fila.reincorporado_en }));
+}
+
 async function conteosDe(ids: readonly string[]): Promise<ConteosDePlantel> {
   const [jugadores, staff, eventos, exclusiones] = await Promise.all([
     contarEn("plantel_jugador", ids),
     contarEn("staff_division_anio", ids),
     contarEn("historial_socio", ids),
-    contarEn("exclusion_jugador", ids),
+    exclusionesDe(ids),
   ]);
-  return { jugadores, staff, eventos: eventos + exclusiones };
+  return { jugadores, staff, eventos: eventosQueArchivan(eventos, exclusiones) };
 }
 
 export async function conteosDeDivision(
@@ -79,7 +99,10 @@ export async function conteosDeDeporte(
   return conteosDe(await idsDeAnios(clubId, { deporteId }));
 }
 
-/** Divisiones y deportes que ya tuvieron jugadores, staff o historial. */
+/**
+ * Divisiones y deportes que ya tuvieron jugadores, staff o historial.
+ * Una exclusión reincorporada no cuenta: no alcanza para archivar.
+ */
 export async function plantelPorClub(clubId: string): Promise<{
   divisionIds: string[];
   deporteIds: string[];
@@ -90,7 +113,10 @@ export async function plantelPorClub(clubId: string): Promise<{
     supabase.from("plantel_jugador").select("division_anio_id").eq("club_id", clubId),
     supabase.from("staff_division_anio").select("division_anio_id").eq("club_id", clubId),
     supabase.from("historial_socio").select("division_anio_id").eq("club_id", clubId),
-    supabase.from("exclusion_jugador").select("division_anio_id").eq("club_id", clubId),
+    supabase
+      .from("exclusion_jugador")
+      .select("division_anio_id, reincorporado_en")
+      .eq("club_id", clubId),
   ]);
   if (anios.error) throw anios.error;
   if (jugadores.error) throw jugadores.error;
@@ -103,12 +129,15 @@ export async function plantelPorClub(clubId: string): Promise<{
   );
   const divisionIds = new Set<string>();
   const deporteIds = new Set<string>();
-  for (const fila of [
+  const marcas = [
     ...(jugadores.data ?? []),
     ...(staff.data ?? []),
     ...(eventos.data ?? []),
-    ...(exclusiones.data ?? []),
-  ]) {
+    ...(exclusiones.data ?? []).filter((fila) =>
+      exclusionCuentaComoHistorial(fila.reincorporado_en),
+    ),
+  ];
+  for (const fila of marcas) {
     const anio = porId.get(fila.division_anio_id);
     if (!anio) continue;
     divisionIds.add(anio.division_id);

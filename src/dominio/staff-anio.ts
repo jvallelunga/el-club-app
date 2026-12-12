@@ -6,6 +6,7 @@
  */
 
 import { anioSoloLectura } from "./division-anio";
+import type { ResultadoSimple } from "./resultado";
 import {
   validarAsignacionStaff,
   type AsignacionExistente,
@@ -85,15 +86,13 @@ export function asignarPuestoEnElAnio(input: {
   };
 }
 
-export type ResultadoQuitarStaff = { ok: true } | { ok: false; error: string };
-
 /** Baja de un puesto de ese año. No borra la ficha ni el socio. */
 export function quitarPuestoEnElAnio(input: {
   anio: number;
   anioEnCurso: number;
   asignacionId: string;
   idsEnElAnio: readonly string[];
-}): ResultadoQuitarStaff {
+}): ResultadoSimple {
   if (anioSoloLectura(input.anio, input.anioEnCurso)) {
     return { ok: false, error: MENSAJE_STAFF_SOLO_LECTURA };
   }

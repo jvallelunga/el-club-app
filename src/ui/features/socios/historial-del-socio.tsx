@@ -1,4 +1,4 @@
-import type { FichaHistorial } from "@/datos/historial-socio";
+import type { FichaHistorial } from "@/dominio/historial-socio";
 
 function Lista({
   titulo,

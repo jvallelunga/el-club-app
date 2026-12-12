@@ -207,6 +207,27 @@ export function textoConfirmacionBorrarSocio(
   return `También deja de contar en ${ultimos} y ${ultimo}.`;
 }
 
+/**
+ * Vínculos del plantel de un año calendario. El «Uso» del catálogo cuenta
+ * solo ese año: un plantel de otro año no es un jugador actual.
+ */
+export function vinculosDelPlantelEnElAnio(
+  anios: readonly { id: string; deporteId: string; anio: number }[],
+  plantel: readonly { divisionAnioId: string; socioId: string }[],
+  anio: number,
+): VinculoJugador[] {
+  const deportePorAnio = new Map(
+    anios.filter((fila) => fila.anio === anio).map((fila) => [fila.id, fila.deporteId]),
+  );
+  const vinculos: VinculoJugador[] = [];
+  for (const fila of plantel) {
+    const deporteId = deportePorAnio.get(fila.divisionAnioId);
+    if (!deporteId) continue;
+    vinculos.push({ socioId: fila.socioId, deporteId });
+  }
+  return vinculos;
+}
+
 /** Cantidad de jugadores por deporte_id. Un socio en varios planteles cuenta una vez. */
 export function cantidadJugadoresPorDeporte(
   vinculos: readonly VinculoJugador[],

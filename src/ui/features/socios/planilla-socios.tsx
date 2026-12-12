@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import type { FichaHistorial } from "@/dominio/historial-socio";
 import {
   textoConfirmacionBorrarSocio,
   type DeportesPorSocio,
@@ -15,7 +16,6 @@ import {
   type AltaSocio,
   type Socio,
 } from "@/dominio/socios";
-import type { FichaHistorial } from "@/datos/historial-socio";
 import { HistorialDelSocio } from "@/ui/features/socios/historial-del-socio";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";

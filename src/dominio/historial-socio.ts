@@ -206,6 +206,12 @@ export function bajaDePuesto(
 
 export type LineaHistorial = { id: string; texto: string };
 
+/** Lo que muestra la ficha del socio: líneas de jugador y de staff. */
+export type FichaHistorial = {
+  jugador: LineaHistorial[];
+  staff: LineaHistorial[];
+};
+
 function textoDe(evento: EventoHistorial): string {
   const fecha = fechaVisible(evento.ocurridoEn);
   const lugar = `${evento.deporte} · ${evento.division} · ${evento.anio}`;
@@ -224,10 +230,7 @@ function textoDe(evento: EventoHistorial): string {
 }
 
 /** Lo que muestra la ficha: jugador y staff, del más antiguo al más nuevo. */
-export function historialEnFicha(eventos: readonly EventoHistorial[]): {
-  jugador: LineaHistorial[];
-  staff: LineaHistorial[];
-} {
+export function historialEnFicha(eventos: readonly EventoHistorial[]): FichaHistorial {
   const ordenados = [...eventos].sort(porFecha);
   const jugador: LineaHistorial[] = [];
   const staff: LineaHistorial[] = [];

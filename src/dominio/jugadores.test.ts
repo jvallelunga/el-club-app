@@ -7,6 +7,7 @@ import {
 import {
   cantidadJugadoresPorDeporte,
   cantidadJugadoresPorDeporteEnElAnio,
+  vinculosDelPlantelEnElAnio,
   impactoAlQuitarDeporte,
   jugadoresDelDeporteEnElAnio,
   motivoNoPuedeAnotar,
@@ -274,6 +275,24 @@ describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
         { socioId: "a", deporteId: "r" },
       ]),
     ).toEqual({ r: 2, h: 1 });
+  });
+
+  it("el uso del catálogo cuenta solo el plantel del año en curso", () => {
+    const anios = [
+      { id: "rugby-2026", deporteId: "r", anio: 2026 },
+      { id: "rugby-2026-b", deporteId: "r", anio: 2026 },
+      { id: "rugby-2025", deporteId: "r", anio: 2025 },
+      { id: "hockey-2025", deporteId: "h", anio: 2025 },
+    ];
+    const plantel = [
+      { divisionAnioId: "rugby-2026", socioId: "a" },
+      { divisionAnioId: "rugby-2026-b", socioId: "a" },
+      { divisionAnioId: "rugby-2025", socioId: "b" },
+      { divisionAnioId: "hockey-2025", socioId: "c" },
+    ];
+    expect(
+      cantidadJugadoresPorDeporte(vinculosDelPlantelEnElAnio(anios, plantel, 2026)),
+    ).toEqual({ r: 1 });
   });
 
   it("en un año cuenta solo los planteles de ese año", () => {

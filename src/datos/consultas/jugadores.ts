@@ -3,8 +3,8 @@ import "server-only";
 import type { JugadoresPorDeporte } from "@/dominio/deportes";
 import {
   cantidadJugadoresPorDeporte,
+  vinculosDelPlantelEnElAnio,
   type ParticipacionEnPlantel,
-  type VinculoJugador,
 } from "@/dominio/jugadores";
 import { supabaseServidor } from "../supabase-servidor";
 import { sexoGuardado } from "./socios";
@@ -93,7 +93,8 @@ async function participacionesDe(
 
 /**
  * Cuántos jugadores hay en cada deporte (todos los clubes), para el «Uso» del
- * catálogo. Un socio en varios planteles del mismo deporte cuenta una vez.
+ * catálogo. Solo el plantel del año calendario en curso: un año anterior no
+ * cuenta. Un socio en varios planteles del mismo deporte cuenta una vez.
  * Solo tiene sentido para el Super Admin: a un Admin la RLS le muestra los de
  * su club.
  */
@@ -101,18 +102,24 @@ export async function jugadoresPorDeporte(): Promise<JugadoresPorDeporte> {
   const supabase = await supabaseServidor();
   const [{ data: anios, error: errorAnios }, { data: plantel, error: errorPlantel }] =
     await Promise.all([
-      supabase.from("division_anio").select("id, deporte_id"),
+      supabase.from("division_anio").select("id, deporte_id, anio"),
       supabase.from("plantel_jugador").select("division_anio_id, socio_id"),
     ]);
   if (errorAnios) throw errorAnios;
   if (errorPlantel) throw errorPlantel;
 
-  const deportePorAnio = new Map((anios ?? []).map((fila) => [fila.id, fila.deporte_id]));
-  const pares: VinculoJugador[] = [];
-  for (const fila of plantel ?? []) {
-    const deporteId = deportePorAnio.get(fila.division_anio_id);
-    if (!deporteId) continue;
-    pares.push({ socioId: fila.socio_id, deporteId });
-  }
-  return cantidadJugadoresPorDeporte(pares);
+  return cantidadJugadoresPorDeporte(
+    vinculosDelPlantelEnElAnio(
+      (anios ?? []).map((fila) => ({
+        id: fila.id,
+        deporteId: fila.deporte_id,
+        anio: fila.anio,
+      })),
+      (plantel ?? []).map((fila) => ({
+        divisionAnioId: fila.division_anio_id,
+        socioId: fila.socio_id,
+      })),
+      new Date().getFullYear(),
+    ),
+  );
 }

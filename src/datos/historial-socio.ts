@@ -15,7 +15,7 @@ import {
   reincorporacionAlPlantel,
   type EventoHistorial,
   type EventoNuevo,
-  type LineaHistorial,
+  type FichaHistorial,
   type ParticipacionHistorial,
 } from "@/dominio/historial-socio";
 
@@ -31,11 +31,6 @@ export type AlmacenHistorial = {
 export type PuertoPlantel = {
   anotarFila(divisionAnioId: string, clubId: string, socioId: string): Promise<void>;
   quitarFila(divisionAnioId: string, socioId: string): Promise<void>;
-};
-
-export type FichaHistorial = {
-  jugador: LineaHistorial[];
-  staff: LineaHistorial[];
 };
 
 type DatosParticipacion = ParticipacionHistorial & { clubId: string };
