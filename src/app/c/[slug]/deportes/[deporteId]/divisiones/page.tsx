@@ -8,22 +8,12 @@ import {
   reordenarDivision,
 } from "@/datos/comandos/divisiones";
 import { aplicarSalidaAutomatica } from "@/datos/comandos/jugadores";
-import {
-  asignarStaffADivision,
-  editarFichaStaff as guardarFichaStaff,
-  quitarStaffDeDivision,
-} from "@/datos/comandos/staff";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
-import {
-  fichasStaffDelClub,
-  sociosParaStaff,
-  staffPorDivisionDelDeporte,
-} from "@/datos/consultas/staff";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { deportesDelClub } from "@/dominio/deportes";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
@@ -46,16 +36,12 @@ export default async function PaginaDivisionesDelDeporte({
   // Quienes ya no cumplen la efectiva salen del deporte (#110).
   await aplicarSalidaAutomatica(club.id, deporteId);
 
-  const [catalogo, elegidos, divisiones, paneles, staffPorDivision, socios, fichas] =
-    await Promise.all([
-      listarDeportes(),
-      deportesElegidosPorElClub(club.id),
-      divisionesDelDeporte(club.id, deporteId),
-      panelesDeLaSesion(sesion),
-      staffPorDivisionDelDeporte(club.id, deporteId),
-      sociosParaStaff(club.id),
-      fichasStaffDelClub(club.id),
-    ]);
+  const [catalogo, elegidos, divisiones, paneles] = await Promise.all([
+    listarDeportes(),
+    deportesElegidosPorElClub(club.id),
+    divisionesDelDeporte(club.id, deporteId),
+    panelesDeLaSesion(sesion),
+  ]);
 
   const deporte = deportesDelClub(catalogo, elegidos).find(
     (item) => item.id === deporteId && item.enClub,
@@ -88,12 +74,6 @@ export default async function PaginaDivisionesDelDeporte({
         editar={editarDivision.bind(null, club.id, deporteId)}
         borrar={borrarDivision.bind(null, club.id, deporteId)}
         reordenar={reordenarDivision.bind(null, club.id, deporteId)}
-        staffPorDivision={staffPorDivision}
-        sociosParaStaff={socios}
-        documentosStaff={fichas.map((ficha) => ficha.documento)}
-        asignarStaff={asignarStaffADivision.bind(null, club.id, deporteId)}
-        quitarStaff={quitarStaffDeDivision.bind(null, club.id, deporteId)}
-        editarFichaStaff={guardarFichaStaff.bind(null, club.id, deporteId)}
       />
     </ShellAdmin>
   );
