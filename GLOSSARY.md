@@ -96,11 +96,11 @@ Todos los deportes que creó el Super Admin. Es el mismo para todos los clubes.
 _Avoid_: lista de deportes, tipos de deporte
 
 **Deportes del club**:
-Los deportes del catálogo que eligió un club. Los elige su Admin: sumar un deporte lo agrega al club y quitarlo lo saca (con confirmación). Si el Super Admin borra del catálogo un deporte que el club tenía, el club lo sigue viendo, marcado como borrado, y no lo puede volver a sumar.
+Los deportes del catálogo que eligió un club. Los elige su Admin: sumar un deporte lo agrega al club; quitarlo lo **archiva** si ya tuvo plantel en alguna división-año, o lo borra del todo si nunca tuvo jugadores ni staff. Si el Super Admin borra del catálogo un deporte que el club tenía, el club lo sigue viendo, marcado como borrado, y no lo puede volver a sumar.
 _Avoid_: deportes habilitados, deportes activos
 
 **Condición**:
-Lo que tiene que cumplir un socio para anotarse, por ejemplo en un deporte: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, puede anotarse cualquier socio. Se lee en texto: «Masculino y 16 años o más». Es la misma para deportes, clubes y divisiones.
+Lo que tiene que cumplir un socio para pertenecer a un plantel: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, la cumple cualquier socio. Se lee en texto: «Masculino y 16 años o más». Es la misma forma para deportes, clubes y divisiones.
 _Avoid_: requisito, regla, filtro
 
 **Condición del club**:
@@ -108,30 +108,59 @@ La condición que un club le suma a un deporte que eligió, por ejemplo «6 año
 _Avoid_: condición propia, condición local
 
 **Condición efectiva**:
-Todo lo que tiene que cumplir un socio para anotarse en un deporte de un club: la condición del deporte y la del club. Se lee «Hasta 12 años, y además 6 años o más».
+Todo lo que se evalúa para sugerir o marcar conflicto en una división-año: la condición del deporte, la del club y la de la división. Se lee «Hasta 12 años, y además 6 años o más».
+_Avoid_: inscripción al deporte
 
 **Jugador**:
-Un socio del club anotado en al menos un deporte del club. Puede serlo de varios a la vez; deja de serlo cuando el Admin lo saca o cuando deja de cumplir la condición efectiva de ese deporte (salida automática). Sacar o perder el vínculo con un deporte no lo saca del padrón: sigue siendo socio.
-_Avoid_: deportista, atleta
+Un socio que participa en el plantel de al menos una división-año de un deporte. Es jugador **de ese deporte en un año** si está en alguna división-año de ese deporte en ese año; el historial lo hace jugador de años anteriores, no del año en curso. Dejar el plantel no lo saca del padrón: sigue siendo socio. No hay inscripción explícita al deporte aparte del plantel. La pantalla «Jugadores del deporte» es la unión de planteles de ese deporte en el año seleccionado.
+_Avoid_: deportista, atleta, inscripción al deporte
 
 **Chequeo**:
-Una pregunta de una condición sobre un dato del socio: el sexo, la edad que cumple en el año (año actual menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
+Una pregunta de una condición sobre un dato del socio: el sexo, la edad que cumple en el año evaluado (año de la división-año menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
 
 **Deporte borrado**:
 Un deporte que el Super Admin sacó del catálogo. No desaparece (soft delete): queda en «Ver borrados», ya no se edita y los clubes no lo pueden elegir.
 
 **División**:
-Agrupación de un deporte del club (por edad, sexo u otra condición) con nombre propio del club — por ejemplo «Los Charitos» o «M18». La crea su Admin; el nombre es solo descriptivo: quién entra lo define la condición. Tiene un orden de visualización que define el Admin. Un jugador del deporte está en todas las divisiones cuya condición cumple (puede ser más de una, o ninguna).
+Agrupación de un deporte del club (por edad, sexo u otra condición) con nombre propio del club — por ejemplo «Los Charitos» o «M18». La crea su Admin; el nombre es solo descriptivo: quién puede entrar lo sugiere la condición. Tiene un orden de visualización que define el Admin. La condición vive en la división y se evalúa contra el año de cada división-año; no asigna pertenencia sola.
 _Avoid_: categoría del club, categoría (para lo del club)
+
+**División-año**:
+La instancia de una división en un año calendario concreto: ahí se arma el plantel definitivo (jugadores y staff) de ese año. Por defecto se muestra el año en curso; se pueden ver otros años con un selector. Nace vacía, con candidatos sugeridos, y se puede traer el plantel del año anterior (jugadores, staff o ambos, en momentos distintos). Los años pasados son solo lectura; el año en curso y los futuros se pueden editar.
+_Avoid_: temporada (salvo que el club la nombre así), división a secas (cuando se habla del plantel de un año)
+
+**Archivado** (deporte del club o división):
+Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.
+_Avoid_: borrado (cuando hay historial), eliminado
+
+**Plantel**:
+Los jugadores y el staff confirmados de una división-año. Entrar al plantel es explícito; la condición solo sugiere candidatos. Un socio puede estar en varios planteles el mismo año (mismo u otro deporte). **Quitar** del plantel borra esa participación de ese año como si nunca hubiera estado; **excluir** es otra acción (con motivo).
+_Avoid_: lista automática, inscripción
+
+**Candidato**:
+Socio que cumple la condición efectiva de una división-año, no está en el plantel, no está excluido en ese año, y no arrastra exclusión del año anterior en la misma división. Es una sugerencia; hay que confirmarlo para que pase al plantel. Quien cumple la condición pero está excluido (o arrastra exclusión) puede seguir apareciendo al buscar o en la lista de quienes cumplen; no como candidato sugerido.
+_Avoid_: jugador automático, elegible (a secas)
+
+**En conflicto**:
+Estado de un jugador ya en el plantel que deja de cumplir la condición efectiva, o que se agregó a mano sin cumplirla. No se lo saca solo: queda marcado con el motivo hasta que alguien lo resuelva (dejarlo, quitarlo o excluirlo).
+_Avoid_: salida automática, invalidado
+
+**Excluido**:
+Jugador que estaba en el plantel de una división-año y el Admin marcó fuera con un motivo puntual (por ejemplo no quiere jugar este año). Sale del plantel y no aparece como candidato sugerido de esa división-año. Al abrir el año siguiente de la misma división, la exclusión se arrastra (sigue sin sugerirse); puede figurar entre quienes cumplen la condición o en el buscador para reincorporarlo. Al reincorporarlo deja de estar excluido y vuelve al plantel; lo sucedido queda en el historial del socio con fechas. No es lo mismo que **quitar** del plantel (sin motivo, como si nunca hubiera estado).
+_Avoid_: sacado, eliminado del plantel (eso es quitar, no excluir)
+
+**Historial del socio**:
+Registro en la ficha del socio de su paso por divisiones-año como jugador y como integrante del staff (deporte, división, año, puestos si aplica). Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
+_Avoid_: currículum, trayectoria (si se usa para otra cosa)
 
 **Categoría**:
 Agrupación que define un torneo para presentar equipos (por ejemplo «M18»). Tiene su propia condición; no es de un club.
 _Avoid_: división (para lo del torneo)
 
 **Puesto del staff**:
-Función de alguien en el staff de una división. En la app hay cuatro: entrenador, manager, director técnico y preparador físico.
+Función de alguien en el staff de una división-año. En la app hay cuatro: entrenador, manager, director técnico y preparador físico.
 _Avoid_: rol (eso queda para permisos de la app, #67)
 
 **Integrante del staff**:
-Persona asignada a una división con un puesto del staff. Si es socia del club, se usa su ficha de socio; si no, una ficha propia (nombre, apellido, nacimiento, documento y sexo obligatorios; foto, email y teléfono opcionales). Puede estar en varias divisiones y con más de un puesto en la misma.
+Persona asignada a una división-año con un puesto del staff. Si es socia del club, se usa su ficha de socio; si no, una ficha propia (nombre, apellido, nacimiento, documento y sexo obligatorios; foto, email y teléfono opcionales). Puede estar en varias división-año y con más de un puesto en la misma. No se evalúa con la condición del plantel de jugadores.
 _Avoid_: staff (a secas), miembro del staff, usuario del staff
