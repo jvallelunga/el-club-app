@@ -6,7 +6,7 @@
 - [Cargar las instalaciones de una sede](Cargar-las-instalaciones-de-una-sede)
 - [Anotar jugadores de un deporte](Anotar-jugadores-de-un-deporte)
 - [Asignar staff a una división](Asignar-staff-a-una-division)
-- [Cargar y borrar socios](Cargar-y-borrar-socios)
+- [Cargar, editar y borrar socios](Cargar-y-borrar-socios)
 - [Elegir los deportes del club](Elegir-los-deportes-del-club)
 - [Gestionar divisiones de un deporte](Gestionar-divisiones-de-un-deporte)
 - [Quitar un Admin](Quitar-un-Admin)
