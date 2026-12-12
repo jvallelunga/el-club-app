@@ -122,7 +122,8 @@ function jugadorEnPlantel(
 
 /**
  * Socios que cumplen la condición efectiva en ese año calendario y todavía
- * no están en el plantel. La exclusión no se filtra acá (#122).
+ * no están en el plantel. La exclusión y el arrastre se filtran después, en
+ * aplicarExclusiones (#122): esta lista es «quienes cumplen».
  */
 export function candidatosDeDivisionAnio(
   input: CondicionesDeLaDivisionAnio & {
@@ -207,10 +208,10 @@ function sinAcentos(texto: string): string {
 }
 
 /** Coincidencias del buscador. Sin texto, no lista el padrón entero. */
-export function filtrarParaAgregar(
-  socios: readonly SocioParaAgregar[],
+export function filtrarParaAgregar<T extends SocioParaAgregar>(
+  socios: readonly T[],
   texto: string,
-): SocioParaAgregar[] {
+): T[] {
   const consulta = sinAcentos(texto.trim());
   if (!consulta) return [];
   return socios.filter((socio) => sinAcentos(socio.nombre).includes(consulta));

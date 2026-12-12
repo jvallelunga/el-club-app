@@ -5,13 +5,14 @@ import { CONDICION_VACIA, validarCondicion, type Condicion } from "@/dominio/con
 import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
+import { almacenExclusion } from "../almacen-exclusion";
 import { cargarSesion } from "../consultas/sesion";
+import { quitarJugadorDelPlantel } from "../division-anio";
 import {
-  abrirDivisionAnio,
-  agregarJugadorAlPlantel,
-  quitarJugadorDelPlantel,
-  type ResultadoAbrirDivisionAnio,
-} from "../division-anio";
+  abrirConExclusiones,
+  agregarJugadorSiNoExcluido,
+  type ResultadoAbrirConExclusiones,
+} from "../exclusion";
 import { supabaseServidor } from "../supabase-servidor";
 
 function condicionGuardada(valor: unknown): Condicion {
@@ -21,14 +22,15 @@ function condicionGuardada(valor: unknown): Condicion {
 
 /**
  * Abre la división-año de ese año calendario. Si no existía, la crea vacía.
- * Los candidatos salen de la condición efectiva evaluada en ese año.
+ * Los candidatos salen de la condición efectiva de ese año, sin quienes están
+ * excluidos ni quienes arrastran la exclusión del año anterior.
  */
 export async function abrirDivisionAnioDelClub(
   clubId: string,
   deporteId: string,
   divisionId: string,
   anio: number,
-): Promise<ResultadoAbrirDivisionAnio> {
+): Promise<ResultadoAbrirConExclusiones> {
   const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
   if (permiso) return { ok: false, error: permiso };
 
@@ -58,7 +60,7 @@ export async function abrirDivisionAnioDelClub(
   }
 
   try {
-    const abierta = await abrirDivisionAnio(
+    const abierta = await abrirConExclusiones(
       {
         division: { id: divisionId, clubId, deporteId },
         anio,
@@ -68,6 +70,7 @@ export async function abrirDivisionAnioDelClub(
         condicionDivision: condicionGuardada(division.data.condicion),
       },
       almacenDivisionAnio(supabase),
+      almacenExclusion(supabase),
     );
     if (!abierta.ok) return abierta;
 
@@ -157,7 +160,8 @@ export async function agregarAlPlantelDeLaDivision(
   if (!contexto.ok) return contexto;
 
   try {
-    const resultado = await agregarJugadorAlPlantel(
+    const supabase = await supabaseServidor();
+    const resultado = await agregarJugadorSiNoExcluido(
       {
         divisionAnioId: contexto.divisionAnioId,
         clubId,
@@ -165,7 +169,8 @@ export async function agregarAlPlantelDeLaDivision(
         anioEnCurso: contexto.anioEnCurso,
         socioId,
       },
-      almacenDivisionAnio(await supabaseServidor()),
+      almacenDivisionAnio(supabase),
+      almacenExclusion(supabase),
     );
     if (resultado.ok) await revalidarDivision(clubId, deporteId, divisionId);
     return resultado;
