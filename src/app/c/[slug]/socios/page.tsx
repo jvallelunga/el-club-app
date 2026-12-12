@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { PlanillaSocios } from "@/ui/features/socios/planilla-socios";
-import { borrarSocio, cargarSocio } from "@/datos/comandos/socios";
+import { borrarSocio, cargarSocio, editarSocio } from "@/datos/comandos/socios";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
@@ -55,6 +55,7 @@ export default async function PaginaSocios({
         socios={socios}
         deportesPorSocio={deportesPorSocio}
         cargar={cargarSocio.bind(null, club.id)}
+        editar={editarSocio.bind(null, club.id)}
         borrar={borrarSocio.bind(null, club.id)}
       />
     </ShellAdmin>

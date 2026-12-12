@@ -1,6 +1,6 @@
--- Pruebas de RLS de los socios del club (#55).
--- El Admin del club y el Super Admin cargan, leen y borran los socios de ese
--- club. El Admin de otro club y alguien sin rol no. Un socio no se edita.
+-- Pruebas de RLS de los socios del club (#55, #109).
+-- El Admin del club y el Super Admin cargan, leen, editan y borran los socios
+-- de ese club. El Admin de otro club y alguien sin rol no.
 -- Corre dentro de una transacción que hace rollback. No deja datos atrás.
 
 begin;
@@ -91,12 +91,13 @@ as $$
   select id from _t where clave = p_clave;
 $$;
 
--- El Admin carga un socio, lo lee y lo borra. No puede editarlo ni cargarlo en otro club.
+-- El Admin carga un socio, lo lee, lo edita y lo borra. No puede cargarlo en otro club.
 select pg_temp.entrar('admin');
 do $$
 declare
   v_id uuid;
   v_n int;
+  v_nombre text;
 begin
   insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
   values (pg_temp.id('club'), 'Ana', 'López', '30111222', '1994-03-12', 'F')
@@ -107,11 +108,15 @@ begin
     raise exception 'El Admin debería leer los socios de su club, vio %', v_n;
   end if;
 
-  begin
-    update public.socio set nombre = 'Ana María' where id = v_id;
-    raise exception 'Nadie debería poder editar un socio';
-  exception when insufficient_privilege then null;
-  end;
+  update public.socio set nombre = 'Ana María' where id = v_id;
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then
+    raise exception 'El Admin debería poder editar un socio de su club';
+  end if;
+  select nombre into v_nombre from public.socio where id = v_id;
+  if v_nombre <> 'Ana María' then
+    raise exception 'El Admin debería ver el nombre editado, vio %', v_nombre;
+  end if;
 
   delete from public.socio where id = v_id;
   get diagnostics v_n = row_count;
@@ -150,7 +155,7 @@ end;
 $$;
 select pg_temp.salir();
 
--- El Admin de otro club no lee, no borra y no carga socios de este club.
+-- El Admin de otro club no lee, no edita, no borra y no carga socios de este club.
 select pg_temp.entrar('otro');
 do $$
 declare
@@ -159,6 +164,12 @@ begin
   select count(*) into v_n from public.socio where club_id = pg_temp.id('club');
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería ver los socios de este club, vio %', v_n;
+  end if;
+
+  update public.socio set nombre = 'Hack' where club_id = pg_temp.id('club');
+  get diagnostics v_n = row_count;
+  if v_n <> 0 then
+    raise exception 'El Admin de otro club no debería poder editar socios de este club';
   end if;
 
   delete from public.socio where club_id = pg_temp.id('club');
@@ -211,8 +222,8 @@ end;
 $$;
 select pg_temp.salir();
 
--- Las fotos viven en el bucket privado. El Admin las lee, sube y borra en la
--- carpeta de su club. El de otro club y alguien sin rol, no. No se editan.
+-- Las fotos viven en el bucket privado. El Admin las lee, sube, actualiza y
+-- borra en la carpeta de su club. El de otro club y alguien sin rol, no.
 grant select, insert, update, delete on storage.objects to authenticated;
 
 select pg_temp.entrar('admin');
@@ -235,8 +246,8 @@ begin
   set metadata = '{"x":1}'::jsonb
   where bucket_id = 'fotos-socios' and name = v_ruta;
   get diagnostics v_n = row_count;
-  if v_n <> 0 then
-    raise exception 'Nadie debería poder editar una foto de socio';
+  if v_n <> 1 then
+    raise exception 'El Admin debería poder actualizar la foto de un socio de su club';
   end if;
 
   begin

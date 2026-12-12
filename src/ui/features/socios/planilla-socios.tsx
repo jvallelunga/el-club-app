@@ -18,6 +18,15 @@ import {
 } from "@/dominio/socios";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
+import { Label } from "@/ui/nativos/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/ui/nativos/sheet";
 
 const VACIO: AltaSocio = {
   nombre: "",
@@ -77,12 +86,14 @@ export function PlanillaSocios({
   socios,
   deportesPorSocio,
   cargar,
+  editar,
   borrar,
 }: {
   socios: Socio[];
   /** Nombres de deportes en los que el socio es jugador (#106). */
   deportesPorSocio: DeportesPorSocio;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
+  editar: (socioId: string, formData: FormData) => Promise<ResultadoSimple>;
   borrar: (socioId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
@@ -96,9 +107,13 @@ export function PlanillaSocios({
   const [intento, setIntento] = useState(false);
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [errorBorrado, setErrorBorrado] = useState<string | null>(null);
+  const [editando, setEditando] = useState<Socio | null>(null);
   const [pending, startTransition] = useTransition();
   const errores: ErroresAltaSocio = intento
-    ? validarAltaSocio(borrador, socios.map((socio) => socio.documento))
+    ? validarAltaSocio(
+        borrador,
+        socios.map((socio) => socio.documento),
+      )
     : {};
   const visibles = errores;
 
@@ -197,6 +212,7 @@ export function PlanillaSocios({
     <div className="flex flex-col gap-3">
       <p className="max-w-2xl text-sm text-muted-foreground">
         El padrón es una planilla. La primera fila es el alta: se completa y se carga ahí mismo.
+        En cada fila podés editar o borrar.
       </p>
       {errorServidor ? <p className="text-sm text-destructive">{errorServidor}</p> : null}
       {errorBorrado ? <p className="text-sm text-destructive">{errorBorrado}</p> : null}
@@ -288,7 +304,12 @@ export function PlanillaSocios({
                   aria-label="Sexo"
                   value={borrador.sexo}
                   onChange={(evento) =>
-                    cambiar({ sexo: evento.target.value === "M" || evento.target.value === "F" ? evento.target.value : "" })
+                    cambiar({
+                      sexo:
+                        evento.target.value === "M" || evento.target.value === "F"
+                          ? evento.target.value
+                          : "",
+                    })
                   }
                   className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
                   aria-invalid={Boolean(visibles.sexo)}
@@ -361,17 +382,29 @@ export function PlanillaSocios({
                         </span>
                       </span>
                     ) : (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="text-destructive"
-                        onClick={() => {
-                          setErrorBorrado(null);
-                          setConfirmando(socio.id);
-                        }}
-                      >
-                        Borrar
-                      </Button>
+                      <span className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setConfirmando(null);
+                            setEditando(socio);
+                          }}
+                        >
+                          Editar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className="text-destructive"
+                          onClick={() => {
+                            setErrorBorrado(null);
+                            setConfirmando(socio.id);
+                          }}
+                        >
+                          Borrar
+                        </Button>
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -380,6 +413,267 @@ export function PlanillaSocios({
           </tbody>
         </table>
       </div>
+
+      <Sheet
+        open={editando !== null}
+        onOpenChange={(abierto) => {
+          if (!abierto) setEditando(null);
+        }}
+      >
+        <SheetContent className="flex w-full flex-col sm:max-w-md">
+          {editando ? (
+            <FormularioEditarSocio
+              key={editando.id}
+              socio={editando}
+              documentos={socios.map((item) => item.documento)}
+              guardar={(formData) => editar(editando.id, formData)}
+              onListo={() => {
+                setEditando(null);
+                router.refresh();
+              }}
+              onCancelar={() => setEditando(null)}
+            />
+          ) : null}
+        </SheetContent>
+      </Sheet>
     </div>
+  );
+}
+
+function FormularioEditarSocio({
+  socio,
+  documentos,
+  guardar,
+  onListo,
+  onCancelar,
+}: {
+  socio: Socio;
+  documentos: readonly string[];
+  guardar: (formData: FormData) => Promise<ResultadoSimple>;
+  onListo: () => void;
+  onCancelar: () => void;
+}) {
+  const [ficha, setFicha] = useState<AltaSocio>({
+    nombre: socio.nombre,
+    apellido: socio.apellido,
+    documento: socio.documento,
+    nacimiento: socio.nacimiento.slice(0, 10),
+    sexo: socio.sexo,
+  });
+  const [foto, setFoto] = useState<File | null>(null);
+  const [quitarFoto, setQuitarFoto] = useState(false);
+  const [preview, setPreview] = useState<string | null>(socio.fotoUrl);
+  const previewRef = useRef<string | null>(null);
+  const [errorFoto, setErrorFoto] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [intento, setIntento] = useState(false);
+  const [pendiente, startTransition] = useTransition();
+
+  useEffect(() => {
+    return () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    };
+  }, []);
+
+  const errores = intento
+    ? validarAltaSocio(ficha, documentos, socio.documento)
+    : {};
+
+  function campo<K extends keyof AltaSocio>(clave: K, valor: AltaSocio[K]) {
+    setFicha({ ...ficha, [clave]: valor });
+  }
+
+  function elegirFoto(archivo: File | undefined) {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = null;
+    if (!archivo) {
+      setFoto(null);
+      setPreview(quitarFoto ? null : socio.fotoUrl);
+      setErrorFoto(null);
+      return;
+    }
+    const mensaje = validarArchivoFoto(archivo.type, archivo.size);
+    if (mensaje) {
+      setErrorFoto(mensaje);
+      return;
+    }
+    const url = URL.createObjectURL(archivo);
+    previewRef.current = url;
+    setFoto(archivo);
+    setPreview(url);
+    setQuitarFoto(false);
+    setErrorFoto(null);
+  }
+
+  function enviar(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (pendiente) return;
+    setIntento(true);
+    setError(null);
+    const errs = validarAltaSocio(ficha, documentos, socio.documento);
+    if (Object.values(errs).some(Boolean) || errorFoto) return;
+
+    const formData = new FormData();
+    formData.set("nombre", ficha.nombre);
+    formData.set("apellido", ficha.apellido);
+    formData.set("documento", ficha.documento);
+    formData.set("nacimiento", ficha.nacimiento);
+    formData.set("sexo", ficha.sexo);
+    if (foto) formData.set("foto", foto);
+    if (quitarFoto) formData.set("quitarFoto", "1");
+
+    startTransition(async () => {
+      const resultado = await guardar(formData);
+      if (!resultado.ok) {
+        setError(resultado.error);
+        return;
+      }
+      onListo();
+    });
+  }
+
+  return (
+    <form onSubmit={enviar} className="flex flex-1 flex-col">
+      <SheetHeader>
+        <SheetTitle>Editar socio</SheetTitle>
+        <SheetDescription>
+          {socio.apellido}, {socio.nombre}. El socio sigue sin entrar a la app.
+        </SheetDescription>
+      </SheetHeader>
+
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="socio-nombre">Nombre</Label>
+            <Input
+              id="socio-nombre"
+              value={ficha.nombre}
+              onChange={(e) => campo("nombre", e.target.value)}
+              aria-invalid={Boolean(errores.nombre)}
+            />
+            {errores.nombre ? (
+              <p className="text-xs text-destructive">{errores.nombre}</p>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="socio-apellido">Apellido</Label>
+            <Input
+              id="socio-apellido"
+              value={ficha.apellido}
+              onChange={(e) => campo("apellido", e.target.value)}
+              aria-invalid={Boolean(errores.apellido)}
+            />
+            {errores.apellido ? (
+              <p className="text-xs text-destructive">{errores.apellido}</p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="socio-documento">Documento</Label>
+            <Input
+              id="socio-documento"
+              value={ficha.documento}
+              onChange={(e) => campo("documento", e.target.value)}
+              aria-invalid={Boolean(errores.documento)}
+            />
+            {errores.documento ? (
+              <p className="text-xs text-destructive">{errores.documento}</p>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="socio-nacimiento">Nacimiento</Label>
+            <Input
+              id="socio-nacimiento"
+              type="date"
+              value={ficha.nacimiento}
+              onChange={(e) => campo("nacimiento", e.target.value)}
+              aria-invalid={Boolean(errores.nacimiento)}
+            />
+            {errores.nacimiento ? (
+              <p className="text-xs text-destructive">{errores.nacimiento}</p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="socio-sexo">Sexo</Label>
+          <select
+            id="socio-sexo"
+            value={ficha.sexo}
+            onChange={(e) =>
+              campo(
+                "sexo",
+                e.target.value === "M" || e.target.value === "F" ? e.target.value : "",
+              )
+            }
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            aria-invalid={Boolean(errores.sexo)}
+          >
+            <option value="">Elegí…</option>
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+          </select>
+          {errores.sexo ? (
+            <p className="text-xs text-destructive">{errores.sexo}</p>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="socio-foto">Foto (opcional)</Label>
+          <div className="flex items-center gap-3">
+            {preview || (!quitarFoto && !foto && socio.fotoUrl) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={preview ?? socio.fotoUrl ?? ""}
+                alt=""
+                className="size-12 rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex size-12 items-center justify-center rounded-full bg-muted text-xs text-muted-foreground">
+                {inicialesDelSocio(ficha.nombre, ficha.apellido)}
+              </span>
+            )}
+            <Input
+              id="socio-foto"
+              type="file"
+              accept={FOTO_ACCEPT}
+              onChange={(e) => elegirFoto(e.target.files?.[0])}
+              className="text-sm"
+            />
+          </div>
+          {(preview || socio.fotoUrl) && !quitarFoto ? (
+            <button
+              type="button"
+              className="self-start text-xs text-muted-foreground underline"
+              onClick={() => {
+                setQuitarFoto(true);
+                setFoto(null);
+                setPreview(null);
+              }}
+            >
+              Quitar foto
+            </button>
+          ) : null}
+          {errorFoto ? <p className="text-xs text-destructive">{errorFoto}</p> : null}
+        </div>
+
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+
+      <SheetFooter className="flex-row justify-end border-t border-border">
+        <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={pendiente}>
+          {pendiente ? "Guardando…" : "Guardar"}
+        </Button>
+      </SheetFooter>
+    </form>
   );
 }

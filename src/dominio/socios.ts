@@ -60,17 +60,25 @@ function hoyIso(hoy = new Date()): string {
   return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
 
-/** Errores del alta. `documentos` son los que ya tiene el club. */
+/**
+ * Errores del alta o de la edición. `documentos` son los del club.
+ * En edición, `documentoActual` es el del mismo socio: no cuenta como repetido.
+ */
 export function validarAltaSocio(
   alta: AltaSocio,
   documentos: readonly string[],
+  documentoActual?: string,
 ): ErroresAltaSocio {
   const errores: ErroresAltaSocio = {};
   if (!alta.nombre.trim()) errores.nombre = "Poné el nombre.";
   if (!alta.apellido.trim()) errores.apellido = "Poné el apellido.";
   const documento = alta.documento.trim();
+  const actual = documentoActual?.trim() ?? "";
   if (!documento) errores.documento = "Poné el documento.";
-  else if (documentos.some((existente) => existente.trim() === documento)) {
+  else if (
+    !(actual && documento === actual) &&
+    documentos.some((existente) => existente.trim() === documento)
+  ) {
     errores.documento = "Ya hay un socio con ese documento.";
   }
   if (!alta.nacimiento) errores.nacimiento = "Poné la fecha de nacimiento.";

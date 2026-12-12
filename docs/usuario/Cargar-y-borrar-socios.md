@@ -1,4 +1,4 @@
-# Cargar y borrar socios
+# Cargar, editar y borrar socios
 
 El padrón de tu club: las personas que lo componen. Lo carga un Admin. Un socio no entra a la app.
 
@@ -9,6 +9,13 @@ El padrón de tu club: las personas que lo componen. Lo carga un Admin. Un socio
 3. La **Foto** es opcional. Si no subís una, se ven las iniciales.
 4. Tocá **Cargar**.
 
+## Editar un socio
+
+1. En la fila del socio, tocá **Editar**.
+2. Cambiá los datos que haga falta (nombre, apellido, documento, nacimiento, sexo).
+3. Podés cambiar la foto o **Quitar foto**.
+4. Tocá **Guardar**.
+
 ## Borrar un socio
 
 1. En la fila del socio, tocá **Borrar**.
@@ -17,9 +24,8 @@ El padrón de tu club: las personas que lo componen. Lo carga un Admin. Un socio
 
 ## Notas
 
-- El documento no se puede repetir en el club.
+- El documento no se puede repetir en el club. Si al editar lo cambiás a uno ya usado, la app lo dice.
 - La fecha de nacimiento no puede ser futura.
-- Un socio cargado no se edita. Si hay que cambiar un dato, se borra y se carga de nuevo.
 - La foto puede ser PNG, JPG, WebP o GIF, de hasta 2 MB.
-- Si la foto no se puede mostrar, la planilla dice «No se pudo mostrar la foto.» El socio sigue ahí y se puede borrar.
-- Solo un Admin del club puede cargar o borrar socios.
+- Si la foto no se puede mostrar, la planilla dice «No se pudo mostrar la foto.» El socio sigue ahí y se puede editar o borrar.
+- Solo un Admin del club puede cargar, editar o borrar socios.

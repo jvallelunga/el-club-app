@@ -55,6 +55,18 @@ describe("validarAltaSocio", () => {
   it("acepta un alta completa con documento nuevo", () => {
     expect(validarAltaSocio(valida, ["99999999"])).toEqual({});
   });
+
+  it("al editar, deja el documento actual del mismo socio", () => {
+    expect(validarAltaSocio(valida, ["30111222", "99999999"], "30111222")).toEqual(
+      {},
+    );
+  });
+
+  it("al editar, rechaza el documento de otro socio", () => {
+    expect(
+      validarAltaSocio(valida, ["30111222", "99999999"], "99999999").documento,
+    ).toBe("Ya hay un socio con ese documento.");
+  });
 });
 
 describe("inicialesDelSocio", () => {
