@@ -1,7 +1,11 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
-import { abrirDivisionAnioDelClub } from "@/datos/comandos/division-anio";
+import {
+  abrirDivisionAnioDelClub,
+  agregarAlPlantelDeLaDivision,
+  quitarDelPlantelDeLaDivision,
+} from "@/datos/comandos/division-anio";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
@@ -82,7 +86,22 @@ export default async function PaginaDivisionAnio({
           soloLectura={abierta.vista.soloLectura}
           plantel={abierta.vista.plantel}
           candidatos={abierta.vista.candidatos}
+          paraAgregar={abierta.vista.paraAgregar}
           rutaConAnio={(elegido) => `${ruta}?anio=${elegido}`}
+          agregar={agregarAlPlantelDeLaDivision.bind(
+            null,
+            club.id,
+            deporteId,
+            divisionId,
+            anio,
+          )}
+          quitar={quitarDelPlantelDeLaDivision.bind(
+            null,
+            club.id,
+            deporteId,
+            divisionId,
+            anio,
+          )}
         />
       ) : (
         <p className="text-sm text-destructive" role="alert">

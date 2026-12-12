@@ -1,17 +1,21 @@
 /**
- * Abrir una división-año (#120): si ese año no existe, se materializa vacío.
- * Los candidatos se arman en el dominio con la condición efectiva de ese año.
+ * División-año (#120, #121): abrir materializa el año vacío. Agregar y quitar
+ * cambian el plantel de esa instancia. El conflicto no se guarda: al abrir se
+ * calcula con la condición efectiva. Quitar borra la fila, sin historial.
  * El almacén es el borde con la base; los tests usan uno en memoria.
  */
 
 import {
   ANIO_MAXIMO,
   ANIO_MINIMO,
+  errorAlAgregarAlPlantel,
+  errorAlQuitarDelPlantel,
   vistaDeDivisionAnio,
   type CondicionesDeLaDivisionAnio,
   type VistaDivisionAnio,
 } from "@/dominio/division-anio";
 import type { SocioParaJugar } from "@/dominio/jugadores";
+import type { ResultadoSimple } from "@/dominio/resultado";
 
 export type DivisionAnio = {
   id: string;
@@ -26,6 +30,9 @@ export type AlmacenDivisionAnio = {
   crear(datos: Omit<DivisionAnio, "id">): Promise<DivisionAnio>;
   sociosDelClub(clubId: string): Promise<SocioParaJugar[]>;
   socioIdsEnPlantel(divisionAnioId: string): Promise<string[]>;
+  anotarEnPlantel(divisionAnioId: string, clubId: string, socioId: string): Promise<void>;
+  /** False si esa participación ya no estaba. */
+  quitarDelPlantel(divisionAnioId: string, socioId: string): Promise<boolean>;
 };
 
 export type DivisionParaAbrir = {
@@ -97,4 +104,68 @@ async function materializar(
     deporteId: division.deporteId,
     anio,
   });
+}
+
+const YA_ESTABA = "ya-estaba";
+
+/**
+ * Anota un socio en el plantel de esa división-año. Si no cumple la condición
+ * efectiva, el alta igual entra: al volver a abrir queda en conflicto.
+ */
+export async function agregarJugadorAlPlantel(
+  input: {
+    divisionAnioId: string;
+    clubId: string;
+    anio: number;
+    anioEnCurso: number;
+    socioId: string;
+  },
+  almacen: AlmacenDivisionAnio,
+): Promise<ResultadoSimple> {
+  const [socios, enPlantel] = await Promise.all([
+    almacen.sociosDelClub(input.clubId),
+    almacen.socioIdsEnPlantel(input.divisionAnioId),
+  ]);
+  const error = errorAlAgregarAlPlantel({
+    anio: input.anio,
+    anioEnCurso: input.anioEnCurso,
+    socioEnElClub: socios.some((socio) => socio.id === input.socioId),
+    yaEnPlantel: enPlantel.includes(input.socioId),
+  });
+  if (error) return { ok: false, error };
+
+  try {
+    await almacen.anotarEnPlantel(input.divisionAnioId, input.clubId, input.socioId);
+  } catch (causa) {
+    if (causa instanceof Error && causa.message === YA_ESTABA) {
+      return { ok: false, error: "Ese socio ya está en el plantel de esta división-año." };
+    }
+    throw causa;
+  }
+  return { ok: true };
+}
+
+/** Borra la participación de esa división-año. No escribe historial. */
+export async function quitarJugadorDelPlantel(
+  input: {
+    divisionAnioId: string;
+    anio: number;
+    anioEnCurso: number;
+    socioId: string;
+  },
+  almacen: AlmacenDivisionAnio,
+): Promise<ResultadoSimple> {
+  const enPlantel = await almacen.socioIdsEnPlantel(input.divisionAnioId);
+  const error = errorAlQuitarDelPlantel({
+    anio: input.anio,
+    anioEnCurso: input.anioEnCurso,
+    yaEnPlantel: enPlantel.includes(input.socioId),
+  });
+  if (error) return { ok: false, error };
+
+  const borrado = await almacen.quitarDelPlantel(input.divisionAnioId, input.socioId);
+  if (!borrado) {
+    return { ok: false, error: "Ese socio no está en el plantel de esta división-año." };
+  }
+  return { ok: true };
 }

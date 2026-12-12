@@ -5,6 +5,10 @@ import {
   anioSoloLectura,
   aniosDelSelector,
   candidatosDeDivisionAnio,
+  errorAlAgregarAlPlantel,
+  errorAlQuitarDelPlantel,
+  filtrarParaAgregar,
+  sociosParaAgregar,
   vistaDeDivisionAnio,
 } from "./division-anio";
 import type { SocioParaJugar } from "./jugadores";
@@ -179,8 +183,162 @@ describe("vista de la división-año", () => {
 
     expect(vista.soloLectura).toBe(true);
     expect(vista.plantel).toEqual([
-      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 9 },
+      {
+        socioId: "s-tomi",
+        nombre: "Tomi Álvarez",
+        sexo: "M",
+        edad: 9,
+        enConflicto: false,
+        motivo: null,
+      },
     ]);
     expect(vista.candidatos).toEqual([]);
+  });
+
+  it("si deja de cumplir la condición efectiva queda en conflicto, sin salir del plantel", () => {
+    const mateo = socio({
+      id: "s-mateo",
+      nombre: "Mateo",
+      apellido: "Ruiz",
+      nacimiento: "2010-06-01",
+    });
+    const vista = vistaDeDivisionAnio({
+      anio: 2026,
+      anioEnCurso: 2026,
+      socios: [mateo, tomi],
+      condicionDeporte: CONDICION_VACIA,
+      condicionClub: CONDICION_VACIA,
+      condicionDivision: hasta12,
+      socioIdsEnPlantel: [mateo.id, tomi.id],
+    });
+
+    expect(vista.plantel).toEqual([
+      {
+        socioId: "s-tomi",
+        nombre: "Tomi Álvarez",
+        sexo: "M",
+        edad: 10,
+        enConflicto: false,
+        motivo: null,
+      },
+      {
+        socioId: "s-mateo",
+        nombre: "Mateo Ruiz",
+        sexo: "M",
+        edad: 16,
+        enConflicto: true,
+        motivo: "No cumple «hasta 12 años»",
+      },
+    ]);
+    expect(vista.candidatos).toEqual([]);
+  });
+});
+
+describe("alta y quita del plantel", () => {
+  it("deja agregar a un candidato, y también a quien no cumple la condición", () => {
+    const base = { anio: 2026, anioEnCurso: 2026, socioEnElClub: true, yaEnPlantel: false };
+    expect(errorAlAgregarAlPlantel(base)).toBeNull();
+  });
+
+  it("no agrega en un año pasado, ni a quien no es del club, ni a quien ya está", () => {
+    expect(
+      errorAlAgregarAlPlantel({
+        anio: 2025,
+        anioEnCurso: 2026,
+        socioEnElClub: true,
+        yaEnPlantel: false,
+      }),
+    ).toBe("Ese año es solo lectura.");
+    expect(
+      errorAlAgregarAlPlantel({
+        anio: 2026,
+        anioEnCurso: 2026,
+        socioEnElClub: false,
+        yaEnPlantel: false,
+      }),
+    ).toBe("Ese socio no está en el club.");
+    expect(
+      errorAlAgregarAlPlantel({
+        anio: 2026,
+        anioEnCurso: 2026,
+        socioEnElClub: true,
+        yaEnPlantel: true,
+      }),
+    ).toBe("Ese socio ya está en el plantel de esta división-año.");
+  });
+
+  it("quitar exige un año editable y que esa persona esté en el plantel", () => {
+    expect(
+      errorAlQuitarDelPlantel({ anio: 2026, anioEnCurso: 2026, yaEnPlantel: true }),
+    ).toBeNull();
+    expect(
+      errorAlQuitarDelPlantel({ anio: 2025, anioEnCurso: 2026, yaEnPlantel: true }),
+    ).toBe("Ese año es solo lectura.");
+    expect(
+      errorAlQuitarDelPlantel({ anio: 2026, anioEnCurso: 2026, yaEnPlantel: false }),
+    ).toBe("Ese socio no está en el plantel de esta división-año.");
+  });
+});
+
+describe("buscador para agregar al plantel", () => {
+  const bruno = socio({
+    id: "s-bruno",
+    nombre: "Bruno",
+    apellido: "Acosta",
+    nacimiento: "2016-02-01",
+  });
+  const tomi = socio({
+    id: "s-tomi",
+    nombre: "Tomi",
+    apellido: "Álvarez",
+    nacimiento: "2016-04-02",
+  });
+  const mateo = socio({
+    id: "s-mateo",
+    nombre: "Mateo",
+    apellido: "Ruiz",
+    nacimiento: "2010-06-01",
+  });
+  const condiciones = {
+    condicionDeporte: CONDICION_VACIA,
+    condicionClub: CONDICION_VACIA,
+    condicionDivision: hasta12,
+    anio: 2026,
+  };
+
+  it("ofrece a quien no está en el plantel, con el motivo si no cumple", () => {
+    const paraAgregar = sociosParaAgregar({
+      ...condiciones,
+      socios: [mateo, tomi, bruno],
+      socioIdsEnPlantel: [bruno.id],
+    });
+
+    expect(paraAgregar).toEqual([
+      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10, motivo: null },
+      {
+        socioId: "s-mateo",
+        nombre: "Mateo Ruiz",
+        sexo: "M",
+        edad: 16,
+        motivo: "No cumple «hasta 12 años»",
+      },
+    ]);
+  });
+
+  it("filtra por nombre o apellido, sin distinguir mayúsculas ni acentos", () => {
+    const paraAgregar = sociosParaAgregar({
+      ...condiciones,
+      socios: [mateo, tomi, bruno],
+      socioIdsEnPlantel: [],
+    });
+
+    expect(filtrarParaAgregar(paraAgregar, "").map((socio) => socio.socioId)).toEqual([]);
+    expect(filtrarParaAgregar(paraAgregar, "   ").map((socio) => socio.socioId)).toEqual([]);
+    expect(filtrarParaAgregar(paraAgregar, "alva").map((socio) => socio.nombre)).toEqual([
+      "Tomi Álvarez",
+    ]);
+    expect(filtrarParaAgregar(paraAgregar, "RUIZ").map((socio) => socio.nombre)).toEqual([
+      "Mateo Ruiz",
+    ]);
   });
 });

@@ -1,10 +1,9 @@
 /**
- * División-año (#120): la instancia de una división en un año calendario.
+ * División-año (#120, #121): la instancia de una división en un año calendario.
  * Nace vacía al elegir el año. Los pasados son solo lectura; el en curso y
- * los futuros se pueden editar. Los candidatos salen de la condición efectiva
- * (deporte + club + división) evaluada en ese año, y no incluyen a quien ya
- * está en el plantel. La exclusión y el estado en conflicto quedan para
- * tickets posteriores.
+ * los futuros se pueden editar. El plantel es explícito. Quien está y no
+ * cumple la condición efectiva queda en conflicto, con el motivo: no se lo
+ * saca solo. Los candidatos cumplen esa condición y todavía no están.
  */
 
 import {
@@ -12,9 +11,15 @@ import {
   cumpleCondicionEfectiva,
   edadEnElAnio,
   type Condicion,
+  type CondicionEfectiva,
   type Sexo,
 } from "./condicion";
-import { nombreCompleto, personaDelSocio, type SocioParaJugar } from "./jugadores";
+import {
+  motivoNoPuedeAnotar,
+  nombreCompleto,
+  personaDelSocio,
+  type SocioParaJugar,
+} from "./jugadores";
 
 export const ANIO_MINIMO = 1900;
 export const ANIO_MAXIMO = 2100;
@@ -60,6 +65,16 @@ export type SocioEnDivisionAnio = {
   edad: number;
 };
 
+/**
+ * Jugador confirmado del plantel. En conflicto si no cumple la condición
+ * efectiva de ese año: se lo agregó a mano así, o dejó de cumplir después.
+ * El motivo es el de ahora. Dejarlo es no quitarlo: el marcado sigue.
+ */
+export type JugadorEnPlantel = SocioEnDivisionAnio & {
+  enConflicto: boolean;
+  motivo: string | null;
+};
+
 export type CondicionesDeLaDivisionAnio = {
   condicionDeporte: Condicion;
   condicionClub: Condicion;
@@ -84,6 +99,27 @@ function socioEnListado(socio: SocioParaJugar, anio: number): SocioEnDivisionAni
   };
 }
 
+function efectivaDe(condiciones: CondicionesDeLaDivisionAnio): CondicionEfectiva {
+  return condicionEfectiva(
+    condiciones.condicionDeporte,
+    condiciones.condicionClub,
+    condiciones.condicionDivision,
+  );
+}
+
+function jugadorEnPlantel(
+  socio: SocioParaJugar,
+  anio: number,
+  efectiva: CondicionEfectiva,
+): JugadorEnPlantel {
+  const motivo = motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), anio);
+  return {
+    ...socioEnListado(socio, anio),
+    enConflicto: motivo !== null,
+    motivo,
+  };
+}
+
 /**
  * Socios que cumplen la condición efectiva en ese año calendario y todavía
  * no están en el plantel. La exclusión no se filtra acá (#122).
@@ -96,11 +132,7 @@ export function candidatosDeDivisionAnio(
   },
 ): SocioEnDivisionAnio[] {
   const enPlantel = new Set(input.socioIdsEnPlantel);
-  const efectiva = condicionEfectiva(
-    input.condicionDeporte,
-    input.condicionClub,
-    input.condicionDivision,
-  );
+  const efectiva = efectivaDe(input);
   return ordenarSocios(input.socios)
     .filter((socio) => !enPlantel.has(socio.id))
     .filter((socio) =>
@@ -113,9 +145,76 @@ export type VistaDivisionAnio = {
   anio: number;
   anios: number[];
   soloLectura: boolean;
-  plantel: SocioEnDivisionAnio[];
+  plantel: JugadorEnPlantel[];
   candidatos: SocioEnDivisionAnio[];
+  /** Quienes no están en el plantel, para agregar desde el buscador. */
+  paraAgregar: SocioParaAgregar[];
 };
+
+/**
+ * Socio que todavía no está en el plantel y se puede agregar: desde
+ * candidatos o desde el buscador. `motivo` es null si cumple; si no, entra
+ * en conflicto con ese texto.
+ */
+export type SocioParaAgregar = SocioEnDivisionAnio & {
+  motivo: string | null;
+};
+
+/** Null si se puede anotar. La condición no bloquea el alta: solo marca conflicto. */
+export function errorAlAgregarAlPlantel(input: {
+  anio: number;
+  anioEnCurso: number;
+  socioEnElClub: boolean;
+  yaEnPlantel: boolean;
+}): string | null {
+  if (anioSoloLectura(input.anio, input.anioEnCurso)) return "Ese año es solo lectura.";
+  if (!input.socioEnElClub) return "Ese socio no está en el club.";
+  if (input.yaEnPlantel) return "Ese socio ya está en el plantel de esta división-año.";
+  return null;
+}
+
+/** Null si se puede quitar. Quitar borra la participación: no deja historial. */
+export function errorAlQuitarDelPlantel(input: {
+  anio: number;
+  anioEnCurso: number;
+  yaEnPlantel: boolean;
+}): string | null {
+  if (anioSoloLectura(input.anio, input.anioEnCurso)) return "Ese año es solo lectura.";
+  if (!input.yaEnPlantel) return "Ese socio no está en el plantel de esta división-año.";
+  return null;
+}
+
+/** Quienes no están en el plantel, cumplan o no, para el buscador y los candidatos. */
+export function sociosParaAgregar(
+  input: CondicionesDeLaDivisionAnio & {
+    socios: readonly SocioParaJugar[];
+    anio: number;
+    socioIdsEnPlantel: readonly string[];
+  },
+): SocioParaAgregar[] {
+  const enPlantel = new Set(input.socioIdsEnPlantel);
+  const efectiva = efectivaDe(input);
+  return ordenarSocios(input.socios)
+    .filter((socio) => !enPlantel.has(socio.id))
+    .map((socio) => ({
+      ...socioEnListado(socio, input.anio),
+      motivo: motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), input.anio),
+    }));
+}
+
+function sinAcentos(texto: string): string {
+  return texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
+}
+
+/** Coincidencias del buscador. Sin texto, no lista el padrón entero. */
+export function filtrarParaAgregar(
+  socios: readonly SocioParaAgregar[],
+  texto: string,
+): SocioParaAgregar[] {
+  const consulta = sinAcentos(texto.trim());
+  if (!consulta) return [];
+  return socios.filter((socio) => sinAcentos(socio.nombre).includes(consulta));
+}
 
 /** Lo que ve el Admin al abrir una división en un año: plantel y candidatos. */
 export function vistaDeDivisionAnio(
@@ -127,8 +226,9 @@ export function vistaDeDivisionAnio(
   },
 ): VistaDivisionAnio {
   const enPlantel = new Set(input.socioIdsEnPlantel);
+  const efectiva = efectivaDe(input);
   const plantel = ordenarSocios(input.socios.filter((socio) => enPlantel.has(socio.id))).map(
-    (socio) => socioEnListado(socio, input.anio),
+    (socio) => jugadorEnPlantel(socio, input.anio, efectiva),
   );
   return {
     anio: input.anio,
@@ -136,5 +236,6 @@ export function vistaDeDivisionAnio(
     soloLectura: anioSoloLectura(input.anio, input.anioEnCurso),
     plantel,
     candidatos: candidatosDeDivisionAnio(input),
+    paraAgregar: sociosParaAgregar(input),
   };
 }
