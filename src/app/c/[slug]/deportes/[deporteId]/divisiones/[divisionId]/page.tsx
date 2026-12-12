@@ -24,11 +24,8 @@ import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
-import {
-  fichasStaffDelClub,
-  sociosParaStaff,
-  staffDeDivisionAnio,
-} from "@/datos/consultas/staff";
+import { staffDeDivisionAnio } from "@/datos/consultas/staff";
+import { fichasStaffDelClub, sociosParaStaff } from "@/datos/consultas/staff-referencias";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
 import { anioPedido } from "@/dominio/division-anio";
@@ -80,9 +77,10 @@ export default async function PaginaDivisionAnio({
     fichasStaffDelClub(club.id),
   ]);
   if (!abierta.ok && ERRORES_AUSENTE.has(abierta.error)) notFound();
-  const staff = abierta.ok
-    ? await staffDeDivisionAnio(club.id, abierta.divisionAnio.id, division.id)
-    : [];
+  const staff =
+    abierta.ok && abierta.divisionAnio.id
+      ? await staffDeDivisionAnio(club.id, abierta.divisionAnio.id, division.id)
+      : [];
 
   const archivado = division.archivada === true || deporte.archivado;
   const clubShell = {
@@ -125,7 +123,7 @@ export default async function PaginaDivisionAnio({
             candidatos={abierta.vista.candidatos}
             cumplen={abierta.vista.cumplen}
             paraAgregar={abierta.vista.paraAgregar}
-            rutaConAnio={(elegido) => `${ruta}?anio=${elegido}`}
+            baseRuta={ruta}
             agregar={agregarAlPlantelDeLaDivision.bind(
               null,
               club.id,

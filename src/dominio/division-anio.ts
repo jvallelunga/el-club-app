@@ -1,11 +1,12 @@
 /**
  * División-año (#120, #121, #123): la instancia de una división en un año
- * calendario. Nace vacía al elegir el año. Los pasados son solo lectura; el
- * en curso y los futuros se pueden editar. El plantel es explícito. Quien
- * está y no cumple la condición efectiva queda en conflicto, con el motivo:
- * no se lo saca solo. Traer el año anterior copia socios del plantel, no
- * excluidos ni una marca de conflicto: el conflicto se calcula al leer.
- * Los candidatos cumplen esa condición y todavía no están.
+ * calendario. Se muestra al elegir el año aunque no esté grabada; la fila
+ * nace en la primera edición. Los pasados son solo lectura; el en curso y
+ * los futuros se pueden editar. El plantel es explícito. Quien está y no
+ * cumple la condición efectiva queda en conflicto, con el motivo: no se lo
+ * saca solo. Traer el año anterior copia socios del plantel, no excluidos
+ * ni una marca de conflicto: el conflicto se calcula al leer. Los candidatos
+ * cumplen esa condición y todavía no están.
  */
 
 import {

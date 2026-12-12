@@ -6,9 +6,9 @@ Una **división-año** es una división de tu club en un año concreto: ahí con
 
 1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
-3. En **Año**, elegí el año. Arranca en el año en curso.
+3. En **Año**, elegí el año. Arranca en el año en curso, aunque todavía no lo hayas armado.
 
-Si ese año todavía no tenía plantel, lo ves vacío, con los candidatos de ese año. El selector va desde cinco años atrás hasta dos adelante.
+Si ese año todavía no tenía plantel, lo ves vacío, con los candidatos de ese año, sin grabarlo hasta que agregues a alguien o traigas el año anterior. El selector va desde cinco años atrás hasta dos adelante.
 
 El año en curso y los siguientes dicen «Este año se puede editar.» Un año pasado dice «Año pasado: solo lectura.»
 

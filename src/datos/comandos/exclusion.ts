@@ -8,6 +8,7 @@ import { almacenDivisionAnio } from "../almacen-division-anio";
 import { almacenExclusion } from "../almacen-exclusion";
 import { almacenHistorial, etiquetasDeDivisionAnio } from "../almacen-historial-socio";
 import { cargarSesion } from "../consultas/sesion";
+import { materializarDivisionAnio } from "../division-anio";
 import { excluirJugador, reincorporarJugador } from "../exclusion";
 import {
   anotarExclusionEnHistorial,
@@ -67,13 +68,20 @@ async function contextoParaExcluir(
   if (!deporte.data || !clubDeporte.data) {
     return { ok: false, error: "Ese deporte no está en el club." };
   }
-  if (!divisionAnio.data) {
-    return { ok: false, error: "Abrí el año de nuevo antes de cambiar la exclusión." };
-  }
+
+  const divisionAnioId = divisionAnio.data
+    ? divisionAnio.data.id
+    : (
+        await materializarDivisionAnio(
+          { id: divisionId, clubId, deporteId },
+          anio,
+          almacenDivisionAnio(supabase),
+        )
+      ).id;
 
   return {
     ok: true,
-    divisionAnioId: divisionAnio.data.id,
+    divisionAnioId,
     anioEnCurso: new Date().getFullYear(),
   };
 }

@@ -17,10 +17,12 @@ import {
   type EntradaAsignacionStaff,
   type FichaStaffInput,
 } from "@/dominio/staff";
-import { fichasStaffDelClub, sociosParaStaff } from "../consultas/staff";
+import { fichasStaffDelClub, sociosParaStaff } from "../consultas/staff-referencias";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { cargarSesion } from "../consultas/sesion";
+import { almacenDivisionAnio } from "../almacen-division-anio";
 import { almacenStaffAnio } from "../almacen-staff-anio";
+import { materializarDivisionAnio } from "../division-anio";
 import {
   asignarStaffEnDivisionAnio,
   quitarStaffEnDivisionAnio,
@@ -199,6 +201,11 @@ export async function asignarStaffADivisionAnio(
     if (resolucion.tipo === "error") return { ok: false, error: resolucion.error };
 
     const supabase = await supabaseServidor();
+    await materializarDivisionAnio(
+      { id: divisionId, clubId, deporteId },
+      anio,
+      almacenDivisionAnio(supabase),
+    );
     const almacen = almacenStaffAnio(supabase);
     const anioAbierto = await almacen.buscarAnio(divisionId, anio);
     if (!anioAbierto) return { ok: false, error: "Esa división-año no está abierta." };
@@ -307,6 +314,12 @@ export async function traerStaffDeDivisionAnio(
     if (!(await divisionDelDeporte(clubId, deporteId, divisionId))) {
       return { ok: false, error: "Esa división ya no está en el deporte." };
     }
+    const supabase = await supabaseServidor();
+    await materializarDivisionAnio(
+      { id: divisionId, clubId, deporteId },
+      anio,
+      almacenDivisionAnio(supabase),
+    );
     const resultado = await traerStaffEnDivisionAnio(
       {
         divisionId,
@@ -314,7 +327,7 @@ export async function traerStaffDeDivisionAnio(
         anio,
         anioEnCurso: new Date().getFullYear(),
       },
-      almacenStaffAnio(await supabaseServidor()),
+      almacenStaffAnio(supabase),
     );
     if (!resultado.ok) return resultado;
     await revalidar(clubId, deporteId, divisionId);

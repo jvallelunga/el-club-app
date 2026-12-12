@@ -11,7 +11,11 @@ import { almacenHistorial } from "../almacen-historial-socio";
 import { borrarRastroDeJugador } from "../historial-socio";
 import { almacenExclusion } from "../almacen-exclusion";
 import { cargarSesion } from "../consultas/sesion";
-import { quitarJugadorDelPlantel, traerJugadoresEnDivisionAnio } from "../division-anio";
+import {
+  materializarDivisionAnio,
+  quitarJugadorDelPlantel,
+  traerJugadoresEnDivisionAnio,
+} from "../division-anio";
 import {
   abrirConExclusiones,
   agregarJugadorSiNoExcluido,
@@ -25,9 +29,9 @@ function condicionGuardada(valor: unknown): Condicion {
 }
 
 /**
- * Abre la división-año de ese año calendario. Si no existía, la crea vacía.
- * Los candidatos salen de la condición efectiva de ese año, sin quienes están
- * excluidos ni quienes arrastran la exclusión del año anterior.
+ * Abre la división-año de ese año calendario. Si no existía, la muestra
+ * vacía sin grabar. Los candidatos salen de la condición efectiva de ese año,
+ * sin quienes están excluidos ni quienes arrastran la exclusión del anterior.
  */
 export async function abrirDivisionAnioDelClub(
   clubId: string,
@@ -76,15 +80,9 @@ export async function abrirDivisionAnioDelClub(
       almacenDivisionAnio(supabase),
       almacenExclusion(supabase),
     );
-    if (!abierta.ok) return abierta;
-
-    const { data: club } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
-    if (club?.slug) {
-      revalidatePath(`/c/${club.slug}/deportes/${deporteId}/divisiones`);
-      revalidatePath(`/c/${club.slug}/deportes/${deporteId}/divisiones/${divisionId}`);
-    }
     return abierta;
-  } catch {
+  } catch (causa) {
+    console.error("abrirDivisionAnioDelClub", causa);
     return { ok: false, error: "No se pudo abrir el año. Probá de nuevo." };
   }
 }
@@ -133,16 +131,23 @@ async function contextoParaEditarPlantel(
   if (!deporte.data || !clubDeporte.data) {
     return { ok: false, error: "Ese deporte no está en el club." };
   }
-  if (!divisionAnio.data) {
-    return { ok: false, error: "Abrí el año de nuevo antes de cambiar el plantel." };
-  }
   if (division.data.archivado_en || clubDeporte.data.archivado_en) {
     return { ok: false, error: MENSAJE_ARCHIVADO_SOLO_LECTURA };
   }
 
+  const divisionAnioId = divisionAnio.data
+    ? divisionAnio.data.id
+    : (
+        await materializarDivisionAnio(
+          { id: divisionId, clubId, deporteId },
+          anio,
+          almacenDivisionAnio(supabase),
+        )
+      ).id;
+
   return {
     ok: true,
-    divisionAnioId: divisionAnio.data.id,
+    divisionAnioId,
     anioEnCurso: new Date().getFullYear(),
   };
 }
@@ -247,6 +252,7 @@ export async function traerJugadoresDeDivisionAnio(
       {
         divisionId,
         clubId,
+        deporteId,
         anio,
         anioEnCurso: contexto.anioEnCurso,
       },

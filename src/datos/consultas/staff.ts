@@ -6,10 +6,11 @@ import {
   esClavePuestoStaff,
   type ClavePuestoStaff,
   type IntegranteStaff,
-  type PersonaReferencia,
 } from "@/dominio/staff";
 import { sexoGuardado } from "./socios";
 import { supabaseServidor } from "../supabase-servidor";
+
+export { fichasStaffDelClub, sociosParaStaff } from "./staff-referencias";
 
 const VIGENCIA_FOTO_SEGUNDOS = 60 * 60;
 
@@ -43,46 +44,6 @@ function puestoGuardado(valor: string): ClavePuestoStaff {
     throw new Error(`Puesto de staff desconocido: ${valor}`);
   }
   return valor;
-}
-
-/** Fichas propias del club (para resolver documento y listar referencias). */
-export async function fichasStaffDelClub(
-  clubId: string,
-): Promise<PersonaReferencia[]> {
-  const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("staff_persona")
-    .select("id, nombre, apellido, documento")
-    .eq("club_id", clubId)
-    .order("apellido")
-    .order("nombre");
-  if (error) throw error;
-  return (data ?? []).map((fila) => ({
-    id: fila.id,
-    nombre: fila.nombre,
-    apellido: fila.apellido,
-    documento: fila.documento,
-  }));
-}
-
-/** Referencias de socios del club (id + documento + nombre) para asignar staff. */
-export async function sociosParaStaff(
-  clubId: string,
-): Promise<PersonaReferencia[]> {
-  const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("socio")
-    .select("id, nombre, apellido, documento")
-    .eq("club_id", clubId)
-    .order("apellido")
-    .order("nombre");
-  if (error) throw error;
-  return (data ?? []).map((fila) => ({
-    id: fila.id,
-    nombre: fila.nombre,
-    apellido: fila.apellido,
-    documento: fila.documento,
-  }));
 }
 
 /**

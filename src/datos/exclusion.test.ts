@@ -10,9 +10,10 @@ import {
 } from "./exclusion";
 import {
   agregarJugadorAlPlantel,
+  materializarDivisionAnio,
   quitarJugadorDelPlantel,
   type AlmacenDivisionAnio,
-  type DivisionAnio,
+  type DivisionAnioGrabada,
 } from "./division-anio";
 
 const hasta12: Condicion = { conector: "Y", items: [{ campo: "edad", hasta: 12 }] };
@@ -55,7 +56,7 @@ type FilaExclusion = {
 };
 
 function escenario(socios: SocioParaJugar[] = [tomi, teo, mateo]) {
-  const filas: DivisionAnio[] = [];
+  const filas: DivisionAnioGrabada[] = [];
   const plantel = new Map<string, string[]>();
   const exclusiones: FilaExclusion[] = [];
   let n = 0;
@@ -65,7 +66,7 @@ function escenario(socios: SocioParaJugar[] = [tomi, teo, mateo]) {
       return filas.find((fila) => fila.divisionId === divisionId && fila.anio === anio) ?? null;
     },
     async crear(datos) {
-      const creada: DivisionAnio = { ...datos, id: `da-${++n}` };
+      const creada: DivisionAnioGrabada = { ...datos, id: `da-${++n}` };
       filas.push(creada);
       plantel.set(creada.id, []);
       return creada;
@@ -142,13 +143,14 @@ async function abrir(
   anioEnCurso = 2026,
   sociosDivision = division,
 ) {
+  const grabada = await materializarDivisionAnio(sociosDivision, anio, mundo.plantel);
   const abierta = await abrirConExclusiones(
     { division: sociosDivision, anio, anioEnCurso, ...condiciones },
     mundo.plantel,
     mundo.exclusion,
   );
   if (!abierta.ok) throw new Error(abierta.error);
-  return abierta;
+  return { ...abierta, divisionAnio: grabada };
 }
 
 async function anotar(mundo: ReturnType<typeof escenario>, divisionAnioId: string, socioId: string, anio = 2026) {

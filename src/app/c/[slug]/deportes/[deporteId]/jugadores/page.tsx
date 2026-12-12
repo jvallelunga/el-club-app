@@ -67,7 +67,7 @@ export default async function PaginaJugadoresDelDeporte({
         icono={deporte.icono}
         anio={anio}
         anios={aniosDelSelector(anioEnCurso, anio)}
-        rutaConAnio={(elegido) => `${ruta}?anio=${elegido}`}
+        baseRuta={ruta}
         jugadores={jugadoresDelDeporteEnElAnio(participaciones, deporteId, anio)}
       />
     </ShellAdmin>

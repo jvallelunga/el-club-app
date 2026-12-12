@@ -60,7 +60,9 @@ export async function abrirConExclusiones(
   if (!abierta.ok) return abierta;
 
   const [exclusiones, socioIdsArrastre] = await Promise.all([
-    exclusion.activas(abierta.divisionAnio.id),
+    abierta.divisionAnio.id
+      ? exclusion.activas(abierta.divisionAnio.id)
+      : Promise.resolve([]),
     exclusion.arrastre(input.division.id, input.anio),
   ]);
 

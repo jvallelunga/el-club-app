@@ -42,7 +42,7 @@ export function DivisionesDelDeporte({
   nombreDeporte,
   icono,
   divisiones,
-  rutaDivision,
+  baseRuta,
   crear,
   editar,
   borrar,
@@ -60,7 +60,7 @@ export function DivisionesDelDeporte({
   nombreDeporte: string;
   icono: ClaveIconoDeporte;
   divisiones: Division[];
-  rutaDivision: (divisionId: string) => string;
+  baseRuta: string;
   crear: (input: { nombre: string; condicion: Condicion }) => Promise<ResultadoConId>;
   editar: (
     divisionId: string,
@@ -199,7 +199,7 @@ export function DivisionesDelDeporte({
                     </button>
                   </div>
                   <Link
-                    href={rutaDivision(division.id)}
+                    href={`${baseRuta}/${division.id}`}
                     className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <span className="block font-medium">{division.nombre}</span>
@@ -269,7 +269,7 @@ export function DivisionesDelDeporte({
             {listas.archivados.map((division) => (
               <li key={division.id} className="flex items-center gap-3 px-4 py-3">
                 <Link
-                  href={`${rutaDivision(division.id)}?anio=${anioPasado ?? ""}`}
+                  href={`${baseRuta}/${division.id}?anio=${anioPasado ?? ""}`}
                   className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="block font-medium">{division.nombre}</span>

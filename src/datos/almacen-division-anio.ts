@@ -5,7 +5,7 @@ import {
   etiquetasDeDivisionAnio,
 } from "./almacen-historial-socio";
 import { sexoGuardado } from "./consultas/socios";
-import type { AlmacenDivisionAnio, DivisionAnio } from "./division-anio";
+import type { AlmacenDivisionAnio, DivisionAnioGrabada } from "./division-anio";
 import { registrarAltaPlantel } from "./historial-socio";
 import type { Database } from "./tipos";
 
@@ -21,7 +21,7 @@ type FilaDivisionAnio = {
   anio: number;
 };
 
-function divisionAnioDeFila(fila: FilaDivisionAnio): DivisionAnio {
+function divisionAnioDeFila(fila: FilaDivisionAnio): DivisionAnioGrabada {
   return {
     id: fila.id,
     divisionId: fila.division_id,
@@ -33,7 +33,7 @@ function divisionAnioDeFila(fila: FilaDivisionAnio): DivisionAnio {
 
 /** Borde con Supabase para abrir una división-año y leer el plantel. */
 export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
-  async function buscar(divisionId: string, anio: number): Promise<DivisionAnio | null> {
+  async function buscar(divisionId: string, anio: number): Promise<DivisionAnioGrabada | null> {
     const { data, error } = await supabase
       .from("division_anio")
       .select("id, division_id, club_id, deporte_id, anio")

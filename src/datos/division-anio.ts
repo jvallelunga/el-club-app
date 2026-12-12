@@ -1,9 +1,10 @@
 /**
- * División-año (#120, #121, #123): abrir materializa el año vacío. Agregar,
- * quitar y traer el plantel del año anterior cambian esa instancia. El
- * conflicto no se guarda: al abrir se calcula con la condición efectiva del
- * año nuevo. Traer no copia excluidos. Quitar borra la fila; el comando de
- * quitar también borra el rastro del historial. Excluir no.
+ * División-año (#120, #121, #123): abrir muestra el año aunque no esté
+ * grabado (plantel vacío y candidatos). La fila nace en la primera edición.
+ * Agregar, quitar y traer el plantel del año anterior cambian esa instancia.
+ * El conflicto no se guarda: al abrir se calcula con la condición efectiva
+ * del año nuevo. Traer no copia excluidos. Quitar borra la fila; el comando
+ * de quitar también borra el rastro del historial. Excluir no.
  * El almacén es el borde con la base; los tests usan uno en memoria.
  */
 
@@ -22,16 +23,19 @@ import type { SocioParaJugar } from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 
 export type DivisionAnio = {
-  id: string;
+  /** Null si el año se muestra sin haberse grabado todavía. */
+  id: string | null;
   divisionId: string;
   clubId: string;
   deporteId: string;
   anio: number;
 };
 
+export type DivisionAnioGrabada = DivisionAnio & { id: string };
+
 export type AlmacenDivisionAnio = {
-  buscar(divisionId: string, anio: number): Promise<DivisionAnio | null>;
-  crear(datos: Omit<DivisionAnio, "id">): Promise<DivisionAnio>;
+  buscar(divisionId: string, anio: number): Promise<DivisionAnioGrabada | null>;
+  crear(datos: Omit<DivisionAnio, "id">): Promise<DivisionAnioGrabada>;
   sociosDelClub(clubId: string): Promise<SocioParaJugar[]>;
   socioIdsEnPlantel(divisionAnioId: string): Promise<string[]>;
   /**
@@ -78,11 +82,18 @@ export async function abrirDivisionAnio(
     return { ok: false, error: MENSAJE_ANIO_INVALIDO };
   }
 
-  const divisionAnio = await materializar(input.division, input.anio, almacen);
-  const [socios, socioIdsEnPlantel] = await Promise.all([
-    almacen.sociosDelClub(input.division.clubId),
-    almacen.socioIdsEnPlantel(divisionAnio.id),
-  ]);
+  const existente = await almacen.buscar(input.division.id, input.anio);
+  const socios = await almacen.sociosDelClub(input.division.clubId);
+  const socioIdsEnPlantel = existente
+    ? await almacen.socioIdsEnPlantel(existente.id)
+    : [];
+  const divisionAnio: DivisionAnio = existente ?? {
+    id: null,
+    divisionId: input.division.id,
+    clubId: input.division.clubId,
+    deporteId: input.division.deporteId,
+    anio: input.anio,
+  };
 
   return {
     ok: true,
@@ -100,11 +111,11 @@ export async function abrirDivisionAnio(
 }
 
 /** Crea la fila si no está. El plantel arranca vacío: no se copia a nadie. */
-async function materializar(
+export async function materializarDivisionAnio(
   division: DivisionParaAbrir,
   anio: number,
   almacen: AlmacenDivisionAnio,
-): Promise<DivisionAnio> {
+): Promise<DivisionAnioGrabada> {
   const existente = await almacen.buscar(division.id, anio);
   if (existente) return existente;
   return almacen.crear({
@@ -182,8 +193,6 @@ export async function quitarJugadorDelPlantel(
   return { ok: true };
 }
 
-const ANIO_NO_ABIERTO = "Abrí el año de nuevo antes de cambiar el plantel.";
-
 /**
  * Copia los jugadores del plantel del año anterior de la misma división.
  * No copia excluidos ni una marca de conflicto: al volver a abrir, quien no
@@ -193,13 +202,21 @@ export async function traerJugadoresEnDivisionAnio(
   input: {
     divisionId: string;
     clubId: string;
+    deporteId: string;
     anio: number;
     anioEnCurso: number;
   },
   almacen: AlmacenDivisionAnio,
 ): Promise<ResultadoSimple> {
-  const actual = await almacen.buscar(input.divisionId, input.anio);
-  if (!actual) return { ok: false, error: ANIO_NO_ABIERTO };
+  const actual = await materializarDivisionAnio(
+    {
+      id: input.divisionId,
+      clubId: input.clubId,
+      deporteId: input.deporteId,
+    },
+    input.anio,
+    almacen,
+  );
   const anterior = await almacen.buscar(input.divisionId, input.anio - 1);
   const [idsActuales, idsAnteriores, idsExcluidos] = await Promise.all([
     almacen.socioIdsEnPlantel(actual.id),

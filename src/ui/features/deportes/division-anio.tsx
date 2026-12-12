@@ -72,7 +72,7 @@ export function DivisionAnio({
   candidatos,
   cumplen,
   paraAgregar,
-  rutaConAnio,
+  baseRuta,
   agregar,
   quitar,
   excluir,
@@ -89,7 +89,8 @@ export function DivisionAnio({
   candidatos: SocioEnDivisionAnio[];
   cumplen: SocioEnDivisionAnio[];
   paraAgregar: SocioParaBuscar[];
-  rutaConAnio: (anio: number) => string;
+  /** Ruta de la división; el selector agrega `?anio=`. */
+  baseRuta: string;
   agregar: (socioId: string) => Promise<ResultadoSimple>;
   quitar: (socioId: string) => Promise<ResultadoSimple>;
   excluir: (socioId: string, motivo: string) => Promise<ResultadoSimple>;
@@ -228,7 +229,7 @@ export function DivisionAnio({
             value={String(anio)}
             onChange={(evento) => {
               const elegido = Number(evento.target.value);
-              if (elegido !== anio) router.push(rutaConAnio(elegido));
+              if (elegido !== anio) router.push(`${baseRuta}?anio=${elegido}`);
             }}
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           >

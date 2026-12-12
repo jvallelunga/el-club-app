@@ -11,7 +11,7 @@ import {
   validarFichaStaff,
   type FichaStaffInput,
 } from "@/dominio/staff";
-import { fichasStaffDelClub, sociosParaStaff } from "../consultas/staff";
+import { fichasStaffDelClub, sociosParaStaff } from "../consultas/staff-referencias";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 

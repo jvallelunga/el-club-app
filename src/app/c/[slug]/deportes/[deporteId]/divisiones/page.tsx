@@ -67,7 +67,7 @@ export default async function PaginaDivisionesDelDeporte({
         nombreDeporte={deporte.nombre}
         icono={deporte.icono}
         divisiones={divisiones}
-        rutaDivision={(id) => `/c/${club.slug}/deportes/${deporteId}/divisiones/${id}`}
+        baseRuta={`/c/${club.slug}/deportes/${deporteId}/divisiones`}
         crear={crearDivision.bind(null, club.id, deporteId)}
         editar={editarDivision.bind(null, club.id, deporteId)}
         borrar={borrarDivision.bind(null, club.id, deporteId)}

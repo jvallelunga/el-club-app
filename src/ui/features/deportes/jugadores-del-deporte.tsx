@@ -19,14 +19,15 @@ export function JugadoresDelDeporte({
   icono,
   anio,
   anios,
-  rutaConAnio,
+  baseRuta,
   jugadores,
 }: {
   nombreDeporte: string;
   icono: ClaveIconoDeporte;
   anio: number;
   anios: number[];
-  rutaConAnio: (anio: number) => string;
+  /** Ruta de jugadores; el selector agrega `?anio=`. */
+  baseRuta: string;
   jugadores: JugadorDelDeporteEnAnio[];
 }) {
   const router = useRouter();
@@ -52,7 +53,7 @@ export function JugadoresDelDeporte({
             value={String(anio)}
             onChange={(evento) => {
               const elegido = Number(evento.target.value);
-              if (elegido !== anio) router.push(rutaConAnio(elegido));
+              if (elegido !== anio) router.push(`${baseRuta}?anio=${elegido}`);
             }}
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           >
