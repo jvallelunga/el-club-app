@@ -18,7 +18,6 @@ import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
-import { jugadoresDelDeporte } from "@/datos/consultas/jugadores";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import {
   fichasStaffDelClub,
@@ -26,10 +25,7 @@ import {
   staffPorDivisionDelDeporte,
 } from "@/datos/consultas/staff";
 import { urlYClaveAnon } from "@/datos/env-supabase";
-import { condicionEfectiva } from "@/dominio/condicion";
 import { deportesDelClub } from "@/dominio/deportes";
-import { jugadoresPorDivisiones } from "@/dominio/divisiones";
-import { motivoNoPuedeAnotar, personaDelSocio } from "@/dominio/jugadores";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -47,45 +43,24 @@ export default async function PaginaDivisionesDelDeporte({
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
 
-  // Quienes ya no cumplen la efectiva salen del deporte (y de las divisiones) (#110/#112).
+  // Quienes ya no cumplen la efectiva salen del deporte (#110).
   await aplicarSalidaAutomatica(club.id, deporteId);
 
-  const anioActual = new Date().getFullYear();
-  const [
-    catalogo,
-    elegidos,
-    divisiones,
-    sociosJugadores,
-    paneles,
-    staffPorDivision,
-    socios,
-    fichas,
-  ] = await Promise.all([
-    listarDeportes(),
-    deportesElegidosPorElClub(club.id),
-    divisionesDelDeporte(club.id, deporteId),
-    jugadoresDelDeporte(club.id, deporteId),
-    panelesDeLaSesion(sesion),
-    staffPorDivisionDelDeporte(club.id, deporteId),
-    sociosParaStaff(club.id),
-    fichasStaffDelClub(club.id),
-  ]);
+  const [catalogo, elegidos, divisiones, paneles, staffPorDivision, socios, fichas] =
+    await Promise.all([
+      listarDeportes(),
+      deportesElegidosPorElClub(club.id),
+      divisionesDelDeporte(club.id, deporteId),
+      panelesDeLaSesion(sesion),
+      staffPorDivisionDelDeporte(club.id, deporteId),
+      sociosParaStaff(club.id),
+      fichasStaffDelClub(club.id),
+    ]);
 
   const deporte = deportesDelClub(catalogo, elegidos).find(
     (item) => item.id === deporteId && item.enClub,
   );
   if (!deporte) notFound();
-
-  const efectiva = condicionEfectiva(deporte.condicion, deporte.condicionClub);
-  const sociosQueSiguen = sociosJugadores.filter(
-    (socio) =>
-      motivoNoPuedeAnotar(efectiva, personaDelSocio(socio), anioActual) === null,
-  );
-  const { porDivision, sinDivision } = jugadoresPorDivisiones(
-    divisiones,
-    sociosQueSiguen,
-    anioActual,
-  );
 
   const clubShell = {
     slug: club.slug,
@@ -107,9 +82,8 @@ export default async function PaginaDivisionesDelDeporte({
       <DivisionesDelDeporte
         nombreDeporte={deporte.nombre}
         icono={deporte.icono}
-        anioActual={anioActual}
-        porDivision={porDivision}
-        sinDivision={sinDivision}
+        divisiones={divisiones}
+        rutaDivision={(id) => `/c/${club.slug}/deportes/${deporteId}/divisiones/${id}`}
         crear={crearDivision.bind(null, club.id, deporteId)}
         editar={editarDivision.bind(null, club.id, deporteId)}
         borrar={borrarDivision.bind(null, club.id, deporteId)}
