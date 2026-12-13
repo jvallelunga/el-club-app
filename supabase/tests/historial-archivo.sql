@@ -58,12 +58,12 @@ values
   ((select id from _t where clave = 'club'), (select id from _t where clave = 'rugby')),
   ((select id from _t where clave = 'club_otro'), (select id from _t where clave = 'rugby'));
 
-insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
 values (
   (select id from _t where clave = 'club'),
   'Tomi', 'Álvarez', '30111000', '2016-04-02', 'M'
 );
-insert into _t select 'socio', id from public.socio where documento = '30111000';
+insert into _t select 'socio', id from public.persona where documento = '30111000';
 
 insert into public.division (club_id, deporte_id, nombre, orden)
 values (
@@ -127,22 +127,22 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.historial_socio (
-    club_id, socio_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio
+  insert into public.historial_persona (
+    club_id, persona_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio
   ) values (
     pg_temp.id('club'), pg_temp.id('socio'), pg_temp.id('anio'),
     'alta_plantel', 'Hist Rugby', 'M18', 2026
   );
 
-  select count(*) into v_n from public.historial_socio
-  where socio_id = pg_temp.id('socio') and tipo = 'alta_plantel';
+  select count(*) into v_n from public.historial_persona
+  where persona_id = pg_temp.id('socio') and tipo = 'alta_plantel';
   if v_n <> 1 then
     raise exception 'El Admin debería ver el alta de su socio, vio %', v_n;
   end if;
 
   begin
-    insert into public.historial_socio (
-      club_id, socio_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio, motivo
+    insert into public.historial_persona (
+      club_id, persona_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio, motivo
     ) values (
       pg_temp.id('club'), pg_temp.id('socio'), pg_temp.id('anio'),
       'exclusion', 'Hist Rugby', 'M18', 2026, '   '
@@ -161,7 +161,7 @@ do $$
 declare
   v_n int;
 begin
-  select count(*) into v_n from public.historial_socio;
+  select count(*) into v_n from public.historial_persona;
   if v_n <> 0 then
     raise exception 'Un Admin de otro club no debería ver el historial, vio %', v_n;
   end if;
@@ -179,8 +179,8 @@ select pg_temp.entrar('nadie');
 do $$
 begin
   begin
-    insert into public.historial_socio (
-      club_id, socio_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio
+    insert into public.historial_persona (
+      club_id, persona_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio
     ) values (
       pg_temp.id('club'), pg_temp.id('socio'), pg_temp.id('anio'),
       'alta_plantel', 'Hist Rugby', 'M18', 2026
@@ -208,7 +208,7 @@ begin
   set archivado_en = now()
   where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
 
-  select count(*) into v_n from public.historial_socio where socio_id = pg_temp.id('socio');
+  select count(*) into v_n from public.historial_persona where persona_id = pg_temp.id('socio');
   if v_n <> 1 then
     raise exception 'Archivar debería conservar el historial, quedaron %', v_n;
   end if;
@@ -226,7 +226,7 @@ begin
     when foreign_key_violation then null;
   end;
 
-  select count(*) into v_n from public.historial_socio where socio_id = pg_temp.id('socio');
+  select count(*) into v_n from public.historial_persona where persona_id = pg_temp.id('socio');
   if v_n <> 1 then
     raise exception 'El historial debería seguir después del borrado rechazado, quedaron %', v_n;
   end if;

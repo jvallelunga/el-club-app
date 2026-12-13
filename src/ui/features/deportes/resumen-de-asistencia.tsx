@@ -161,7 +161,7 @@ export function ResumenDeAsistencia({
             </thead>
             <tbody>
               {filas.map((fila) => (
-                <tr key={fila.socioId} className="border-b border-border last:border-0">
+                <tr key={fila.personaId} className="border-b border-border last:border-0">
                   <th scope="row" className="px-3 py-2 text-left font-normal">
                     {fila.nombre}
                   </th>

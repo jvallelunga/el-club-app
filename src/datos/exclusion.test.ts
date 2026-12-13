@@ -50,7 +50,7 @@ const mateo: SocioParaJugar = {
 type FilaExclusion = {
   divisionAnioId: string;
   clubId: string;
-  socioId: string;
+  personaId: string;
   motivo: string;
   reincorporado: boolean;
 };
@@ -85,25 +85,25 @@ function escenario(socios: SocioParaJugar[] = [tomi, teo, mateo]) {
     async sociosDelClub() {
       return socios;
     },
-    async socioIdsEnPlantel(divisionAnioId) {
+    async personaIdsEnPlantel(divisionAnioId) {
       return plantel.get(divisionAnioId) ?? [];
     },
-    async socioIdsExcluidos(divisionAnioId) {
+    async personaIdsExcluidos(divisionAnioId) {
       return exclusiones
         .filter((fila) => fila.divisionAnioId === divisionAnioId && !fila.reincorporado)
-        .map((fila) => fila.socioId);
+        .map((fila) => fila.personaId);
     },
-    async anotarEnPlantel(divisionAnioId, _clubId, socioId) {
+    async anotarEnPlantel(divisionAnioId, _clubId, personaId) {
       const ids = plantel.get(divisionAnioId) ?? [];
-      if (ids.includes(socioId)) throw new Error("ya-estaba");
-      plantel.set(divisionAnioId, [...ids, socioId]);
+      if (ids.includes(personaId)) throw new Error("ya-estaba");
+      plantel.set(divisionAnioId, [...ids, personaId]);
     },
-    async quitarDelPlantel(divisionAnioId, socioId) {
+    async quitarDelPlantel(divisionAnioId, personaId) {
       const ids = plantel.get(divisionAnioId) ?? [];
-      if (!ids.includes(socioId)) return false;
+      if (!ids.includes(personaId)) return false;
       plantel.set(
         divisionAnioId,
-        ids.filter((id) => id !== socioId),
+        ids.filter((id) => id !== personaId),
       );
       return true;
     },
@@ -113,33 +113,33 @@ function escenario(socios: SocioParaJugar[] = [tomi, teo, mateo]) {
     async activas(divisionAnioId) {
       return exclusiones
         .filter((fila) => fila.divisionAnioId === divisionAnioId && !fila.reincorporado)
-        .map((fila) => ({ socioId: fila.socioId, motivo: fila.motivo }));
+        .map((fila) => ({ personaId: fila.personaId, motivo: fila.motivo }));
     },
     async arrastre(divisionId, anio) {
       const previa = filas.find((fila) => fila.divisionId === divisionId && fila.anio === anio - 1);
       if (!previa) return [];
       return exclusiones
         .filter((fila) => fila.divisionAnioId === previa.id && !fila.reincorporado)
-        .map((fila) => fila.socioId);
+        .map((fila) => fila.personaId);
     },
-    async registrar(divisionAnioId, clubId, socioId, motivo) {
+    async registrar(divisionAnioId, clubId, personaId, motivo) {
       const ya = exclusiones.some(
-        (fila) => fila.divisionAnioId === divisionAnioId && fila.socioId === socioId && !fila.reincorporado,
+        (fila) => fila.divisionAnioId === divisionAnioId && fila.personaId === personaId && !fila.reincorporado,
       );
       if (ya) throw new Error("ya-excluido");
-      exclusiones.push({ divisionAnioId, clubId, socioId, motivo, reincorporado: false });
+      exclusiones.push({ divisionAnioId, clubId, personaId, motivo, reincorporado: false });
     },
-    async reincorporar(divisionAnioId, socioId) {
+    async reincorporar(divisionAnioId, personaId) {
       const fila = exclusiones.find(
-        (item) => item.divisionAnioId === divisionAnioId && item.socioId === socioId && !item.reincorporado,
+        (item) => item.divisionAnioId === divisionAnioId && item.personaId === personaId && !item.reincorporado,
       );
       if (!fila) return false;
       fila.reincorporado = true;
       return true;
     },
-    async anular(divisionAnioId, socioId) {
+    async anular(divisionAnioId, personaId) {
       const indice = exclusiones.findIndex(
-        (fila) => fila.divisionAnioId === divisionAnioId && fila.socioId === socioId && !fila.reincorporado,
+        (fila) => fila.divisionAnioId === divisionAnioId && fila.personaId === personaId && !fila.reincorporado,
       );
       if (indice >= 0) exclusiones.splice(indice, 1);
     },
@@ -164,9 +164,9 @@ async function abrir(
   return { ...abierta, divisionAnio: grabada };
 }
 
-async function anotar(mundo: ReturnType<typeof escenario>, divisionAnioId: string, socioId: string, anio = 2026) {
+async function anotar(mundo: ReturnType<typeof escenario>, divisionAnioId: string, personaId: string, anio = 2026) {
   const alta = await agregarJugadorAlPlantel(
-    { divisionAnioId, clubId: division.clubId, anio, anioEnCurso: 2026, socioId },
+    { divisionAnioId, clubId: division.clubId, anio, anioEnCurso: 2026, personaId },
     mundo.plantel,
   );
   expect(alta).toEqual({ ok: true });
@@ -184,7 +184,7 @@ describe("excluir y reincorporar", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
         motivo: "  No quiere jugar este año  ",
       },
       mundo.plantel,
@@ -194,12 +194,12 @@ describe("excluir y reincorporar", () => {
     expect(exclusion).toEqual({ ok: true });
     const despues = await abrir(mundo, 2026);
     expect(despues.vista.plantel).toEqual([]);
-    expect(despues.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-teo"]);
-    expect(despues.vista.cumplen.map((socio) => socio.socioId)).toEqual(["s-tomi", "s-teo"]);
+    expect(despues.vista.candidatos.map((socio) => socio.personaId)).toEqual(["s-teo"]);
+    expect(despues.vista.cumplen.map((socio) => socio.personaId)).toEqual(["s-tomi", "s-teo"]);
     expect(despues.vista.excluidos).toEqual([
-      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10, motivo: "No quiere jugar este año" },
+      { personaId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10, motivo: "No quiere jugar este año" },
     ]);
-    expect(despues.vista.paraAgregar.find((socio) => socio.socioId === "s-tomi")).toMatchObject({
+    expect(despues.vista.paraAgregar.find((socio) => socio.personaId === "s-tomi")).toMatchObject({
       motivoExclusion: "No quiere jugar este año",
       arrastra: false,
     });
@@ -215,7 +215,7 @@ describe("excluir y reincorporar", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: mateo.id,
+        personaId: mateo.id,
         motivo: "Se fue del club",
       },
       mundo.plantel,
@@ -229,7 +229,7 @@ describe("excluir y reincorporar", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: mateo.id,
+        personaId: mateo.id,
       },
       mundo.plantel,
       mundo.exclusion,
@@ -240,7 +240,7 @@ describe("excluir y reincorporar", () => {
     expect(despues.vista.excluidos).toEqual([]);
     expect(despues.vista.plantel).toEqual([
       {
-        socioId: "s-mateo",
+        personaId: "s-mateo",
         nombre: "Mateo Ruiz",
         sexo: "M",
         edad: 16,
@@ -248,7 +248,7 @@ describe("excluir y reincorporar", () => {
         motivo: "No cumple «hasta 12 años»",
       },
     ]);
-    expect(despues.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-tomi", "s-teo"]);
+    expect(despues.vista.candidatos.map((socio) => socio.personaId)).toEqual(["s-tomi", "s-teo"]);
   });
 
   it("se puede excluir de nuevo después de reincorporar, con otro motivo", async () => {
@@ -260,7 +260,7 @@ describe("excluir y reincorporar", () => {
       clubId: division.clubId,
       anio: 2026,
       anioEnCurso: 2026,
-      socioId: tomi.id,
+      personaId: tomi.id,
     };
     await excluirJugador({ ...datos, motivo: "No quiere jugar este año" }, mundo.plantel, mundo.exclusion);
     await reincorporarJugador(
@@ -278,7 +278,7 @@ describe("excluir y reincorporar", () => {
     expect(otra).toEqual({ ok: true });
     const despues = await abrir(mundo, 2026);
     expect(despues.vista.excluidos).toEqual([
-      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10, motivo: "Se lesionó" },
+      { personaId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10, motivo: "Se lesionó" },
     ]);
     expect(despues.vista.plantel).toEqual([]);
   });
@@ -292,7 +292,7 @@ describe("excluir y reincorporar", () => {
       clubId: division.clubId,
       anio: 2026,
       anioEnCurso: 2026,
-      socioId: tomi.id,
+      personaId: tomi.id,
     };
 
     expect(
@@ -300,7 +300,7 @@ describe("excluir y reincorporar", () => {
     ).toEqual({ ok: false, error: "Escribí el motivo de la exclusión." });
     expect(
       await excluirJugador(
-        { ...base, socioId: teo.id, motivo: "No quiere jugar este año" },
+        { ...base, personaId: teo.id, motivo: "No quiere jugar este año" },
         mundo.plantel,
         mundo.exclusion,
       ),
@@ -314,7 +314,7 @@ describe("excluir y reincorporar", () => {
           clubId: division.clubId,
           anio: 2025,
           anioEnCurso: 2026,
-          socioId: tomi.id,
+          personaId: tomi.id,
           motivo: "No quiere jugar este año",
         },
         mundo.plantel,
@@ -323,7 +323,7 @@ describe("excluir y reincorporar", () => {
     ).toEqual({ ok: false, error: "Ese año es solo lectura." });
 
     const sigue = await abrir(mundo, 2026);
-    expect(sigue.vista.plantel.map((socio) => socio.socioId)).toEqual(["s-tomi"]);
+    expect(sigue.vista.plantel.map((socio) => socio.personaId)).toEqual(["s-tomi"]);
     expect(sigue.vista.excluidos).toEqual([]);
   });
 
@@ -337,7 +337,7 @@ describe("excluir y reincorporar", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
         motivo: "No quiere jugar este año",
       },
       mundo.plantel,
@@ -350,7 +350,7 @@ describe("excluir y reincorporar", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       mundo.plantel,
       mundo.exclusion,
@@ -362,7 +362,7 @@ describe("excluir y reincorporar", () => {
     });
     const despues = await abrir(mundo, 2026);
     expect(despues.vista.plantel).toEqual([]);
-    expect(despues.vista.excluidos.map((socio) => socio.socioId)).toEqual(["s-tomi"]);
+    expect(despues.vista.excluidos.map((socio) => socio.personaId)).toEqual(["s-tomi"]);
   });
 });
 
@@ -377,7 +377,7 @@ describe("arrastre al año siguiente", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
         motivo: "No quiere jugar este año",
       },
       mundo.plantel,
@@ -386,9 +386,9 @@ describe("arrastre al año siguiente", () => {
 
     const siguiente = await abrir(mundo, 2027);
     expect(siguiente.vista.excluidos).toEqual([]);
-    expect(siguiente.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-teo"]);
-    expect(siguiente.vista.cumplen.map((socio) => socio.socioId)).toEqual(["s-tomi", "s-teo"]);
-    expect(siguiente.vista.paraAgregar.find((socio) => socio.socioId === "s-tomi")).toMatchObject({
+    expect(siguiente.vista.candidatos.map((socio) => socio.personaId)).toEqual(["s-teo"]);
+    expect(siguiente.vista.cumplen.map((socio) => socio.personaId)).toEqual(["s-tomi", "s-teo"]);
+    expect(siguiente.vista.paraAgregar.find((socio) => socio.personaId === "s-tomi")).toMatchObject({
       arrastra: true,
       motivoExclusion: null,
       edad: 11,
@@ -401,7 +401,7 @@ describe("arrastre al año siguiente", () => {
         clubId: division.clubId,
         anio: 2027,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       mundo.plantel,
       mundo.exclusion,
@@ -409,7 +409,7 @@ describe("arrastre al año siguiente", () => {
     expect(vuelta).toEqual({ ok: true });
 
     const despues = await abrir(mundo, 2027);
-    expect(despues.vista.plantel.map((socio) => socio.socioId)).toEqual(["s-tomi"]);
+    expect(despues.vista.plantel.map((socio) => socio.personaId)).toEqual(["s-tomi"]);
     expect(despues.vista.plantel[0]?.enConflicto).toBe(false);
     const anterior = await abrir(mundo, 2026);
     expect(anterior.vista.excluidos.map((socio) => socio.motivo)).toEqual([
@@ -428,7 +428,7 @@ describe("arrastre al año siguiente", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
         motivo: "No quiere jugar este año",
       },
       mundo.plantel,
@@ -437,7 +437,7 @@ describe("arrastre al año siguiente", () => {
 
     const otra = await abrir(mundo, 2026, 2026, otraDivision);
     expect(otra.divisionAnio.id).toBe(m14.divisionAnio.id);
-    expect(otra.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-tomi", "s-teo"]);
+    expect(otra.vista.candidatos.map((socio) => socio.personaId)).toEqual(["s-tomi", "s-teo"]);
     expect(otra.vista.excluidos).toEqual([]);
   });
 });
@@ -453,7 +453,7 @@ describe("quitar no es excluir", () => {
         divisionAnioId: abierta.divisionAnio.id,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       mundo.plantel,
     );

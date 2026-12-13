@@ -99,33 +99,33 @@ declare
   v_n int;
   v_nombre text;
 begin
-  insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+  insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
   values (pg_temp.id('club'), 'Ana', 'López', '30111222', '1994-03-12', 'F')
   returning id into v_id;
 
-  select count(*) into v_n from public.socio where club_id = pg_temp.id('club');
+  select count(*) into v_n from public.persona where club_id = pg_temp.id('club');
   if v_n <> 1 then
     raise exception 'El Admin debería leer los socios de su club, vio %', v_n;
   end if;
 
-  update public.socio set nombre = 'Ana María' where id = v_id;
+  update public.persona set nombre = 'Ana María' where id = v_id;
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Admin debería poder editar un socio de su club';
   end if;
-  select nombre into v_nombre from public.socio where id = v_id;
+  select nombre into v_nombre from public.persona where id = v_id;
   if v_nombre <> 'Ana María' then
     raise exception 'El Admin debería ver el nombre editado, vio %', v_nombre;
   end if;
 
-  delete from public.socio where id = v_id;
+  delete from public.persona where id = v_id;
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Admin debería poder borrar un socio de su club';
   end if;
 
   begin
-    insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+    insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
     values (pg_temp.id('club_otro'), 'Ana', 'López', '30111222', '1994-03-12', 'F');
     raise exception 'El Admin no debería poder cargar socios en otro club';
   exception
@@ -143,10 +143,10 @@ select pg_temp.salir();
 select pg_temp.entrar('admin');
 do $$
 begin
-  insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+  insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
   values (pg_temp.id('club'), 'Ana', 'López', '30111222', '1994-03-12', 'F');
   begin
-    insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+    insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
     values (pg_temp.id('club'), 'Otro', 'Nombre', '30111222', '1990-01-01', 'M');
     raise exception 'El club no debería aceptar dos socios con el mismo documento';
   exception when unique_violation then null;
@@ -161,25 +161,25 @@ do $$
 declare
   v_n int;
 begin
-  select count(*) into v_n from public.socio where club_id = pg_temp.id('club');
+  select count(*) into v_n from public.persona where club_id = pg_temp.id('club');
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería ver los socios de este club, vio %', v_n;
   end if;
 
-  update public.socio set nombre = 'Hack' where club_id = pg_temp.id('club');
+  update public.persona set nombre = 'Hack' where club_id = pg_temp.id('club');
   get diagnostics v_n = row_count;
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería poder editar socios de este club';
   end if;
 
-  delete from public.socio where club_id = pg_temp.id('club');
+  delete from public.persona where club_id = pg_temp.id('club');
   get diagnostics v_n = row_count;
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería poder borrar socios de este club';
   end if;
 
   begin
-    insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+    insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
     values (pg_temp.id('club'), 'Luis', 'Pérez', '27888999', '1988-05-02', 'M');
     raise exception 'El Admin de otro club no debería poder cargar socios en este club';
   exception
@@ -197,7 +197,7 @@ select pg_temp.salir();
 select pg_temp.entrar('nadie');
 do $$
 begin
-  if exists (select 1 from public.socio) then
+  if exists (select 1 from public.persona) then
     raise exception 'Alguien sin rol no debería ver socios';
   end if;
 end;
@@ -210,10 +210,10 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+  insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
   values (pg_temp.id('club_otro'), 'Inés', 'Pereyra', '25666777', '1985-11-20', 'F');
 
-  select count(*) into v_n from public.socio
+  select count(*) into v_n from public.persona
   where club_id in (pg_temp.id('club'), pg_temp.id('club_otro'));
   if v_n <> 2 then
     raise exception 'El Super Admin debería ver los socios de todos los clubes, vio %', v_n;
@@ -337,6 +337,38 @@ begin
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Admin debería poder borrar la foto de un socio de su club';
+  end if;
+end;
+$$;
+select pg_temp.salir();
+
+
+-- Membresía de Socio (#141): el Admin da de alta un período y lo cierra.
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_persona uuid;
+  v_periodo uuid;
+  v_n int;
+begin
+  select id into v_persona from public.persona
+  where club_id = pg_temp.id('club') limit 1;
+  if v_persona is null then
+    insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
+    values (pg_temp.id('club'), 'Luis', 'Membresía', '60888999', '1990-01-01', 'M')
+    returning id into v_persona;
+  end if;
+
+  insert into public.membresia_socio (club_id, persona_id, alta)
+  values (pg_temp.id('club'), v_persona, '2020-01-01')
+  returning id into v_periodo;
+
+  update public.membresia_socio
+  set baja = '2024-06-01', motivo_baja = 'prueba'
+  where id = v_periodo;
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then
+    raise exception 'El Admin debería poder registrar la baja de membresía';
   end if;
 end;
 $$;

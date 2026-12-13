@@ -81,16 +81,16 @@ values (
 insert into _t select 'anio', id from public.division_anio
   where division_id = (select id from _t where clave = 'div') and anio = 2026;
 
-insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
 values
   ((select id from _t where clave = 'club'), 'Ana', 'Pérez', 'asi-ana', '2010-04-02', 'F'),
   ((select id from _t where clave = 'club'), 'Leo', 'Díaz', 'asi-leo', '2010-05-01', 'M'),
   ((select id from _t where clave = 'club'), 'Nico', 'Paz', 'asi-nico', '2010-06-01', 'M');
-insert into _t select 'ana', id from public.socio where documento = 'asi-ana';
-insert into _t select 'leo', id from public.socio where documento = 'asi-leo';
-insert into _t select 'nico', id from public.socio where documento = 'asi-nico';
+insert into _t select 'ana', id from public.persona where documento = 'asi-ana';
+insert into _t select 'leo', id from public.persona where documento = 'asi-leo';
+insert into _t select 'nico', id from public.persona where documento = 'asi-nico';
 
-insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
 values
   ((select id from _t where clave = 'anio'), (select id from _t where clave = 'club'), (select id from _t where clave = 'ana')),
   ((select id from _t where clave = 'anio'), (select id from _t where clave = 'club'), (select id from _t where clave = 'leo'));
@@ -162,14 +162,14 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.asistencia_entrenamiento (club_id, sesion_id, socio_id, estado, nota)
+  insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado, nota)
   values
     (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('ana'), 'presente', 'hizo diferenciado'),
     (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('leo'), 'justificado', 'avisó por examen');
 
   update public.asistencia_entrenamiento
   set estado = 'ausente', nota = null
-  where sesion_id = pg_temp.id('sesion') and socio_id = pg_temp.id('leo');
+  where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('leo');
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Admin debería poder corregir una marca, tocó %', v_n;
@@ -185,7 +185,7 @@ begin
   begin
     update public.asistencia_entrenamiento
     set estado = 'lesionado'
-    where sesion_id = pg_temp.id('sesion') and socio_id = pg_temp.id('ana');
+    where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('ana');
     raise exception 'No debería aceptar el estado lesionado';
   exception
     when check_violation then null;
@@ -194,7 +194,7 @@ begin
   -- Quien no está en el plantel (aunque sea socio) no entra. El staff tampoco:
   -- la fila es de un socio del plantel.
   begin
-    insert into public.asistencia_entrenamiento (club_id, sesion_id, socio_id, estado)
+    insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
     values (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('nico'), 'presente');
     raise exception 'No debería anotar a quien no está en el plantel';
   exception
@@ -206,7 +206,7 @@ begin
 
   -- Sesión suspendida: no se pasa.
   begin
-    insert into public.asistencia_entrenamiento (club_id, sesion_id, socio_id, estado)
+    insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
     values (pg_temp.id('club'), pg_temp.id('suspendida'), pg_temp.id('ana'), 'presente');
     raise exception 'No debería pasar asistencia de una sesión suspendida';
   exception
@@ -217,7 +217,7 @@ begin
   end;
 
   delete from public.asistencia_entrenamiento
-  where sesion_id = pg_temp.id('sesion') and socio_id = pg_temp.id('leo');
+  where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('leo');
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Admin debería poder borrar una marca, borró %', v_n;
@@ -239,7 +239,7 @@ begin
   end if;
 
   begin
-    insert into public.asistencia_entrenamiento (club_id, sesion_id, socio_id, estado)
+    insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
     values (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('ana'), 'ausente');
     raise exception 'El Admin de otro club no debería marcar';
   exception
@@ -270,7 +270,7 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.asistencia_entrenamiento (club_id, sesion_id, socio_id, estado)
+  insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
   values (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('leo'), 'presente');
   select count(*) into v_n from public.asistencia_entrenamiento
   where sesion_id = pg_temp.id('sesion');
@@ -288,10 +288,10 @@ declare
 begin
   delete from public.plantel_jugador
   where division_anio_id = (select id from _t where clave = 'anio')
-    and socio_id = (select id from _t where clave = 'ana');
+    and persona_id = (select id from _t where clave = 'ana');
 
   select count(*) into v_n from public.asistencia_entrenamiento
-  where socio_id = (select id from _t where clave = 'ana');
+  where persona_id = (select id from _t where clave = 'ana');
   if v_n <> 1 then
     raise exception 'Salir del plantel no debería borrar la marca, quedaron %', v_n;
   end if;

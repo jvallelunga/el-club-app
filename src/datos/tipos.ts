@@ -281,7 +281,45 @@ export type Database = {
           },
         ];
       };
-      socio: {
+      membresia_socio: {
+        Row: {
+          id: string;
+          club_id: string;
+          persona_id: string;
+          alta: string;
+          baja: string | null;
+          motivo_baja: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          persona_id: string;
+          alta: string;
+          baja?: string | null;
+          motivo_baja?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          persona_id?: string;
+          alta?: string;
+          baja?: string | null;
+          motivo_baja?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "membresia_socio_persona_club_fkey";
+            columns: ["persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      persona: {
         Row: {
           id: string;
           club_id: string;
@@ -291,6 +329,9 @@ export type Database = {
           nacimiento: string;
           sexo: string;
           foto_ruta: string | null;
+          foto_bucket: string;
+          email: string | null;
+          telefono: string | null;
           creado_en: string;
         };
         Insert: {
@@ -302,6 +343,9 @@ export type Database = {
           nacimiento: string;
           sexo: string;
           foto_ruta?: string | null;
+          foto_bucket?: string;
+          email?: string | null;
+          telefono?: string | null;
           creado_en?: string;
         };
         Update: {
@@ -313,11 +357,14 @@ export type Database = {
           nacimiento?: string;
           sexo?: string;
           foto_ruta?: string | null;
+          foto_bucket?: string;
+          email?: string | null;
+          telefono?: string | null;
           creado_en?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "socio_club_id_fkey";
+            foreignKeyName: "persona_club_id_fkey";
             columns: ["club_id"];
             isOneToOne: false;
             referencedRelation: "club";
@@ -411,19 +458,19 @@ export type Database = {
         Row: {
           division_anio_id: string;
           club_id: string;
-          socio_id: string;
+          persona_id: string;
           creado_en: string;
         };
         Insert: {
           division_anio_id: string;
           club_id: string;
-          socio_id: string;
+          persona_id: string;
           creado_en?: string;
         };
         Update: {
           division_anio_id?: string;
           club_id?: string;
-          socio_id?: string;
+          persona_id?: string;
           creado_en?: string;
         };
         Relationships: [
@@ -435,19 +482,19 @@ export type Database = {
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "plantel_jugador_socio_club_fkey";
+            foreignKeyName: "plantel_jugador_persona_club_fkey";
             columns: ["socio_id", "club_id"];
             isOneToOne: false;
-            referencedRelation: "socio";
+            referencedRelation: "persona";
             referencedColumns: ["id", "club_id"];
           },
         ];
       };
-      historial_socio: {
+      historial_persona: {
         Row: {
           id: string;
           club_id: string;
-          socio_id: string;
+          persona_id: string;
           division_anio_id: string;
           tipo: string;
           nombre_deporte: string;
@@ -460,7 +507,7 @@ export type Database = {
         Insert: {
           id?: string;
           club_id: string;
-          socio_id: string;
+          persona_id: string;
           division_anio_id: string;
           tipo: string;
           nombre_deporte: string;
@@ -473,7 +520,7 @@ export type Database = {
         Update: {
           id?: string;
           club_id?: string;
-          socio_id?: string;
+          persona_id?: string;
           division_anio_id?: string;
           tipo?: string;
           nombre_deporte?: string;
@@ -485,17 +532,17 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "historial_socio_division_anio_fkey";
+            foreignKeyName: "historial_persona_division_anio_fkey";
             columns: ["division_anio_id", "club_id"];
             isOneToOne: false;
             referencedRelation: "division_anio";
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "historial_socio_socio_fkey";
+            foreignKeyName: "historial_persona_persona_fkey";
             columns: ["socio_id", "club_id"];
             isOneToOne: false;
-            referencedRelation: "socio";
+            referencedRelation: "persona";
             referencedColumns: ["id", "club_id"];
           },
         ];
@@ -505,7 +552,7 @@ export type Database = {
           id: string;
           division_anio_id: string;
           club_id: string;
-          socio_id: string;
+          persona_id: string;
           motivo: string;
           excluido_en: string;
           reincorporado_en: string | null;
@@ -514,7 +561,7 @@ export type Database = {
           id?: string;
           division_anio_id: string;
           club_id: string;
-          socio_id: string;
+          persona_id: string;
           motivo: string;
           excluido_en?: string;
           reincorporado_en?: string | null;
@@ -523,7 +570,7 @@ export type Database = {
           id?: string;
           division_anio_id?: string;
           club_id?: string;
-          socio_id?: string;
+          persona_id?: string;
           motivo?: string;
           excluido_en?: string;
           reincorporado_en?: string | null;
@@ -537,61 +584,11 @@ export type Database = {
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "exclusion_jugador_socio_club_fkey";
-            columns: ["socio_id", "club_id"];
+            foreignKeyName: "exclusion_jugador_persona_club_fkey";
+            columns: ["persona_id", "club_id"];
             isOneToOne: false;
-            referencedRelation: "socio";
+            referencedRelation: "persona";
             referencedColumns: ["id", "club_id"];
-          },
-        ];
-      };
-      staff_persona: {
-        Row: {
-          id: string;
-          club_id: string;
-          nombre: string;
-          apellido: string;
-          documento: string;
-          nacimiento: string;
-          sexo: string;
-          foto_ruta: string | null;
-          email: string | null;
-          telefono: string | null;
-          creado_en: string;
-        };
-        Insert: {
-          id?: string;
-          club_id: string;
-          nombre: string;
-          apellido: string;
-          documento: string;
-          nacimiento: string;
-          sexo: string;
-          foto_ruta?: string | null;
-          email?: string | null;
-          telefono?: string | null;
-          creado_en?: string;
-        };
-        Update: {
-          id?: string;
-          club_id?: string;
-          nombre?: string;
-          apellido?: string;
-          documento?: string;
-          nacimiento?: string;
-          sexo?: string;
-          foto_ruta?: string | null;
-          email?: string | null;
-          telefono?: string | null;
-          creado_en?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "staff_persona_club_id_fkey";
-            columns: ["club_id"];
-            isOneToOne: false;
-            referencedRelation: "club";
-            referencedColumns: ["id"];
           },
         ];
       };
@@ -601,8 +598,7 @@ export type Database = {
           club_id: string;
           division_anio_id: string;
           puesto: string;
-          socio_id: string | null;
-          staff_persona_id: string | null;
+          persona_id: string;
           creado_en: string;
         };
         Insert: {
@@ -610,8 +606,7 @@ export type Database = {
           club_id: string;
           division_anio_id: string;
           puesto: string;
-          socio_id?: string | null;
-          staff_persona_id?: string | null;
+          persona_id: string;
           creado_en?: string;
         };
         Update: {
@@ -619,8 +614,7 @@ export type Database = {
           club_id?: string;
           division_anio_id?: string;
           puesto?: string;
-          socio_id?: string | null;
-          staff_persona_id?: string | null;
+          persona_id?: string;
           creado_en?: string;
         };
         Relationships: [
@@ -632,17 +626,10 @@ export type Database = {
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "staff_division_anio_socio_club_fkey";
-            columns: ["socio_id", "club_id"];
+            foreignKeyName: "staff_division_anio_persona_club_fkey";
+            columns: ["persona_id", "club_id"];
             isOneToOne: false;
-            referencedRelation: "socio";
-            referencedColumns: ["id", "club_id"];
-          },
-          {
-            foreignKeyName: "staff_division_anio_staff_persona_club_fkey";
-            columns: ["staff_persona_id", "club_id"];
-            isOneToOne: false;
-            referencedRelation: "staff_persona";
+            referencedRelation: "persona";
             referencedColumns: ["id", "club_id"];
           },
         ];
@@ -1024,7 +1011,7 @@ export type Database = {
           id: string;
           club_id: string;
           sesion_id: string;
-          socio_id: string;
+          persona_id: string;
           estado: string;
           nota: string | null;
           creado_en: string;
@@ -1033,7 +1020,7 @@ export type Database = {
           id?: string;
           club_id: string;
           sesion_id: string;
-          socio_id: string;
+          persona_id: string;
           estado: string;
           nota?: string | null;
           creado_en?: string;
@@ -1042,7 +1029,7 @@ export type Database = {
           id?: string;
           club_id?: string;
           sesion_id?: string;
-          socio_id?: string;
+          persona_id?: string;
           estado?: string;
           nota?: string | null;
           creado_en?: string;
@@ -1056,10 +1043,10 @@ export type Database = {
             referencedColumns: ["id", "club_id"];
           },
           {
-            foreignKeyName: "asistencia_entrenamiento_socio_club_fkey";
+            foreignKeyName: "asistencia_entrenamiento_persona_club_fkey";
             columns: ["socio_id", "club_id"];
             isOneToOne: false;
-            referencedRelation: "socio";
+            referencedRelation: "persona";
             referencedColumns: ["id", "club_id"];
           },
         ];

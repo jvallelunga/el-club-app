@@ -16,11 +16,15 @@ Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y ent
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:
-Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Socios y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
+Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Personas y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
 _Avoid_: dashboard, admin del club, modo club
 
+**Persona**:
+Entidad base del club (#141): nombre, apellido, documento, fecha de nacimiento, sexo; email, teléfono y foto opcionales. El documento no se repite dentro del club. El historial (membresía de Socio, jugador, staff, roles) cuelga de la Persona. Puede ser socia, ex-socia o externa.
+_Avoid_: usuario, miembro (como sinónimo de Persona)
+
 **Socio**:
-Una persona del padrón del club, cargada a mano por un Admin: nombre, apellido, documento, fecha de nacimiento y sexo. La foto es opcional. No entra a la app. El documento no se repite dentro del club. Sus datos se pueden editar.
+Estado de membresía de una Persona en el club, por períodos (fecha de alta, fecha de baja nullable, motivo opcional). Una Persona puede tener varios períodos no solapados (re-altas). «Socio activo» es quien tiene un período vigente; «ex-socio», quien solo tiene períodos cerrados; «externo», quien nunca tuvo membresía.
 _Avoid_: usuario, miembro
 
 **Selector de panel**:
@@ -112,7 +116,7 @@ Todo lo que se evalúa para sugerir o marcar conflicto en una división-año: la
 _Avoid_: inscripción al deporte
 
 **Jugador**:
-Un socio que participa en el plantel de al menos una división-año de un deporte. Es jugador **de ese deporte en un año** si está en alguna división-año de ese deporte en ese año; el historial lo hace jugador de años anteriores, no del año en curso. Dejar el plantel no lo saca del padrón: sigue siendo socio. No hay inscripción explícita al deporte aparte del plantel. La pantalla «Jugadores del deporte» es la unión de planteles de ese deporte en el año seleccionado.
+Una Persona que participa en el plantel de al menos una división-año de un deporte. Es jugador **de ese deporte en un año** si está en alguna división-año de ese deporte en ese año; el historial lo hace jugador de años anteriores, no del año en curso. Dejar el plantel no lo saca del padrón: sigue siendo Persona del club. No hay inscripción explícita al deporte aparte del plantel. La pantalla «Jugadores del deporte» es la unión de planteles de ese deporte en el año seleccionado.
 _Avoid_: deportista, atleta, inscripción al deporte
 
 **Chequeo**:
@@ -178,11 +182,11 @@ Estado de un jugador ya en el plantel que deja de cumplir la condición efectiva
 _Avoid_: salida automática, invalidado
 
 **Excluido**:
-Jugador que estaba en el plantel de una división-año y el Admin marcó fuera con un motivo puntual (por ejemplo no quiere jugar este año). Sale del plantel y no aparece como candidato sugerido de esa división-año. Al abrir el año siguiente de la misma división, la exclusión se arrastra (sigue sin sugerirse); puede figurar entre quienes cumplen la condición o en el buscador para reincorporarlo. Al reincorporarlo deja de estar excluido y vuelve al plantel; lo sucedido queda en el historial del socio con fechas. No es lo mismo que **quitar** del plantel (sin motivo, como si nunca hubiera estado).
+Jugador que estaba en el plantel de una división-año y el Admin marcó fuera con un motivo puntual (por ejemplo no quiere jugar este año). Sale del plantel y no aparece como candidato sugerido de esa división-año. Al abrir el año siguiente de la misma división, la exclusión se arrastra (sigue sin sugerirse); puede figurar entre quienes cumplen la condición o en el buscador para reincorporarlo. Al reincorporarlo deja de estar excluido y vuelve al plantel; lo sucedido queda en el historial de la Persona con fechas. No es lo mismo que **quitar** del plantel (sin motivo, como si nunca hubiera estado).
 _Avoid_: sacado, eliminado del plantel (eso es quitar, no excluir)
 
-**Historial del socio**:
-Registro en la ficha del socio de su paso por divisiones-año como jugador y como integrante del staff (deporte, división, año, puestos si aplica). Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
+**Historial de la Persona**:
+Registro en la ficha de la Persona de su membresía de Socio y su paso por divisiones-año como jugador y como integrante del staff (deporte, división, año, puestos si aplica). Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
 _Avoid_: currículum, trayectoria (si se usa para otra cosa)
 
 **Categoría**:
@@ -194,5 +198,5 @@ Función de alguien en el staff de una división-año. En la app hay cuatro: ent
 _Avoid_: rol (eso queda para permisos de la app, #67)
 
 **Integrante del staff**:
-Persona asignada a una división-año con un puesto del staff. Si es socia del club, se usa su ficha de socio; si no, una ficha propia (nombre, apellido, nacimiento, documento y sexo obligatorios; foto, email y teléfono opcionales). Puede estar en varias división-año y con más de un puesto en la misma. No se evalúa con la condición del plantel de jugadores.
+Persona asignada a una división-año con un puesto del staff. Siempre cuelga de la ficha de Persona (socia o externa). Puede estar en varias división-año y con más de un puesto en la misma. No se evalúa con la condición del plantel de jugadores.
 _Avoid_: staff (a secas), miembro del staff, usuario del staff

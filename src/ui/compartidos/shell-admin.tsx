@@ -88,7 +88,7 @@ export function itemsNav({
     item("Club", rutas.club(club.slug), "club"),
     item("Sedes", rutas.sedes(club.slug), "sedes"),
     item("Deportes", rutas.deportesClub(club.slug), "deportes-club"),
-    item("Socios", rutas.socios(club.slug), "socios"),
+    item("Personas", rutas.socios(club.slug), "socios"),
     item("Admins", rutas.admins(club.slug), "admins"),
   ];
 }

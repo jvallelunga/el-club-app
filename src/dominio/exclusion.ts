@@ -10,7 +10,7 @@ import { anioSoloLectura, type SocioEnDivisionAnio, type SocioParaAgregar, type 
 export const LARGO_MOTIVO_EXCLUSION = 200;
 
 export type ExclusionActiva = {
-  socioId: string;
+  personaId: string;
   motivo: string;
 };
 
@@ -84,7 +84,7 @@ export function errorSiExcluidoAlAgregar(excluido: boolean): string | null {
 
 function ficha(socio: SocioEnDivisionAnio): SocioEnDivisionAnio {
   return {
-    socioId: socio.socioId,
+    personaId: socio.personaId,
     nombre: socio.nombre,
     sexo: socio.sexo,
     edad: socio.edad,
@@ -99,22 +99,22 @@ export function aplicarExclusiones(
   vista: VistaDivisionAnio,
   input: {
     exclusiones: readonly ExclusionActiva[];
-    socioIdsArrastre: readonly string[];
+    personaIdsArrastre: readonly string[];
   },
 ): VistaConExclusiones {
-  const motivoPorSocio = new Map(input.exclusiones.map((exclusion) => [exclusion.socioId, exclusion.motivo]));
-  const arrastre = new Set(input.socioIdsArrastre);
+  const motivoPorSocio = new Map(input.exclusiones.map((exclusion) => [exclusion.personaId, exclusion.motivo]));
+  const arrastre = new Set(input.personaIdsArrastre);
   const cumplen = vista.candidatos.map(ficha);
   const candidatos = cumplen.filter(
-    (socio) => !motivoPorSocio.has(socio.socioId) && !arrastre.has(socio.socioId),
+    (socio) => !motivoPorSocio.has(socio.personaId) && !arrastre.has(socio.personaId),
   );
 
   const excluidos: Excluido[] = [];
   const vistos = new Set<string>();
   for (const socio of [...vista.paraAgregar, ...vista.plantel]) {
-    const motivo = motivoPorSocio.get(socio.socioId);
-    if (!motivo || vistos.has(socio.socioId)) continue;
-    vistos.add(socio.socioId);
+    const motivo = motivoPorSocio.get(socio.personaId);
+    if (!motivo || vistos.has(socio.personaId)) continue;
+    vistos.add(socio.personaId);
     excluidos.push({ ...ficha(socio), motivo });
   }
 
@@ -125,8 +125,8 @@ export function aplicarExclusiones(
     excluidos,
     paraAgregar: vista.paraAgregar.map((socio) => ({
       ...socio,
-      motivoExclusion: motivoPorSocio.get(socio.socioId) ?? null,
-      arrastra: arrastre.has(socio.socioId),
+      motivoExclusion: motivoPorSocio.get(socio.personaId) ?? null,
+      arrastra: arrastre.has(socio.personaId),
     })),
   };
 }

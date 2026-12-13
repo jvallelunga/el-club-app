@@ -22,15 +22,15 @@ import {
 export type Reloj = () => string;
 
 export type AlmacenHistorial = {
-  deSocio(socioId: string): Promise<EventoHistorial[]>;
+  dePersona(personaId: string): Promise<EventoHistorial[]>;
   agregar(clubId: string, evento: EventoNuevo): Promise<EventoHistorial>;
-  borrarEventosDeJugador(socioId: string, divisionAnioId: string): Promise<void>;
+  borrarEventosDeJugador(personaId: string, divisionAnioId: string): Promise<void>;
 };
 
 /** La fila del plantel, sin tocar el historial. Lo usa la exclusión (#122). */
 export type PuertoPlantel = {
-  anotarFila(divisionAnioId: string, clubId: string, socioId: string): Promise<void>;
-  quitarFila(divisionAnioId: string, socioId: string): Promise<void>;
+  anotarFila(divisionAnioId: string, clubId: string, personaId: string): Promise<void>;
+  quitarFila(divisionAnioId: string, personaId: string): Promise<void>;
 };
 
 type DatosParticipacion = ParticipacionHistorial & { clubId: string };
@@ -47,9 +47,9 @@ async function guardarSiHay(
 
 export async function historialDelSocio(
   almacen: AlmacenHistorial,
-  socioId: string,
+  personaId: string,
 ): Promise<FichaHistorial> {
-  return historialEnFicha(await almacen.deSocio(socioId));
+  return historialEnFicha(await almacen.dePersona(personaId));
 }
 
 export async function registrarAltaPlantel(
@@ -57,7 +57,7 @@ export async function registrarAltaPlantel(
   datos: DatosParticipacion,
   reloj: Reloj,
 ): Promise<ResultadoSimple> {
-  const eventos = await almacen.deSocio(datos.socioId);
+  const eventos = await almacen.dePersona(datos.personaId);
   return guardarSiHay(
     almacen,
     datos.clubId,
@@ -68,10 +68,10 @@ export async function registrarAltaPlantel(
 /** Quitar del plantel: no queda alta, exclusión ni reincorporación de ese año. */
 export async function borrarRastroDeJugador(
   almacen: AlmacenHistorial,
-  socioId: string,
+  personaId: string,
   divisionAnioId: string,
 ): Promise<void> {
-  await almacen.borrarEventosDeJugador(socioId, divisionAnioId);
+  await almacen.borrarEventosDeJugador(personaId, divisionAnioId);
 }
 
 /** Fecha la exclusión, con motivo. No toca la fila del plantel ni el alta. */
@@ -80,7 +80,7 @@ export async function anotarExclusionEnHistorial(
   datos: DatosParticipacion & { motivo: string },
   reloj: Reloj,
 ): Promise<ResultadoSimple> {
-  const eventos = await almacen.deSocio(datos.socioId);
+  const eventos = await almacen.dePersona(datos.personaId);
   return guardarSiHay(
     almacen,
     datos.clubId,
@@ -100,7 +100,7 @@ export async function registrarExclusion(
 ): Promise<ResultadoSimple> {
   const guardado = await anotarExclusionEnHistorial(almacen, datos, reloj);
   if (!guardado.ok) return guardado;
-  await plantel.quitarFila(datos.divisionAnioId, datos.socioId);
+  await plantel.quitarFila(datos.divisionAnioId, datos.personaId);
   return { ok: true };
 }
 
@@ -110,7 +110,7 @@ export async function anotarReincorporacionEnHistorial(
   datos: DatosParticipacion,
   reloj: Reloj,
 ): Promise<ResultadoSimple> {
-  const eventos = await almacen.deSocio(datos.socioId);
+  const eventos = await almacen.dePersona(datos.personaId);
   return guardarSiHay(
     almacen,
     datos.clubId,
@@ -130,12 +130,12 @@ export async function registrarReincorporacion(
 ): Promise<ResultadoSimple> {
   const guardado = await anotarReincorporacionEnHistorial(almacen, datos, reloj);
   if (!guardado.ok) return guardado;
-  await plantel.anotarFila(datos.divisionAnioId, datos.clubId, datos.socioId);
+  await plantel.anotarFila(datos.divisionAnioId, datos.clubId, datos.personaId);
   return { ok: true };
 }
 
-type DatosPuesto = Omit<DatosParticipacion, "socioId"> & {
-  socioId: string | null;
+type DatosPuesto = Omit<DatosParticipacion, "personaId"> & {
+  personaId: string | null;
   puesto: string;
 };
 
@@ -145,12 +145,12 @@ export async function registrarAltaPuesto(
   datos: DatosPuesto,
   reloj: Reloj,
 ): Promise<ResultadoSimple> {
-  if (!datos.socioId) return { ok: true };
-  const eventos = await almacen.deSocio(datos.socioId);
+  if (!datos.personaId) return { ok: true };
+  const eventos = await almacen.dePersona(datos.personaId);
   return guardarSiHay(
     almacen,
     datos.clubId,
-    altaDePuesto(eventos, { ...datos, socioId: datos.socioId, ocurridoEn: reloj() }),
+    altaDePuesto(eventos, { ...datos, personaId: datos.personaId, ocurridoEn: reloj() }),
   );
 }
 
@@ -159,11 +159,11 @@ export async function registrarBajaPuesto(
   datos: DatosPuesto,
   reloj: Reloj,
 ): Promise<ResultadoSimple> {
-  if (!datos.socioId) return { ok: true };
-  const eventos = await almacen.deSocio(datos.socioId);
+  if (!datos.personaId) return { ok: true };
+  const eventos = await almacen.dePersona(datos.personaId);
   return guardarSiHay(
     almacen,
     datos.clubId,
-    bajaDePuesto(eventos, { ...datos, socioId: datos.socioId, ocurridoEn: reloj() }),
+    bajaDePuesto(eventos, { ...datos, personaId: datos.personaId, ocurridoEn: reloj() }),
   );
 }

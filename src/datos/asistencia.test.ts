@@ -31,9 +31,9 @@ const sesionBase: SesionDePase = {
 function mundo() {
   const sesiones: SesionDePase[] = [{ ...sesionBase }];
   const plantel = [
-    { socioId: "s-ana", nombre: "Ana Pérez", enConflicto: false },
-    { socioId: "s-leo", nombre: "Leo Díaz", enConflicto: true },
-    { socioId: "s-noa", nombre: "Noa Ruiz", enConflicto: false },
+    { personaId: "s-ana", nombre: "Ana Pérez", enConflicto: false },
+    { personaId: "s-leo", nombre: "Leo Díaz", enConflicto: true },
+    { personaId: "s-noa", nombre: "Noa Ruiz", enConflicto: false },
   ];
   const marcas: MarcaPersistida[] = [];
 
@@ -56,7 +56,7 @@ function mundo() {
     async marcasDeSesion(sesionId) {
       return marcas
         .filter((marca) => marca.sesionId === sesionId)
-        .map(({ socioId, estado, nota }) => ({ socioId, estado, nota }));
+        .map(({ personaId, estado, nota }) => ({ personaId, estado, nota }));
     },
     async marcasDeLaDivisionAnio(divisionAnioId) {
       const ids = new Set(
@@ -64,7 +64,7 @@ function mundo() {
       );
       return marcas
         .filter((marca) => ids.has(marca.sesionId))
-        .map(({ sesionId, socioId, estado }) => ({ sesionId, socioId, estado }));
+        .map(({ sesionId, personaId, estado }) => ({ sesionId, personaId, estado }));
     },
     async sesionesDeLaDivisionAnio(divisionAnioId) {
       return sesiones
@@ -74,14 +74,14 @@ function mundo() {
     async reemplazarMarcasDelPlantel(input) {
       const quedan = marcas.filter(
         (marca) =>
-          marca.sesionId !== input.sesionId || !input.plantelIds.includes(marca.socioId),
+          marca.sesionId !== input.sesionId || !input.plantelIds.includes(marca.personaId),
       );
       marcas.splice(0, marcas.length, ...quedan);
       for (const marca of input.marcas) {
         marcas.push({
           sesionId: input.sesionId,
           clubId: input.clubId,
-          socioId: marca.socioId,
+          personaId: marca.personaId,
           estado: marca.estado,
           nota: marca.nota,
         });
@@ -107,7 +107,7 @@ describe("pase de asistencia de la sesión", () => {
     marcas.push({
       sesionId: "ses-1",
       clubId: "club-1",
-      socioId: "s-staff",
+      personaId: "s-staff",
       estado: "presente",
       nota: null,
     });
@@ -120,7 +120,7 @@ describe("pase de asistencia de la sesión", () => {
       "Leo Díaz",
       "Noa Ruiz",
     ]);
-    expect(abierto.pase.filas.find((fila) => fila.socioId === "s-leo")?.enConflicto).toBe(true);
+    expect(abierto.pase.filas.find((fila) => fila.personaId === "s-leo")?.enConflicto).toBe(true);
     expect(abierto.pase.filas.every((fila) => fila.estado === null)).toBe(true);
     expect(abierto.pase.conteos).toEqual({
       presentes: 0,
@@ -138,8 +138,8 @@ describe("pase de asistencia de la sesión", () => {
       {
         ...pedido,
         marcas: [
-          { socioId: "s-ana", estado: "presente", nota: "  hizo diferenciado " },
-          { socioId: "s-leo", estado: "ausente", nota: "" },
+          { personaId: "s-ana", estado: "presente", nota: "  hizo diferenciado " },
+          { personaId: "s-leo", estado: "ausente", nota: "" },
         ],
       },
       almacen,
@@ -148,7 +148,7 @@ describe("pase de asistencia de la sesión", () => {
 
     const abierto = await abrirPaseDeAsistencia(pedido, almacen);
     if (!abierto.ok) throw new Error(abierto.error);
-    expect(abierto.pase.filas.map((fila) => ({ id: fila.socioId, estado: fila.estado, nota: fila.nota }))).toEqual([
+    expect(abierto.pase.filas.map((fila) => ({ id: fila.personaId, estado: fila.estado, nota: fila.nota }))).toEqual([
       { id: "s-ana", estado: "presente", nota: "hizo diferenciado" },
       { id: "s-leo", estado: "ausente", nota: "" },
       { id: "s-noa", estado: null, nota: "" },
@@ -165,8 +165,8 @@ describe("pase de asistencia de la sesión", () => {
       {
         ...pedido,
         marcas: [
-          { socioId: "s-ana", estado: "justificado", nota: "avisó por examen" },
-          { socioId: "s-noa", estado: "presente", nota: "" },
+          { personaId: "s-ana", estado: "justificado", nota: "avisó por examen" },
+          { personaId: "s-noa", estado: "presente", nota: "" },
         ],
       },
       almacen,
@@ -174,7 +174,7 @@ describe("pase de asistencia de la sesión", () => {
     expect(corregido).toEqual({ ok: true });
     const deNuevo = await abrirPaseDeAsistencia(pedido, almacen);
     if (!deNuevo.ok) throw new Error(deNuevo.error);
-    expect(deNuevo.pase.filas.map((fila) => ({ id: fila.socioId, estado: fila.estado, nota: fila.nota }))).toEqual([
+    expect(deNuevo.pase.filas.map((fila) => ({ id: fila.personaId, estado: fila.estado, nota: fila.nota }))).toEqual([
       { id: "s-ana", estado: "justificado", nota: "avisó por examen" },
       { id: "s-leo", estado: null, nota: "" },
       { id: "s-noa", estado: "presente", nota: "" },
@@ -186,7 +186,7 @@ describe("pase de asistencia de la sesión", () => {
     sesiones[0] = { ...sesionBase, suspendida: true, motivoSuspension: "lluvia" };
     expect(
       await guardarAsistenciaDeSesion(
-        { ...pedido, marcas: [{ socioId: "s-ana", estado: "presente", nota: "" }] },
+        { ...pedido, marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }] },
         almacen,
       ),
     ).toEqual({
@@ -200,7 +200,7 @@ describe("pase de asistencia de la sesión", () => {
     expect(abierto.pase.filas.every((fila) => fila.estado === null)).toBe(true);
 
     const intento = await guardarAsistenciaDeSesion(
-      { ...pedido, marcas: [{ socioId: "s-ana", estado: "ausente", nota: "" }] },
+      { ...pedido, marcas: [{ personaId: "s-ana", estado: "ausente", nota: "" }] },
       almacen,
     );
     expect(intento).toEqual({
@@ -215,7 +215,7 @@ describe("pase de asistencia de la sesión", () => {
     marcas.push({
       sesionId: "ses-1",
       clubId: "club-1",
-      socioId: "s-ana",
+      personaId: "s-ana",
       estado: "presente",
       nota: null,
     });
@@ -226,14 +226,14 @@ describe("pase de asistencia de la sesión", () => {
     );
     if (!abierto.ok) throw new Error(abierto.error);
     expect(abierto.pase.soloLectura).toBe(true);
-    expect(abierto.pase.filas[0]).toMatchObject({ socioId: "s-ana", estado: "presente" });
+    expect(abierto.pase.filas[0]).toMatchObject({ personaId: "s-ana", estado: "presente" });
 
     const intento = await guardarAsistenciaDeSesion(
       {
         ...pedido,
         anio: 2025,
         anioEnCurso: 2026,
-        marcas: [{ socioId: "s-ana", estado: "ausente", nota: "" }],
+        marcas: [{ personaId: "s-ana", estado: "ausente", nota: "" }],
       },
       almacen,
     );
@@ -252,7 +252,7 @@ describe("pase de asistencia de la sesión", () => {
       {
         ...pedido,
         archivado: true,
-        marcas: [{ socioId: "s-ana", estado: "presente", nota: "" }],
+        marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }],
       },
       almacen,
     );
@@ -263,13 +263,13 @@ describe("pase de asistencia de la sesión", () => {
     const { almacen } = mundo();
     expect(
       await guardarAsistenciaDeSesion(
-        { ...pedido, marcas: [{ socioId: "s-staff", estado: "presente", nota: "" }] },
+        { ...pedido, marcas: [{ personaId: "s-staff", estado: "presente", nota: "" }] },
         almacen,
       ),
     ).toEqual({ ok: false, error: "La asistencia es solo de jugadores del plantel." });
     expect(
       await guardarAsistenciaDeSesion(
-        { ...pedido, marcas: [{ socioId: "s-ana", estado: "lesionado", nota: "" }] },
+        { ...pedido, marcas: [{ personaId: "s-ana", estado: "lesionado", nota: "" }] },
         almacen,
       ),
     ).toEqual({
@@ -281,7 +281,7 @@ describe("pase de asistencia de la sesión", () => {
         {
           ...pedido,
           divisionId: "div-m16",
-          marcas: [{ socioId: "s-ana", estado: "presente", nota: "" }],
+          marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }],
         },
         almacen,
       ),
@@ -299,21 +299,21 @@ describe("pase de asistencia de la sesión", () => {
       {
         sesionId: "ses-1",
         clubId: "club-1",
-        socioId: "s-ana",
+        personaId: "s-ana",
         estado: "presente",
         nota: null,
       },
       {
         sesionId: "ses-1",
         clubId: "club-1",
-        socioId: "s-leo",
+        personaId: "s-leo",
         estado: "justificado",
         nota: "avisó por examen",
       },
       {
         sesionId: "ses-1",
         clubId: "club-1",
-        socioId: "s-staff",
+        personaId: "s-staff",
         estado: "presente",
         nota: null,
       },
@@ -340,7 +340,7 @@ describe("pase de asistencia de la sesión", () => {
   it("con al menos una marca la regeneración no pisa la sesión", async () => {
     const { almacen } = mundo();
     await guardarAsistenciaDeSesion(
-      { ...pedido, marcas: [{ socioId: "s-ana", estado: "presente", nota: "" }] },
+      { ...pedido, marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }] },
       almacen,
     );
     const abierto = await abrirPaseDeAsistencia(pedido, almacen);
@@ -388,7 +388,7 @@ describe("pase de asistencia de la sesión", () => {
   it("el resumen lee el plantel de ahora y deja computada la sesión de quien se fue", async () => {
     const { sesiones, plantel, marcas, almacen } = mundo();
     plantel.splice(0, plantel.length, {
-      socioId: "s-ana",
+      personaId: "s-ana",
       nombre: "Ana Pérez",
       enConflicto: false,
     });
@@ -401,14 +401,14 @@ describe("pase de asistencia de la sesión", () => {
       {
         sesionId: "ses-1",
         clubId: "club-1",
-        socioId: "s-ana",
+        personaId: "s-ana",
         estado: "presente",
         nota: null,
       },
       {
         sesionId: "ses-baja",
         clubId: "club-1",
-        socioId: "s-baja",
+        personaId: "s-baja",
         estado: "presente",
         nota: null,
       },
@@ -417,7 +417,7 @@ describe("pase de asistencia de la sesión", () => {
     const datos = await cargarResumenDeAsistencia("anio-1", almacen);
     expect(resumenDeAsistencia({ ...datos, rango: rangoDelAnio(2026) })).toEqual([
       {
-        socioId: "s-ana",
+        personaId: "s-ana",
         nombre: "Ana Pérez",
         presentes: 1,
         ausentes: 0,

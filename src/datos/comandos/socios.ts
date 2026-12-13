@@ -61,7 +61,7 @@ export async function cargarSocio(
 
   const supabase = await supabaseServidor();
   const { data: existentes, error: errorLista } = await supabase
-    .from("socio")
+    .from("persona")
     .select("documento")
     .eq("club_id", clubId);
   if (errorLista) return { ok: false, error: "No se pudieron leer los socios. Probá de nuevo." };
@@ -86,7 +86,7 @@ export async function cargarSocio(
     if (errorSubida) return { ok: false, error: "No se pudo subir la foto. Probá de nuevo." };
   }
 
-  const { error } = await supabase.from("socio").insert({
+  const { error } = await supabase.from("persona").insert({
     id,
     club_id: clubId,
     nombre: alta.nombre.trim(),
@@ -110,7 +110,7 @@ export async function cargarSocio(
 
 export async function editarSocio(
   clubId: string,
-  socioId: string,
+  personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
   const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
@@ -122,9 +122,9 @@ export async function editarSocio(
 
   const supabase = await supabaseServidor();
   const { data: actual, error: errorActual } = await supabase
-    .from("socio")
+    .from("persona")
     .select("id, documento, foto_ruta")
-    .eq("id", socioId)
+    .eq("id", personaId)
     .eq("club_id", clubId)
     .maybeSingle();
   if (errorActual) {
@@ -135,7 +135,7 @@ export async function editarSocio(
   }
 
   const { data: existentes, error: errorLista } = await supabase
-    .from("socio")
+    .from("persona")
     .select("documento")
     .eq("club_id", clubId);
   if (errorLista) {
@@ -160,7 +160,7 @@ export async function editarSocio(
   if (archivo) {
     const errorFoto = validarArchivoFoto(archivo.type, archivo.size);
     if (errorFoto) return { ok: false, error: errorFoto };
-    rutaNueva = rutaFotoSocio(clubId, socioId, archivo.type);
+    rutaNueva = rutaFotoSocio(clubId, personaId, archivo.type);
     const { error: errorSubida } = await supabase.storage
       .from(BUCKET_FOTOS_SOCIOS)
       .upload(rutaNueva, archivo, { contentType: archivo.type, upsert: true });
@@ -173,7 +173,7 @@ export async function editarSocio(
   }
 
   const { data, error } = await supabase
-    .from("socio")
+    .from("persona")
     .update({
       nombre: alta.nombre.trim(),
       apellido: alta.apellido.trim(),
@@ -182,7 +182,7 @@ export async function editarSocio(
       sexo,
       ...(fotoRuta !== undefined ? { foto_ruta: fotoRuta } : {}),
     })
-    .eq("id", socioId)
+    .eq("id", personaId)
     .eq("club_id", clubId)
     .select("id");
   if (error) {
@@ -208,15 +208,15 @@ export async function editarSocio(
   return { ok: true };
 }
 
-export async function borrarSocio(clubId: string, socioId: string): Promise<ResultadoSimple> {
+export async function borrarSocio(clubId: string, personaId: string): Promise<ResultadoSimple> {
   const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
-    .from("socio")
+    .from("persona")
     .delete()
-    .eq("id", socioId)
+    .eq("id", personaId)
     .eq("club_id", clubId)
     .select("foto_ruta");
   if (error) return { ok: false, error: "No se pudo borrar el socio. Probá de nuevo." };
