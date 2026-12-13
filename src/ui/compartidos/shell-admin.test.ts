@@ -8,7 +8,7 @@ const CLUB = {
 };
 
 describe("itemsNav", () => {
-  it("sin club muestra el Panel del Super Admin: Inicio, Clubes y Deportes", () => {
+  it("sin club muestra el Panel del Super Admin: Inicio, Clubes, Deportes y Roles y permisos", () => {
     expect(
       itemsNav({
         activo: "clubes",
@@ -18,6 +18,11 @@ describe("itemsNav", () => {
       { etiqueta: "Inicio", href: "/super-admin", activo: false },
       { etiqueta: "Clubes", href: "/super-admin/clubes", activo: true },
       { etiqueta: "Deportes", href: "/super-admin/deportes", activo: false },
+      {
+        etiqueta: "Roles y permisos",
+        href: "/super-admin/roles",
+        activo: false,
+      },
     ]);
   });
 

@@ -77,6 +77,10 @@ Agrupadas por feature. El detalle y la fecha están en el issue.
 
 La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y las fichas de staff (#113/#124). El historial cuelga de la Persona. La membresía de Socio es por períodos (alta, baja nullable, motivo); permite activos, ex-socios con re-alta y externos sin período (#141 / #67, 13/12/2026). La UI es master–detail con timeline unificado y menú Acciones (prototipo B aprobado). Roles/permisos/email quedan para 2/5–5/5.
 
+### Roles y permisos
+
+Los permisos viven en código (catálogo tipado por módulo/acción). El Super Admin arma roles eligiendo de esa lista: nombre, descripción, alcance `club` o `division_anio`, y códigos de permiso. El **Super Admin** es el único rol fijo (no se edita ni se elimina; siempre tiene todos los permisos del catálogo). Los demás, incluido Admin de Club, son configurables; el seed crea Admin de Club, Secretaría, Entrenador, DT, Manager y PF. Un rol de división-año no puede incluir permisos solo-club. Borrar un rol con asignaciones activas se bloquea (`asignacion_rol` stub para #143). Panel Super Admin → Roles y permisos (#142 / #67, 13/12/2026).
+
 ### Entrenamientos
 
 El esquema semanal cuelga de la división-año, no de la división a secas (#130, decisión de Jerónimo del 12/12/2026). El año se materializa al guardar el primer esquema, igual que el plantel. Cada bloque tiene uno o más días, horario, y un lugar: una instalación de una sede del club (con nota opcional) o un lugar externo con nombre obligatorio y link opcional de Google Maps (#136, 13/12/2026), nunca los dos. El **inicio y fin de actividades** es de la división-año (un solo período; sin configurar, 1/1–31/12 de ese año) y se edita junto al selector de año, no en el esquema. Si dos división-año coinciden en instalación, día, horario y períodos, se avisa «Comparte cancha con …» y el guardado sigue. Los lugares externos no avisan. Cada división-año tiene sus propios esquemas.

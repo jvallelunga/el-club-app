@@ -740,6 +740,97 @@ export type Database = {
         };
         Relationships: [];
       };
+      rol: {
+        Row: {
+          id: string;
+          nombre: string;
+          descripcion: string | null;
+          alcance: string;
+          permisos: string[];
+          fijo: boolean;
+          clave: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          nombre: string;
+          descripcion?: string | null;
+          alcance: string;
+          permisos?: string[];
+          fijo?: boolean;
+          clave?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          nombre?: string;
+          descripcion?: string | null;
+          alcance?: string;
+          permisos?: string[];
+          fijo?: boolean;
+          clave?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [];
+      };
+      asignacion_rol: {
+        Row: {
+          id: string;
+          rol_id: string;
+          club_id: string;
+          persona_id: string;
+          division_anio_id: string | null;
+          alta: string;
+          baja: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          rol_id: string;
+          club_id: string;
+          persona_id: string;
+          division_anio_id?: string | null;
+          alta: string;
+          baja?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          rol_id?: string;
+          club_id?: string;
+          persona_id?: string;
+          division_anio_id?: string | null;
+          alta?: string;
+          baja?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asignacion_rol_rol_id_fkey";
+            columns: ["rol_id"];
+            isOneToOne: false;
+            referencedRelation: "rol";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "asignacion_rol_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "asignacion_rol_persona_club_fkey";
+            columns: ["persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
       elemento_predio: {
         Row: {
           id: string;
