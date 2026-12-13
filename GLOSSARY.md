@@ -5,14 +5,21 @@ La app del club: el club organiza sus torneos y, más adelante, su día a día. 
 ## Acceso
 
 **Super Admin**:
-Quien administra la app para todos los clubes: crea clubes y arma el catálogo de deportes. Puede entrar a cualquier club y ahí ve lo mismo que su Admin, más lo que solo hace el Super Admin (por ejemplo, editar el predio).
+Quien administra la app para todos los clubes: crea clubes, arma el catálogo de deportes y el de roles y permisos. Es el único rol fijo del sistema (todos los permisos sobre todos los clubes). Puede entrar a cualquier club y ahí ve lo mismo que su Admin, más lo que solo hace el Super Admin (por ejemplo, editar el predio).
 
 **Admin**:
-Quien administra un club. Una persona puede ser Admin de varios clubes.
+Quien administra un club. En el catálogo de roles aparece como «Admin de Club» (configurable por el Super Admin). Una persona puede ser Admin de varios clubes.
 _Avoid_: administrador del club
 
+**Rol**:
+Conjunto nombrado de permisos del catálogo, con alcance `club` (transversal) o `division_anio`. Lo arma el Super Admin. El Super Admin del sistema es el único rol fijo.
+_Avoid_: puesto (eso es staff de una división-año hasta #143)
+
+**Permiso**:
+Código estable en el catálogo en código (módulo + acción), con nombre y descripción. Los roles eligen de esa lista; sumar un permiso nuevo es agregarlo al catálogo.
+
 **Panel del Super Admin**:
-Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y entrar) y el catálogo de deportes. Solo lo ve el Super Admin.
+Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y entrar), el catálogo de deportes y Roles y permisos. Solo lo ve el Super Admin.
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:

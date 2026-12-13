@@ -12,6 +12,7 @@ import { SelectorPanel } from "./selector-panel";
 export type ActivoShell =
   | "clubes"
   | "deportes"
+  | "roles"
   | "inicio"
   | "club"
   | "sedes"
@@ -24,6 +25,7 @@ export type RutasShell = {
   superAdmin: string;
   clubes: string;
   deportes: string;
+  roles: string;
   club: (slug: string) => string;
   sedes: (slug: string) => string;
   deportesClub: (slug: string) => string;
@@ -36,6 +38,7 @@ export const RUTAS_SHELL_APP: RutasShell = {
   superAdmin: "/super-admin",
   clubes: "/super-admin/clubes",
   deportes: "/super-admin/deportes",
+  roles: "/super-admin/roles",
   club: (slug) => `/c/${slug}/club`,
   sedes: (slug) => `/c/${slug}/sedes`,
   deportesClub: (slug) => `/c/${slug}/deportes`,
@@ -80,6 +83,7 @@ export function itemsNav({
       item("Inicio", rutas.superAdmin, "inicio"),
       item("Clubes", rutas.clubes, "clubes"),
       item("Deportes", rutas.deportes, "deportes"),
+      item("Roles y permisos", rutas.roles, "roles"),
     ];
   }
 

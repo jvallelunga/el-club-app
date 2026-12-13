@@ -169,6 +169,15 @@ export function errorSiNoPuedeAdministrarDeportes(sesion: SesionApp | null): str
   return null;
 }
 
+/** Mensaje si no puede administrar roles y permisos: solo el Super Admin. */
+export function errorSiNoPuedeAdministrarRoles(sesion: SesionApp | null): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!sesion.esSuperAdmin) {
+    return "Solo el Super Admin puede administrar los roles y permisos.";
+  }
+  return null;
+}
+
 /** Mensaje si no puede cargar o borrar socios de ese club: su Admin o el Super Admin. */
 export function errorSiNoPuedeAdministrarSocios(
   sesion: SesionApp | null,
