@@ -1,109 +1,81 @@
-# El Club
+# El Club App
 
-App del club para organizar torneos y, más adelante, el día a día del club. Las funcionalidades son las mismas para todos los clubes; cada uno personaliza su marca. El primer caso es **Los Cardos Rugby Club** (Tandil).
+App de gestión de clubes. Es multi-club: todos los clubes tienen las mismas funciones y cada uno pone su marca (nombre, escudo, colores y dominio).
 
-Este repo arranca de cero. [copa-raices](https://github.com/jvallelunga/copa-raices) queda congelado como base y ejemplo: el código se copia de ahí cuando haga falta.
+## Qué hace hoy
 
-El mapa de features, punto de entrada para el trabajo, está en [features/README.md](features/README.md). El modelo inicial está en el [DER](docs/der-el-club.mmd) ([imagen](docs/der-el-club.png)).
+- **Ingreso** solo por invitación, con Google o con un link por email.
+- **Super Admin**: se carga a mano en la base (plantilla en `scripts/sembrar-super-admin.sql`, sin el email real). Crea, edita y elimina clubes (con nombre, identificador, escudo, colores y dominio opcional) y les asigna Admins. Un club eliminado se puede restaurar. Entra a cualquier club y lo usa como su Admin; el selector de panel de la cabecera lo lleva de su panel a un club y de vuelta.
+- **Admin del club**: edita la estética (nombre, escudo y colores), el contacto y las redes de su club, y agrega o quita otros Admins de ese club (no se puede quitar a sí mismo). Si es Admin de varios clubes, cambia de club con el selector de panel.
+- **Sedes del club**, cada una con nombre, dirección, link de Google Maps e instalaciones (tipo, nombre y notas).
 
-## Visión
+Permisos: un Admin opera solo sobre su club; el Super Admin, sobre todos. Está reforzado con RLS en Supabase.
 
-Hoy [copa-raices](https://github.com/jvallelunga/copa-raices) es una app de un solo torneo. El producto pasa a ser **la app del club**: el club es el dueño, organiza sus torneos (por ejemplo una edición por año de la Copa Raíces) y, en un segundo paso, cubre varias categorías con entrenamientos, asistencia, lesionados y próximos partidos.
-
-A futuro, otros clubes pueden usar el mismo servicio. No es una app distinta por club: es la misma app, instanciada y personalizada.
-
-## Personalización por club
-
-Cada club define lo suyo, sin cambiar las funcionalidades:
-
-- **Nombre** del club, que es también la marca de la app para ese club.
-- **Escudo o logo**, en vector y en PNG (tablero, PWA y compartir).
-- **Paleta de colores** del tema.
-- **Dominio** propio.
-- **Nombre e ícono de la PWA** (En vivo, equipo, mesa, admin).
-
-El primer club es Los Cardos. Hasta que haya más de uno, la app y el tablero en vivo llevan su nombre y su escudo.
-
-## Roadmap
-
-Se trabaja **de a una cosa**. No se arranca el siguiente ítem hasta que el anterior esté aprobado y mergeado (o descartado). Los mocks de UI se aprueban antes de tocar el código. Un cambio de modelo lleva, en el mismo commit, la migración idempotente y el DER.
-
-### Paso 1 — App del club
-
-Convertir la app del torneo en una app del club que organiza torneos. Todavía no entran socios, carnet, gym, cuotas ni entrenamientos.
-
-1. [Base del proyecto](features/base-del-proyecto.md): copiar el stack Next.js + Supabase desde copa-raices. Los ambientes separados de desarrollo y producción quedan para después.
-2. [Personalización por club](features/personalizacion-por-club.md): paleta, escudo, nombre y PWA, con Los Cardos como primer club.
-3. [App del club](features/app-del-club.md): el club es dueño de los torneos; el tablero en vivo es del club; cada torneo tiene nombre y logo.
-4. [Equipos fijos](features/equipos-fijos.md): equipos por categoría, con link fijo.
-5. [Estados de partido](features/estados-de-partido.md): no jugado, W.O. y dar por terminado el torneo.
-6. [Descalificar](features/descalificar.md): solo el admin, con motivo obligatorio y auditoría.
-7. [Adaptar un torneo](features/adaptar-torneo.md): reorganizar a menos equipos desde el admin.
-8. [Mesa por partido](features/mesa-por-partido.md): acceso único que vence al cerrar el partido.
-9. [Dominio](features/dominio.md): dominio propio del club; el link viejo de copa-raices redirige.
-
-### Paso 2
-
-10. [Categorías, entrenamientos, asistencia, lesionados y próximos partidos](features/paso-2-categorias-y-entrenamientos.md). Acá entran también las [cuentas de manager](features/cuentas-de-manager.md). Quedan afuera socios, carnet digital, gym y cuotas.
-
-### Deuda (traída de copa-raices)
-
-- [Servidor MCP](features/servidor-mcp.md) (copa-raices #77 y #78).
-- [CI con pgTAP](features/calidad-y-ci.md) (copa-raices #82).
-- [Modalidad 15 y Seven](features/modalidad-15-y-seven.md) (copa-raices #146).
-- [Cuentas de manager](features/cuentas-de-manager.md) (copa-raices #171), en el paso 2.
-
-## Decisiones
-
-Agrupadas por feature. Fecha: 15/11/2026 (hora de Argentina), con Jerónimo.
-
-### Producto
-
-- El producto es una **app del club**, no una app de un solo torneo.
-- Es **multi-club** a futuro: cada club personaliza nombre, escudo o logo, paleta de colores, dominio y PWA. Las funcionalidades son las mismas para todos. Los Cardos Rugby Club (Tandil) es el primer caso.
-- [copa-raices](https://github.com/jvallelunga/copa-raices) queda como base y ejemplo. El código se copia de ahí cuando haga falta.
-- Se trabaja **de a una cosa**.
-
-### Personalización por club
-
-- Cada club tiene nombre, escudo o logo, paleta, dominio, y nombre e ícono de la PWA.
-- Hasta que exista el ítem de personalización, Los Cardos es el club con el que se prueba todo.
-
-### App del club
-
-- La app y el tablero en vivo son del club, no de un torneo.
-- El club es el dueño de los torneos: los crea y los administra desde el admin.
-- Cada torneo tiene su propio **nombre** y su **logo**.
-- La Copa Raíces pasa a ser una competencia del club, con **una edición por año**. Todavía no está establecido el calendario de ediciones, pero el modelo lo deja listo.
-- Jerónimo es el **único admin**. No se invita a nadie más en el paso 1.
-
-### Tabla y desempate
-
-- El reglamento de la tabla no cambia: **4 puntos por ganar, 1 por empatar, 0 por perder, sin bonus**.
-- Orden de desempate: PTS, partido entre ambos (suma de los puntos en todos los partidos entre los dos equipos), tries a favor, tantos a favor, diferencia, sorteo (el admin lo asigna a mano).
-
-### Estados de partido y W.O.
-
-- Un W.O. le da **4 puntos** al ganador, con un tanteo fijo de **28–0 y 4 tries**, configurable por torneo.
-- «No jugado / suspendido» no cuenta en la tabla.
-- «Dar por terminado el torneo» lo cierra el admin a mano.
-
-### Descalificar
-
-- Los partidos que le quedan a un equipo descalificado se tratan como W.O. a favor del rival. Los ya finalizados se mantienen.
-- Solo el admin puede descalificar, con motivo obligatorio y un registro que no se borra.
-
-### Redacción
-
-- Se dice **«Staff M17 y M19»**, nunca «Bloque».
-- Se dice **«Plantel Superior»**, nunca «Primera».
-- No se escribe «food trucks».
+Rutas principales: `/ingreso`, `/super-admin`, `/c/<slug>/admin` (Club, Sedes, Admins).
 
 ## Cómo se trabaja
 
-- Cada decisión se anota en español en la feature que corresponde, dentro de `features/`, y en esta sección, agrupada por feature.
-- Se escribe lo que sí se hace. Lo que falta definir queda como `[completar]`.
-- Un cambio de modelo actualiza `docs/der-el-club.mmd` y `docs/der-el-club.png` en el mismo commit. El PNG se genera con Kroki, igual que en copa-raices.
-- Merge normal, nunca squash. Producción solo con el OK explícito de Jerónimo.
-- Los mocks de UI se aprueban antes de aplicarlos.
-- Rama de integración: `desarrollo`. `main` es producción, cuando exista.
+Los issues de GitHub son la fuente de verdad. El estado de cada issue es una etiqueta:
+
+`backlog` → `refinement` → `ready` → `in progress` → `done` → cerrado
+
+El paso a paso con los comandos de cada momento está en [Cómo trabajamos](docs/como-trabajamos.md).
+
+| Etiqueta | Significa |
+| --- | --- |
+| `backlog` | Idea a futuro, todavía sin especificar. |
+| `refinement` | Se sacó del backlog para refinarlo. |
+| `ready` | Tiene información suficiente para desarrollarlo. |
+| `in progress` | En desarrollo. |
+| `done` | Mergeado a su rama destino: un ticket, a la rama de su issue padre; el resto, a `desarrollo`. Sigue abierto hasta que llega a producción. |
+| cerrado | Llegó a producción: se cierra al mergear el pase de `desarrollo` a `main`. |
+
+- Si hay UI nueva, primero se aprueban los mocks y después se implementa.
+- Las preguntas y las decisiones se anotan en el issue, con fecha y hora ART.
+- Cada issue tiene su rama `issue/<n>-<slug>`, salida de `desarrollo`. Los tickets de un padre salen de la rama del padre y su PR vuelve a ella; la rama del padre (o la de un issue suelto) va por PR a `desarrollo`. Merge normal (nunca squash), sin force-push.
+- El desarrollo mergea su propio PR cuando está listo: typecheck, lint de lo tocado y tests en verde y, si hay UI nueva, los mocks aprobados.
+- `desarrollo` es la rama de integración. Producción solo con el OK de Jerónimo; nunca se toca el proyecto de producción de Supabase.
+
+## Stack
+
+Node 22, Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, shadcn, Supabase (`@supabase/ssr`), Vitest, ESLint con reglas de capas y Vercel (región `gru1`).
+
+- `src/app`: rutas.
+- `src/dominio`: reglas de negocio puras (sin React, Next ni Supabase).
+- `src/datos`: acceso a datos; `consultas` y `comandos` son solo de servidor.
+- `src/ui`: `nativos` (shadcn), `compartidos`, `features` y `fundamentos` (tema y tokens).
+- `supabase/migrations`: migraciones SQL idempotentes.
+
+## Cómo levantarla
+
+```bash
+cp .env.example .env.local   # claves del proyecto de Supabase de desarrollo
+npm install
+npm run dev                  # http://localhost:3000
+```
+
+Para levantar un worktree de `.claude/worktrees`: `npm run worktree` levanta el worktree donde estás (desde la carpeta principal, lista los que hay para elegir) y `npm run worktree <nombre>` levanta ese. Enlaza el `.env.local` de la carpeta principal si falta, usa el Node de `.nvmrc` e instala las dependencias si hace falta.
+
+Otros comandos: `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run tipos` (regenera `src/datos/tipos.ts` desde un Supabase local).
+
+Las migraciones y las políticas RLS se prueban en un Postgres 16 común (nunca en Supabase) con `bash scripts/probar-rls.sh`: aplica cada migración dos veces seguidas y corre `supabase/tests/*.sql`. El script explica cómo levantar el Postgres con Docker. Cada push a `desarrollo` o a una rama `issue/*` que trae migraciones las aplica solo en el Supabase de desarrollo (workflow «Migraciones en desarrollo», con `scripts/aplicar-migraciones-desarrollo.sh`); producción, solo con el OK de Jerónimo.
+
+El CI (`.github/workflows/ci.yml`) corre todo esto en cada PR a `desarrollo` o `main`.
+
+## Modelo de datos
+
+El modelo está en el [DER](docs/der-el-club.mmd) ([imagen](docs/der-el-club.png)). Cada cambio de modelo lleva, en el mismo commit, su migración idempotente y el DER actualizado. Dentro de `erDiagram` no van comentarios `%%`. El PNG se regenera en local con Mermaid:
+
+```bash
+bash scripts/der-png.sh
+```
+
+## Decisiones
+
+Agrupadas por feature. El detalle y la fecha están en el issue.
+
+### Entrenamientos
+
+El esquema semanal cuelga de la división-año, no de la división a secas (#130, decisión de Jerónimo del 12/12/2026). El año se materializa al guardar el primer esquema, igual que el plantel. Cada bloque tiene uno o más días, horario, y un lugar: una instalación de una sede del club (con nota opcional) o un lugar externo con nombre obligatorio y link opcional de Google Maps (#136, 13/12/2026), nunca los dos. El **inicio y fin de actividades** es de la división-año (un solo período; sin configurar, 1/1–31/12 de ese año) y se edita junto al selector de año, no en el esquema. Si dos división-año coinciden en instalación, día, horario y períodos, se avisa «Comparte cancha con …» y el guardado sigue. Los lugares externos no avisan. Cada división-año tiene sus propios esquemas.
+
+Las sesiones (#131) se generan al guardar el esquema, una por cada día elegido entre el inicio y el fin de actividades de la división-año, inclusive. También se puede agregar un entrenamiento extra (puede caer fuera del período, dentro del año). Reprogramar, cambiar lugar o suspender (motivo opcional, se puede reactivar) afecta solo esa sesión y la marca. Al editar o borrar el esquema, o al achicar/agrandar el período, se regeneran las sesiones según el plan: quedan como están las pasadas (`fecha` anterior a hoy), las reprogramadas, las suspendidas y las que tengan asistencia; se borran las futuras regenerables que quedan fuera; al agrandar se completan las faltantes. Reactivar una suspendida le saca la suspensión y el motivo; si no estaba reprogramada, un guardado posterior del esquema sí puede actualizarla. La asistencia (#132) es una marca por jugador del plantel en esa sesión: Presente, Ausente o Justificado, con nota opcional. Sin marca queda Sin cargar. No incluye al staff ni el estado Lesionado. La pasa el Admin; una sesión suspendida no se edita y un año pasado se ve en solo lectura. Si hay al menos una marca, al regenerar el esquema esa sesión no se borra ni se pisa. Borrar el esquema no borra sesiones en cascada. Si dos sesiones no suspendidas de distintas división-año se solapan en fecha, instalación y horario, se avisa y no se bloquea; el borde exacto no cuenta, y un lugar externo tampoco.

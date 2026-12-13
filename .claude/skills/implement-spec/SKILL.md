@@ -40,3 +40,5 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 8. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
 9. Clean up all **implementer subagent** worktrees.
+
+10. **Close the parent (this repo).** When the tickets belong to a GitHub parent issue (`docs/agents/issue-tracker.md`), this skill owns the close — don't stop at a green integration PR. Done only when **Parent close is done when** in that doc holds: every ticket `done`, feature (incl. `docs/usuario/` via `user-docs`) on `desarrollo`, parent labelled `done`, and «Migraciones en desarrollo» green if migrations shipped. Prefer the orchestrator path (child sessions under `/next-issue`); if this run already merged the parent into `desarrollo`, finish the half-closed gaps instead of opening another PR. If «Sesión de refinamiento: <link>» is missing on the parent, add it for this session before finishing.

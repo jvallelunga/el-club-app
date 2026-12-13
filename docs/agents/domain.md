@@ -38,6 +38,13 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
         └── docs/adr/
 ```
 
+## What goes in an ADR (and what doesn't)
+
+- **Product and day-to-day decisions** (what a screen does, which fields it has, copy, flows) are recorded as a comment on the GitHub issue, with date and time ART. They do not get an ADR.
+- **ADRs** are only for durable technical decisions that someone could otherwise undo by accident: the data model, security and RLS, choice of libraries or infrastructure. Expect few of them.
+
+This is a single-context repo: one `GLOSSARY.md` and `docs/adr/` at the repo root.
+
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.

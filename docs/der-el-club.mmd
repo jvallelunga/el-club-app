@@ -1,61 +1,404 @@
-%% El Club — modelo inicial (15/11/2026).
-%% App multi-club: cada club personaliza su marca; las funcionalidades son las mismas para todos.
-%% El primer caso es Los Cardos Rugby Club (Tandil).
-%% copa-raices queda como base y ejemplo: https://github.com/jvallelunga/copa-raices
+%% El Club — modelo aplicado.
+%% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
+%% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
+%% sede, instalacion, predio, elemento_predio, deporte, club_deporte, division,
+%% division_anio, plantel_jugador, staff_persona, staff_division_anio,
+%% exclusion_jugador, historial_socio, esquema_semanal,
+%% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento y socio.
+%% No hay tabla jugador: se eliminó. Un socio es jugador de un deporte en un
+%% año si está en el plantel de alguna división-año de ese deporte ese año.
+%% usuario.id coincide con el usuario de Supabase Auth.
+%% rol_club es un enum que por ahora solo tiene el valor admin.
+%%
+%% El dominio raíz del club (club.dominio_base, ej. clubejemplo.com.ar)
+%% es el SITIO WEB del club. La app vive en subdominios por superficie
+%% (admin.<dominio_base>, vivo.<dominio_base>), resueltos en código.
+%% Sin dominio propio, el fallback es /c/<slug>/<superficie>.
+%%
+%% club.escudo_ruta es la ruta en el bucket público escudos
+%% (p. ej. <id>/escudo.png). La paleta tiene color_principal (obligatorio),
+%% color_claro (default #ffffff) y color_2 / color_3 opcionales
+%% (null = se derivan en la app).
+%% public.marca_publica_del_club(slug o dominio_base) expone nombre,
+%% escudo y paleta para el ingreso y el tema, también sin sesión.
+%%
+%% Un Admin puede invitar y quitar Admins solo de su club
+%% (interno.es_admin_club), pero no se puede quitar a sí mismo; el
+%% Super Admin puede quitar a cualquiera (trigger evitar_quitarse_a_si_mismo).
+%% club.borrado_en es el soft delete de un club: solo el Super Admin lo
+%% completa o lo vacía. Un club eliminado no existe para sus Admins
+%% (interno.es_admin_club, puede_ver_usuario y es_admin_de_algun_club no
+%% lo cuentan), no tiene marca pública y no habilita el link de ingreso.
+%% Un Admin también puede actualizar los datos estéticos de su club
+%% (nombre, escudo_ruta, paleta) y el contacto (telefono, email,
+%% direccion, web y club_red_social). slug y dominio_base solo los
+%% cambia el Super Admin (trigger impedir_cambio_de_rutas_del_club).
+%% Un club tiene sedes; cada sede tiene instalaciones. instalacion.tipo
+%% es la clave de un tipo de instalación definido en código
+%% (src/dominio/tipos-instalacion.ts, ADR 0001); «otra» es un bloque
+%% genérico. La base solo acepta esas claves (instalacion_tipo_check).
+%% Una sede tiene a lo sumo un predio (#42): origen_lat/origen_lng es el
+%% origen del predio y area, el área del predio como lista jsonb de puntos
+%% [este, norte] en metros desde el origen. Escribe solo el Super Admin;
+%% leen los Admins del club.
+%% elemento_predio (#43) es lo ubicado en el predio: una instalación
+%% de la sede, a lo sumo una vez cada una (instalacion_id único; si se borra
+%% la instalación, sale del predio). este/norte es el centro en metros desde
+%% el origen, rotacion en grados (sentido horario, 0 a 360) y medidas, un
+%% jsonb con las medidas del tipo. Mismo RLS que predio. Se guarda junto con
+%% el área con public.guardar_predio().
+%% La leyenda (#45): descripcion es un texto corto (hasta 280 caracteres) que
+%% se ve en la leyenda, distinto de las notas de la instalación. orden_leyenda
+%% es el lugar en la leyenda (1, 2, 3…, único por predio) o null si no entra;
+%% en_leyenda se calcula de él. El número que se ve es el puesto en ese orden.
+%% Elementos de referencia (#46): un elemento_predio es una instalación
+%% (instalacion_id) o un elemento de referencia (tipo_referencia), nunca las
+%% dos. tipo_referencia es la clave de un tipo definido en código
+%% (src/dominio/tipos-referencia.ts: arbol, piedra, bebedero, gradas,
+%% tribuna, camino, valla); la base solo acepta esas claves. nombre es el
+%% nombre propio opcional de un elemento de referencia (hasta 60 caracteres).
+%% Se guardan con guardar_predio(), que recibe también p_referencias.
+%% Caminos y vallas (#47): en vez de este/norte/rotacion (null) guardan
+%% puntos, una lista jsonb de 2 a 500 puntos [este, norte] en metros desde el
+%% origen; medidas lleva el ancho del camino o el alto de la valla.
+%% deporte (#73) es el catálogo de deportes del Super Admin: nombre (único
+%% entre los no borrados), icono (la clave de un set en código,
+%% src/dominio/deportes.ts; la base solo acepta esas claves) y descripcion.
+%% Borrar es un soft delete: borrado_en queda completo y el deporte ya no se
+%% edita. Escribe solo el Super Admin; leen el Super Admin y los Admins de
+%% cualquier club (interno.es_admin_de_algun_club).
+%% deporte.condicion (#74) es la condición para anotarse, en jsonb:
+%% {conector Y/O, items} con chequeos (sexo; edad que cumple en el año o año
+%% de nacimiento, con desde/hasta) y como máximo un subnivel de grupos. La
+%% base valida la forma con interno.es_condicion_valida, la misma de
+%% src/dominio/condicion.ts. Sin items, puede anotarse cualquier socio.
+%% club_deporte (#75) son los deportes que eligió cada club del catálogo.
+%% Quitar uno borra la fila. Un deporte borrado no se suma
+%% (interno.es_deporte_activo), pero la fila de un club que ya lo tenía queda.
+%% Suman, quitan y leen el Admin del club y el Super Admin.
+%% club_deporte.condicion (#77) es la condición del club: chequeos que el
+%% club suma a la del deporte, con la misma forma (interno.es_condicion_valida).
+%% Hay que cumplir las dos. La cambian el Admin del club y el Super Admin.
+%% club_deporte.archivado_en (#126) y division.archivado_en: si ya tuvo
+%% plantel (jugadores, staff, eventos de historial o una exclusión que sigue
+%% abierta) no se borra la fila, se archiva. Una exclusión reincorporada
+%% (reincorporado_en) no alcanza para archivar. Archivado, deja de usarse
+%% para armar el año en curso; los años pasados quedan en solo lectura.
+%% division (#111) es una división de un deporte del club: nombre propio
+%% (único en ese deporte del club), orden y condición. No hay catálogo
+%% global. La FK a club_deporte la borra en cascada si el deporte se quita
+%% del club sin estar archivado.
+%% division_anio (#120) es esa división en un año calendario. Nace vacía.
+%% El año es único por división. No se reescribe: se crea o se borra.
+%% plantel_jugador es quien está confirmado en esa división-año. Reemplaza
+%% a la inscripción jugador (la tabla ya no existe).
+%% staff_persona (#113) es la ficha de alguien del staff que no es socio.
+%% staff_division_anio (#124) es un puesto en el año (entrenador, manager,
+%% director_tecnico, preparador_fisico): o un socio o una ficha, nunca los
+%% dos. El año arranca sin puestos. staff_division, sin año, ya no existe.
+%% exclusion_jugador (#122) saca a un socio del plantel con motivo. Sigue
+%% activa mientras reincorporado_en es null. Reincorporar fecha la fila y
+%% no la borra. No es lo mismo que quitar.
+%% historial_socio (#126) guarda eventos fechados: alta al plantel,
+%% exclusión, reincorporación, alta y baja de puesto. Quitar del plantel
+%% borra el rastro de jugador de esa división-año. La FK a division_anio
+%% es ON DELETE RESTRICT: borrar el año no se lleva el historial.
+%% division_anio (#136) tiene inicio_actividades y fin_actividades
+%% opcionales; sin configurar, el período efectivo es 1/1–31/12 del año.
+%% esquema_semanal (#130, #136) es un bloque recurrente: días, horario y
+%% un lugar (instalacion_id con nota opcional, o lugar_externo con
+%% maps_url opcional, nunca los dos). El período es de la división-año.
+%% esquema_semanal_dia es un día de ese bloque (1 lunes … 7 domingo); la
+%% app exige al menos uno. Coincidir con otra división-año en instalación,
+%% día, horario y períodos no se bloquea: la app avisa.
+%% sesion_entrenamiento (#131) es un entrenamiento en una fecha. Sale del
+%% esquema (fecha_esquema es el día generado) o es extra. modificada marca
+%% un cambio puntual. Borrar el esquema pone esquema_id en null y no borra
+%% la fila: la app solo saca las futuras que seguían iguales. Si la sesión
+%% tiene al menos una marca de asistencia, tampoco se pisa.
+%% asistencia_entrenamiento (#132) es el pase de esa sesión: un jugador del
+%% plantel, estado presente, ausente o justificado, y nota opcional. Sin
+%% fila, está sin cargar. No es el staff ni un lesionado. Borrar la sesión
+%% se lleva las marcas; salir del plantel no.
+%% socio (#55) es el padrón del club. Lo carga el Admin a mano: nombre,
+%% apellido, documento (único dentro del club), fecha de nacimiento y sexo.
+%% No se edita: se borra la fila. foto_ruta es la ruta en el bucket privado
+%% fotos-socios (<club_id>/<socio_id>.ext) o null; sin foto se ven las
+%% iniciales. Escriben el Admin del club y el Super Admin. Sin update.
+%% El email del Super Admin no se guarda en el repo: el alta se hace
+%% directo en la base (ver scripts/sembrar-super-admin.sql).
 erDiagram
-    CLUB ||--o{ CATEGORIA : tiene
-    CLUB ||--o{ EQUIPO : agrupa
-    CLUB ||--o{ TORNEO : organiza
-    CATEGORIA ||--o{ EQUIPO : clasifica
-    CATEGORIA ||--o{ TORNEO : clasifica
-    TORNEO ||--o{ PARTIDO : incluye
-    EQUIPO |o--o{ PARTIDO : local
-    EQUIPO |o--o{ PARTIDO : visitante
-
     CLUB {
         uuid id PK
-        string nombre
         string slug UK
-        string escudo "logo o escudo del club"
-        string logo_png "PNG para tablero, PWA y compartir"
-        jsonb paleta "colores del tema"
-        string dominio "dominio propio del club"
-        string pwa_nombre
-        string pwa_icono
+        string nombre
+        string dominio_base UK
+        string escudo_ruta
+        string color_principal
+        string color_claro
+        string color_2
+        string color_3
+        string telefono
+        string email
+        string direccion
+        string web
+        timestamptz creado_en
+        timestamptz borrado_en
     }
-
-    CATEGORIA {
+    CLUB_RED_SOCIAL {
         uuid id PK
         uuid club_id FK
-        string nombre "p.ej. M16, M18, Staff M17 y M19, Plantel Superior"
+        string red
+        string etiqueta
+        string valor
+        int orden
+        timestamptz creado_en
     }
-
-    EQUIPO {
+    SEDE {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        string direccion
+        string maps_url
+        timestamptz creado_en
+    }
+    INSTALACION {
+        uuid id PK
+        uuid sede_id FK
+        string tipo
+        string nombre
+        string notas
+        timestamptz creado_en
+    }
+    PREDIO {
+        uuid id PK
+        uuid sede_id FK,UK
+        float origen_lat
+        float origen_lng
+        jsonb area
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    ELEMENTO_PREDIO {
+        uuid id PK
+        uuid predio_id FK
+        uuid instalacion_id FK,UK
+        string tipo_referencia
+        string nombre
+        float este
+        float norte
+        float rotacion
+        jsonb puntos
+        jsonb medidas
+        string descripcion
+        int orden_leyenda
+        boolean en_leyenda
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    DEPORTE {
+        uuid id PK
+        string nombre UK
+        string icono
+        string descripcion
+        jsonb condicion
+        timestamptz borrado_en
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    CLUB_DEPORTE {
+        uuid club_id PK,FK
+        uuid deporte_id PK,FK
+        jsonb condicion
+        timestamptz archivado_en
+        timestamptz creado_en
+    }
+    DIVISION {
+        uuid id PK
+        uuid club_id FK
+        uuid deporte_id FK
+        string nombre
+        int orden
+        jsonb condicion
+        timestamptz archivado_en
+        timestamptz creado_en
+    }
+    DIVISION_ANIO {
+        uuid id PK
+        uuid division_id FK
+        uuid club_id FK
+        uuid deporte_id FK
+        int anio
+        date inicio_actividades
+        date fin_actividades
+        timestamptz creado_en
+    }
+    PLANTEL_JUGADOR {
+        uuid division_anio_id PK,FK
+        uuid socio_id PK,FK
+        uuid club_id FK
+        timestamptz creado_en
+    }
+    STAFF_PERSONA {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        string apellido
+        string documento
+        date nacimiento
+        string sexo
+        string foto_ruta
+        string email
+        string telefono
+        timestamptz creado_en
+    }
+    STAFF_DIVISION_ANIO {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        string puesto
+        uuid socio_id FK
+        uuid staff_persona_id FK
+        timestamptz creado_en
+    }
+    EXCLUSION_JUGADOR {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        uuid socio_id FK
+        string motivo
+        timestamptz excluido_en
+        timestamptz reincorporado_en
+    }
+    HISTORIAL_SOCIO {
+        uuid id PK
+        uuid club_id FK
+        uuid socio_id FK
+        uuid division_anio_id FK
+        string tipo
+        string nombre_deporte
+        string nombre_division
+        int anio
+        string puesto
+        string motivo
+        timestamptz ocurrido_en
+    }
+    ESQUEMA_SEMANAL {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        time hora_inicio
+        time hora_fin
+        uuid instalacion_id FK
+        string nota
+        string lugar_externo
+        string lugar_externo_maps_url
+        timestamptz creado_en
+    }
+    ESQUEMA_SEMANAL_DIA {
+        uuid esquema_id PK,FK
+        smallint dia PK
+        uuid club_id FK
+    }
+    SESION_ENTRENAMIENTO {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        uuid esquema_id FK
+        date fecha_esquema
+        date fecha
+        time hora_inicio
+        time hora_fin
+        uuid instalacion_id FK
+        string nota
+        string lugar_externo
+        string lugar_externo_maps_url
+        string origen
+        boolean suspendida
+        string motivo_suspension
+        boolean modificada
+        timestamptz creado_en
+    }
+    ASISTENCIA_ENTRENAMIENTO {
+        uuid id PK
+        uuid sesion_id FK
+        uuid club_id FK
+        uuid socio_id FK
+        string estado
+        string nota
+        timestamptz creado_en
+    }
+    SOCIO {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        string apellido
+        string documento
+        date nacimiento
+        string sexo
+        string foto_ruta
+        timestamptz creado_en
+    }
+    USUARIO {
         uuid id PK
         string nombre
-        uuid club_id FK
-        uuid categoria_id FK
-        uuid acceso_token UK "link fijo del manager"
-        uuid lectura_token UK "link fijo de jugadores"
+        string email UK
+        timestamptz creado_en
     }
-
-    TORNEO {
+    SUPER_ADMIN {
+        uuid usuario_id PK
+        timestamptz creado_en
+    }
+    SUPER_ADMIN_INVITACION {
+        uuid id PK
+        string email UK
+        timestamptz creado_en
+    }
+    CLUB_MIEMBRO {
         uuid id PK
         uuid club_id FK
-        uuid categoria_id FK
-        string nombre
-        string logo "logo propio del torneo"
-        string logo_png
-        int edicion "anio, p.ej. 2026"
-        int wo_tantos_ganador "default 28"
-        int wo_tries_ganador "default 4"
+        uuid usuario_id FK
+        rol_club rol
+        timestamptz creado_en
     }
-
-    PARTIDO {
+    CLUB_INVITACION {
         uuid id PK
-        uuid torneo_id FK
-        uuid local_id FK
-        uuid visitante_id FK
-        string estado "programado, en_juego, finalizado, no_jugado, wo"
-        string wo_lado "local o visitante, solo si wo"
+        uuid club_id FK
+        string email
+        rol_club rol
+        timestamptz creado_en
+        timestamptz aceptada_en
     }
+    CLUB ||--o{ CLUB_MIEMBRO : tiene
+    USUARIO ||--o{ CLUB_MIEMBRO : integra
+    USUARIO ||--o| SUPER_ADMIN : es
+    CLUB ||--o{ CLUB_INVITACION : invita
+    CLUB ||--o{ CLUB_RED_SOCIAL : tiene
+    CLUB ||--o{ SEDE : tiene
+    SEDE ||--o{ INSTALACION : tiene
+    SEDE ||--o| PREDIO : tiene
+    PREDIO ||--o{ ELEMENTO_PREDIO : ubica
+    INSTALACION ||--o| ELEMENTO_PREDIO : "se ubica en"
+    CLUB ||--o{ CLUB_DEPORTE : elige
+    DEPORTE ||--o{ CLUB_DEPORTE : "lo eligen"
+    CLUB_DEPORTE ||--o{ DIVISION : arma
+    DIVISION ||--o{ DIVISION_ANIO : "se abre en"
+    DIVISION_ANIO ||--o{ PLANTEL_JUGADOR : confirma
+    SOCIO ||--o{ PLANTEL_JUGADOR : juega
+    CLUB ||--o{ STAFF_PERSONA : tiene
+    DIVISION_ANIO ||--o{ STAFF_DIVISION_ANIO : asigna
+    SOCIO |o--o{ STAFF_DIVISION_ANIO : "cubre un puesto"
+    STAFF_PERSONA |o--o{ STAFF_DIVISION_ANIO : "cubre un puesto"
+    DIVISION_ANIO ||--o{ EXCLUSION_JUGADOR : excluye
+    SOCIO ||--o{ EXCLUSION_JUGADOR : "queda fuera"
+    DIVISION_ANIO ||--o{ HISTORIAL_SOCIO : registra
+    SOCIO ||--o{ HISTORIAL_SOCIO : acumula
+    DIVISION_ANIO ||--o{ ESQUEMA_SEMANAL : repite
+    ESQUEMA_SEMANAL ||--o{ ESQUEMA_SEMANAL_DIA : "cae en"
+    INSTALACION |o--o{ ESQUEMA_SEMANAL : aloja
+    DIVISION_ANIO ||--o{ SESION_ENTRENAMIENTO : agenda
+    ESQUEMA_SEMANAL |o--o{ SESION_ENTRENAMIENTO : genera
+    INSTALACION |o--o{ SESION_ENTRENAMIENTO : aloja
+    SESION_ENTRENAMIENTO ||--o{ ASISTENCIA_ENTRENAMIENTO : registra
+    SOCIO ||--o{ ASISTENCIA_ENTRENAMIENTO : asiste
+    CLUB ||--o{ SOCIO : tiene
