@@ -3,6 +3,8 @@ import {
   errorSiNoTienePermiso,
   mensajeAccesoRestringido,
   resolverPermisosEfectivos,
+  rolesParaUsuarioEnClub,
+  seccionesNavDelClub,
   tienePermiso,
   type RolActivoParaPermisos,
 } from "./permisos-efectivos";
@@ -173,5 +175,61 @@ describe("mensajeAccesoRestringido", () => {
     ).toBe(
       "No tenés permiso para ver «Sedes e instalaciones» en Club Atlético Ejemplo.",
     );
+  });
+});
+
+describe("rolesParaUsuarioEnClub + Admin histórico", () => {
+  it("el Admin por club_miembro conserva todos los permisos del seed", () => {
+    const roles = rolesParaUsuarioEnClub({
+      esAdminMiembro: true,
+      asignaciones: [],
+    });
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: roles,
+    });
+    for (const codigo of todosLosCodigosDePermiso()) {
+      expect(tienePermiso(efectivos, codigo)).toBe(true);
+    }
+  });
+
+  it("sin membresía admin solo cuenta las asignaciones de la Persona", () => {
+    const roles = rolesParaUsuarioEnClub({
+      esAdminMiembro: false,
+      asignaciones: [entrenadorM17],
+    });
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: roles,
+    });
+    expect(tienePermiso(efectivos, "club.editar")).toBe(false);
+    expect(tienePermiso(efectivos, "entrenamientos.tomar_asistencia", M17)).toBe(
+      true,
+    );
+  });
+});
+
+describe("seccionesNavDelClub", () => {
+  it("el Admin ve todas las secciones del panel", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [adminClub],
+    });
+    expect(seccionesNavDelClub(efectivos)).toEqual([
+      "inicio",
+      "club",
+      "sedes",
+      "deportes-club",
+      "socios",
+      "admins",
+    ]);
+  });
+
+  it("el Entrenador solo ve Inicio y Deportes (sin Sedes, Personas ni Roles)", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [entrenadorM17],
+    });
+    expect(seccionesNavDelClub(efectivos)).toEqual(["inicio", "deportes-club"]);
   });
 });

@@ -19,6 +19,13 @@ export type SesionApp = {
   membresias: MembresiaClub[];
 };
 
+export type { PermisosEfectivos } from "./permisos-efectivos";
+export {
+  errorSiNoTienePermiso,
+  mensajeAccesoRestringido,
+  tienePermiso,
+} from "./permisos-efectivos";
+
 /** Un club al que se puede ir con el selector de panel. */
 export type ClubDelSelector = {
   slug: string;

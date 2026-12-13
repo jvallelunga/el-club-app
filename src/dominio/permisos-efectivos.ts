@@ -19,6 +19,15 @@ export type RolActivoParaPermisos = {
   baja: string | null;
 };
 
+/** Rol sintético para quien sigue entrando por `club_miembro` admin (#85 → #144). */
+export const ROL_ADMIN_MIEMBRO: RolActivoParaPermisos = {
+  alcance: "club",
+  permisos: todosLosCodigosDePermiso(),
+  divisionAnioId: null,
+  alta: "1970-01-01",
+  baja: null,
+};
+
 export type PermisosEfectivos = {
   /** Permisos que aplican a todo el club (roles de alcance `club` o Super Admin). */
   club: ReadonlySet<string>;
@@ -115,4 +124,85 @@ export function mensajeAccesoRestringido(params: {
 /** Permisos efectivos vacíos (sin roles / sin acceso). */
 export function permisosVacios(): PermisosEfectivos {
   return vacios();
+}
+
+/**
+ * Arma la lista de roles a resolver: asignaciones de la Persona más, si
+ * corresponde, el Admin histórico vía `club_miembro` (regresión del Admin).
+ */
+export function rolesParaUsuarioEnClub(params: {
+  esAdminMiembro: boolean;
+  asignaciones: readonly RolActivoParaPermisos[];
+}): RolActivoParaPermisos[] {
+  if (!params.esAdminMiembro) return [...params.asignaciones];
+  return [ROL_ADMIN_MIEMBRO, ...params.asignaciones];
+}
+
+/** Divisiones-año donde el usuario tiene al menos un permiso del catálogo. */
+export function divisionesAnioConPermiso(
+  efectivos: PermisosEfectivos,
+  codigo: string,
+): string[] {
+  if (efectivos.club.has(codigo)) return []; // club-wide: no lista acotada
+  const ids: string[] = [];
+  for (const [id, set] of efectivos.porDivisionAnio) {
+    if (set.has(codigo)) ids.push(id);
+  }
+  return ids;
+}
+
+/** True si el permiso aplica a nivel club (no hace falta división-año). */
+export function permisoEsClubWide(
+  efectivos: PermisosEfectivos,
+  codigo: string,
+): boolean {
+  return efectivos.club.has(codigo);
+}
+
+/** True si el permiso está en club o en alguna división-año. */
+export function tienePermisoEnAlgunAlcance(
+  efectivos: PermisosEfectivos,
+  codigo: string,
+): boolean {
+  if (efectivos.club.has(codigo)) return true;
+  for (const set of efectivos.porDivisionAnio.values()) {
+    if (set.has(codigo)) return true;
+  }
+  return false;
+}
+
+export type SeccionNavClub =
+  | "inicio"
+  | "club"
+  | "sedes"
+  | "deportes-club"
+  | "socios"
+  | "admins";
+
+/**
+ * Secciones del menú del club según permisos efectivos.
+ * Club / Sedes / Personas / Roles requieren permiso a nivel club;
+ * Deportes aparece si hay permiso de deportes/divisiones/entrenos en cualquier alcance.
+ */
+export function seccionesNavDelClub(
+  efectivos: PermisosEfectivos,
+): SeccionNavClub[] {
+  const secciones: SeccionNavClub[] = ["inicio"];
+  if (permisoEsClubWide(efectivos, "club.ver")) {
+    secciones.push("club", "sedes");
+  }
+  if (
+    tienePermisoEnAlgunAlcance(efectivos, "deportes.ver") ||
+    tienePermisoEnAlgunAlcance(efectivos, "divisiones_anio.ver") ||
+    tienePermisoEnAlgunAlcance(efectivos, "entrenamientos.ver")
+  ) {
+    secciones.push("deportes-club");
+  }
+  if (permisoEsClubWide(efectivos, "personas.ver")) {
+    secciones.push("socios");
+  }
+  if (permisoEsClubWide(efectivos, "roles.ver")) {
+    secciones.push("admins");
+  }
+  return secciones;
 }
