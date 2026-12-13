@@ -17,7 +17,7 @@ Rutas principales: `/ingreso`, `/super-admin`, `/c/<slug>/admin` (Club, Sedes, A
 
 Los issues de GitHub son la fuente de verdad. El estado de cada issue es una etiqueta:
 
-`backlog` → `refinement` → `ready` → `in progress` → `done` → cerrado
+`backlog` → `refinement` → `ready` → `in progress` → `done` (y se cierra)
 
 El paso a paso con los comandos de cada momento está en [Cómo trabajamos](docs/como-trabajamos.md).
 
@@ -27,8 +27,7 @@ El paso a paso con los comandos de cada momento está en [Cómo trabajamos](docs
 | `refinement` | Se sacó del backlog para refinarlo. |
 | `ready` | Tiene información suficiente para desarrollarlo. |
 | `in progress` | En desarrollo. |
-| `done` | Mergeado a su rama destino: un ticket, a la rama de su issue padre; el resto, a `desarrollo`. Sigue abierto hasta que llega a producción. |
-| cerrado | Llegó a producción: se cierra al mergear el pase de `desarrollo` a `main`. |
+| `done` | Mergeado a su rama destino: un ticket, a la rama de su issue padre; el resto, a `desarrollo`. En el mismo paso se cierra el issue. |
 
 - Si hay UI nueva, primero se aprueban los mocks y después se implementa.
 - Las preguntas y las decisiones se anotan en el issue, con fecha y hora ART.

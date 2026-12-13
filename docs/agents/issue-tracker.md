@@ -14,13 +14,13 @@ Each issue carries one state label at a time:
 | `refinement` | To be refined. A session takes it from `/next-issue` and refines it (`/grill-with-docs`); don't implement it. |
 | `ready` | Has enough information to be developed. |
 | `in progress` | Being developed. Set when the work is taken (remove `ready`) with a comment «Tomado. Rama: <rama>». |
-| `done` | Merged into its target branch (remove `in progress`): a ticket into its parent's issue branch, any other issue into `desarrollo`. The issue stays **open** until it reaches production. |
+| `done` | Merged into its target branch (remove `in progress`): a ticket into its parent's issue branch, any other issue into `desarrollo`. In the same step, **close** the GitHub issue. |
 | `manual` | Has to be done by a person (DNS, Supabase dashboard, keys, etc.), not code. |
 | `wontfix` | Will not be done. |
 
-The issue closes when it reaches production (`main`), never on an earlier merge. GitHub only closes from `Closes #<n>` on `main`, so PRs into other branches say `Part of #<n>` and keep it open.
+When an agent **takes** a ticket or standalone issue: `ready` → `in progress` (comment «Tomado. Rama: <rama>», board **In progress**). When it **finishes** (PR mergeado a su rama destino, review asentado): `in progress` → `done`, board **Done**, and **close** the issue in that same step (comment with the PR link, then `state=closed`). Do not leave finished work open for a later release batch. PRs into non-default branches still say `Part of #<n>` (the default branch is `desarrollo`; `Closes` on a PR to `main` does not auto-close).
 
-**Release to production** (only with Jerónimo's OK): open a PR from `desarrollo` to `main` whose body has one `Closes #<n>` line per open issue labelled `done` whose work is already in `desarrollo`: a standalone issue, or a parent in `done` together with each of its sub-issues. A ticket whose parent is still `in progress` waits for the next release. Merging the PR closes them all.
+**Release to production** (only with Jerónimo's OK): open a PR from `desarrollo` to `main`. Issues are already closed when each piece finished; the release does not batch-close them.
 
 ## Project board (Status)
 
@@ -48,7 +48,7 @@ If the issue is not on the project yet, add it (`gh project item-add 2 --owner j
 
 Every issue taken from `ready`, and every parent, gets its own **issue branch** `issue/<n>-<slug>` (kebab-case) off the latest `desarrollo`, created by the session that takes it. Record it on the issue in the «Tomado. Rama: <rama>» comment.
 
-- **Standalone issue:** the session works on its issue branch and opens the PR into `desarrollo`. The issue moves to `done` when that PR merges.
+- **Standalone issue:** the session works on its issue branch and opens the PR into `desarrollo`. When that PR merges, the issue moves to `done` and is **closed**.
 - **Parent:** its issue branch collects its tickets; see below.
 
 ## Parent issues and their tickets
@@ -57,20 +57,20 @@ A **parent** is an issue split into tickets (GitHub sub-issues), like #26 and #4
 
 - **Refinement session:** the session that refines an issue, from the moment it takes it out of `refinement`. Record it on the issue right away as a comment «Sesión de refinamiento: <link to the session>». If the issue gets split, that session becomes the parent's session and the **orchestrator** of its tickets.
 - **Parent branch:** when the first ticket starts, the orchestrator creates the parent's issue branch off `desarrollo` (if it doesn't exist yet), pushes it, and comments «Rama del padre: <rama>» on the parent.
-- **Label:** the parent is `in progress` from the split until its issue branch merges into `desarrollo`; then it's `done`. Its tickets are `done` as soon as each one's PR merges into the parent branch.
+- **Label:** the parent is `in progress` from the split until its issue branch merges into `desarrollo`; then it's `done` and **closed**. Its tickets are `done` and **closed** as soon as each one's PR merges into the parent branch.
 - **One child session per ticket:** the orchestrator starts every ticket as a **child session** of the refinement session (`start_session`, `initiation: "user_asked"`, `context: "fresh"`, its own worktree cut from the parent branch, titled `#<ticket> <ticket title>`), one at a time in blocker order. Child sessions show nested under the parent's session in the sidebar, so the tree shows which tickets ran. Don't use an in-process subagent (Agent tool) for a ticket: it doesn't appear in that tree. The child session:
-  1. works on its ticket branch off the latest parent branch, takes the ticket («Tomado. Rama: <rama>»), and pushes its first green commit right away, so an interrupted run leaves nothing stranded in the worktree;
+  1. works on its ticket branch off the latest parent branch, takes the ticket (`ready` → `in progress`, «Tomado. Rama: <rama>», board **In progress**), and pushes its first green commit right away, so an interrupted run leaves nothing stranded in the worktree;
   2. follows `.claude/skills/implement/SKILL.md` in full, including its `matt-code-review` step (a session can dispatch the reviewers);
   3. opens the PR into the **parent branch** (`Part of #<ticket>`), waits for CI green, and reports the PR link and the review findings **without merging** and without changing the ticket's label.
-- **Merge by the orchestrator:** when the child session reports, the orchestrator checks the PR (diff against the parent branch, CI, acceptance criteria, how each review finding was settled). Fixes go back to the same child session (`SendMessage` to its `local_…` id). Once the PR is green and settled, the orchestrator merges it into the parent branch and moves the ticket to `done`.
+- **Merge by the orchestrator:** when the child session reports, the orchestrator checks the PR (diff against the parent branch, CI, acceptance criteria, how each review finding was settled). Fixes go back to the same child session (`SendMessage` to its `local_…` id). Once the PR is green and settled, the orchestrator merges it into the parent branch, moves the ticket to `done` (label **and** board Status **Done**), and **closes** the ticket.
 - **End-user docs belong to the parent:** tickets don't write `docs/usuario/` and carry no acceptance criterion for it; the whole feature is documented once, when it's complete.
-- **Closing the parent:** when every ticket is `done`, the orchestrator (or `/implement-spec` when it built the parent) finishes the parent. Happy path: update the parent branch from `desarrollo`, write the end-user docs for the whole feature on the parent branch with the `user-docs` skill, open its PR into `desarrollo` (`Part of #<parent>`), merge it once `clean`, move the parent to `done`, and if that merge (or the branch) brought migrations, wait for «Migraciones en desarrollo» green.
+- **Closing the parent:** when every ticket is `done` (and closed), the orchestrator (or `/implement-spec` when it built the parent) finishes the parent. Happy path: update the parent branch from `desarrollo`, write the end-user docs for the whole feature on the parent branch with the `user-docs` skill, open its PR into `desarrollo` (`Part of #<parent>`), merge it once `clean`, move the parent to `done`, **close** it, and if that merge (or the branch) brought migrations, wait for «Migraciones en desarrollo» green.
 - **Parent close is done when all of these hold** (completion criterion — check what's missing and finish only that; don't reopen a path already done):
-  1. every ticket labelled `done`;
+  1. every ticket labelled `done` and closed;
   2. the parent's work (including `docs/usuario/` for the feature) is in `desarrollo`;
-  3. the parent labelled `done` (still open until production);
+  3. the parent labelled `done` and closed;
   4. if the merge touched `supabase/migrations/`, the «Migraciones en desarrollo» run for that push is green (say so on the issue). If it failed, fix before calling the parent closed.
-- **Half-closed parent:** if the PR into `desarrollo` already merged but the label is still `in progress`, or migraciones are red, complete the missing items of the criterion above. Don't open a second parent PR for work already on `desarrollo`.
+- **Half-closed parent:** if the PR into `desarrollo` already merged but the label is still `in progress` or the issue is still open, or migraciones are red, complete the missing items of the criterion above. Don't open a second parent PR for work already on `desarrollo`.
 
 ## Apply migrations to development
 
@@ -89,9 +89,9 @@ The development Supabase project (`el-club-app-desarrollo`, ref `paacpcdurdcmbam
 - **Comment on an issue**: `gh api repos/jvallelunga/el-club-app/issues/<n>/comments -F body=@comment.md`.
 - **Apply / remove labels**: `gh api repos/jvallelunga/el-club-app/issues/<n>/labels -f "labels[]=<label>"` / `gh api -X DELETE "repos/jvallelunga/el-club-app/issues/<n>/labels/<label>"` (URL-encode spaces: `in%20progress`). After any state-label change, sync the project **Status** (see **Project board (Status)**).
 - **Make an issue a sub-issue of a parent**: `gh api --method POST repos/jvallelunga/el-club-app/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` at the top of the child body.
-- **Blocking**: GitHub's native issue dependencies: `gh api --method POST repos/jvallelunga/el-club-app/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric database id (`gh api repos/jvallelunga/el-club-app/issues/<n> --jq .id`, not the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is **resolved**: closed, or open with the `done` label (merged into its target branch, waiting for production).
-- **Count open blockers**: an open blocker is one that is open and **not** labelled `done`. `issue_dependencies_summary.blocked_by` counts every open blocker, `done` ones included, so don't use it for this. Count them with `gh api repos/jvallelunga/el-club-app/issues/<n>/dependencies/blocked_by --jq '[.[] | select(.state == "open" and ([.labels[].name] | index("done") | not))] | length'`. Also read the body's `Blocked by` section: every issue listed there that is open and not `done` counts too. The ticket is startable only when both are 0.
-- **Close**: first post the explanation as a comment, then `gh api -X PATCH repos/jvallelunga/el-club-app/issues/<n> -f state=closed`.
+- **Blocking**: GitHub's native issue dependencies: `gh api --method POST repos/jvallelunga/el-club-app/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric database id (`gh api repos/jvallelunga/el-club-app/issues/<n> --jq .id`, not the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is **resolved**: closed (finished work is closed when it reaches `done`).
+- **Count open blockers**: an open blocker is one that is open and **not** labelled `done`. Prefer counting with `gh api repos/jvallelunga/el-club-app/issues/<n>/dependencies/blocked_by --jq '[.[] | select(.state == "open" and ([.labels[].name] | index("done") | not))] | length'`. Also read the body's `Blocked by` section: every issue listed there that is open and not `done` counts too. The ticket is startable only when both are 0.
+- **Close**: when marking `done`, first post the explanation (PR link) as a comment, then `gh api -X PATCH repos/jvallelunga/el-club-app/issues/<n> -f state=closed -f state_reason=completed`.
 
 File issues only into `jvallelunga/el-club-app`. Never file into `mattpocock/skills` (the repo these skills come from).
 
