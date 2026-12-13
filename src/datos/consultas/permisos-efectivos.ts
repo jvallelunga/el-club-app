@@ -10,7 +10,9 @@ import {
 } from "@/dominio/permisos-efectivos";
 import type { SesionApp } from "@/dominio/permisos";
 import { permisosEfectivosDelRol, type AlcanceRol } from "@/dominio/roles";
+import { rolesActivosDesdeEstado } from "@/dominio/simulacion";
 import { sesionDelPedido } from "./sesion";
+import { estadoSimulacionDelPedido } from "./simulacion";
 import { supabaseServidor } from "../supabase-servidor";
 
 async function asignacionesDeUsuarioEnClub(
@@ -58,6 +60,19 @@ export async function cargarPermisosEfectivosDelClub(
   clubId: string,
 ): Promise<PermisosEfectivos> {
   if (sesion.esSuperAdmin) {
+    // Solo el Super Admin real puede tener simulación; el override alimenta
+    // UI y actions (#145) sin tocar RLS ni cuentas.
+    const simulacion = await estadoSimulacionDelPedido(clubId);
+    if (simulacion) {
+      return resolverPermisosEfectivos({
+        esSuperAdmin: true,
+        rolesActivos: [],
+        override: resolverPermisosEfectivos({
+          esSuperAdmin: false,
+          rolesActivos: rolesActivosDesdeEstado(simulacion),
+        }),
+      });
+    }
     return resolverPermisosEfectivos({ esSuperAdmin: true, rolesActivos: [] });
   }
 

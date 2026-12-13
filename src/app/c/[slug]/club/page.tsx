@@ -10,6 +10,12 @@ import { puedeEditarRutasDelClub } from "@/dominio/permisos";
 import { FormularioContactoClub } from "@/ui/features/sedes/formulario-contacto-club";
 import { actualizarContactoClub } from "@/datos/comandos/sedes";
 import { contactoDelClub } from "@/datos/consultas/sedes";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +25,7 @@ export default async function PaginaDatosDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, sesion, paneles, secciones, clubShell } = await cargarPanelClub({
+  const { club, sesion, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/club`,
     permiso: { codigo: "club.ver", seccion: "Datos del club" },
@@ -50,6 +56,18 @@ export default async function PaginaDatosDelClub({
       secciones={secciones}
       activo="club"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

@@ -5,6 +5,12 @@ import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +20,7 @@ export default async function PaginaClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, sesion, efectivos, paneles, secciones, clubShell } =
+  const { club, sesion, efectivos, paneles, secciones, clubShell, simulacion } =
     await cargarPanelClub({ slug, siguiente: `/c/${slug}` });
 
   const predioDeLaSede = tienePermiso(efectivos, "club.ver")
@@ -35,6 +41,18 @@ export default async function PaginaClub({
       paneles={paneles}
       secciones={secciones}
       activo="inicio"
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <div className="flex items-center gap-3">

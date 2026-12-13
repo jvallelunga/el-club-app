@@ -7,6 +7,12 @@ import {
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { listarSedes } from "@/datos/consultas/sedes";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +22,7 @@ export default async function PaginaSedes({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, efectivos, paneles, secciones, clubShell } =
+  const { club, efectivos, paneles, secciones, clubShell, simulacion } =
     await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/sedes`,
@@ -35,6 +41,18 @@ export default async function PaginaSedes({
       secciones={secciones}
       activo="sedes"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
       accion={
         puedeEditar ? (
           <Button asChild className="h-11 rounded-xl px-4">

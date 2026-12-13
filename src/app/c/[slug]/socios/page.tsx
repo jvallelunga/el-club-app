@@ -23,6 +23,12 @@ import {
 import { historialesDelClub } from "@/datos/consultas/historial";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { personasDelClub } from "@/datos/consultas/personas";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 export const dynamic = "force-dynamic";
 
 /** Extrae yyyy-mm-dd de un texto de historial «dd/mm/yyyy · …» (es-AR). */
@@ -39,7 +45,7 @@ export default async function PaginaPersonas({
 }) {
   const { slug } = await params;
   const ruta = `/c/${slug}/socios`;
-  const { club, paneles, secciones, clubShell } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: { codigo: "personas.ver", seccion: "Personas" },
@@ -89,6 +95,18 @@ export default async function PaginaPersonas({
       secciones={secciones}
       activo="socios"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <PersonasMasterDetail
         personas={personasEnFicha}

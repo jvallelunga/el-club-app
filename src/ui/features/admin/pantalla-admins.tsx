@@ -63,6 +63,7 @@ export function PantallaAdminsReal({
   usuarioId,
   paneles,
   secciones,
+  barraSuperior,
   atras,
   invitar,
   quitar,
@@ -75,6 +76,7 @@ export function PantallaAdminsReal({
   usuarioId: string;
   paneles: PanelesSesion;
   secciones?: readonly SeccionNavClub[];
+  barraSuperior?: React.ReactNode;
   atras: { href: string; etiqueta: string };
   invitar: (
     email: string,
@@ -228,6 +230,7 @@ export function PantallaAdminsReal({
       secciones={secciones}
       activo="admins"
       salirEnMobile={false}
+      barraSuperior={barraSuperior}
     >
       <div className="flex max-w-3xl flex-col gap-6">
         <div className="flex items-center gap-3">
