@@ -18,6 +18,12 @@ import {
   divisionesAnioParaAsignar,
   listarRolesAsignables,
 } from "@/datos/consultas/asignacion-roles";
+import {
+  agregarEvolucionALesion,
+  cargarFichaDeLesiones,
+  cargarLesion,
+} from "@/datos/comandos/lesiones";
+import { tienePermisoEnAlgunAlcance } from "@/dominio/permisos-efectivos";
 import { historialesDelClub } from "@/datos/consultas/historial";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { personasDelClub } from "@/datos/consultas/personas";
@@ -43,7 +49,7 @@ export default async function PaginaPersonas({
 }) {
   const { slug } = await params;
   const ruta = `/c/${slug}/socios`;
-  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos } = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: { codigo: "personas.ver", seccion: "Personas" },
@@ -120,6 +126,15 @@ export default async function PaginaPersonas({
         revocarAsignacion={revocarAsignacion.bind(null, club.id)}
         habilitarAcceso={habilitarAcceso.bind(null, club.id)}
         revocarAcceso={revocarAcceso.bind(null, club.id)}
+        lesiones={
+          tienePermisoEnAlgunAlcance(efectivos, "lesiones.ver")
+            ? {
+                cargarFicha: cargarFichaDeLesiones.bind(null, club.id),
+                cargar: cargarLesion.bind(null, club.id),
+                evolucionar: agregarEvolucionALesion.bind(null, club.id),
+              }
+            : undefined
+        }
       />
     </ShellAdmin>
   );

@@ -5,7 +5,8 @@
 %% division_anio, plantel_jugador, membresia_socio, staff_division_anio,
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
-%% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso).
+%% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso),
+%% lesion y lesion_evolucion (historial de lesiones de la Persona, #146).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -319,6 +320,33 @@ erDiagram
         string nota
         timestamptz creado_en
     }
+    LESION {
+        uuid id PK
+        uuid club_id FK
+        uuid persona_id FK
+        date fecha_inicio
+        string estado
+        string zona_cuerpo
+        string descripcion
+        string lateralidad
+        string origen
+        string severidad
+        date fecha_estimada_alta
+        date fecha_alta_real
+        string notas
+        timestamptz creado_en
+    }
+    LESION_EVOLUCION {
+        uuid id PK
+        uuid club_id FK
+        uuid lesion_id FK
+        uuid persona_id FK
+        timestamptz fecha_hora
+        uuid autor_id FK
+        string estado_anterior
+        string estado_nuevo
+        string nota
+    }
     PERSONA {
         uuid id PK
         uuid club_id FK
@@ -416,6 +444,9 @@ erDiagram
     PERSONA ||--o{ ASISTENCIA_ENTRENAMIENTO : asiste
     CLUB ||--o{ PERSONA : tiene
     PERSONA ||--o{ MEMBRESIA_SOCIO : "períodos de Socio"
+    PERSONA ||--o{ LESION : "se lesiona"
+    LESION ||--o{ LESION_EVOLUCION : "se registra en"
+    USUARIO |o--o{ LESION_EVOLUCION : "autor"
     ROL ||--o{ ASIGNACION_ROL : "se asigna en"
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"

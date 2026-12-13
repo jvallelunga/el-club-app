@@ -8,3 +8,6 @@ export type ResultadoConId = { ok: true; id: string } | { ok: false; error: stri
 export type ResultadoConEmail =
   | { ok: true; email?: string }
   | { ok: false; error: string };
+
+/** Éxito con datos (`{ ok: true, ...T }`) o error con mensaje. */
+export type Resultado<T extends object> = ({ ok: true } & T) | { ok: false; error: string };

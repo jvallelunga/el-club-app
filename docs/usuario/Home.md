@@ -8,6 +8,8 @@ Cómo usar la app de tu club.
 - [Cargar las instalaciones de una sede](Cargar-las-instalaciones-de-una-sede)
 - [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte)
 - [Gestionar personas](Gestionar-personas)
+- [Registrar lesiones](Registrar-lesiones)
+- [Ver lesionados activos](Ver-lesionados-activos)
 - [Asignar roles y habilitar acceso](Asignar-roles-y-habilitar-acceso)
 - [Asignar staff a una división](Asignar-staff-a-una-division)
 - [Elegir los deportes del club](Elegir-los-deportes-del-club)

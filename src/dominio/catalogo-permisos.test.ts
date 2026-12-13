@@ -3,6 +3,7 @@ import {
   CATALOGO_PERMISOS,
   MODULOS_PERMISOS,
   codigoPerteneceAlCatalogo,
+  codigosPermitidosEnDivisionAnio,
   permisosDelModulo,
   permisoEsSoloClub,
 } from "./catalogo-permisos";
@@ -28,6 +29,7 @@ describe("catálogo de permisos", () => {
       "personas",
       "divisiones_anio",
       "entrenamientos",
+      "lesiones",
       "roles",
     ]);
 
@@ -46,10 +48,22 @@ describe("catálogo de permisos", () => {
       "entrenamientos.ver",
       "entrenamientos.gestionar_cronograma",
       "entrenamientos.tomar_asistencia",
+      "lesiones.ver",
+      "lesiones.gestionar",
       "roles.ver",
       "roles.asignar_revocar",
       "roles.habilitar_acceso",
     ]);
+  });
+
+  it("suma los permisos de lesiones y los deja asignables a roles de división-año", () => {
+    expect(permisosDelModulo("lesiones").map((p) => p.codigo)).toEqual([
+      "lesiones.ver",
+      "lesiones.gestionar",
+    ]);
+    expect(permisoEsSoloClub("lesiones.ver")).toBe(false);
+    expect(permisoEsSoloClub("lesiones.gestionar")).toBe(false);
+    expect(codigosPermitidosEnDivisionAnio()).toContain("lesiones.gestionar");
   });
 
   it("marca como solo-club los permisos que no caben en un rol division_anio", () => {

@@ -1159,11 +1159,145 @@ export type Database = {
           },
         ];
       };
+      lesion: {
+        Row: {
+          id: string;
+          club_id: string;
+          persona_id: string;
+          fecha_inicio: string;
+          estado: string;
+          zona_cuerpo: string;
+          descripcion: string;
+          lateralidad: string | null;
+          origen: string | null;
+          severidad: string | null;
+          fecha_estimada_alta: string | null;
+          fecha_alta_real: string | null;
+          notas: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          persona_id: string;
+          fecha_inicio: string;
+          estado: string;
+          zona_cuerpo: string;
+          descripcion: string;
+          lateralidad?: string | null;
+          origen?: string | null;
+          severidad?: string | null;
+          fecha_estimada_alta?: string | null;
+          fecha_alta_real?: string | null;
+          notas?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          persona_id?: string;
+          fecha_inicio?: string;
+          estado?: string;
+          zona_cuerpo?: string;
+          descripcion?: string;
+          lateralidad?: string | null;
+          origen?: string | null;
+          severidad?: string | null;
+          fecha_estimada_alta?: string | null;
+          fecha_alta_real?: string | null;
+          notas?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesion_persona_club_fkey";
+            columns: ["persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      lesion_evolucion: {
+        Row: {
+          id: string;
+          club_id: string;
+          lesion_id: string;
+          persona_id: string;
+          fecha_hora: string;
+          autor_id: string | null;
+          estado_anterior: string | null;
+          estado_nuevo: string | null;
+          nota: string | null;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          lesion_id: string;
+          persona_id: string;
+          fecha_hora?: string;
+          autor_id?: string | null;
+          estado_anterior?: string | null;
+          estado_nuevo?: string | null;
+          nota?: string | null;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          lesion_id?: string;
+          persona_id?: string;
+          fecha_hora?: string;
+          autor_id?: string | null;
+          estado_anterior?: string | null;
+          estado_nuevo?: string | null;
+          nota?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesion_evolucion_lesion_fkey";
+            columns: ["lesion_id", "persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "lesion";
+            referencedColumns: ["id", "persona_id", "club_id"];
+          },
+          {
+            foreignKeyName: "lesion_evolucion_autor_id_fkey";
+            columns: ["autor_id"];
+            isOneToOne: false;
+            referencedRelation: "usuario";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      lesion_para_gestion: {
+        Args: { p_club_id: string; p_lesion_id: string };
+        Returns: Database["public"]["Tables"]["lesion"]["Row"][];
+      };
+      guardar_evolucion_lesion: {
+        Args: {
+          p_club_id: string;
+          p_lesion_id: string;
+          p_fecha_hora: string;
+          p_estado_anterior?: string;
+          p_estado_nuevo?: string;
+          p_fecha_alta_real?: string;
+          p_nota?: string;
+        };
+        Returns: undefined;
+      };
+      estado_operativo_personas: {
+        Args: {
+          p_club_id: string;
+          p_persona_ids: string[];
+          p_fecha?: string;
+        };
+        Returns: { persona_id: string; estado: string }[];
+      };
       aplicar_invitaciones_al_entrar: {
         Args: Record<string, never>;
         Returns: undefined;

@@ -18,6 +18,10 @@ import {
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { Rol } from "@/dominio/roles";
 import { SeccionRoles } from "./seccion-roles";
+import {
+  LesionesDeLaPersona,
+  type FichaCargada,
+} from "@/ui/features/lesiones/lesiones-de-la-persona";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -42,6 +46,16 @@ type Props = {
   ) => Promise<ResultadoSimple>;
   habilitarAcceso: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
   revocarAcceso: (personaId: string) => Promise<ResultadoSimple>;
+  /** Sección Lesiones: solo se pasa con `lesiones.ver` (en algún alcance); sin ella no aparece. */
+  lesiones?: {
+    cargarFicha: (personaId: string) => Promise<FichaCargada>;
+    cargar: (personaId: string, formData: FormData) => Promise<ResultadoConId>;
+    evolucionar: (
+      personaId: string,
+      lesionId: string,
+      formData: FormData,
+    ) => Promise<ResultadoSimple>;
+  };
 };
 
 function hoyIso(): string {
@@ -65,6 +79,7 @@ export function PersonasMasterDetail({
   revocarAsignacion,
   habilitarAcceso,
   revocarAcceso,
+  lesiones,
 }: Props) {
   const router = useRouter();
   const [filtro, setFiltro] = useState<PestanaPersonas | "todas">("todas");
@@ -297,6 +312,24 @@ export function PersonasMasterDetail({
                   </ol>
                 )}
               </div>
+
+              {lesiones ? (
+                <div>
+                  <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Lesiones
+                  </h3>
+                  <LesionesDeLaPersona
+                    key={sel.id}
+                    personaId={sel.id}
+                    nombrePersona={`${sel.apellido}, ${sel.nombre}`}
+                    cargarFicha={lesiones.cargarFicha}
+                    acciones={{
+                      cargar: (fd) => lesiones.cargar(sel.id, fd),
+                      evolucionar: (lesionId, fd) => lesiones.evolucionar(sel.id, lesionId, fd),
+                    }}
+                  />
+                </div>
+              ) : null}
 
               <SeccionRoles
                 emailPersona={sel.email}

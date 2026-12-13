@@ -6,6 +6,7 @@ import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
+import { insigniasDeLesionDelClub } from "@/datos/consultas/lesiones";
 import { paseDeLaSesion } from "@/datos/consultas/asistencia";
 import { sePuedeArmarElAnio } from "@/dominio/archivado";
 import { anioPedido } from "@/dominio/division-anio";
@@ -76,6 +77,16 @@ export default async function PaginaPaseDeAsistencia({
     tienePermiso(efectivos, "entrenamientos.tomar_asistencia", divisionAnioId);
   const soloLectura =
     !sePuedeArmarElAnio({ anio, anioEnCurso, archivado }) || !puedeTomar;
+  // Badge operativo en la fecha de la sesión, no hoy (#148). Informativo.
+  const insignias =
+    abierto.ok && divisionAnioId
+      ? await insigniasDeLesionDelClub({
+          clubId: club.id,
+          personaIds: abierto.pase.filas.map((f) => f.personaId),
+          fecha: abierto.pase.sesion.fecha,
+          puedeVerDetalle: tienePermiso(efectivos, "lesiones.ver", divisionAnioId),
+        })
+      : {};
 
   return (
     <ShellAdmin
@@ -110,6 +121,8 @@ export default async function PaginaPaseDeAsistencia({
           horaFin={abierto.pase.sesion.horaFin}
           lugarTexto={abierto.pase.sesion.lugarTexto}
           filas={abierto.pase.filas}
+          insignias={insignias}
+          clubSlug={club.slug}
           soloLectura={soloLectura || abierto.pase.soloLectura}
           suspendida={abierto.pase.sesion.suspendida}
           motivoSuspension={abierto.pase.sesion.motivoSuspension}

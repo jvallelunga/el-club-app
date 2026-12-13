@@ -22,7 +22,7 @@ Si todavía no hay jugadores, dice «Todavía no hay jugadores en el plantel.»
 
 El conteo de la cabecera sigue lo que estás marcando. Al volver a abrir la sesión ves lo guardado y lo podés corregir.
 
-Los estados son Presente, Ausente y Justificado. Quien está lesionado y viene al entrenamiento se anota Presente; el detalle va en la nota.
+Los estados son Presente, Ausente y Justificado. Quien tiene una lesión activa en la fecha de la sesión muestra un badge **Reposo** o **Diferenciado** al lado del nombre; es solo informativo y no cambia los botones. Quien está lesionado y viene al entrenamiento se anota **Presente**. El historial médico está en [Registrar lesiones](Registrar-lesiones); con permiso para ver lesiones, tocá el badge para un resumen o para abrir la ficha.
 
 ## Sesión suspendida
 

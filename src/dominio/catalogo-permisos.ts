@@ -9,6 +9,7 @@ export type ClaveModuloPermiso =
   | "personas"
   | "divisiones_anio"
   | "entrenamientos"
+  | "lesiones"
   | "roles";
 
 export type ModuloPermiso = {
@@ -31,6 +32,7 @@ export const MODULOS_PERMISOS: readonly ModuloPermiso[] = [
   { clave: "personas", nombre: "Personas y socios" },
   { clave: "divisiones_anio", nombre: "Divisiones-año y planteles" },
   { clave: "entrenamientos", nombre: "Entrenamientos y asistencia" },
+  { clave: "lesiones", nombre: "Lesiones y evolución" },
   { clave: "roles", nombre: "Roles y accesos del club" },
 ] as const;
 
@@ -131,6 +133,20 @@ export const CATALOGO_PERMISOS: readonly Permiso[] = [
     modulo: "entrenamientos",
     nombre: "Tomar asistencia",
     descripcion: "Registrar la asistencia de los jugadores en una sesión.",
+    soloClub: false,
+  },
+  {
+    codigo: "lesiones.ver",
+    modulo: "lesiones",
+    nombre: "Ver",
+    descripcion: "Ver el historial de lesiones, el diagnóstico y la evolución.",
+    soloClub: false,
+  },
+  {
+    codigo: "lesiones.gestionar",
+    modulo: "lesiones",
+    nombre: "Gestionar",
+    descripcion: "Crear lesiones, agregar evolución o notas, cambiar el estado y dar el alta.",
     soloClub: false,
   },
   {

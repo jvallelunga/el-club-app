@@ -19,6 +19,7 @@ export type ActivoShell =
   | "sedes"
   | "deportes-club"
   | "socios"
+  | "lesiones"
   | "admins";
 
 export type RutasShell = {
@@ -31,6 +32,7 @@ export type RutasShell = {
   sedes: (slug: string) => string;
   deportesClub: (slug: string) => string;
   socios: (slug: string) => string;
+  lesiones: (slug: string) => string;
   admins: (slug: string) => string;
 };
 
@@ -44,6 +46,7 @@ export const RUTAS_SHELL_APP: RutasShell = {
   sedes: (slug) => `/c/${slug}/sedes`,
   deportesClub: (slug) => `/c/${slug}/deportes`,
   socios: (slug) => `/c/${slug}/socios`,
+  lesiones: (slug) => `/c/${slug}/lesiones`,
   admins: (slug) => `/c/${slug}/admins`,
 };
 
@@ -101,6 +104,7 @@ export function itemsNav({
       clave: "deportes-club",
     },
     { etiqueta: "Personas", href: rutas.socios(club.slug), clave: "socios" },
+    { etiqueta: "Lesionados", href: rutas.lesiones(club.slug), clave: "lesiones" },
     { etiqueta: "Admins", href: rutas.admins(club.slug), clave: "admins" },
   ];
   const permitidas = secciones ? new Set<SeccionNavClub>(secciones) : null;
