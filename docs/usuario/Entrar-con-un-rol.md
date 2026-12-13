@@ -10,7 +10,7 @@ Si te asignaron un rol en un club y te habilitaron el acceso, entrás a la app c
 
 ## Qué ves
 
-El menú muestra solo las secciones que tus permisos permiten (por ejemplo, un entrenador puede ver **Inicio** y **Deportes**, y no **Sedes** ni **Personas**).
+El menú muestra solo las secciones que tus permisos permiten (por ejemplo, un entrenador puede ver **Inicio** y **Deportes**, y no **Sedes** ni **Personas**). Con permiso para ver lesiones aparece **Lesionados**.
 
 Si intentás abrir algo que no te corresponde, la app muestra **Acceso restringido** y te explica que no tenés permiso para esa sección.
 

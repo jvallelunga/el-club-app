@@ -12,6 +12,10 @@ Si ese año todavía no tenía plantel, lo ves vacío, con los candidatos de ese
 
 Un año pasado dice «Año pasado: solo lectura.»
 
+## Badge de lesión
+
+En el año en curso, si un jugador del plantel tiene una lesión activa hoy, al lado del nombre aparece **Reposo** o **Diferenciado** (el más restrictivo si tiene varias). Es informativo. Con permiso para ver lesiones, tocá el badge para un resumen o para abrir la [ficha de lesiones](Registrar-lesiones).
+
 ## Agregar al plantel
 
 1. En **Candidatos**, tocá **Agregar**.

@@ -2,7 +2,7 @@
 
 El padrón de tu club: socios activos, ex-socios y externos. Lo gestiona quien tiene permiso sobre Personas (en el rol Admin de Club, suele ser el Admin).
 
-Una **Persona** tiene datos personales y un historial (membresía de socio, jugador, staff y roles). Puede ser socia, haber sido socia o ser externa (nunca fue socia).
+Una **Persona** tiene datos personales y un historial (membresía de socio, jugador, staff y roles). Puede ser socia, haber sido socia o ser externa (nunca fue socia). El historial de [lesiones](Registrar-lesiones) también cuelga de la ficha.
 
 ## Abrir Personas
 
@@ -42,6 +42,10 @@ En la ficha, **Historial** es una sola línea temporal: membresía, jugador, sta
 Desde **Acciones ▾** también podés ir a anotar la persona como jugador o como parte del staff (te lleva a Deportes).
 
 Los roles del club y el acceso a la app están en [Asignar roles y habilitar acceso](Asignar-roles-y-habilitar-acceso).
+
+## Lesiones
+
+Si tenés permiso para ver lesiones, en la ficha aparece la sección **Lesiones**: activas, evolución y cerradas. El paso a paso está en [Registrar lesiones](Registrar-lesiones). La lista consolidada del club está en [Lesionados activos](Ver-lesionados-activos).
 
 - Solo quien tiene permiso sobre Personas carga, edita y gestiona membresía.
 - El documento no se repite dentro del club.
