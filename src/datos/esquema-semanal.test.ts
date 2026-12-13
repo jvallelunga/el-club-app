@@ -11,6 +11,36 @@ import {
   type EsquemaGuardado,
   type InstalacionDelClub,
 } from "./esquema-semanal";
+import type { AlmacenSesiones } from "./sesiones";
+
+/** El calendario se prueba en sesiones.test.ts. Acá el esquema no deja rastro. */
+const sesiones: AlmacenSesiones = {
+  async buscarAnio() {
+    return null;
+  },
+  async nombreDivision() {
+    return null;
+  },
+  async listarDelClub() {
+    return [];
+  },
+  async datosDeInstalacion() {
+    return null;
+  },
+  async insertar(filas) {
+    return filas.map((fila, indice) => ({ ...fila, id: `olvidada-${indice}`, tieneAsistencia: false }));
+  },
+  async actualizarGenerada() {
+    return true;
+  },
+  async borrar() {},
+  async reprogramar() {
+    return false;
+  },
+  async fijarSuspension() {
+    return false;
+  },
+};
 
 const division = { id: "div-m18", clubId: "club-1", deporteId: "rugby" };
 
@@ -107,6 +137,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada(),
       },
       almacen,
+      sesiones,
       async () => {
         abrir(anios);
       },
@@ -133,6 +164,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada(),
       },
       almacen,
+      sesiones,
     );
     expect(resultado).toEqual({
       ok: false,
@@ -155,6 +187,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada({ inicio: "2025-03-02", fin: "2025-11-28" }),
       },
       almacen,
+      sesiones,
     );
     expect(pasado).toEqual({ ok: false, error: MENSAJE_ESQUEMA_SOLO_LECTURA });
 
@@ -170,6 +203,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada(),
       },
       almacen,
+      sesiones,
     );
     expect(archivado).toEqual({ ok: false, error: MENSAJE_ARCHIVADO_SOLO_LECTURA });
   });
@@ -189,6 +223,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada(),
       },
       almacen,
+      sesiones,
     );
 
     const guardado = await guardarEsquemaEnDivisionAnio(
@@ -202,6 +237,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada(),
       },
       almacen,
+      sesiones,
     );
     expect(guardado.ok).toBe(true);
 
@@ -235,6 +271,7 @@ describe("esquemas de la división-año", () => {
         entrada: externo,
       },
       almacen,
+      sesiones,
     );
     await guardarEsquemaEnDivisionAnio(
       {
@@ -247,6 +284,7 @@ describe("esquemas de la división-año", () => {
         entrada: externo,
       },
       almacen,
+      sesiones,
     );
     const vista = await listarEsquemasDeLaDivisionAnio(
       { divisionId: division.id, clubId: division.clubId, anio: 2026 },
@@ -270,6 +308,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada(),
       },
       almacen,
+      sesiones,
     );
     if (!creado.ok) throw new Error(creado.error);
 
@@ -284,6 +323,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada({ dias: [6], horaInicio: "10:00", horaFin: "12:00" }),
       },
       almacen,
+      sesiones,
     );
     expect(editado).toEqual({ ok: true, id: creado.id });
 
@@ -298,6 +338,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada({ dias: [] }),
       },
       almacen,
+      sesiones,
     );
     expect(invalido.ok).toBe(false);
 
@@ -324,6 +365,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada({ modoLugar: "externo", lugarExterno: "Parque", instalacionId: "" }),
       },
       almacen,
+      sesiones,
     );
     const ajeno = await guardarEsquemaEnDivisionAnio(
       {
@@ -336,6 +378,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada(),
       },
       almacen,
+      sesiones,
     );
     if (!propio.ok || !ajeno.ok) throw new Error("no se crearon");
 
@@ -348,6 +391,7 @@ describe("esquemas de la división-año", () => {
         esquemaId: propio.id,
       },
       almacen,
+      sesiones,
     );
     expect(borrado).toEqual({ ok: true });
     expect(esquemas.map((fila) => fila.id)).toEqual([ajeno.id]);
@@ -361,6 +405,7 @@ describe("esquemas de la división-año", () => {
         esquemaId: ajeno.id,
       },
       almacen,
+      sesiones,
     );
     expect(enPasado).toEqual({ ok: false, error: MENSAJE_ESQUEMA_SOLO_LECTURA });
     expect(esquemas).toHaveLength(1);
@@ -380,6 +425,7 @@ describe("esquemas de la división-año", () => {
         entrada: entrada({ instalacionId: "cancha-ajena" }),
       },
       almacen,
+      sesiones,
     );
     expect(resultado).toEqual({ ok: false, error: "Esa instalación no es del club." });
     expect(esquemas).toHaveLength(0);

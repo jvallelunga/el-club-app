@@ -129,6 +129,18 @@ _Avoid_: categoría del club, categoría (para lo del club)
 La instancia de una división en un año calendario concreto: ahí se arma el plantel definitivo (jugadores y staff) de ese año. Por defecto se muestra el año en curso; se pueden ver otros años con un selector. Nace vacía, con candidatos sugeridos, y se puede traer el plantel del año anterior (jugadores, staff o ambos, en momentos distintos). Los años pasados son solo lectura; el año en curso y los futuros se pueden editar.
 _Avoid_: temporada (salvo que el club la nombre así), división a secas (cuando se habla del plantel de un año)
 
+**Esquema semanal**:
+El patrón recurrente de entrenamientos de una división-año: días de la semana, horario, lugar y el período entre el inicio y el fin de actividades.
+_Avoid_: cronograma, grilla
+
+**Sesión**:
+Un entrenamiento de una división-año en una fecha, con horario y lugar. Sale del esquema semanal o es un entrenamiento extra.
+_Avoid_: clase, turno, práctica
+
+**Entrenamiento extra**:
+Una sesión de la división-año que no sale del esquema semanal.
+_Avoid_: sesión suelta, amistoso
+
 **Archivado** (deporte del club o división):
 Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.
 _Avoid_: borrado (cuando hay historial), eliminado

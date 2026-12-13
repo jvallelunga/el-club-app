@@ -3,11 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { sePuedeArmarElAnio } from "@/dominio/archivado";
 import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
+import { fechaLocal } from "@/dominio/sesion-entrenamiento";
 import type { EntradaEsquemaSemanal } from "@/dominio/esquema-semanal";
 import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
 import { almacenEsquemaSemanal } from "../almacen-esquema-semanal";
+import { almacenSesiones } from "../almacen-sesiones";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { cargarSesion } from "../consultas/sesion";
 import { materializarDivisionAnio } from "../division-anio";
@@ -104,8 +106,10 @@ export async function guardarEsquemaDeLaDivision(
         archivado: false,
         esquemaId,
         entrada: entradaSegura(entrada),
+        hoy: fechaLocal(),
       },
       almacenEsquemaSemanal(supabase),
+      almacenSesiones(supabase),
       async () => {
         await materializarDivisionAnio(
           { id: divisionId, clubId, deporteId },
@@ -122,7 +126,7 @@ export async function guardarEsquemaDeLaDivision(
   }
 }
 
-/** Borra el esquema de esa división-año. No hay sesiones que conservar todavía. */
+/** Borra el esquema. Las sesiones pasadas y las ya cambiadas quedan. */
 export async function eliminarEsquemaDeLaDivision(
   clubId: string,
   deporteId: string,
@@ -137,6 +141,7 @@ export async function eliminarEsquemaDeLaDivision(
     if (!(await divisionDelDeporte(clubId, deporteId, divisionId))) {
       return { ok: false, error: "Esa división ya no está en el deporte." };
     }
+    const supabase = await supabaseServidor();
     const resultado = await eliminarEsquemaEnDivisionAnio(
       {
         divisionId,
@@ -144,8 +149,10 @@ export async function eliminarEsquemaDeLaDivision(
         anioEnCurso: new Date().getFullYear(),
         archivado: false,
         esquemaId,
+        hoy: fechaLocal(),
       },
-      almacenEsquemaSemanal(await supabaseServidor()),
+      almacenEsquemaSemanal(supabase),
+      almacenSesiones(supabase),
     );
     if (!resultado.ok) return resultado;
     await revalidar(clubId, deporteId, divisionId);

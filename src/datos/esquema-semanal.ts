@@ -1,8 +1,9 @@
 /**
  * Esquemas semanales de una división-año (#130). El año se materializa al
- * guardar el primero, igual que el plantel. No hay sesiones todavía: borrar
- * el esquema borra la fila y sus días. Cuando existan sesiones (#131), las
- * pasadas y las que tengan asistencia no se borran con el esquema.
+ * guardar el primero, igual que el plantel. Al crear, editar o borrar se
+ * regeneran las sesiones futuras que siguen iguales al esquema (#131). Las
+ * pasadas, las reprogramadas, las suspendidas y las que tengan asistencia
+ * no se borran ni se pisan.
  */
 
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
@@ -16,7 +17,9 @@ import {
   type EsquemaParaAviso,
   type EsquemaValidado,
 } from "@/dominio/esquema-semanal";
+import { ocurrenciasDelEsquema } from "@/dominio/sesion-entrenamiento";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+import { aplicarPlanDeSesiones, hoyPorDefecto, type AlmacenSesiones } from "./sesiones";
 
 export type AnioDeDivision = {
   id: string;
@@ -89,6 +92,39 @@ function paraAviso(fila: EsquemaGuardado): EsquemaParaAviso {
   };
 }
 
+function encabezadoDe(fila: EsquemaGuardado) {
+  return {
+    divisionAnioId: fila.divisionAnioId,
+    divisionId: fila.divisionId,
+    divisionNombre: fila.divisionNombre,
+    anio: fila.anio,
+    sedeId: fila.sedeId,
+    sedeNombre: fila.sedeNombre,
+    instalacionNombre: fila.instalacionNombre,
+  };
+}
+
+async function regenerar(
+  fila: EsquemaGuardado | null,
+  esquemaId: string,
+  clubId: string,
+  hoy: string,
+  rellenarPasadas: boolean,
+  sesiones: AlmacenSesiones,
+) {
+  await aplicarPlanDeSesiones(
+    {
+      esquemaId,
+      clubId,
+      hoy,
+      rellenarPasadas,
+      deseadas: fila ? ocurrenciasDelEsquema(fila) : [],
+      encabezado: fila ? encabezadoDe(fila) : null,
+    },
+    sesiones,
+  );
+}
+
 function conAviso(fila: EsquemaGuardado, club: readonly EsquemaGuardado[]): EsquemaEnLista {
   const otros = club.filter((item) => item.divisionAnioId !== fila.divisionAnioId);
   return {
@@ -139,8 +175,10 @@ export async function guardarEsquemaEnDivisionAnio(
     archivado: boolean;
     esquemaId: string | null;
     entrada: EntradaEsquemaSemanal;
+    hoy?: string;
   },
   almacen: AlmacenEsquemaSemanal,
+  sesiones: AlmacenSesiones,
   materializar?: () => Promise<void>,
 ): Promise<ResultadoConId> {
   const bloqueo = errorSiNoSePuedeEditar(input);
@@ -173,6 +211,7 @@ export async function guardarEsquemaEnDivisionAnio(
       ...nombres,
     });
     if (!actualizado) return { ok: false, error: ESQUEMA_AUSENTE };
+    await regenerar(actualizado, actualizado.id, input.clubId, hoyPorDefecto(input.hoy), false, sesiones);
     return { ok: true, id: actualizado.id };
   }
 
@@ -187,12 +226,13 @@ export async function guardarEsquemaEnDivisionAnio(
     divisionNombre: nombre,
     anio: input.anio,
   });
+  await regenerar(creada, creada.id, input.clubId, hoyPorDefecto(input.hoy), true, sesiones);
   return { ok: true, id: creada.id };
 }
 
 /**
- * Borra el esquema de esa división-año. No hay sesiones que conservar: el
- * calendario llega en #131 y no debe colgarse con borrado en cascada.
+ * Borra el esquema. Antes saca las sesiones futuras que seguían iguales.
+ * Las pasadas y las que ya no son una copia del esquema quedan.
  */
 export async function eliminarEsquemaEnDivisionAnio(
   input: {
@@ -201,14 +241,22 @@ export async function eliminarEsquemaEnDivisionAnio(
     anioEnCurso: number;
     archivado: boolean;
     esquemaId: string;
+    hoy?: string;
   },
   almacen: AlmacenEsquemaSemanal,
+  sesiones: AlmacenSesiones,
 ): Promise<ResultadoSimple> {
   const bloqueo = errorSiNoSePuedeEditar(input);
   if (bloqueo) return { ok: false, error: bloqueo };
 
   const anio = await almacen.buscarAnio(input.divisionId, input.anio);
   if (!anio) return { ok: false, error: ANIO_NO_ABIERTO };
+  const club = await almacen.listarDelClub(anio.clubId);
+  const existe = club.some(
+    (fila) => fila.id === input.esquemaId && fila.divisionAnioId === anio.id,
+  );
+  if (!existe) return { ok: false, error: ESQUEMA_AUSENTE };
+  await regenerar(null, input.esquemaId, anio.clubId, hoyPorDefecto(input.hoy), false, sesiones);
   const borro = await almacen.borrar(input.esquemaId, anio.id);
   if (!borro) return { ok: false, error: ESQUEMA_AUSENTE };
   return { ok: true };

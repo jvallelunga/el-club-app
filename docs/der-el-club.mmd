@@ -4,7 +4,7 @@
 %% sede, instalacion, predio, elemento_predio, deporte, club_deporte, division,
 %% division_anio, plantel_jugador, staff_persona, staff_division_anio,
 %% exclusion_jugador, historial_socio, esquema_semanal,
-%% esquema_semanal_dia y socio.
+%% esquema_semanal_dia, sesion_entrenamiento y socio.
 %% No hay tabla jugador: se eliminó. Un socio es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -108,8 +108,12 @@
 %% (instalacion_id con nota opcional, o lugar_externo, nunca los dos).
 %% esquema_semanal_dia es un día de ese bloque (1 lunes … 7 domingo); la
 %% app exige al menos uno. Coincidir con otra división-año en instalación,
-%% día, horario y fechas no se bloquea: la app avisa. No hay sesiones
-%% todavía; cuando existan no se borran en cascada con el esquema.
+%% día, horario y fechas no se bloquea: la app avisa.
+%% sesion_entrenamiento (#131) es un entrenamiento en una fecha. Sale del
+%% esquema (fecha_esquema es el día generado) o es extra. modificada marca
+%% un cambio puntual. Borrar el esquema pone esquema_id en null y no borra
+%% la fila: la app solo saca las futuras que seguían iguales. La asistencia
+%% todavía no está.
 %% socio (#55) es el padrón del club. Lo carga el Admin a mano: nombre,
 %% apellido, documento (único dentro del club), fecha de nacimiento y sexo.
 %% No se edita: se borra la fila. foto_ruta es la ruta en el bucket privado
@@ -289,6 +293,24 @@ erDiagram
         smallint dia PK
         uuid club_id FK
     }
+    SESION_ENTRENAMIENTO {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        uuid esquema_id FK
+        date fecha_esquema
+        date fecha
+        time hora_inicio
+        time hora_fin
+        uuid instalacion_id FK
+        string nota
+        string lugar_externo
+        string origen
+        boolean suspendida
+        string motivo_suspension
+        boolean modificada
+        timestamptz creado_en
+    }
     SOCIO {
         uuid id PK
         uuid club_id FK
@@ -357,4 +379,7 @@ erDiagram
     DIVISION_ANIO ||--o{ ESQUEMA_SEMANAL : repite
     ESQUEMA_SEMANAL ||--o{ ESQUEMA_SEMANAL_DIA : "cae en"
     INSTALACION |o--o{ ESQUEMA_SEMANAL : aloja
+    DIVISION_ANIO ||--o{ SESION_ENTRENAMIENTO : agenda
+    ESQUEMA_SEMANAL |o--o{ SESION_ENTRENAMIENTO : genera
+    INSTALACION |o--o{ SESION_ENTRENAMIENTO : aloja
     CLUB ||--o{ SOCIO : tiene

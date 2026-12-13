@@ -501,7 +501,10 @@ export function EntrenamientosDeLaDivision({
         error={errorEliminar}
         onConfirmar={confirmarEliminar}
       >
-        <p>Se borra este esquema semanal.</p>
+        <p>
+          Se borra este esquema. Las sesiones futuras que no se cambiaron se van con él. Las
+          pasadas y las que ya modificaste o suspendiste quedan.
+        </p>
       </DialogoConfirmar>
     </section>
   );

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
+import { SesionesDeLaDivision } from "@/ui/features/deportes/sesiones-de-la-division";
 import { SeccionesDeLaDivision } from "@/ui/features/deportes/secciones-de-la-division";
 import { StaffDeLaDivision } from "@/ui/features/deportes/staff-de-la-division";
 import {
@@ -23,6 +24,12 @@ import {
   eliminarEsquemaDeLaDivision,
   guardarEsquemaDeLaDivision,
 } from "@/datos/comandos/esquema-semanal";
+import {
+  agregarEntrenamientoExtraDeLaDivision,
+  reactivarSesionDeLaDivision,
+  reprogramarSesionDeLaDivision,
+  suspenderSesionDeLaDivision,
+} from "@/datos/comandos/sesiones";
 import { editarFichaStaff } from "@/datos/comandos/staff";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
@@ -212,29 +219,69 @@ export default async function PaginaDivisionAnio({
             </section>
           }
           entrenamientos={
-            <EntrenamientosDeLaDivision
-              nombreDivision={division.nombre}
-              anio={abierta.vista.anio}
-              divisionAnioId={abierta.divisionAnio.id}
-              soloLectura={soloLectura}
-              esquemas={entrenamientos.esquemas}
-              otros={entrenamientos.otros}
-              sedes={entrenamientos.sedes}
-              guardar={guardarEsquemaDeLaDivision.bind(
-                null,
-                club.id,
-                deporteId,
-                divisionId,
-                abierta.vista.anio,
-              )}
-              eliminar={eliminarEsquemaDeLaDivision.bind(
-                null,
-                club.id,
-                deporteId,
-                divisionId,
-                abierta.vista.anio,
-              )}
-            />
+            <>
+              <EntrenamientosDeLaDivision
+                nombreDivision={division.nombre}
+                anio={abierta.vista.anio}
+                divisionAnioId={abierta.divisionAnio.id}
+                soloLectura={soloLectura}
+                esquemas={entrenamientos.esquemas}
+                otros={entrenamientos.otros}
+                sedes={entrenamientos.sedes}
+                guardar={guardarEsquemaDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                eliminar={eliminarEsquemaDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+              />
+              <SesionesDeLaDivision
+                key={abierta.vista.anio}
+                anio={abierta.vista.anio}
+                hoy={entrenamientos.hoy}
+                divisionAnioId={abierta.divisionAnio.id}
+                soloLectura={soloLectura}
+                sesiones={entrenamientos.sesiones.sesiones}
+                otras={entrenamientos.sesiones.otras}
+                sedes={entrenamientos.sedes}
+                reprogramar={reprogramarSesionDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                suspender={suspenderSesionDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                reactivar={reactivarSesionDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                agregarExtra={agregarEntrenamientoExtraDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+              />
+            </>
           }
         />
       ) : (
