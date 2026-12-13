@@ -49,7 +49,9 @@ function mundo(personas: Record<string, string[]> = { c1: ["p1", "p2"], c2: ["px
     async estadoOperativo(clubId, personaIds, fecha) {
       return estadoOperativoPorFecha(
         personaIds,
-        lesiones.filter((l) => l.clubId === clubId),
+        lesiones
+          .filter((l) => l.clubId === clubId)
+          .map((l) => ({ ...l, evolucion: entradas.filter((e) => e.lesionId === l.id) })),
         fecha,
       );
     },

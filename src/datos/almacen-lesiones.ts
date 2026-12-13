@@ -183,11 +183,10 @@ export function almacenInsignias(supabase: Cliente): AlmacenInsignias {
       const { data, error } = await supabase
         .from("lesion")
         .select(
-          "persona_id, estado, zona_cuerpo, descripcion, fecha_inicio, fecha_estimada_alta, fecha_alta_real",
+          "persona_id, estado, zona_cuerpo, descripcion, fecha_inicio, fecha_estimada_alta, fecha_alta_real, lesion_evolucion(fecha_hora, estado_nuevo)",
         )
         .eq("club_id", clubId)
         .in("persona_id", [...personaIds])
-        .neq("estado", "alta")
         .lte("fecha_inicio", fecha);
       if (error) throw error;
       return (data ?? []).map((f) => ({
@@ -198,6 +197,10 @@ export function almacenInsignias(supabase: Cliente): AlmacenInsignias {
         fechaInicio: f.fecha_inicio,
         fechaEstimadaAlta: f.fecha_estimada_alta,
         fechaAltaReal: f.fecha_alta_real,
+        evolucion: (f.lesion_evolucion ?? []).map((e) => ({
+          fechaHora: e.fecha_hora,
+          estadoNuevo: e.estado_nuevo as EstadoLesion | null,
+        })),
       }));
     },
   };

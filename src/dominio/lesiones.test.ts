@@ -3,6 +3,7 @@ import {
   ESTADOS_LESION,
   ZONAS_CUERPO,
   estadoOperativoPorFecha,
+  type CambioDeEstado,
   lesionCubreLaFecha,
   registrarEvolucion,
   validarAltaLesion,
@@ -16,7 +17,7 @@ const base = {
   descripcion: "Esguince de ligamento",
 };
 
-function lesion(parcial: Partial<Lesion> = {}): Lesion {
+function lesion(parcial: Partial<Lesion> & { evolucion?: CambioDeEstado[] } = {}): Lesion & { evolucion?: CambioDeEstado[] } {
   return {
     id: "l1",
     clubId: "c1",
@@ -187,13 +188,41 @@ describe("estado operativo por fecha", () => {
     expect(r).toEqual({ p1: "reposo_total", p2: "diferenciado", p3: null });
   });
 
-  it("una lesión en alta no aporta badge, ni en fechas previas al alta", () => {
-    const r = estadoOperativoPorFecha(
-      ["p1"],
-      [lesion({ estado: "alta", fechaAltaReal: "2026-11-10" })],
-      "2026-11-05",
-    );
-    expect(r).toEqual({ p1: null });
+  describe("lesión hoy cerrada (histórico)", () => {
+    const cerrada = lesion({
+      estado: "alta",
+      fechaInicio: "2026-11-01",
+      fechaAltaReal: "2026-11-10",
+      evolucion: [
+        { fechaHora: "2026-11-01T12:00:00.000Z", estadoNuevo: "reposo_total" },
+        { fechaHora: "2026-11-06T12:00:00.000Z", estadoNuevo: "diferenciado" },
+        { fechaHora: "2026-11-10T12:00:00.000Z", estadoNuevo: "alta" },
+      ],
+    });
+
+    it("sesión pasada durante la lesión: da badge con el estado de ese día", () => {
+      expect(estadoOperativoPorFecha(["p1"], [cerrada], "2026-11-05")).toEqual({ p1: "reposo_total" });
+      expect(estadoOperativoPorFecha(["p1"], [cerrada], "2026-11-09")).toEqual({ p1: "diferenciado" });
+    });
+
+    it("cerrada antes de la sesión: sin badge", () => {
+      expect(estadoOperativoPorFecha(["p1"], [cerrada], "2026-11-10")).toEqual({ p1: null });
+      expect(estadoOperativoPorFecha(["p1"], [cerrada], "2026-12-01")).toEqual({ p1: null });
+    });
+
+    it("sesión antes del inicio: sin badge", () => {
+      expect(estadoOperativoPorFecha(["p1"], [cerrada], "2026-10-31")).toEqual({ p1: null });
+    });
+
+    it("cargada con inicio pasado: usa el primer estado registrado", () => {
+      const tarde = lesion({
+        estado: "alta",
+        fechaInicio: "2026-11-01",
+        fechaAltaReal: "2026-11-20",
+        evolucion: [{ fechaHora: "2026-11-15T12:00:00.000Z", estadoNuevo: "diferenciado" }],
+      });
+      expect(estadoOperativoPorFecha(["p1"], [tarde], "2026-11-03")).toEqual({ p1: "diferenciado" });
+    });
   });
 
   it("ignora lesiones de personas fuera de la lista y de fechas futuras", () => {

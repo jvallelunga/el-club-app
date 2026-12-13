@@ -8,7 +8,7 @@ import { armarInsignias, type InsigniaLesion, type LesionParaDetalle } from "@/d
 import { estadoOperativoDePersonas, type AlmacenLesiones } from "./lesiones";
 
 export type AlmacenInsignias = Pick<AlmacenLesiones, "estadoOperativo"> & {
-  /** Lesiones sin alta que empezaron hasta `fecha` de esas Personas (el filtro fino es del dominio). */
+  /** Lesiones (también las que hoy tienen el alta) que empezaron hasta `fecha`, con su evolución (el filtro fino es del dominio). */
   lesionesActivasHasta(
     clubId: string,
     personaIds: readonly string[],

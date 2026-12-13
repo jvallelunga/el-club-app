@@ -279,24 +279,57 @@ export function lesionCubreLaFecha(
   );
 }
 
+/** Lo mínimo de una entrada de evolución para reconstruir el estado en una fecha. */
+export type CambioDeEstado = { fechaHora: string; estadoNuevo: EstadoLesion | null };
+
+export type LesionParaEstado = Pick<Lesion, "personaId" | "estado" | "fechaInicio" | "fechaAltaReal"> & {
+  /** Línea de tiempo de la lesión. Sin ella solo se conoce el estado actual. */
+  evolucion?: readonly CambioDeEstado[];
+};
+
+/**
+ * Estado operativo de UNA lesión en `fecha`, o null si no la cubre (antes de
+ * `fecha_inicio` o desde `fecha_alta_real`). La cobertura sale de las fechas de la
+ * lesión, así una lesión hoy en `alta` sigue contando en las fechas en que estaba
+ * activa. El estado de ese día se reconstruye de la evolución: el último cambio a
+ * reposo/diferenciado registrado hasta esa fecha; si todos son posteriores (lesión
+ * cargada con fecha de inicio pasada), el primero. Sin evolución, el estado actual.
+ */
+export function estadoDeLesionEnFecha(
+  lesion: Omit<LesionParaEstado, "personaId">,
+  fecha: string,
+): EstadoOperativo | null {
+  if (!lesionCubreLaFecha(lesion, fecha)) return null;
+  const cambios = [...(lesion.evolucion ?? [])]
+    .filter(
+      (c): c is { fechaHora: string; estadoNuevo: EstadoOperativo } =>
+        c.estadoNuevo !== null && c.estadoNuevo !== "alta",
+    )
+    .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora));
+  const hastaLaFecha = cambios.filter((c) => c.fechaHora.slice(0, 10) <= fecha);
+  const elegido = hastaLaFecha.at(-1) ?? cambios[0];
+  if (elegido) return elegido.estadoNuevo;
+  return lesion.estado === "alta" ? null : lesion.estado;
+}
+
 /**
  * Badge operativo por Persona en una fecha: `reposo_total` por sobre
- * `diferenciado`; ninguno (null) si no hay lesiones activas que cubran la fecha.
- * No expone diagnóstico. Las lesiones en `alta` no aportan badge.
+ * `diferenciado`; ninguno (null) si no hay lesiones activas ese día (incluidas
+ * las que hoy ya tienen el alta). No expone diagnóstico.
  */
 export function estadoOperativoPorFecha(
   personaIds: readonly string[],
-  lesiones: readonly Pick<Lesion, "personaId" | "estado" | "fechaInicio" | "fechaAltaReal">[],
+  lesiones: readonly LesionParaEstado[],
   fecha: string = fechaHoyIso(),
 ): Record<string, EstadoOperativo | null> {
   const resultado: Record<string, EstadoOperativo | null> = {};
   for (const id of personaIds) resultado[id] = null;
   for (const lesion of lesiones) {
     if (!(lesion.personaId in resultado)) continue;
-    if (lesion.estado === "alta" || !lesionCubreLaFecha(lesion, fecha)) continue;
-    if (lesion.estado === "reposo_total") {
+    const estado = estadoDeLesionEnFecha(lesion, fecha);
+    if (estado === "reposo_total") {
       resultado[lesion.personaId] = "reposo_total";
-    } else if (resultado[lesion.personaId] === null) {
+    } else if (estado === "diferenciado" && resultado[lesion.personaId] === null) {
       resultado[lesion.personaId] = "diferenciado";
     }
   }

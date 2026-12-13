@@ -4,7 +4,13 @@
  * arma lo que viaja al cliente. El diagnóstico solo va con `lesiones.ver`.
  */
 
-import { lesionCubreLaFecha, type EstadoOperativo, type Lesion, type ZonaCuerpo } from "./lesiones";
+import {
+  estadoDeLesionEnFecha,
+  type CambioDeEstado,
+  type EstadoOperativo,
+  type Lesion,
+  type ZonaCuerpo,
+} from "./lesiones";
 
 export const ETIQUETAS_BADGE_OPERATIVO: Record<EstadoOperativo, string> = {
   reposo_total: "Reposo",
@@ -34,7 +40,7 @@ export type LesionParaDetalle = Pick<
   | "fechaInicio"
   | "fechaEstimadaAlta"
   | "fechaAltaReal"
->;
+> & { evolucion?: readonly CambioDeEstado[] };
 
 /**
  * Una insignia por Persona con badge. `lesiones` es null cuando el usuario no puede
@@ -52,19 +58,21 @@ export function armarInsignias(
       lesiones === null
         ? null
         : lesiones
-            .filter(
-              (l) =>
-                l.personaId === personaId && l.estado !== "alta" && lesionCubreLaFecha(l, fecha),
-            )
-            .map(
-              (l): DetalleLesionVisible => ({
-                estado: l.estado as EstadoOperativo,
-                zonaCuerpo: l.zonaCuerpo,
-                descripcion: l.descripcion,
-                fechaInicio: l.fechaInicio,
-                fechaEstimadaAlta: l.fechaEstimadaAlta,
-              }),
-            )
+            .filter((l) => l.personaId === personaId)
+            .flatMap((l): DetalleLesionVisible[] => {
+              const estadoEnFecha = estadoDeLesionEnFecha(l, fecha);
+              return estadoEnFecha === null
+                ? []
+                : [
+                    {
+                      estado: estadoEnFecha,
+                      zonaCuerpo: l.zonaCuerpo,
+                      descripcion: l.descripcion,
+                      fechaInicio: l.fechaInicio,
+                      fechaEstimadaAlta: l.fechaEstimadaAlta,
+                    },
+                  ];
+            })
             .sort((a, b) => Number(b.estado === "reposo_total") - Number(a.estado === "reposo_total"));
     resultado[personaId] = { estado, detalle };
   }
