@@ -7,15 +7,12 @@ import {
   parsearCookieSimulacion,
   type EstadoSimulacion,
   type PersonaOpcionSimulacion,
+  type RolActivoDePersona,
 } from "@/dominio/simulacion";
 import { permisosEfectivosDelRol, type AlcanceRol } from "@/dominio/roles";
 import { fechaHoyIso, hayRolActivo } from "@/dominio/asignacion-roles";
 import { supabaseServidor } from "../supabase-servidor";
-import type {
-  JarSimulacion,
-  RolActivoDePersona,
-  RolCatalogoSimulacion,
-} from "../simulacion";
+import type { JarSimulacion, RolCatalogoSimulacion } from "../simulacion";
 
 export async function jarSimulacionCookie(): Promise<JarSimulacion> {
   const jar = await cookies();

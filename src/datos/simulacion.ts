@@ -5,11 +5,11 @@
 
 import type { SesionApp } from "@/dominio/permisos";
 import type { ResultadoSimple } from "@/dominio/resultado";
-import type { AlcanceRol } from "@/dominio/roles";
 import {
   serializarCookieSimulacion,
   validarSimulacionRoles,
   type EstadoSimulacion,
+  type RolActivoDePersona,
   type RolEnSimulacion,
   type RolParaSimular,
   type SeleccionRolSimulacion,
@@ -26,14 +26,7 @@ export type JarSimulacion = {
 
 export type RolCatalogoSimulacion = RolParaSimular & { fijo: boolean };
 
-export type RolActivoDePersona = {
-  rolId: string;
-  nombre: string;
-  alcance: AlcanceRol;
-  divisionAnioId: string | null;
-  etiquetaDivisionAnio: string | null;
-  permisos: readonly string[];
-};
+export type { RolActivoDePersona };
 
 export type PersonaParaSimular = {
   id: string;

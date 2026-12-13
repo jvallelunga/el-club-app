@@ -16,7 +16,11 @@ import {
 } from "@/dominio/asignacion-roles";
 import { anioSoloLectura } from "@/dominio/division-anio";
 import { normalizarEmail } from "@/dominio/email";
-import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+import type {
+  ResultadoConEmail,
+  ResultadoConId,
+  ResultadoSimple,
+} from "@/dominio/resultado";
 import type { AlcanceRol } from "@/dominio/roles";
 import { MENSAJE_STAFF_SOLO_LECTURA } from "@/dominio/staff-anio";
 
@@ -204,7 +208,7 @@ export async function habilitarAccesoPersona(
     actorUsuarioId: string;
   },
   almacen: AlmacenAsignacionRoles,
-): Promise<ResultadoSimple & { email?: string }> {
+): Promise<ResultadoConEmail> {
   const persona = await almacen.persona(input.clubId, input.personaId);
   if (!persona) {
     return { ok: false, error: "No se encontró esa persona." };

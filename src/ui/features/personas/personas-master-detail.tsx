@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { AsignacionParaFicha, DivisionAnioParaRol } from "@/dominio/asignacion-roles";
+import type { DivisionAnioParaRol } from "@/dominio/asignacion-roles";
 import {
   clasificarPersona,
   conteosPorPestana,
@@ -12,6 +12,7 @@ import {
   resumenListadoPersona,
   type EventoTimeline,
   type Persona,
+  type PersonaEnFicha,
   type PestanaPersonas,
 } from "@/dominio/personas";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
@@ -21,19 +22,7 @@ import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 
-export type VinculoHistorial = {
-  id: string;
-  etiqueta: string;
-  desde: string;
-  hasta?: string | null;
-};
-
-export type PersonaEnFicha = Persona & {
-  comoJugador: VinculoHistorial[];
-  comoStaff: VinculoHistorial[];
-  vinculoExterno?: string | null;
-  asignaciones: AsignacionParaFicha[];
-};
+export type { PersonaEnFicha, VinculoHistorial } from "@/dominio/personas";
 
 type Props = {
   personas: PersonaEnFicha[];
@@ -161,8 +150,8 @@ export function PersonasMasterDetail({
             {(
               [
                 ["todas", "Todas"],
-                ["activos", `Activos (${conteos.activos})`],
-                ["ex", `Ex (${conteos.ex})`],
+                ["activos", `Socios activos (${conteos.activos})`],
+                ["ex", `Ex-socios (${conteos.ex})`],
                 ["externos", `Externos (${conteos.externos})`],
               ] as const
             ).map(([id, label]) => (

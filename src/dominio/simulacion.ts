@@ -55,19 +55,22 @@ export type DatosBarraSimulacion = {
   divisionesAnio: { id: string; anio: number; etiqueta: string }[];
 };
 
+/** Rol vigente de una persona, listo para simular o para la barra. */
+export type RolActivoDePersona = {
+  rolId: string;
+  nombre: string;
+  alcance: AlcanceRol;
+  divisionAnioId: string | null;
+  etiquetaDivisionAnio: string | null;
+  permisos: readonly string[];
+};
+
 export type PersonaOpcionSimulacion = {
   id: string;
   nombre: string;
   apellido: string;
   etiqueta: string;
-  rolesActivos: {
-    rolId: string;
-    nombre: string;
-    alcance: AlcanceRol;
-    divisionAnioId: string | null;
-    etiquetaDivisionAnio: string | null;
-    permisos: readonly string[];
-  }[];
+  rolesActivos: RolActivoDePersona[];
 };
 
 function etiquetasDaUnicas(roles: readonly RolEnSimulacion[]): string[] {

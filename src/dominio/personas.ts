@@ -3,6 +3,7 @@
  * Un externo es una Persona sin períodos. El historial cuelga de la Persona.
  */
 
+import type { AsignacionParaFicha } from "./asignacion-roles";
 import type { Sexo } from "./condicion";
 import { emailValido, normalizarEmail } from "./email";
 import {
@@ -279,6 +280,22 @@ export type EventoTimeline = {
   detalle: string | null;
 };
 
+/** Período de jugador o staff en la línea temporal de la ficha. */
+export type VinculoHistorial = {
+  id: string;
+  etiqueta: string;
+  desde: string;
+  hasta?: string | null;
+};
+
+/** Persona lista para la ficha master-detail (historial + roles). */
+export type PersonaEnFicha = Persona & {
+  comoJugador: VinculoHistorial[];
+  comoStaff: VinculoHistorial[];
+  vinculoExterno?: string | null;
+  asignaciones: AsignacionParaFicha[];
+};
+
 export function fechaCorta(iso: string): string {
   const [anio, mes, dia] = iso.slice(0, 10).split("-");
   if (!anio || !mes || !dia) return iso;
@@ -310,18 +327,8 @@ export function resumenListadoPersona(
 /** Timeline unificado: membresía + jugador + staff, cronológico. */
 export function eventosTimelineUnificados(params: {
   periodos: readonly PeriodoMembresia[];
-  comoJugador: readonly {
-    id: string;
-    etiqueta: string;
-    desde: string;
-    hasta?: string | null;
-  }[];
-  comoStaff: readonly {
-    id: string;
-    etiqueta: string;
-    desde: string;
-    hasta?: string | null;
-  }[];
+  comoJugador: readonly VinculoHistorial[];
+  comoStaff: readonly VinculoHistorial[];
 }): EventoTimeline[] {
   const out: EventoTimeline[] = [];
 

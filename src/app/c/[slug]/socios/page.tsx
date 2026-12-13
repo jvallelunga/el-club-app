@@ -1,8 +1,6 @@
+import type { PersonaEnFicha } from "@/dominio/personas";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
-import {
-  PersonasMasterDetail,
-  type PersonaEnFicha,
-} from "@/ui/features/personas/personas-master-detail";
+import { PersonasMasterDetail } from "@/ui/features/personas/personas-master-detail";
 import {
   asignarRol,
   habilitarAcceso,
