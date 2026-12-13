@@ -7,18 +7,26 @@ const SECCIONES = [
   { id: "plantel", titulo: "Plantel" },
   { id: "staff", titulo: "Staff" },
   { id: "entrenamientos", titulo: "Entrenamientos" },
+  { id: "asistencia", titulo: "Asistencia" },
 ] as const;
 
 export type SeccionDivision = (typeof SECCIONES)[number]["id"];
 
 export function seccionInicialDeLaDivision(valor: string | undefined): SeccionDivision {
-  if (valor === "staff" || valor === "entrenamientos" || valor === "plantel") return valor;
+  if (
+    valor === "staff" ||
+    valor === "entrenamientos" ||
+    valor === "plantel" ||
+    valor === "asistencia"
+  ) {
+    return valor;
+  }
   return "plantel";
 }
 
 /**
- * Año compartido y pestañas de la división-año. El plantel, el staff y los
- * entrenamientos leen el mismo `?anio=`.
+ * Año compartido y pestañas de la división-año. El plantel, el staff, los
+ * entrenamientos y el resumen de asistencia leen el mismo `?anio=`.
  */
 export function SeccionesDeLaDivision({
   anio,
@@ -30,6 +38,7 @@ export function SeccionesDeLaDivision({
   plantel,
   staff,
   entrenamientos,
+  asistencia,
 }: {
   anio: number;
   anios: number[];
@@ -40,12 +49,14 @@ export function SeccionesDeLaDivision({
   plantel: React.ReactNode;
   staff: React.ReactNode;
   entrenamientos: React.ReactNode;
+  asistencia: React.ReactNode;
 }) {
   const [seccion, setSeccion] = useState<SeccionDivision>(seccionInicial);
   const paneles: Record<SeccionDivision, React.ReactNode> = {
     plantel,
     staff,
     entrenamientos,
+    asistencia,
   };
 
   return (

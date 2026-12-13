@@ -7,6 +7,7 @@ import {
   personaDelSocio,
 } from "@/dominio/jugadores";
 import { esEstadoAsistencia, type JugadorParaPase } from "@/dominio/asistencia";
+import type { MarcaParaResumen, SesionParaResumen } from "@/dominio/resumen-asistencia";
 import { sexoGuardado } from "./consultas/socios";
 import type {
   AlmacenAsistencia,
@@ -183,6 +184,18 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
       if (error) throw error;
       return (data ?? []).flatMap((fila) => marcaDe(fila) ?? []);
     },
+    async sesionesDeLaDivisionAnio(divisionAnioId) {
+      const { data, error } = await supabase
+        .from("sesion_entrenamiento")
+        .select("id, fecha, suspendida")
+        .eq("division_anio_id", divisionAnioId);
+      if (error) throw error;
+      return (data ?? []).map((fila) => ({
+        id: fila.id,
+        fecha: fila.fecha.slice(0, 10),
+        suspendida: fila.suspendida,
+      }));
+    },
     async marcasDeLaDivisionAnio(divisionAnioId) {
       const { data: sesiones, error: errorSesiones } = await supabase
         .from("sesion_entrenamiento")
@@ -225,6 +238,40 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
         .in("socio_id", omitidos);
       if (error) throw error;
     },
+  };
+}
+
+/** Sesiones y marcas del club, para el resumen en la ficha del socio. */
+export async function asistenciaDelClub(
+  supabase: Cliente,
+  clubId: string,
+): Promise<{
+  sesiones: (SesionParaResumen & { divisionAnioId: string })[];
+  marcas: MarcaParaResumen[];
+}> {
+  const [sesiones, marcas] = await Promise.all([
+    supabase
+      .from("sesion_entrenamiento")
+      .select("id, division_anio_id, fecha, suspendida")
+      .eq("club_id", clubId),
+    supabase
+      .from("asistencia_entrenamiento")
+      .select("sesion_id, socio_id, estado")
+      .eq("club_id", clubId),
+  ]);
+  if (sesiones.error) throw sesiones.error;
+  if (marcas.error) throw marcas.error;
+  return {
+    sesiones: (sesiones.data ?? []).map((fila) => ({
+      id: fila.id,
+      divisionAnioId: fila.division_anio_id,
+      fecha: fila.fecha.slice(0, 10),
+      suspendida: fila.suspendida,
+    })),
+    marcas: (marcas.data ?? []).flatMap((fila) => {
+      if (!esEstadoAsistencia(fila.estado)) return [];
+      return [{ sesionId: fila.sesion_id, socioId: fila.socio_id, estado: fila.estado }];
+    }),
   };
 }
 

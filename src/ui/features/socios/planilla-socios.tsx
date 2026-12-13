@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { FichaHistorial } from "@/dominio/historial-socio";
+import type { FichaConAsistencia } from "@/dominio/historial-socio";
 import {
   textoConfirmacionBorrarSocio,
   type DeportesPorSocio,
@@ -91,8 +91,8 @@ export function PlanillaSocios({
   socios: Socio[];
   /** Nombres de deportes en los que el socio es jugador (#106). */
   deportesPorSocio: DeportesPorSocio;
-  /** Historial como jugador y como staff (#126). */
-  historialPorSocio?: Record<string, FichaHistorial>;
+  /** Historial como jugador y como staff (#126), con asistencia por división-año (#133). */
+  historialPorSocio?: Record<string, FichaConAsistencia>;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   editar: (socioId: string, formData: FormData) => Promise<ResultadoSimple>;
   borrar: (socioId: string) => Promise<ResultadoSimple>;
@@ -279,7 +279,7 @@ function FormularioSocio({
   onCancelar,
 }: {
   panel: PanelSocio;
-  historial?: FichaHistorial;
+  historial?: FichaConAsistencia;
   documentos: readonly string[];
   guardar: (formData: FormData) => Promise<ResultadoSimple>;
   onListo: () => void;
@@ -507,7 +507,9 @@ function FormularioSocio({
           </p>
         ) : null}
 
-        {socio ? <HistorialDelSocio ficha={historial} /> : null}
+        {socio ? (
+          <HistorialDelSocio ficha={historial?.ficha} gruposJugador={historial?.gruposJugador} />
+        ) : null}
       </div>
 
       <SheetFooter className="flex-row justify-end border-t border-border">

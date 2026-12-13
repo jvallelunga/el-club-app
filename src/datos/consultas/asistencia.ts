@@ -4,8 +4,10 @@ import { almacenAsistencia } from "../almacen-asistencia";
 import {
   MENSAJE_SESION_AUSENTE,
   abrirPaseDeAsistencia,
+  cargarResumenDeAsistencia,
   conteosGuardadosDeSesiones,
   type ConteosAsistencia,
+  type DatosDelResumen,
   type PaseAbierto,
 } from "../asistencia";
 import { supabaseServidor } from "../supabase-servidor";
@@ -23,6 +25,14 @@ export async function paseDeLaSesion(input: {
   const resultado = await abrirPaseDeAsistencia(input, almacenAsistencia(supabase));
   if (!resultado.ok && resultado.error === MENSAJE_SESION_AUSENTE) return null;
   return resultado;
+}
+
+/** Plantel, sesiones y marcas para armar el resumen. Vacío si el año no está grabado. */
+export async function resumenDeLaDivision(
+  divisionAnioId: string | null,
+): Promise<DatosDelResumen> {
+  const supabase = await supabaseServidor();
+  return cargarResumenDeAsistencia(divisionAnioId, almacenAsistencia(supabase));
 }
 
 export async function conteosDeAsistencia(input: {

@@ -22,6 +22,11 @@ import {
   type JugadorParaPase,
   type MarcaAsistencia,
 } from "@/dominio/asistencia";
+import type {
+  JugadorDelResumen,
+  MarcaParaResumen,
+  SesionParaResumen,
+} from "@/dominio/resumen-asistencia";
 
 export type { ConteosAsistencia, FilaDePase, MarcaAsistencia };
 
@@ -60,6 +65,8 @@ export type AlmacenAsistencia = {
   marcasDeLaDivisionAnio(
     divisionAnioId: string,
   ): Promise<{ sesionId: string; socioId: string; estado: EstadoAsistencia }[]>;
+  /** Todas las sesiones del año, también suspendidas y sin marcas. */
+  sesionesDeLaDivisionAnio(divisionAnioId: string): Promise<SesionParaResumen[]>;
   /**
    * Deja esas marcas para los jugadores del plantel. Quien no viene vuelve
    * a Sin cargar. Una marca de alguien que ya no está en el plantel queda.
@@ -185,4 +192,32 @@ export async function conteosGuardadosDeSesiones(
     marcas,
     input.sesionIds,
   );
+}
+
+export type DatosDelResumen = {
+  plantel: JugadorDelResumen[];
+  sesiones: SesionParaResumen[];
+  marcas: MarcaParaResumen[];
+};
+
+/**
+ * Datos para el resumen. Sin división-año materializada, viene vacío.
+ * Incluye marcas de quien ya no está en el plantel: esas dejan la sesión
+ * computada, pero la fila es solo del plantel de ahora.
+ */
+export async function cargarResumenDeAsistencia(
+  divisionAnioId: string | null,
+  almacen: AlmacenAsistencia,
+): Promise<DatosDelResumen> {
+  if (!divisionAnioId) return { plantel: [], sesiones: [], marcas: [] };
+  const [jugadores, sesiones, marcas] = await Promise.all([
+    almacen.jugadoresDelPlantel(divisionAnioId),
+    almacen.sesionesDeLaDivisionAnio(divisionAnioId),
+    almacen.marcasDeLaDivisionAnio(divisionAnioId),
+  ]);
+  return {
+    plantel: jugadores.map(({ socioId, nombre }) => ({ socioId, nombre })),
+    sesiones,
+    marcas,
+  };
 }

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
 import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
 import { planAlCambiarEsquema, type SesionParaPlan } from "@/dominio/sesion-entrenamiento";
+import { rangoDelAnio, resumenDeAsistencia } from "@/dominio/resumen-asistencia";
 import {
   abrirPaseDeAsistencia,
+  cargarResumenDeAsistencia,
   conteosGuardadosDeSesiones,
   guardarAsistenciaDeSesion,
   type AlmacenAsistencia,
@@ -63,6 +65,11 @@ function mundo() {
       return marcas
         .filter((marca) => ids.has(marca.sesionId))
         .map(({ sesionId, socioId, estado }) => ({ sesionId, socioId, estado }));
+    },
+    async sesionesDeLaDivisionAnio(divisionAnioId) {
+      return sesiones
+        .filter((fila) => fila.divisionAnioId === divisionAnioId)
+        .map((fila) => ({ id: fila.id, fecha: fila.fecha, suspendida: fila.suspendida }));
     },
     async reemplazarMarcasDelPlantel(input) {
       const quedan = marcas.filter(
@@ -374,5 +381,53 @@ describe("pase de asistencia de la sesión", () => {
     expect(plan.conservar).toEqual(["ses-1"]);
     expect(plan.actualizar).toEqual([]);
     expect(plan.borrar).toEqual([]);
+  });
+
+  it("el resumen lee el plantel de ahora y deja computada la sesión de quien se fue", async () => {
+    const { sesiones, plantel, marcas, almacen } = mundo();
+    plantel.splice(0, plantel.length, {
+      socioId: "s-ana",
+      nombre: "Ana Pérez",
+      enConflicto: false,
+    });
+    sesiones.push(
+      { ...sesionBase, id: "ses-baja", fecha: "2026-03-01" },
+      { ...sesionBase, id: "ses-vacia", fecha: "2026-03-08" },
+      { ...sesionBase, id: "ses-sus", fecha: "2026-03-15", suspendida: true },
+    );
+    marcas.push(
+      {
+        sesionId: "ses-1",
+        clubId: "club-1",
+        socioId: "s-ana",
+        estado: "presente",
+        nota: null,
+      },
+      {
+        sesionId: "ses-baja",
+        clubId: "club-1",
+        socioId: "s-baja",
+        estado: "presente",
+        nota: null,
+      },
+    );
+
+    const datos = await cargarResumenDeAsistencia("anio-1", almacen);
+    expect(resumenDeAsistencia({ ...datos, rango: rangoDelAnio(2026) })).toEqual([
+      {
+        socioId: "s-ana",
+        nombre: "Ana Pérez",
+        presentes: 1,
+        ausentes: 0,
+        justificados: 0,
+        computadas: 2,
+        porcentaje: 50,
+      },
+    ]);
+    expect(await cargarResumenDeAsistencia(null, almacen)).toEqual({
+      plantel: [],
+      sesiones: [],
+      marcas: [],
+    });
   });
 });

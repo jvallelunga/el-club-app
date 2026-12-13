@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
+import { ResumenDeAsistencia } from "@/ui/features/deportes/resumen-de-asistencia";
 import { SesionesDeLaDivision } from "@/ui/features/deportes/sesiones-de-la-division";
 import {
   SeccionesDeLaDivision,
@@ -41,6 +42,7 @@ import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { entrenamientosDeLaDivision } from "@/datos/consultas/entrenamientos";
+import { resumenDeLaDivision } from "@/datos/consultas/asistencia";
 import { staffDeDivisionAnio } from "@/datos/consultas/staff";
 import { fichasStaffDelClub, sociosParaStaff } from "@/datos/consultas/staff-referencias";
 import { urlYClaveAnon } from "@/datos/env-supabase";
@@ -95,10 +97,12 @@ export default async function PaginaDivisionAnio({
     entrenamientosDeLaDivision({ clubId: club.id, divisionId, anio }),
   ]);
   if (!abierta.ok && ERRORES_AUSENTE.has(abierta.error)) notFound();
-  const staff =
+  const [staff, resumen] = await Promise.all([
     abierta.ok && abierta.divisionAnio.id
-      ? await staffDeDivisionAnio(club.id, abierta.divisionAnio.id, division.id)
-      : [];
+      ? staffDeDivisionAnio(club.id, abierta.divisionAnio.id, division.id)
+      : Promise.resolve([]),
+    abierta.ok ? resumenDeLaDivision(abierta.divisionAnio.id) : Promise.resolve(null),
+  ]);
 
   const archivado = division.archivada === true || deporte.archivado;
   const soloLectura = !sePuedeArmarElAnio({
@@ -288,6 +292,15 @@ export default async function PaginaDivisionAnio({
                 )}
               />
             </>
+          }
+          asistencia={
+            <ResumenDeAsistencia
+              key={abierta.vista.anio}
+              anio={abierta.vista.anio}
+              plantel={resumen?.plantel ?? []}
+              sesiones={resumen?.sesiones ?? []}
+              marcas={resumen?.marcas ?? []}
+            />
           }
         />
       ) : (
