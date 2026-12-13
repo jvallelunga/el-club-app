@@ -1,11 +1,8 @@
 import "server-only";
 
+import { puestoStaffDesdeClaveRol } from "@/dominio/asignacion-roles";
 import { fotoParaMostrar, fotosFirmadas } from "@/dominio/socios";
-import {
-  esClavePuestoStaff,
-  type ClavePuestoStaff,
-  type IntegranteStaff,
-} from "@/dominio/staff";
+import type { IntegranteStaff } from "@/dominio/staff";
 import { sexoGuardado } from "./socios";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -15,7 +12,8 @@ const VIGENCIA_FOTO_SEGUNDOS = 60 * 60;
 
 type FilaAsignacion = {
   id: string;
-  puesto: string;
+  alta: string;
+  rol_id: string;
   persona_id: string;
   persona: {
     nombre: string;
@@ -30,15 +28,8 @@ type FilaAsignacion = {
   } | null;
 };
 
-function puestoGuardado(valor: string): ClavePuestoStaff {
-  if (!esClavePuestoStaff(valor)) {
-    throw new Error(`Puesto de staff desconocido: ${valor}`);
-  }
-  return valor;
-}
-
 /**
- * Staff confirmado de una división-año. Vacío hasta asignar o traer.
+ * Staff confirmado de una división-año, desde roles de alcance division_anio.
  * Fotos firmadas desde el bucket de la Persona.
  */
 export async function staffDeDivisionAnio(
@@ -48,22 +39,31 @@ export async function staffDeDivisionAnio(
 ): Promise<IntegranteStaff[]> {
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
-    .from("staff_division_anio")
+    .from("asignacion_rol")
     .select(
       `
       id,
-      puesto,
+      alta,
+      rol_id,
       persona_id,
-      persona!staff_division_anio_persona_club_fkey (
+      persona!asignacion_rol_persona_club_fkey (
         nombre, apellido, documento, nacimiento, sexo, email, telefono, foto_ruta, foto_bucket
       )
     `,
     )
     .eq("club_id", clubId)
-    .eq("division_anio_id", divisionAnioId);
+    .eq("division_anio_id", divisionAnioId)
+    .is("baja", null);
   if (error) throw error;
 
   const filas = (data ?? []) as unknown as FilaAsignacion[];
+  const rolIds = [...new Set(filas.map((f) => f.rol_id))];
+  const { data: roles } =
+    rolIds.length > 0
+      ? await supabase.from("rol").select("id, nombre, clave").in("id", rolIds)
+      : { data: [] };
+  const rolPorId = new Map((roles ?? []).map((r) => [r.id, r]));
+
   const porBucket = new Map<string, string[]>();
   for (const fila of filas) {
     if (!fila.persona?.foto_ruta) continue;
@@ -88,12 +88,14 @@ export async function staffDeDivisionAnio(
   const lista: IntegranteStaff[] = [];
   for (const fila of filas) {
     if (!fila.persona) continue;
-    const puesto = puestoGuardado(fila.puesto);
+    const rol = rolPorId.get(fila.rol_id);
     const foto = fotoParaMostrar(fila.persona.foto_ruta, firmas);
     lista.push({
       id: fila.id,
       divisionId,
-      puesto,
+      puesto: puestoStaffDesdeClaveRol(rol?.clave ?? null),
+      nombreRol: rol?.nombre ?? "Rol",
+      desde: fila.alta,
       nombre: fila.persona.nombre,
       apellido: fila.persona.apellido,
       documento: fila.persona.documento,
@@ -108,7 +110,7 @@ export async function staffDeDivisionAnio(
 
   lista.sort(
     (a, b) =>
-      a.puesto.localeCompare(b.puesto) ||
+      a.nombreRol.localeCompare(b.nombreRol, "es") ||
       a.apellido.localeCompare(b.apellido, "es") ||
       a.nombre.localeCompare(b.nombre, "es"),
   );

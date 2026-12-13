@@ -161,10 +161,30 @@ export function claveRolDesdePuestoStaff(puesto: ClavePuestoStaff): string {
   return PUESTO_A_CLAVE_ROL[puesto];
 }
 
+const CLAVE_ROL_A_PUESTO = new Map<string, ClavePuestoStaff>(
+  Object.entries(PUESTO_A_CLAVE_ROL).map(([puesto, clave]) => [
+    clave,
+    puesto as ClavePuestoStaff,
+  ]),
+);
+
+export function puestoStaffDesdeClaveRol(
+  clave: string | null,
+): ClavePuestoStaff | null {
+  if (!clave) return null;
+  return CLAVE_ROL_A_PUESTO.get(clave) ?? null;
+}
+
 export type AsignacionParaFicha = PeriodoAsignacion & {
   nombreRol: string;
   alcance: AlcanceRol;
   etiquetaDivisionAnio: string | null;
+};
+
+export type DivisionAnioParaRol = {
+  id: string;
+  etiqueta: string;
+  anio: number;
 };
 
 export function textoVigenciaAsignacion(

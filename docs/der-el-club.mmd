@@ -5,7 +5,7 @@
 %% division_anio, plantel_jugador, membresia_socio, staff_division_anio,
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
-%% rol y asignacion_rol (stub de períodos; la UI de asignación llega en #143).
+%% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -331,6 +331,7 @@ erDiagram
         string foto_bucket
         string email
         string telefono
+        uuid usuario_id FK
         timestamptz creado_en
     }
     USUARIO {
@@ -419,3 +420,4 @@ erDiagram
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"
     DIVISION_ANIO |o--o{ ASIGNACION_ROL : "si es división-año"
+    USUARIO |o--o{ PERSONA : "accede como"

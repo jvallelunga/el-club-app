@@ -5,11 +5,22 @@ import {
   type PersonaEnFicha,
 } from "@/ui/features/personas/personas-master-detail";
 import {
+  asignarRol,
+  habilitarAcceso,
+  revocarAcceso,
+  revocarAsignacion,
+} from "@/datos/comandos/asignacion-roles";
+import {
   cargarPersona,
   editarPersona,
   registrarAltaOReAltaSocio,
   registrarBajaSocio,
 } from "@/datos/comandos/personas";
+import {
+  asignacionesDelClub,
+  divisionesAnioParaAsignar,
+  listarRolesAsignables,
+} from "@/datos/consultas/asignacion-roles";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { historialesDelClub } from "@/datos/consultas/historial";
@@ -39,11 +50,15 @@ export default async function PaginaPersonas({
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
 
-  const [personas, paneles, historialPorPersona] = await Promise.all([
-    personasDelClub(club.id),
-    panelesDeLaSesion(sesion),
-    historialesDelClub(club.id),
-  ]);
+  const [personas, paneles, historialPorPersona, asignaciones, roles, divisionesAnio] =
+    await Promise.all([
+      personasDelClub(club.id),
+      panelesDeLaSesion(sesion),
+      historialesDelClub(club.id),
+      asignacionesDelClub(club.id),
+      listarRolesAsignables(),
+      divisionesAnioParaAsignar(club.id),
+    ]);
 
   const personasEnFicha: PersonaEnFicha[] = personas.map((p) => {
     const bloque = historialPorPersona[p.id];
@@ -66,6 +81,7 @@ export default async function PaginaPersonas({
       comoJugador,
       comoStaff,
       vinculoExterno: comoStaff[0]?.etiqueta ?? null,
+      asignaciones: asignaciones[p.id] ?? [],
     };
   });
 
@@ -89,10 +105,17 @@ export default async function PaginaPersonas({
       <PersonasMasterDetail
         personas={personasEnFicha}
         clubSlug={club.slug}
+        roles={roles}
+        divisionesAnio={divisionesAnio}
+        anioEnCurso={new Date().getFullYear()}
         cargar={cargarPersona.bind(null, club.id)}
         editar={editarPersona.bind(null, club.id)}
         baja={registrarBajaSocio.bind(null, club.id)}
         altaSocio={registrarAltaOReAltaSocio.bind(null, club.id)}
+        asignarRol={asignarRol.bind(null, club.id)}
+        revocarAsignacion={revocarAsignacion.bind(null, club.id)}
+        habilitarAcceso={habilitarAcceso.bind(null, club.id)}
+        revocarAcceso={revocarAcceso.bind(null, club.id)}
       />
     </ShellAdmin>
   );

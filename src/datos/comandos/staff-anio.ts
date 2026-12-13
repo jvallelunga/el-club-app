@@ -1,6 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { almacenAsignacionRoles } from "../almacen-asignacion-roles";
+import {
+  asignarRolPersona,
+  revocarAsignacionPersona,
+} from "../asignacion-roles";
+import { listarRolesAsignables } from "../consultas/asignacion-roles";
+import { claveRolDesdePuestoStaff, fechaHoyIso } from "@/dominio/asignacion-roles";
 import { anioSoloLectura } from "@/dominio/division-anio";
 import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
@@ -12,8 +19,6 @@ import {
   resolverPersonaStaff,
   rutaFotoStaff,
   validarArchivoFotoStaff,
-  validarAsignacionStaff,
-  type ClavePuestoStaff,
   type EntradaAsignacionStaff,
   type FichaStaffInput,
 } from "@/dominio/staff";
@@ -23,11 +28,7 @@ import { cargarSesion } from "../consultas/sesion";
 import { almacenDivisionAnio } from "../almacen-division-anio";
 import { almacenStaffAnio } from "../almacen-staff-anio";
 import { materializarDivisionAnio } from "../division-anio";
-import {
-  asignarStaffEnDivisionAnio,
-  quitarStaffEnDivisionAnio,
-  traerStaffEnDivisionAnio,
-} from "../staff-anio";
+import { traerStaffEnDivisionAnio } from "../staff-anio";
 import { supabaseServidor } from "../supabase-servidor";
 
 const YA_ESTABA = "23505";
@@ -146,8 +147,11 @@ export async function asignarStaffADivisionAnio(
   anio: number,
   formData: FormData,
 ): Promise<ResultadoConId> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
-  if (permiso) return { ok: false, error: permiso };
+  const sesion = await cargarSesion();
+  const permiso = errorSiNoPuedeAdministrarDivisiones(sesion, clubId);
+  if (permiso || !sesion) {
+    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  }
 
   const anioEnCurso = new Date().getFullYear();
   if (anioSoloLectura(anio, anioEnCurso)) {
@@ -181,11 +185,6 @@ export async function asignarStaffADivisionAnio(
     return { ok: false, error: "Elegí una persona o cargá una ficha." };
   }
 
-  if (!esClavePuestoStaff(puestoRaw)) {
-    return { ok: false, error: "Elegí un puesto de la lista." };
-  }
-  const puesto: ClavePuestoStaff = puestoRaw;
-
   try {
     if (!(await divisionDelDeporte(clubId, deporteId, divisionId))) {
       return { ok: false, error: "Esa división ya no está en el deporte." };
@@ -208,24 +207,30 @@ export async function asignarStaffADivisionAnio(
     const ids = await personaResueltaAId(clubId, resolucion, archivo);
     if (!ids.ok) return ids;
 
-    const persona = { tipo: "persona" as const, personaId: ids.personaId };
-    const repetida = validarAsignacionStaff({
-      puesto,
-      persona,
-      asignaciones: await almacen.listar(anioAbierto.id),
-    });
-    if (repetida) return { ok: false, error: repetida };
+    let rolId = String(formData.get("rolId") ?? "");
+    if (!rolId) {
+      if (!esClavePuestoStaff(puestoRaw)) {
+        return { ok: false, error: "Elegí un rol de la lista." };
+      }
+      const clave = claveRolDesdePuestoStaff(puestoRaw);
+      const catalogo = await listarRolesAsignables();
+      rolId = catalogo.find((r) => r.clave === clave)?.id ?? "";
+    }
+    if (!rolId) {
+      return { ok: false, error: "Elegí un rol de la lista." };
+    }
 
-    const resultado = await asignarStaffEnDivisionAnio(
+    const resultado = await asignarRolPersona(
       {
-        divisionId,
         clubId,
-        anio,
+        personaId: ids.personaId,
+        rolId,
+        divisionAnioId: anioAbierto.id,
+        alta: "",
         anioEnCurso,
-        puesto,
-        persona,
+        actorUsuarioId: sesion.usuarioId,
       },
-      almacen,
+      almacenAsignacionRoles(supabase),
     );
     if (!resultado.ok) return resultado;
     await revalidar(clubId, deporteId, divisionId);
@@ -244,8 +249,11 @@ export async function quitarStaffDeDivisionAnio(
   anio: number,
   asignacionId: string,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
-  if (permiso) return { ok: false, error: permiso };
+  const sesion = await cargarSesion();
+  const permiso = errorSiNoPuedeAdministrarDivisiones(sesion, clubId);
+  if (permiso || !sesion) {
+    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  }
   if (anioSoloLectura(anio, new Date().getFullYear())) {
     return { ok: false, error: MENSAJE_STAFF_SOLO_LECTURA };
   }
@@ -260,14 +268,26 @@ export async function quitarStaffDeDivisionAnio(
     if (!(await divisionDelDeporte(clubId, deporteId, divisionId))) {
       return { ok: false, error: "Esa división ya no está en el deporte." };
     }
-    const resultado = await quitarStaffEnDivisionAnio(
+    const supabase = await supabaseServidor();
+    const { data: fila } = await supabase
+      .from("asignacion_rol")
+      .select("persona_id")
+      .eq("id", asignacionId)
+      .eq("club_id", clubId)
+      .maybeSingle();
+    if (!fila) {
+      return { ok: false, error: "Esa asignación ya no está en este año." };
+    }
+    const resultado = await revocarAsignacionPersona(
       {
-        divisionId,
-        anio,
-        anioEnCurso: new Date().getFullYear(),
+        clubId,
+        personaId: fila.persona_id,
         asignacionId,
+        baja: fechaHoyIso(),
+        anioEnCurso: new Date().getFullYear(),
+        actorUsuarioId: sesion.usuarioId,
       },
-      almacenStaffAnio(await supabaseServidor()),
+      almacenAsignacionRoles(supabase),
     );
     if (!resultado.ok) return resultado;
     await revalidar(clubId, deporteId, divisionId);
@@ -316,6 +336,31 @@ export async function traerStaffDeDivisionAnio(
       almacenStaffAnio(supabase),
     );
     if (!resultado.ok) return resultado;
+    const anioAbierto = await almacenStaffAnio(supabase).buscarAnio(divisionId, anio);
+    if (anioAbierto) {
+      const copiados = await almacenStaffAnio(supabase).listar(anioAbierto.id);
+      const catalogo = await listarRolesAsignables();
+      const sesion = await cargarSesion();
+      if (sesion) {
+        for (const fila of copiados) {
+          const clave = claveRolDesdePuestoStaff(fila.puesto);
+          const rol = catalogo.find((r) => r.clave === clave);
+          if (!rol) continue;
+          await asignarRolPersona(
+            {
+              clubId,
+              personaId: fila.personaId,
+              rolId: rol.id,
+              divisionAnioId: anioAbierto.id,
+              alta: "",
+              anioEnCurso: anio,
+              actorUsuarioId: sesion.usuarioId,
+            },
+            almacenAsignacionRoles(supabase),
+          );
+        }
+      }
+    }
     await revalidar(clubId, deporteId, divisionId);
     return resultado;
   } catch (error) {

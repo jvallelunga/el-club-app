@@ -47,14 +47,32 @@ export async function cargarSesion(
     ]);
 
   const membresias: MembresiaClub[] = [];
+  const ya = new Set<string>();
   for (const fila of filas ?? []) {
     const club = fila.club;
     if (!club || Array.isArray(club) || fila.rol !== "admin") continue;
+    ya.add(club.id);
     membresias.push({
       clubId: club.id,
       slug: club.slug,
       nombre: club.nombre,
       rol: "admin",
+    });
+  }
+
+  const { data: accesos } = await supabase
+    .from("persona")
+    .select("club_id, club:club_id (id, slug, nombre)")
+    .eq("usuario_id", user.id);
+  for (const fila of accesos ?? []) {
+    const club = fila.club;
+    if (!club || Array.isArray(club) || ya.has(club.id)) continue;
+    ya.add(club.id);
+    membresias.push({
+      clubId: club.id,
+      slug: club.slug,
+      nombre: club.nombre,
+      rol: "acceso",
     });
   }
 

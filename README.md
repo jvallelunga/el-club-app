@@ -79,7 +79,9 @@ La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y l
 
 ### Roles y permisos
 
-Los permisos viven en código (catálogo tipado por módulo/acción). El Super Admin arma roles eligiendo de esa lista: nombre, descripción, alcance `club` o `division_anio`, y códigos de permiso. El **Super Admin** es el único rol fijo (no se edita ni se elimina; siempre tiene todos los permisos del catálogo). Los demás, incluido Admin de Club, son configurables; el seed crea Admin de Club, Secretaría, Entrenador, DT, Manager y PF. Un rol de división-año no puede incluir permisos solo-club. Borrar un rol con asignaciones activas se bloquea (`asignacion_rol` stub para #143). Panel Super Admin → Roles y permisos (#142 / #67, 13/12/2026).
+Los permisos viven en código (catálogo tipado por módulo/acción). El Super Admin arma roles eligiendo de esa lista: nombre, descripción, alcance `club` o `division_anio`, y códigos de permiso. El **Super Admin** es el único rol fijo (no se edita ni se elimina; siempre tiene todos los permisos del catálogo). Los demás, incluido Admin de Club, son configurables; el seed crea Admin de Club, Secretaría, Entrenador, DT, Manager y PF. Un rol de división-año no puede incluir permisos solo-club. Borrar un rol con asignaciones activas se bloquea.
+
+La asignación a una Persona es por períodos (inicio por defecto hoy, fin al revocar), sin distinguir permanente vs. anual. Un rol `club` no lleva división-año; uno `division_anio` sí. No se solapa el mismo rol en el mismo ámbito. El staff de cada división-año usa esos roles del catálogo; los puestos viejos (#124) se migran a Entrenador, Manager, DT y PF. El acceso por email es opcional: hace falta un rol vigente, el email no puede estar ya vinculado a otra Persona del club, y al quedar sin roles vigentes se corta el acceso. Nadie se auto-asigna ni se revoca a sí mismo; el Super Admin puede borrar a cualquiera salvo a sí mismo. Lo gestionan el Admin del club y el Super Admin (#143 / #67, 13/12/2026).
 
 ### Entrenamientos
 

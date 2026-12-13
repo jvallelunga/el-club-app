@@ -195,15 +195,15 @@ end;
 $$;
 select pg_temp.salir();
 
--- Un Admin del club no ve ni escribe roles.
+-- Un Admin del club lee el catálogo para asignar, pero no lo escribe (#143).
 select pg_temp.entrar('admin');
 do $$
 declare
   v_n int;
 begin
   select count(*) into v_n from public.rol;
-  if v_n <> 0 then
-    raise exception 'El Admin no debería ver roles, vio %', v_n;
+  if v_n < 7 then
+    raise exception 'El Admin debería ver el catálogo de roles para asignar, vio %', v_n;
   end if;
 
   begin
