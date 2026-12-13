@@ -43,10 +43,10 @@ describe("itemsNav", () => {
         activo: "inicio",
         rutas: RUTAS_SHELL_APP,
       }).map((item) => item.etiqueta),
-    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Personas", "Admins"]);
+    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Personas", "Lesionados", "Admins"]);
   });
 
-  it("en Admin de un solo club muestra Inicio, Club, Sedes, Deportes, Personas y Admins, sin Clubes", () => {
+  it("en Admin de un solo club muestra Inicio, Club, Sedes, Deportes, Personas, Lesionados y Admins, sin Clubes", () => {
     expect(
       itemsNav({
         club: CLUB,
@@ -80,6 +80,11 @@ describe("itemsNav", () => {
         activo: false,
       },
       {
+        etiqueta: "Lesionados",
+        href: "/c/club-de-ejemplo-del-norte/lesiones",
+        activo: false,
+      },
+      {
         etiqueta: "Admins",
         href: "/c/club-de-ejemplo-del-norte/admins",
         activo: true,
@@ -107,6 +112,7 @@ describe("itemsNav", () => {
       "Sedes",
       "Deportes",
       "Personas",
+      "Lesionados",
       "Admins",
     ]);
     expect(items[2]).toEqual({
@@ -128,6 +134,7 @@ describe("itemsNav", () => {
       "Sedes",
       "Deportes",
       "Personas",
+      "Lesionados",
       "Admins",
     ]);
     expect(items.filter((item) => item.activo)).toEqual([

@@ -4,6 +4,8 @@ import {
   agruparLesionadosActivos,
   duracionEnDias,
   filtrarLesionados,
+  fechaHoraCorta,
+  puedeGestionarLesionesDe,
   opcionesDeFiltroLesionados,
   separarLesionesDeLaFicha,
   type DivisionAnioDeLesionado,
@@ -181,5 +183,45 @@ describe("ficha de la Persona", () => {
     expect(duracionEnDias("2026-05-01", "2026-05-28")).toBe(27);
     expect(duracionEnDias("2026-03-10", "2026-03-17")).toBe(7);
     expect(duracionEnDias("2026-03-10", "2026-03-10")).toBe(0);
+  });
+});
+
+describe("escritura de lesiones", () => {
+  const rol = (r: Partial<RolActivoParaPermisos>): RolActivoParaPermisos => ({
+    alcance: "club",
+    permisos: ["lesiones.ver", "lesiones.gestionar"],
+    divisionAnioId: null,
+    alta: "2026-01-01",
+    baja: null,
+    ...r,
+  });
+
+  it("gestionar de alcance club alcanza a cualquier Persona", () => {
+    const e = resolverPermisosEfectivos({ esSuperAdmin: false, rolesActivos: [rol({})] });
+    expect(puedeGestionarLesionesDe(e, [])).toBe(true);
+  });
+
+  it("gestionar de división-año solo alcanza a su plantel", () => {
+    const e = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [rol({ alcance: "division_anio", divisionAnioId: "da-m18" })],
+    });
+    expect(puedeGestionarLesionesDe(e, ["da-m18"])).toBe(true);
+    expect(puedeGestionarLesionesDe(e, ["da-m17"])).toBe(false);
+    expect(puedeGestionarLesionesDe(e, [])).toBe(false);
+  });
+
+  it("con solo lesiones.ver no hay acciones de escritura", () => {
+    const e = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [rol({ permisos: ["lesiones.ver"] })],
+    });
+    expect(puedeGestionarLesionesDe(e, ["da-m18"])).toBe(false);
+  });
+});
+
+describe("fechaHoraCorta", () => {
+  it("muestra dd/mm hh:mm en hora de Argentina", () => {
+    expect(fechaHoraCorta("2026-12-02T22:10:00Z")).toBe("02/12 19:10");
   });
 });

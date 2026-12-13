@@ -10,7 +10,12 @@ import {
   type ZonaCuerpo,
 } from "./lesiones";
 import { fechaHoyIso } from "./asignacion-roles";
-import { divisionesAnioConPermiso, permisoEsClubWide, type PermisosEfectivos } from "./permisos-efectivos";
+import {
+  divisionesAnioConPermiso,
+  permisoEsClubWide,
+  tienePermiso,
+  type PermisosEfectivos,
+} from "./permisos-efectivos";
 
 export type DivisionAnioDeLesionado = {
   id: string;
@@ -178,4 +183,28 @@ export function duracionEnDias(inicio: string, fin: string): number {
 
 export function textoDuracion(dias: number): string {
   return dias === 1 ? "1 día" : `${dias} días`;
+}
+
+/** `lesiones.gestionar` a nivel club, o en alguna división-año del plantel de la Persona. */
+export function puedeGestionarLesionesDe(
+  efectivos: PermisosEfectivos,
+  divisionesAnioDeLaPersona: readonly string[],
+): boolean {
+  if (tienePermiso(efectivos, PERMISO_GESTIONAR_LESIONES)) return true;
+  return divisionesAnioDeLaPersona.some((id) => tienePermiso(efectivos, PERMISO_GESTIONAR_LESIONES, id));
+}
+
+/** «02/12 19:10» en hora de Argentina (igual en servidor y navegador). */
+export function fechaHoraCorta(instanteIso: string): string {
+  const partes = new Intl.DateTimeFormat("es-AR", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(instanteIso));
+  const v = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
+  const dos = (t: string) => v(t).padStart(2, "0");
+  return `${dos("day")}/${dos("month")} ${dos("hour")}:${dos("minute")}`;
 }
