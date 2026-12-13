@@ -176,3 +176,13 @@ comment on table public.esquema_semanal is
   'Bloque recurrente de una división-año: días, horario y lugar. El período es de la división-año.';
 comment on table public.division_anio is
   'Instancia de una división en un año calendario. Nace vacía al elegir el año. Tiene un inicio y fin de actividades opcional; sin configurar, vale el año completo.';
+
+-- El período se edita con UPDATE. Hasta #136 solo había select/insert/delete.
+grant update on table public.division_anio to authenticated;
+
+drop policy if exists division_anio_update on public.division_anio;
+create policy division_anio_update on public.division_anio
+  for update
+  to authenticated
+  using (interno.es_admin_club(club_id))
+  with check (interno.es_admin_club(club_id));
