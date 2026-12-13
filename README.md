@@ -69,3 +69,11 @@ El modelo está en el [DER](docs/der-el-club.mmd) ([imagen](docs/der-el-club.png
 ```bash
 bash scripts/der-png.sh
 ```
+
+## Decisiones
+
+Agrupadas por feature. El detalle y la fecha están en el issue.
+
+### Entrenamientos
+
+El esquema semanal cuelga de la división-año, no de la división a secas (#130, decisión de Jerónimo del 12/12/2026). El año se materializa al guardar el primer esquema, igual que el plantel. Cada bloque tiene inicio y fin de actividades dentro de ese año, uno o más días, horario, y un lugar: una instalación de una sede del club (con nota opcional) o un lugar externo, nunca los dos. Si dos división-año coinciden en instalación, día, horario y fechas, se avisa «Comparte cancha con …» y el guardado sigue. Los lugares externos no avisan. Cada división-año tiene sus propios esquemas. Las sesiones del calendario (#131) no se borran en cascada con el esquema: las pasadas y las que tengan asistencia se conservan. Por ahora no hay tabla de sesiones.

@@ -851,6 +851,89 @@ export type Database = {
           },
         ];
       };
+      esquema_semanal: {
+        Row: {
+          id: string;
+          club_id: string;
+          division_anio_id: string;
+          inicio: string;
+          fin: string;
+          hora_inicio: string;
+          hora_fin: string;
+          instalacion_id: string | null;
+          nota: string | null;
+          lugar_externo: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          division_anio_id: string;
+          inicio: string;
+          fin: string;
+          hora_inicio: string;
+          hora_fin: string;
+          instalacion_id?: string | null;
+          nota?: string | null;
+          lugar_externo?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          division_anio_id?: string;
+          inicio?: string;
+          fin?: string;
+          hora_inicio?: string;
+          hora_fin?: string;
+          instalacion_id?: string | null;
+          nota?: string | null;
+          lugar_externo?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "esquema_semanal_anio_club_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "esquema_semanal_instalacion_fkey";
+            columns: ["instalacion_id"];
+            isOneToOne: false;
+            referencedRelation: "instalacion";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      esquema_semanal_dia: {
+        Row: {
+          esquema_id: string;
+          club_id: string;
+          dia: number;
+        };
+        Insert: {
+          esquema_id: string;
+          club_id: string;
+          dia: number;
+        };
+        Update: {
+          esquema_id?: string;
+          club_id?: string;
+          dia?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "esquema_semanal_dia_esquema_fkey";
+            columns: ["esquema_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "esquema_semanal";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

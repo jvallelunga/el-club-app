@@ -3,7 +3,8 @@
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
 %% sede, instalacion, predio, elemento_predio, deporte, club_deporte, division,
 %% division_anio, plantel_jugador, staff_persona, staff_division_anio,
-%% exclusion_jugador, historial_socio y socio.
+%% exclusion_jugador, historial_socio, esquema_semanal,
+%% esquema_semanal_dia y socio.
 %% No hay tabla jugador: se eliminó. Un socio es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -102,6 +103,13 @@
 %% exclusión, reincorporación, alta y baja de puesto. Quitar del plantel
 %% borra el rastro de jugador de esa división-año. La FK a division_anio
 %% es ON DELETE RESTRICT: borrar el año no se lleva el historial.
+%% esquema_semanal (#130) es un bloque recurrente de una división-año:
+%% inicio y fin de actividades dentro de ese año, horario, y un lugar
+%% (instalacion_id con nota opcional, o lugar_externo, nunca los dos).
+%% esquema_semanal_dia es un día de ese bloque (1 lunes … 7 domingo); la
+%% app exige al menos uno. Coincidir con otra división-año en instalación,
+%% día, horario y fechas no se bloquea: la app avisa. No hay sesiones
+%% todavía; cuando existan no se borran en cascada con el esquema.
 %% socio (#55) es el padrón del club. Lo carga el Admin a mano: nombre,
 %% apellido, documento (único dentro del club), fecha de nacimiento y sexo.
 %% No se edita: se borra la fila. foto_ruta es la ruta en el bucket privado
@@ -263,6 +271,24 @@ erDiagram
         string motivo
         timestamptz ocurrido_en
     }
+    ESQUEMA_SEMANAL {
+        uuid id PK
+        uuid division_anio_id FK
+        uuid club_id FK
+        date inicio
+        date fin
+        time hora_inicio
+        time hora_fin
+        uuid instalacion_id FK
+        string nota
+        string lugar_externo
+        timestamptz creado_en
+    }
+    ESQUEMA_SEMANAL_DIA {
+        uuid esquema_id PK,FK
+        smallint dia PK
+        uuid club_id FK
+    }
     SOCIO {
         uuid id PK
         uuid club_id FK
@@ -328,4 +354,7 @@ erDiagram
     SOCIO ||--o{ EXCLUSION_JUGADOR : "queda fuera"
     DIVISION_ANIO ||--o{ HISTORIAL_SOCIO : registra
     SOCIO ||--o{ HISTORIAL_SOCIO : acumula
+    DIVISION_ANIO ||--o{ ESQUEMA_SEMANAL : repite
+    ESQUEMA_SEMANAL ||--o{ ESQUEMA_SEMANAL_DIA : "cae en"
+    INSTALACION |o--o{ ESQUEMA_SEMANAL : aloja
     CLUB ||--o{ SOCIO : tiene
