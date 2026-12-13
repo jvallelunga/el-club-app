@@ -1,5 +1,7 @@
 "use client";
 
+import type { InsigniaLesion } from "@/dominio/insignias-lesion";
+import { InsigniaDeLesion } from "@/ui/features/lesiones/insignia-lesion";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { UserMinus, UserPlus, UserX } from "lucide-react";
@@ -75,7 +77,11 @@ export function DivisionAnio({
   excluir,
   reincorporar,
   traer,
+  insignias = {},
+  clubSlug = "",
 }: {
+  insignias?: Record<string, InsigniaLesion>;
+  clubSlug?: string;
   anio: number;
   soloLectura: boolean;
   plantel: JugadorEnPlantel[];
@@ -244,7 +250,17 @@ export function DivisionAnio({
               return (
                 <li key={socio.personaId} className="flex items-center gap-3 px-4 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{socio.nombre}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-medium">{socio.nombre}</p>
+                      {insignias[socio.personaId] ? (
+                        <InsigniaDeLesion
+                          insignia={insignias[socio.personaId]}
+                          personaId={socio.personaId}
+                          clubSlug={clubSlug}
+                          nombre={socio.nombre}
+                        />
+                      ) : null}
+                    </div>
                     <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
                     {conflicto ? (
                       <p className="mt-1 text-xs text-destructive">{conflicto}</p>

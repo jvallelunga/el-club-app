@@ -37,6 +37,8 @@ import { editarFichaStaff } from "@/datos/comandos/staff";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
+import { insigniasDeLesionDelClub } from "@/datos/consultas/lesiones";
+import { fechaHoyIso } from "@/dominio/asignacion-roles";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { entrenamientosDeLaDivision } from "@/datos/consultas/entrenamientos";
 import { resumenDeLaDivision } from "@/datos/consultas/asistencia";
@@ -117,6 +119,16 @@ export default async function PaginaDivisionAnio({
 
   const archivado = division.archivada === true || deporte.archivado;
   const divisionAnioId = abierta.ok ? abierta.divisionAnio.id : null;
+  // Badge operativo de hoy (#148): solo en el año en curso; el detalle, solo con lesiones.ver.
+  const insignias =
+    abierta.ok && divisionAnioId && abierta.vista.anio === anioEnCurso
+      ? await insigniasDeLesionDelClub({
+          clubId: club.id,
+          personaIds: abierta.vista.plantel.map((j) => j.personaId),
+          fecha: fechaHoyIso(),
+          puedeVerDetalle: tienePermiso(efectivos, "lesiones.ver", divisionAnioId),
+        })
+      : {};
   const puedeVerDivision =
     !divisionAnioId ||
     tienePermiso(efectivos, "divisiones_anio.ver", divisionAnioId) ||
@@ -204,6 +216,8 @@ export default async function PaginaDivisionAnio({
           seccionInicial={seccionInicialDeLaDivision(seccion)}
           plantel={
             <DivisionAnio
+              insignias={insignias}
+              clubSlug={club.slug}
               anio={abierta.vista.anio}
               soloLectura={soloLectura}
               plantel={abierta.vista.plantel}

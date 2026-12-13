@@ -6,7 +6,9 @@ import {
   puedeGestionarLesionesDe,
   type LesionadoActivo,
 } from "@/dominio/lesionados";
-import { almacenLesiones } from "../almacen-lesiones";
+import type { InsigniaLesion } from "@/dominio/insignias-lesion";
+import { almacenInsignias, almacenLesiones } from "../almacen-lesiones";
+import { insigniasDeLesion } from "../insignias-lesion";
 import { almacenLesionados } from "../almacen-lesionados";
 import { lesionadosActivosDelClub } from "../lesionados-activos";
 import { cargarPermisosEfectivosDelClub } from "./permisos-efectivos";
@@ -133,5 +135,23 @@ export async function lesionadosActivosDelUsuario(
     };
   } catch {
     return { ok: false, error: "No se pudieron cargar los lesionados. Probá de nuevo." };
+  }
+}
+
+/**
+ * Badges de lesión (#148) para el plantel (fecha = hoy) o una sesión (fecha de la sesión).
+ * `puedeVerDetalle` = el usuario tiene `lesiones.ver` en esa división-año; sin él el
+ * diagnóstico no se consulta ni viaja. Si falla, la pantalla sigue sin badges.
+ */
+export async function insigniasDeLesionDelClub(input: {
+  clubId: string;
+  personaIds: readonly string[];
+  fecha: string;
+  puedeVerDetalle: boolean;
+}): Promise<Record<string, InsigniaLesion>> {
+  try {
+    return await insigniasDeLesion(input, almacenInsignias(await supabaseServidor()));
+  } catch {
+    return {};
   }
 }
