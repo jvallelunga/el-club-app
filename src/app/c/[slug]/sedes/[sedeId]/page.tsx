@@ -16,6 +16,12 @@ import { predioEnVisorDeSede, predioParaEditor } from "@/datos/consultas/predio"
 import { sedePorId } from "@/datos/consultas/sedes";
 import { tiposPorInstalacion, type DatosPredio } from "@/dominio/predio";
 import { predioParaVisor } from "@/dominio/predio-3d";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +31,7 @@ export default async function PaginaSede({
   params: Promise<{ slug: string; sedeId: string }>;
 }) {
   const { slug, sedeId } = await params;
-  const { club, sesion, paneles, secciones, clubShell } = await cargarPanelClub({
+  const { club, sesion, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/sedes/${sedeId}`,
     permiso: { codigo: "club.ver", seccion: "Sedes e instalaciones" },
@@ -79,6 +85,18 @@ export default async function PaginaSede({
       secciones={secciones}
       activo="sedes"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
         <FormularioSede

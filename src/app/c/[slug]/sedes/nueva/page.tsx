@@ -4,6 +4,12 @@ import {
 import { FormularioSede } from "@/ui/features/sedes/formulario-sede";
 import { crearSede } from "@/datos/comandos/sedes";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +19,7 @@ export default async function PaginaNuevaSede({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/sedes/nueva`,
     permiso: { codigo: "club.editar", seccion: "Sedes e instalaciones" },
@@ -40,6 +46,18 @@ export default async function PaginaNuevaSede({
       secciones={secciones}
       activo="sedes"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

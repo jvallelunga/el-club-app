@@ -9,6 +9,12 @@ import { adminsYInvitaciones } from "@/datos/consultas/clubes";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +24,7 @@ export default async function PaginaAdminsDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, sesion, paneles, secciones } = await cargarPanelClub({
+  const { club, sesion, paneles, secciones, simulacion } = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/admins`,
     permiso: { codigo: "roles.ver", seccion: "Roles y accesos" },
@@ -62,6 +68,18 @@ export default async function PaginaAdminsDelClub({
       usuarioId={sesion.usuarioId}
       paneles={paneles}
       secciones={secciones}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       invitar={invitar}
       quitar={quitar}

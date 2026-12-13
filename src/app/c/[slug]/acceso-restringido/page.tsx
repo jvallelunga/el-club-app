@@ -7,6 +7,12 @@ import { sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { permisosDelClubDelPedido } from "@/datos/consultas/permisos-efectivos";
+import {
+  estadoSimulacionDelPedido,
+  personasConRolesActivosParaSimular,
+  rolesParaSimular,
+} from "@/datos/consultas/simulacion";
+import { divisionesAnioParaAsignar } from "@/datos/consultas/asignacion-roles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import {
@@ -15,6 +21,12 @@ import {
   tieneAccesoAlClub,
 } from "@/dominio/permisos-efectivos";
 import { inicialesDesdeNombre } from "@/dominio/slug";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +59,18 @@ export default async function PaginaAccesoRestringido({
     escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
   };
 
+  const simulacion = sesion.esSuperAdmin
+    ? {
+        clubId: club.id,
+        slug: club.slug,
+        nombreClub: club.nombre,
+        estado: await estadoSimulacionDelPedido(club.id),
+        personas: await personasConRolesActivosParaSimular(club.id),
+        roles: await rolesParaSimular(),
+        divisionesAnio: await divisionesAnioParaAsignar(club.id),
+      }
+    : null;
+
   return (
     <ShellAdmin
       titulo="Acceso restringido"
@@ -55,6 +79,18 @@ export default async function PaginaAccesoRestringido({
       paneles={paneles}
       secciones={secciones}
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <div className="mx-auto flex w-full max-w-lg flex-col gap-6 py-4">
         <div className="flex size-14 items-center justify-center rounded-full bg-muted">

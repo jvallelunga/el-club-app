@@ -7,6 +7,12 @@ import {
 } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import {
+  estadoSimulacionDelPedido,
+  personasConRolesActivosParaSimular,
+  rolesParaSimular,
+} from "@/datos/consultas/simulacion";
+import { divisionesAnioParaAsignar } from "@/datos/consultas/asignacion-roles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import {
@@ -15,6 +21,7 @@ import {
   type SeccionNavClub,
 } from "@/dominio/permisos-efectivos";
 import type { PanelesSesion, SesionApp } from "@/dominio/permisos";
+import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
 export type ClubShell = {
@@ -24,6 +31,8 @@ export type ClubShell = {
   escudo: string | null;
 };
 
+export type { DatosBarraSimulacion };
+
 export type PanelClubCargado = {
   club: NonNullable<Awaited<ReturnType<typeof clubPorSlug>>>;
   sesion: SesionApp;
@@ -31,6 +40,7 @@ export type PanelClubCargado = {
   paneles: PanelesSesion;
   secciones: SeccionNavClub[];
   clubShell: ClubShell;
+  simulacion: DatosBarraSimulacion | null;
 };
 
 type PermisoRequerido = {
@@ -70,6 +80,9 @@ export async function cargarPanelClub(params: {
       });
 
   const paneles = await panelesDeLaSesion(sesion);
+  const simulacion = sesion.esSuperAdmin
+    ? await cargarDatosBarraSimulacion(club)
+    : null;
   return {
     club,
     sesion,
@@ -82,5 +95,28 @@ export async function cargarPanelClub(params: {
       iniciales: inicialesDesdeNombre(club.nombre),
       escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
     },
+    simulacion,
+  };
+}
+
+async function cargarDatosBarraSimulacion(club: {
+  id: string;
+  slug: string;
+  nombre: string;
+}): Promise<DatosBarraSimulacion> {
+  const [estado, personas, roles, divisionesAnio] = await Promise.all([
+    estadoSimulacionDelPedido(club.id),
+    personasConRolesActivosParaSimular(club.id),
+    rolesParaSimular(),
+    divisionesAnioParaAsignar(club.id),
+  ]);
+  return {
+    clubId: club.id,
+    slug: club.slug,
+    nombreClub: club.nombre,
+    estado,
+    personas,
+    roles,
+    divisionesAnio,
   };
 }

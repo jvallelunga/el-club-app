@@ -47,6 +47,12 @@ import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/ar
 import { anioPedido, periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
 import { deportesDelClub } from "@/dominio/deportes";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +71,7 @@ export default async function PaginaDivisionAnio({
   const { slug, deporteId, divisionId } = await params;
   const { anio: anioEnLaUrl, seccion } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones/${divisionId}`;
-  const { club, efectivos, paneles, secciones, clubShell } =
+  const { club, efectivos, paneles, secciones, clubShell, simulacion } =
     await cargarPanelClub({
       slug,
       siguiente: ruta,
@@ -167,6 +173,18 @@ export default async function PaginaDivisionAnio({
       secciones={secciones}
       activo="deportes-club"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       {abierta.ok ? (
         <SeccionesDeLaDivision

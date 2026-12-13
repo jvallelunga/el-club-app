@@ -8,6 +8,12 @@ import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { anioPedido, aniosDelSelector } from "@/dominio/division-anio";
 import { deportesDelClub } from "@/dominio/deportes";
 import { jugadoresDelDeporteEnElAnio } from "@/dominio/jugadores";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +27,7 @@ export default async function PaginaJugadoresDelDeporte({
   const { slug, deporteId } = await params;
   const { anio: anioEnLaUrl } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/jugadores`;
-  const { club, paneles, secciones, clubShell } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: {
@@ -54,6 +60,18 @@ export default async function PaginaJugadoresDelDeporte({
       secciones={secciones}
       activo="deportes-club"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <JugadoresDelDeporte
         nombreDeporte={deporte.nombre}

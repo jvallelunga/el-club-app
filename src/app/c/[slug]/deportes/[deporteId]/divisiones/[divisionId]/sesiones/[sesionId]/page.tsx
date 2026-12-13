@@ -11,6 +11,12 @@ import { sePuedeArmarElAnio } from "@/dominio/archivado";
 import { anioPedido } from "@/dominio/division-anio";
 import { deportesDelClub } from "@/dominio/deportes";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +30,7 @@ export default async function PaginaPaseDeAsistencia({
   const { slug, deporteId, divisionId, sesionId } = await params;
   const { anio: anioEnLaUrl } = await searchParams;
   const rutaDivision = `/c/${slug}/deportes/${deporteId}/divisiones/${divisionId}`;
-  const { club, efectivos, paneles, secciones, clubShell } =
+  const { club, efectivos, paneles, secciones, clubShell, simulacion } =
     await cargarPanelClub({
       slug,
       siguiente: `${rutaDivision}/sesiones/${sesionId}`,
@@ -81,6 +87,18 @@ export default async function PaginaPaseDeAsistencia({
       secciones={secciones}
       activo="deportes-club"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       {abierto.ok ? (
         <PaseDeAsistencia

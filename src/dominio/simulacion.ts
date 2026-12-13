@@ -44,6 +44,32 @@ export type EstadoSimulacion = {
   roles: RolEnSimulacion[];
 };
 
+/** Datos de la barra «Ver como…» para el shell del club (#145). */
+export type DatosBarraSimulacion = {
+  clubId: string;
+  slug: string;
+  nombreClub: string;
+  estado: EstadoSimulacion | null;
+  personas: PersonaOpcionSimulacion[];
+  roles: RolParaSimular[];
+  divisionesAnio: { id: string; anio: number; etiqueta: string }[];
+};
+
+export type PersonaOpcionSimulacion = {
+  id: string;
+  nombre: string;
+  apellido: string;
+  etiqueta: string;
+  rolesActivos: {
+    rolId: string;
+    nombre: string;
+    alcance: AlcanceRol;
+    divisionAnioId: string | null;
+    etiquetaDivisionAnio: string | null;
+    permisos: readonly string[];
+  }[];
+};
+
 function etiquetasDaUnicas(roles: readonly RolEnSimulacion[]): string[] {
   const vistas = new Set<string>();
   const out: string[] = [];
@@ -198,4 +224,27 @@ export function parsearCookieSimulacion(
   } catch {
     return null;
   }
+}
+
+/** Búsqueda del selector «Ver como…» por apellido/nombre. */
+export function filtrarPersonasPorBusqueda<
+  T extends { apellido: string; nombre: string },
+>(personas: readonly T[], busqueda: string): T[] {
+  const q = busqueda.trim().toLowerCase();
+  if (!q) return [...personas];
+  return personas.filter((p) => {
+    const etiqueta = `${p.apellido}, ${p.nombre}`.toLowerCase();
+    return etiqueta.includes(q);
+  });
+}
+
+/** Texto de un rol activo en la lista del selector. */
+export function textoRolActivoParaLista(rol: {
+  nombre: string;
+  etiquetaDivisionAnio: string | null;
+}): string {
+  if (rol.etiquetaDivisionAnio) {
+    return `${rol.nombre} (${rol.etiquetaDivisionAnio})`;
+  }
+  return rol.nombre;
 }

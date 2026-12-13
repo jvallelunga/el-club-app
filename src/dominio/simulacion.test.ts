@@ -5,9 +5,11 @@ import {
 } from "./permisos-efectivos";
 import {
   armarRolesDeSimulacion,
+  filtrarPersonasPorBusqueda,
   parsearCookieSimulacion,
   resumenSimulacion,
   serializarCookieSimulacion,
+  textoRolActivoParaLista,
   validarSimulacionRoles,
   type EstadoSimulacion,
   type RolParaSimular,
@@ -170,6 +172,37 @@ describe("armarRolesDeSimulacion", () => {
     expect(tienePermiso(efectivos, "divisiones_anio.gestionar_jugadores", M19)).toBe(
       false,
     );
+  });
+});
+
+describe("filtrarPersonasPorBusqueda", () => {
+  const personas = [
+    { apellido: "Gómez", nombre: "Ana" },
+    { apellido: "Ruiz", nombre: "Pedro" },
+  ];
+
+  it("filtra por apellido o nombre", () => {
+    expect(filtrarPersonasPorBusqueda(personas, "gómez")).toEqual([
+      personas[0],
+    ]);
+    expect(filtrarPersonasPorBusqueda(personas, "pedro")).toEqual([
+      personas[1],
+    ]);
+  });
+
+  it("sin texto devuelve todas", () => {
+    expect(filtrarPersonasPorBusqueda(personas, "  ")).toEqual(personas);
+  });
+});
+
+describe("textoRolActivoParaLista", () => {
+  it("incluye la división-año cuando hay", () => {
+    expect(
+      textoRolActivoParaLista({
+        nombre: "Entrenador",
+        etiquetaDivisionAnio: "M17 2026",
+      }),
+    ).toBe("Entrenador (M17 2026)");
   });
 });
 

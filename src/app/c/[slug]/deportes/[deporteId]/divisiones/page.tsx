@@ -13,6 +13,12 @@ import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { plantelPorClub } from "@/datos/consultas/historial";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { deportesDelClub } from "@/dominio/deportes";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +29,7 @@ export default async function PaginaDivisionesDelDeporte({
 }) {
   const { slug, deporteId } = await params;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones`;
-  const { club, paneles, secciones, clubShell } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: {
@@ -55,6 +61,18 @@ export default async function PaginaDivisionesDelDeporte({
       secciones={secciones}
       activo="deportes-club"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <DivisionesDelDeporte
         nombreDeporte={deporte.nombre}
