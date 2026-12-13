@@ -9,7 +9,7 @@ El staff es de un año. Al abrir el año, arranca vacío hasta que asignás o tr
 1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año. Arranca en el año en curso.
-4. Abajo del plantel está **Staff** de ese año, con cuántos hay (por ejemplo «1 del staff»).
+4. Tocá la pestaña **Staff**. El título dice el año y cuántos hay (por ejemplo «Staff 2026 · 1 del staff»).
 
 Cada fila dice el puesto y si es **Socio** o **Ficha**. Si no hay nadie, dice «Todavía no hay staff en este año.»
 

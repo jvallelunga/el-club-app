@@ -18,9 +18,11 @@ La pantalla dice que son agrupaciones con nombre propio, que la condición sugie
 
 El panel aclara que el nombre es solo descriptivo: la condición sugiere candidatos y no arma el plantel.
 
-## Abrir el plantel de un año
+## Abrir un año
 
-Tocá el nombre de la división. Se abre esa división en el año en curso, para armar el plantel y el staff. El paso a paso está en [Armar el plantel de una división](Armar-el-plantel-de-una-division) y en [Asignar staff a una división](Asignar-staff-a-una-division).
+Tocá el nombre de la división. Se abre esa división en el año en curso. Las pestañas son **Plantel**, **Staff**, **Entrenamientos** y **Asistencia**, y comparten el selector **Año**.
+
+El plantel está en [Armar el plantel de una división](Armar-el-plantel-de-una-division). El staff, en [Asignar staff a una división](Asignar-staff-a-una-division). El esquema y las sesiones, en [Configurar el esquema semanal](Configurar-el-esquema-semanal) y en [Ver las sesiones de entrenamiento](Ver-las-sesiones-de-entrenamiento). El resumen del pase, en [Ver el resumen de asistencia](Ver-el-resumen-de-asistencia).
 
 ## Editar o reordenar
 
