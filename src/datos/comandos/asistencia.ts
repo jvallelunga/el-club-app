@@ -3,12 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { sePuedeArmarElAnio } from "@/dominio/archivado";
 import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
-import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { almacenAsistencia } from "../almacen-asistencia";
 import { guardarAsistenciaDeSesion } from "../asistencia";
 import { mensajeSiArchivado } from "../mensaje-archivado";
-import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 function marcasSeguras(
@@ -45,9 +44,6 @@ export async function guardarAsistenciaDeLaSesion(
   sesionId: string,
   marcas: readonly { personaId: string; estado: string; nota: string }[],
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
-  if (permiso) return { ok: false, error: permiso };
-
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {
     clubId,
     deporteId,
@@ -71,6 +67,20 @@ export async function guardarAsistenciaDeLaSesion(
       .maybeSingle();
     if (error) throw error;
     if (!division) return { ok: false, error: "Esa división ya no está en el deporte." };
+
+    const { data: anioFila } = await supabase
+      .from("division_anio")
+      .select("id")
+      .eq("club_id", clubId)
+      .eq("division_id", divisionId)
+      .eq("anio", anio)
+      .maybeSingle();
+    const { error: permiso } = await errorSiFaltaPermiso({
+      clubId,
+      codigo: "entrenamientos.tomar_asistencia",
+      divisionAnioId: anioFila?.id ?? null,
+    });
+    if (permiso) return { ok: false, error: permiso };
 
     const resultado = await guardarAsistenciaDeSesion(
       {

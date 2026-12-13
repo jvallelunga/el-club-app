@@ -5,13 +5,12 @@ import { sePuedeArmarElAnio } from "@/dominio/archivado";
 import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
 import { fechaLocal } from "@/dominio/sesion-entrenamiento";
 import type { EntradaEsquemaSemanal } from "@/dominio/esquema-semanal";
-import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
 import { almacenEsquemaSemanal } from "../almacen-esquema-semanal";
 import { almacenSesiones } from "../almacen-sesiones";
 import { mensajeSiArchivado } from "../mensaje-archivado";
-import { cargarSesion } from "../consultas/sesion";
 import { materializarDivisionAnio } from "../division-anio";
 import {
   eliminarEsquemaEnDivisionAnio,
@@ -65,7 +64,7 @@ async function rechazoSiNoSeEdita(
   divisionId: string,
   anio: number,
 ): Promise<string | null> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "entrenamientos.gestionar_cronograma" });
   if (permiso) return permiso;
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {
     clubId,

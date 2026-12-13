@@ -2,12 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { MENSAJE_NO_HAY_EXCLUSION } from "@/dominio/historial-socio";
-import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
 import { almacenExclusion } from "../almacen-exclusion";
 import { almacenHistorial, etiquetasDeDivisionAnio } from "../almacen-historial-socio";
-import { cargarSesion } from "../consultas/sesion";
 import { materializarDivisionAnio } from "../division-anio";
 import { excluirJugador, reincorporarJugador } from "../exclusion";
 import {
@@ -27,7 +26,7 @@ async function contextoParaExcluir(
   divisionId: string,
   anio: number,
 ): Promise<Contexto> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_jugadores" });
   if (permiso) return { ok: false, error: permiso };
 
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {

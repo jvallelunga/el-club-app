@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { Sexo } from "@/dominio/condicion";
-import { errorSiNoPuedeAdministrarSocios } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
   BUCKET_FOTOS_SOCIOS,
@@ -11,7 +11,6 @@ import {
   validarArchivoFoto,
   type AltaSocio,
 } from "@/dominio/socios";
-import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 const YA_ESTABA = "23505";
@@ -49,7 +48,7 @@ export async function cargarSocio(
   clubId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const alta = altaDesdeFormData(formData);
@@ -113,7 +112,7 @@ export async function editarSocio(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const alta = altaDesdeFormData(formData);
@@ -209,7 +208,7 @@ export async function editarSocio(
 }
 
 export async function borrarSocio(clubId: string, personaId: string): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();

@@ -3,10 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { resolucionAlRetirar } from "@/dominio/archivado";
 import { validarCondicion } from "@/dominio/condicion";
-import { errorSiNoPuedeElegirDeportesDelClub } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { conteosDeDeporte } from "../consultas/historial";
-import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 /** Violación de unicidad de Postgres: el club ya tenía el deporte. */
@@ -25,7 +24,7 @@ export async function sumarDeporteAlClub(
   clubId: string,
   deporteId: string,
 ): Promise<ResultadoSimple> {
-  const error = errorSiNoPuedeElegirDeportesDelClub(await cargarSesion(), clubId);
+  const { error } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (error) return { ok: false, error };
 
   const supabase = await supabaseServidor();
@@ -51,7 +50,7 @@ export async function quitarDeporteDelClub(
   clubId: string,
   deporteId: string,
 ): Promise<ResultadoSimple> {
-  const error = errorSiNoPuedeElegirDeportesDelClub(await cargarSesion(), clubId);
+  const { error } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (error) return { ok: false, error };
 
   const supabase = await supabaseServidor();
@@ -109,7 +108,7 @@ export async function guardarCondicionDelClub(
   deporteId: string,
   condicion: unknown,
 ): Promise<ResultadoSimple> {
-  const error = errorSiNoPuedeElegirDeportesDelClub(await cargarSesion(), clubId);
+  const { error } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (error) return { ok: false, error };
 
   const validacion = validarCondicion(condicion);

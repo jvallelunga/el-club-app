@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { Sexo } from "@/dominio/condicion";
-import { errorSiNoPuedeAdministrarSocios } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import {
   BUCKET_FOTOS_PERSONAS,
   MENSAJE_DOCUMENTO_EXISTENTE,
@@ -15,7 +15,6 @@ import {
   type PeriodoMembresia,
 } from "@/dominio/personas";
 import type { ResultadoSimple } from "@/dominio/resultado";
-import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 const YA_ESTABA = "23505";
@@ -86,7 +85,7 @@ export async function cargarPersona(
   clubId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const alta = altaDesdeFormData(formData);
@@ -171,7 +170,7 @@ export async function editarPersona(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const alta = {
@@ -254,7 +253,7 @@ export async function registrarBajaSocio(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const fechaBaja = String(formData.get("fechaBaja") ?? hoyIso());
@@ -289,7 +288,7 @@ export async function registrarAltaOReAltaSocio(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarSocios(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const fechaAlta = String(formData.get("fechaAlta") ?? hoyIso());

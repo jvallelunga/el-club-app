@@ -1,18 +1,10 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
-import { inicialesDesdeNombre } from "@/dominio/slug";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import {
-  adminDelClubRequerido,
-  sesionRequerida,
-} from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
-import { urlYClaveAnon } from "@/datos/env-supabase";
+import { tienePermiso } from "@/dominio/permisos-efectivos";
 
 export const dynamic = "force-dynamic";
 
@@ -22,20 +14,12 @@ export default async function PaginaClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}`);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}`);
-  const paneles = await panelesDeLaSesion(sesion);
+  const { club, sesion, efectivos, paneles, secciones, clubShell } =
+    await cargarPanelClub({ slug, siguiente: `/c/${slug}` });
 
-  const predioDeLaSede = await predioDeLaUnicaSede(club.id);
-
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
+  const predioDeLaSede = tienePermiso(efectivos, "club.ver")
+    ? await predioDeLaUnicaSede(club.id)
+    : null;
 
   const hostAdmin = club.dominio_base
     ? `admin.${club.dominio_base}`
@@ -49,6 +33,7 @@ export default async function PaginaClub({
       subtituloMobile="Inicio"
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="inicio"
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -59,14 +44,14 @@ export default async function PaginaClub({
               {club.nombre}
             </h2>
             <p className="text-sm text-muted-foreground">
-              {sesion.esSuperAdmin ? "Entraste como Super Admin" : "Admin"}
+              {sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"}
             </p>
           </div>
         </div>
 
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Este es el inicio del administrador del club. Acá van a vivir las
-          herramientas del día a día. Todavía no hay más secciones.
+          Este es el inicio del panel del club. Acá van a vivir las herramientas
+          del día a día.
         </p>
 
         {hostAdmin ? (
@@ -87,18 +72,22 @@ export default async function PaginaClub({
         )}
 
         <p className="flex flex-col gap-2 text-sm sm:flex-row sm:gap-4">
-          <Link
-            href={`/c/${club.slug}/club`}
-            className="underline-offset-4 hover:underline"
-          >
-            Datos del club
-          </Link>
-          <Link
-            href={`/c/${club.slug}/admins`}
-            className="underline-offset-4 hover:underline"
-          >
-            Administrar Admins
-          </Link>
+          {tienePermiso(efectivos, "club.ver") ? (
+            <Link
+              href={`/c/${club.slug}/club`}
+              className="underline-offset-4 hover:underline"
+            >
+              Datos del club
+            </Link>
+          ) : null}
+          {tienePermiso(efectivos, "roles.ver") ? (
+            <Link
+              href={`/c/${club.slug}/admins`}
+              className="underline-offset-4 hover:underline"
+            >
+              Administrar Admins
+            </Link>
+          ) : null}
         </p>
 
         {predioDeLaSede ? (

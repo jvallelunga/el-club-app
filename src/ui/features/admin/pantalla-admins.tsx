@@ -19,6 +19,7 @@ import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { avisoTrasInvitar } from "@/dominio/ingreso-email";
 import { errorAlQuitarAdmin, type PanelesSesion } from "@/dominio/permisos";
+import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
 export type AdminVisible = {
@@ -61,6 +62,7 @@ export function PantallaAdminsReal({
   invitaciones,
   usuarioId,
   paneles,
+  secciones,
   atras,
   invitar,
   quitar,
@@ -72,6 +74,7 @@ export function PantallaAdminsReal({
   invitaciones: InvitacionVisible[];
   usuarioId: string;
   paneles: PanelesSesion;
+  secciones?: readonly SeccionNavClub[];
   atras: { href: string; etiqueta: string };
   invitar: (
     email: string,
@@ -222,6 +225,7 @@ export function PantallaAdminsReal({
       atras={atras}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="admins"
       salirEnMobile={false}
     >
