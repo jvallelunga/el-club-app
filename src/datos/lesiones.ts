@@ -9,24 +9,19 @@ import {
   validarAltaLesion,
   type EntradaAltaLesion,
   type EntradaEvolucion,
+  type EntradaPersistida,
   type EntradaEvolucionNueva,
   type EstadoOperativo,
   type Lesion,
+  type LesionConEvolucion,
 } from "@/dominio/lesiones";
+import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { fechaHoyIso } from "@/dominio/asignacion-roles";
 
 export const MENSAJE_PERSONA_AUSENTE = "Esa persona ya no está en el club.";
 export const MENSAJE_LESION_AUSENTE = "Esa lesión ya no existe.";
 
 export type LesionPersistida = Lesion;
-
-export type EntradaPersistida = EntradaEvolucion & {
-  lesionId: string;
-  autorId: string;
-  autorNombre: string | null;
-};
-
-export type LesionConEvolucion = Lesion & { evolucion: EntradaPersistida[] };
 
 export type AlmacenLesiones = {
   personaExiste(clubId: string, personaId: string): Promise<boolean>;
@@ -86,7 +81,7 @@ export async function registrarLesion(
     datos: EntradaAltaLesion;
   },
   almacen: AlmacenLesiones,
-): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+): Promise<ResultadoConId> {
   const validada = validarAltaLesion(input.datos);
   if (!validada.ok) return validada;
   if (!(await almacen.personaExiste(input.clubId, input.personaId))) {
@@ -120,7 +115,7 @@ export async function registrarEvolucionDeLesion(
     entrada: EntradaEvolucionNueva;
   },
   almacen: AlmacenLesiones,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<ResultadoSimple> {
   const lesion = await almacen.buscarLesion(input.clubId, input.lesionId);
   if (!lesion || lesion.personaId !== input.personaId) {
     return { ok: false, error: MENSAJE_LESION_AUSENTE };

@@ -1274,6 +1274,22 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      lesion_para_gestion: {
+        Args: { p_club_id: string; p_lesion_id: string };
+        Returns: Database["public"]["Tables"]["lesion"]["Row"][];
+      };
+      guardar_evolucion_lesion: {
+        Args: {
+          p_club_id: string;
+          p_lesion_id: string;
+          p_fecha_hora: string;
+          p_estado_anterior?: string;
+          p_estado_nuevo?: string;
+          p_fecha_alta_real?: string;
+          p_nota?: string;
+        };
+        Returns: undefined;
+      };
       estado_operativo_personas: {
         Args: {
           p_club_id: string;

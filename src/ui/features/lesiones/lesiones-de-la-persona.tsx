@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { LesionConEvolucion } from "@/datos/lesiones";
+import type { FichaDeLesiones } from "@/dominio/lesiones";
+import type { Resultado } from "@/dominio/resultado";
 import { SeccionLesiones, type AccionesLesiones } from "./seccion-lesiones";
 
-export type FichaCargada =
-  | { ok: true; lesiones: LesionConEvolucion[]; puedeGestionar: boolean }
-  | { ok: false; error: string };
+export type FichaCargada = Resultado<FichaDeLesiones>;
 
 /**
  * Carga y refresca la ficha de lesiones de una Persona. Sin `lesiones.ver` sobre

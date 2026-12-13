@@ -81,9 +81,9 @@ describe("permisos de lesiones (403 limpio)", () => {
     expect(registrarLesionAlmacen).toHaveBeenCalledTimes(1);
   });
 
-  it("agregar evolución exige ver y gestionar y no escribe sin permiso", async () => {
+  it("agregar evolución exige gestionar y no escribe sin permiso", async () => {
     errorSiFaltaPermiso.mockImplementation(async ({ codigo }: { codigo: string }) => ({
-      error: codigo === "lesiones.ver" ? MENSAJE_SIN_PERMISO : null,
+      error: codigo === "lesiones.gestionar" ? MENSAJE_SIN_PERMISO : null,
       efectivos: null,
     }));
     const r = await agregarEvolucionALesion(
@@ -94,6 +94,22 @@ describe("permisos de lesiones (403 limpio)", () => {
     );
     expect(r).toEqual({ ok: false, error: MENSAJE_SIN_PERMISO });
     expect(buscarLesion).not.toHaveBeenCalled();
+  });
+
+  it("solo con lesiones.gestionar (sin ver) se puede agregar una nota", async () => {
+    errorSiFaltaPermiso.mockImplementation(async ({ codigo }: { codigo: string }) => ({
+      error: codigo === "lesiones.gestionar" ? null : MENSAJE_SIN_PERMISO,
+      efectivos: null,
+    }));
+    buscarLesion.mockResolvedValue({
+      id: "lesion-1",
+      clubId: "club-1",
+      personaId: "persona-1",
+      fechaInicio: "2026-11-01",
+      estado: "reposo_total",
+    });
+    const r = await agregarEvolucionALesion("club-1", "persona-1", "lesion-1", form({ nota: "mejora" }));
+    expect(r).toEqual({ ok: true });
   });
 });
 

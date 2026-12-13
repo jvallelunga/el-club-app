@@ -9,9 +9,9 @@ import {
   MENSAJE_PERSONA_AUSENTE,
   type AlmacenLesiones,
   type LesionPersistida,
-  type EntradaPersistida,
 } from "./lesiones";
 import { estadoOperativoPorFecha } from "@/dominio/lesiones";
+import type { EntradaPersistida } from "@/dominio/lesiones";
 import { MENSAJE_SIN_PERMISO } from "@/dominio/permisos-efectivos";
 
 function mundo(personas: Record<string, string[]> = { c1: ["p1", "p2"], c2: ["px"] }) {

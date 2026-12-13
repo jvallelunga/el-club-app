@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+import type { FichaDeLesiones } from "@/dominio/lesiones";
+import type { Resultado, ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { almacenLesiones } from "../almacen-lesiones";
 import { cargarSesion } from "../consultas/sesion";
-import { errorSiFaltaPermisoSobrePersona, fichaDeLesiones, type FichaDeLesiones } from "../consultas/lesiones";
+import { errorSiFaltaPermisoSobrePersona, fichaDeLesiones } from "../consultas/lesiones";
 import { registrarEvolucionDeLesion, registrarLesion } from "../lesiones";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -72,8 +73,8 @@ export async function cargarLesion(
 }
 
 /**
- * Agrega una nota y/o un cambio de estado (incluida el alta). Hace falta
- * `lesiones.gestionar` y también `lesiones.ver`, porque se parte del estado actual.
+ * Agrega una nota y/o un cambio de estado (incluida el alta). Alcanza con
+ * `lesiones.gestionar`: el estado actual lo lee el servidor, no hace falta `lesiones.ver`.
  */
 export async function agregarEvolucionALesion(
   clubId: string,
@@ -84,10 +85,13 @@ export async function agregarEvolucionALesion(
   try {
     const supabase = await supabaseServidor();
     const almacen = almacenLesiones(supabase);
-    for (const codigo of ["lesiones.gestionar", "lesiones.ver"] as const) {
-      const permiso = await errorSiFaltaPermisoSobrePersona(clubId, personaId, codigo, almacen);
-      if (permiso) return { ok: false, error: permiso };
-    }
+    const permiso = await errorSiFaltaPermisoSobrePersona(
+      clubId,
+      personaId,
+      "lesiones.gestionar",
+      almacen,
+    );
+    if (permiso) return { ok: false, error: permiso };
 
     const sesion = await cargarSesion();
     if (!sesion) return { ok: false, error: "Tenés que ingresar de nuevo." };
@@ -114,10 +118,14 @@ export async function agregarEvolucionALesion(
   }
 }
 
-/** Lectura bajo demanda de la ficha (la usa la sección Lesiones de Personas). Exige `lesiones.ver`. */
+/**
+ * Server action para el cliente: la sección Lesiones carga y recarga la ficha desde el
+ * navegador (al elegir una Persona y tras cada cambio), y las consultas son `server-only`.
+ * Exige `lesiones.ver`.
+ */
 export async function cargarFichaDeLesiones(
   clubId: string,
   personaId: string,
-): Promise<({ ok: true } & FichaDeLesiones) | { ok: false; error: string }> {
+): Promise<Resultado<FichaDeLesiones>> {
   return fichaDeLesiones(clubId, personaId);
 }

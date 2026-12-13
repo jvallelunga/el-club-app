@@ -9,7 +9,8 @@ import type {
   ZonaCuerpo,
 } from "@/dominio/lesiones";
 import type { AlmacenInsignias } from "./insignias-lesion";
-import type { AlmacenLesiones, EntradaPersistida } from "./lesiones";
+import type { EntradaPersistida } from "@/dominio/lesiones";
+import type { AlmacenLesiones } from "./lesiones";
 import type { Database } from "./tipos";
 
 type Cliente = SupabaseClient<Database>;
@@ -35,7 +36,7 @@ function aLesion(fila: FilaLesion): Lesion {
 
 /**
  * Adaptador Supabase de las lesiones (#146). Las escrituras no piden `returning`:
- * quien solo gestiona (sin `lesiones.ver`) no puede leer lo que escribe.
+ * quien solo gestiona (sin `lesiones.ver`) no puede leer lo que escribe; la evolución va por RPC.
  */
 export function almacenLesiones(supabase: Cliente): AlmacenLesiones {
   return {
@@ -92,35 +93,26 @@ export function almacenLesiones(supabase: Cliente): AlmacenLesiones {
       return id;
     },
 
+    // Por RPC: gestionar la evolución no exige `lesiones.ver` (la RLS de lectura sí).
     async buscarLesion(clubId, lesionId) {
-      const { data, error } = await supabase
-        .from("lesion")
-        .select("*")
-        .eq("id", lesionId)
-        .eq("club_id", clubId)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("lesion_para_gestion", {
+        p_club_id: clubId,
+        p_lesion_id: lesionId,
+      });
       if (error) throw error;
-      return data ? aLesion(data) : null;
+      const fila = (data ?? [])[0];
+      return fila ? aLesion(fila) : null;
     },
 
-    async guardarEvolucion(lesion, entrada, autorId) {
-      if (entrada.estadoNuevo !== null) {
-        const { error } = await supabase
-          .from("lesion")
-          .update({ estado: lesion.estado, fecha_alta_real: lesion.fechaAltaReal })
-          .eq("id", lesion.id)
-          .eq("club_id", lesion.clubId);
-        if (error) throw error;
-      }
-      const { error } = await supabase.from("lesion_evolucion").insert({
-        club_id: lesion.clubId,
-        lesion_id: lesion.id,
-        persona_id: lesion.personaId,
-        fecha_hora: entrada.fechaHora,
-        autor_id: autorId,
-        estado_anterior: entrada.estadoAnterior,
-        estado_nuevo: entrada.estadoNuevo,
-        nota: entrada.nota,
+    async guardarEvolucion(lesion, entrada) {
+      const { error } = await supabase.rpc("guardar_evolucion_lesion", {
+        p_club_id: lesion.clubId,
+        p_lesion_id: lesion.id,
+        p_fecha_hora: entrada.fechaHora,
+        p_estado_anterior: entrada.estadoAnterior ?? undefined,
+        p_estado_nuevo: entrada.estadoNuevo ?? undefined,
+        p_fecha_alta_real: lesion.fechaAltaReal ?? undefined,
+        p_nota: entrada.nota ?? undefined,
       });
       if (error) throw error;
     },

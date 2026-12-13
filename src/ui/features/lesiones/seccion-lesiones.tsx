@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ETIQUETAS_ESTADO_LESION, ETIQUETAS_ZONA_CUERPO } from "@/dominio/lesiones";
+import {
+  ETIQUETAS_ESTADO_LESION,
+  ETIQUETAS_ZONA_CUERPO,
+  type LesionConEvolucion,
+} from "@/dominio/lesiones";
 import {
   duracionEnDias,
   fechaHoraCorta,
@@ -10,7 +14,6 @@ import {
 } from "@/dominio/lesionados";
 import { fechaCorta } from "@/dominio/personas";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
-import type { LesionConEvolucion } from "@/datos/lesiones";
 import { Button } from "@/ui/nativos/button";
 import { BadgeEstadoLesion } from "./badge-estado-lesion";
 import {

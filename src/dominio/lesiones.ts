@@ -8,6 +8,7 @@
  */
 
 import { fechaHoyIso } from "./asignacion-roles";
+import type { Resultado } from "./resultado";
 
 export const ESTADOS_LESION = ["reposo_total", "diferenciado", "alta"] as const;
 export type EstadoLesion = (typeof ESTADOS_LESION)[number];
@@ -121,6 +122,18 @@ export type EntradaEvolucion = {
   nota: string | null;
 };
 
+/** Entrada de la línea de tiempo ya guardada, con su autor. */
+export type EntradaPersistida = EntradaEvolucion & {
+  lesionId: string;
+  autorId: string;
+  autorNombre: string | null;
+};
+
+export type LesionConEvolucion = Lesion & { evolucion: EntradaPersistida[] };
+
+/** Lo que ve quien tiene `lesiones.ver` sobre una Persona; `puedeGestionar` habilita las acciones. */
+export type FichaDeLesiones = { lesiones: LesionConEvolucion[]; puedeGestionar: boolean };
+
 function esFechaIso(valor: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
   const fecha = new Date(`${valor}T00:00:00Z`);
@@ -150,7 +163,7 @@ export type EntradaAltaLesion = {
 
 export function validarAltaLesion(
   entrada: EntradaAltaLesion,
-): { ok: true; valor: DatosAltaLesion } | { ok: false; error: string } {
+): Resultado<{ valor: DatosAltaLesion }> {
   const fechaInicio = (entrada.fechaInicio ?? "").trim();
   if (!esFechaIso(fechaInicio)) return { ok: false, error: MENSAJE_FECHA_INICIO_INVALIDA };
 

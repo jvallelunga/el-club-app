@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { EstadoOperativo } from "@/dominio/lesiones";
+import type { EstadoOperativo, FichaDeLesiones, LesionConEvolucion } from "@/dominio/lesiones";
+import type { Resultado } from "@/dominio/resultado";
 import { MENSAJE_SIN_PERMISO } from "@/dominio/permisos-efectivos";
 import {
   puedeGestionarLesionesDe,
@@ -18,7 +19,6 @@ import {
   estadoOperativoDePersonas as estadoOperativo,
   listarLesionesDePersona,
   type AlmacenLesiones,
-  type LesionConEvolucion,
 } from "../lesiones";
 import { supabaseServidor } from "../supabase-servidor";
 import { errorSiFaltaPermiso } from "./exigir-permiso";
@@ -50,7 +50,7 @@ export async function errorSiFaltaPermisoSobrePersona(
 export async function lesionesDeLaPersona(
   clubId: string,
   personaId: string,
-): Promise<{ ok: true; lesiones: LesionConEvolucion[] } | { ok: false; error: string }> {
+): Promise<Resultado<{ lesiones: LesionConEvolucion[] }>> {
   try {
     const almacen = almacenLesiones(await supabaseServidor());
     const error = await errorSiFaltaPermisoSobrePersona(clubId, personaId, "lesiones.ver", almacen);
@@ -69,9 +69,7 @@ export async function estadoOperativoDeLasPersonas(
   clubId: string,
   personaIds: readonly string[],
   fecha?: string,
-): Promise<
-  { ok: true; estados: Record<string, EstadoOperativo | null> } | { ok: false; error: string }
-> {
+): Promise<Resultado<{ estados: Record<string, EstadoOperativo | null> }>> {
   let ultimoError: string | null = MENSAJE_SIN_PERMISO;
   for (const codigo of ["divisiones_anio.ver", "entrenamientos.ver", "lesiones.ver"]) {
     const { error } = await errorSiFaltaPermiso({ clubId, codigo, enAlgunAlcance: true });
@@ -91,13 +89,11 @@ export async function estadoOperativoDeLasPersonas(
   }
 }
 
-export type FichaDeLesiones = { lesiones: LesionConEvolucion[]; puedeGestionar: boolean };
-
 /** Ficha de lesiones de la Persona: exige `lesiones.ver`; informa si además puede gestionar. */
 export async function fichaDeLesiones(
   clubId: string,
   personaId: string,
-): Promise<({ ok: true } & FichaDeLesiones) | { ok: false; error: string }> {
+): Promise<Resultado<FichaDeLesiones>> {
   const lectura = await lesionesDeLaPersona(clubId, personaId);
   if (!lectura.ok) return lectura;
   try {
@@ -114,7 +110,7 @@ export type LesionadoConAcciones = LesionadoActivo & { puedeGestionar: boolean }
 /** «Lesionados activos» acotados al alcance del usuario (club o sus divisiones-año). */
 export async function lesionadosActivosDelUsuario(
   clubId: string,
-): Promise<{ ok: true; lesionados: LesionadoConAcciones[] } | { ok: false; error: string }> {
+): Promise<Resultado<{ lesionados: LesionadoConAcciones[] }>> {
   try {
     const sesion = await cargarSesion();
     if (!sesion) return { ok: false, error: "Tenés que ingresar de nuevo." };
