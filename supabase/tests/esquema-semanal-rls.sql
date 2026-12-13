@@ -197,12 +197,30 @@ begin
 
   -- Otra división-año del mismo club también puede tener el suyo.
   insert into public.esquema_semanal (
-    club_id, division_anio_id, hora_inicio, hora_fin, lugar_externo
+    club_id, division_anio_id, hora_inicio, hora_fin, lugar_externo,
+    lugar_externo_maps_url
   )
   values (
     pg_temp.id('club'), pg_temp.id('anio_m16'),
-    '10:00', '12:00', 'Parque Municipal'
+    '10:00', '12:00', 'Parque Municipal',
+    'https://www.google.com/maps/@-34.6,-58.4,16z'
   );
+
+  -- Maps URL sin lugar externo: no.
+  begin
+    insert into public.esquema_semanal (
+      club_id, division_anio_id, hora_inicio, hora_fin, instalacion_id,
+      lugar_externo_maps_url
+    )
+    values (
+      pg_temp.id('club'), pg_temp.id('anio'),
+      '18:00', '19:00', pg_temp.id('cancha'),
+      'https://www.google.com/maps/@-34.6,-58.4,16z'
+    );
+    raise exception 'No debería guardar Maps URL sin lugar externo';
+  exception
+    when check_violation then null;
+  end;
 
   -- Instalación de otro club: no.
   begin

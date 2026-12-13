@@ -7,7 +7,6 @@ import {
   textoDias,
   textoHorario,
   textoLugar,
-  textoPeriodo,
   validarEsquemaSemanal,
   type EntradaEsquemaSemanal,
   type EsquemaParaAviso,
@@ -243,13 +242,12 @@ describe("aviso de cancha compartida", () => {
 });
 
 describe("textos del esquema", () => {
-  it("describe días, horario, período y lugar como los ve el Admin", () => {
+  it("describe días, horario y lugar como los ve el Admin", () => {
     expect(TEXTO_SIN_ESQUEMA).toBe("Todavía no hay esquema semanal");
     expect(MENSAJE_ESQUEMA_SOLO_LECTURA).toMatch(/solo lectura/);
     expect(textoDias([4, 2])).toBe("Mar y Jue");
     expect(textoDias([6])).toBe("Sáb");
     expect(textoHorario("19:00", "20:30")).toBe("19:00–20:30");
-    expect(textoPeriodo("2026-03-02", "2026-11-28")).toBe("Del 02/03/2026 al 28/11/2026");
     expect(
       textoLugar({
         tipo: "instalacion",

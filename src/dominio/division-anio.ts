@@ -53,9 +53,13 @@ export const MENSAJE_FECHAS_FUERA_DEL_ANIO =
 export const MENSAJE_INICIO_POSTERIOR =
   "El inicio de actividades no puede ser posterior al fin.";
 
-export type PeriodoDeActividades = {
+/** Rango inclusive de fechas (`YYYY-MM-DD`). Cruza dominio, datos y UI. */
+export type Periodo = {
   inicio: string;
   fin: string;
+};
+
+export type PeriodoDeActividades = Periodo & {
   /** True si la división-año tiene fechas propias; false si vale el default del año. */
   propio: boolean;
 };

@@ -7,6 +7,7 @@
  * El plan trata true como intocable.
  */
 
+import type { Periodo } from "@/dominio/division-anio";
 import { errorSiNoSePuedeEditar, textoComparteCancha, textoLugar } from "@/dominio/esquema-semanal";
 import type { EsquemaValidado, LugarVisible } from "@/dominio/esquema-semanal";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
@@ -221,7 +222,7 @@ export async function aplicarPlanAlCambiarPeriodo(
   input: {
     clubId: string;
     hoy: string;
-    periodo: { inicio: string; fin: string };
+    periodo: Periodo;
     esquemas: readonly { id: string; esquema: EsquemaValidado; encabezado: EncabezadoDeEsquema }[];
   },
   almacen: AlmacenSesiones,

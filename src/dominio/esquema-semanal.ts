@@ -21,8 +21,6 @@ export {
   MENSAJE_LUGAR_OBLIGATORIO,
 } from "./horario-lugar";
 
-export { textoPeriodoDeActividades as textoPeriodo } from "./division-anio";
-
 export const TEXTO_SIN_ESQUEMA = "Todavía no hay esquema semanal";
 
 export const MENSAJE_ESQUEMA_SOLO_LECTURA =

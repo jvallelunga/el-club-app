@@ -20,6 +20,7 @@ import {
 import {
   periodoEfectivoDeDivisionAnio,
   validarPeriodoDeActividades,
+  type Periodo,
 } from "@/dominio/division-anio";
 import { ocurrenciasDelEsquema } from "@/dominio/sesion-entrenamiento";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
@@ -49,7 +50,7 @@ export type InstalacionDelClub = {
 export type EsquemaGuardado = Omit<EsquemaEnLista, "aviso"> & {
   clubId: string;
   /** Período efectivo de su división-año: el propio o el año calendario. */
-  periodo: { inicio: string; fin: string };
+  periodo: Periodo;
 };
 
 export type AlmacenEsquemaSemanal = {
@@ -87,7 +88,7 @@ function lugarDe(esquema: EsquemaValidado, instalacion: InstalacionDelClub | nul
 }
 
 /** Período con el que se generan las sesiones de esa división-año. */
-export function periodoDeAnio(anio: AnioDeDivision): { inicio: string; fin: string } {
+export function periodoDeAnio(anio: AnioDeDivision): Periodo {
   const efectivo = periodoEfectivoDeDivisionAnio({
     anio: anio.anio,
     inicio: anio.inicioActividades,

@@ -5,6 +5,7 @@
  * suspender es un cambio de esa sesión.
  */
 
+import type { Periodo } from "@/dominio/division-anio";
 import { DIAS_DE_SEMANA, type DiaSemana, type EsquemaValidado } from "@/dominio/esquema-semanal";
 import {
   validarHorarioYLugar,
@@ -148,7 +149,7 @@ export function planAlCambiarEsquema(input: {
  */
 export function ocurrenciasDelEsquema(
   esquema: EsquemaValidado,
-  periodo: { inicio: string; fin: string },
+  periodo: Periodo,
 ): OcurrenciaDeEsquema[] {
   const dias = new Set(esquema.dias);
   const sesiones: OcurrenciaDeEsquema[] = [];
@@ -180,7 +181,7 @@ export function ocurrenciasDelEsquema(
  */
 export function planAlCambiarPeriodo(input: {
   esquemas: readonly { id: string; esquema: EsquemaValidado }[];
-  periodo: { inicio: string; fin: string };
+  periodo: Periodo;
   existentes: readonly SesionParaPlan[];
   hoy: string;
 }): { esquemaId: string; plan: PlanDeRegeneracion }[] {
