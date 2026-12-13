@@ -8,6 +8,7 @@ import type {
   Severidad,
   ZonaCuerpo,
 } from "@/dominio/lesiones";
+import type { AlmacenInsignias } from "./insignias-lesion";
 import type { AlmacenLesiones, EntradaPersistida } from "./lesiones";
 import type { Database } from "./tipos";
 
@@ -169,6 +170,35 @@ export function almacenLesiones(supabase: Cliente): AlmacenLesiones {
         resultado[fila.persona_id] = fila.estado as EstadoOperativo;
       }
       return resultado;
+    },
+  };
+}
+
+/** Adaptador Supabase del badge operativo (#148): estado por RPC + detalle (RLS: solo `lesiones.ver`). */
+export function almacenInsignias(supabase: Cliente): AlmacenInsignias {
+  return {
+    estadoOperativo: almacenLesiones(supabase).estadoOperativo,
+    async lesionesActivasHasta(clubId, personaIds, fecha) {
+      if (personaIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from("lesion")
+        .select(
+          "persona_id, estado, zona_cuerpo, descripcion, fecha_inicio, fecha_estimada_alta, fecha_alta_real",
+        )
+        .eq("club_id", clubId)
+        .in("persona_id", [...personaIds])
+        .neq("estado", "alta")
+        .lte("fecha_inicio", fecha);
+      if (error) throw error;
+      return (data ?? []).map((f) => ({
+        personaId: f.persona_id,
+        estado: f.estado as EstadoLesion,
+        zonaCuerpo: f.zona_cuerpo as ZonaCuerpo,
+        descripcion: f.descripcion,
+        fechaInicio: f.fecha_inicio,
+        fechaEstimadaAlta: f.fecha_estimada_alta,
+        fechaAltaReal: f.fecha_alta_real,
+      }));
     },
   };
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import type { InsigniaLesion } from "@/dominio/insignias-lesion";
+import { InsigniaDeLesion } from "@/ui/features/lesiones/insignia-lesion";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -50,7 +52,11 @@ export function PaseDeAsistencia({
   suspendida,
   motivoSuspension,
   guardar,
+  insignias = {},
+  clubSlug = "",
 }: {
+  insignias?: Record<string, InsigniaLesion>;
+  clubSlug?: string;
   volverHref: string;
   divisionNombre: string;
   anio: number;
@@ -166,7 +172,17 @@ export function PaseDeAsistencia({
                 className="grid gap-2 border-b border-border py-3 last:border-b-0 sm:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1fr)] sm:items-center"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">{fila.nombre}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-medium">{fila.nombre}</p>
+                    {insignias[fila.personaId] ? (
+                      <InsigniaDeLesion
+                        insignia={insignias[fila.personaId]}
+                        personaId={fila.personaId}
+                        clubSlug={clubSlug}
+                        nombre={fila.nombre}
+                      />
+                    ) : null}
+                  </div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {fila.estado === null ? (
                       <span className="text-xs text-muted-foreground">Sin cargar</span>
