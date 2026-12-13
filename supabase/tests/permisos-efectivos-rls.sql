@@ -118,73 +118,112 @@ insert into _t select 'ses_m17', id from public.sesion_entrenamiento
 insert into _t select 'ses_m19', id from public.sesion_entrenamiento
   where division_anio_id = (select id from _t where clave = 'da_m19');
 
--- Admin ve sedes
-set local role authenticated;
-select set_config('request.jwt.claim.sub', (select id::text from _t where clave = 'admin'), true);
-select set_config('request.jwt.claim.role', 'authenticated', true);
+grant select, insert on _t to authenticated;
 
+create or replace function pg_temp.entrar(p_clave text)
+returns void
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  select id into strict v_id from _t where clave = p_clave;
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claim.sub', v_id::text, true);
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_id, 'role', 'authenticated')::text,
+    true
+  );
+end;
+$$;
+
+create or replace function pg_temp.salir()
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
+  perform set_config('role', session_user::text, true);
+end;
+$$;
+
+create or replace function pg_temp.id_de(p_clave text)
+returns uuid
+language sql
+stable
+as $$
+  select id from _t where clave = p_clave;
+$$;
+
+-- Admin ve sedes
+select pg_temp.entrar('admin');
 do $$
 begin
   if not exists (
-    select 1 from public.sede where id = (select id from _t where clave = 'sede')
+    select 1 from public.sede where id = pg_temp.id_de('sede')
   ) then
     raise exception 'Admin debería ver sedes';
   end if;
 end $$;
+select pg_temp.salir();
 
 -- Entrenador no ve sedes; ve sesión M17 y no M19
-select set_config('request.jwt.claim.sub', (select id::text from _t where clave = 'entrenador'), true);
-
+select pg_temp.entrar('entrenador');
 do $$
 begin
   if exists (
-    select 1 from public.sede where id = (select id from _t where clave = 'sede')
+    select 1 from public.sede where id = pg_temp.id_de('sede')
   ) then
     raise exception 'Entrenador no debería ver sedes';
   end if;
   if not exists (
-    select 1 from public.sesion_entrenamiento where id = (select id from _t where clave = 'ses_m17')
+    select 1 from public.sesion_entrenamiento where id = pg_temp.id_de('ses_m17')
   ) then
     raise exception 'Entrenador debería ver sesión M17';
   end if;
   if exists (
-    select 1 from public.sesion_entrenamiento where id = (select id from _t where clave = 'ses_m19')
+    select 1 from public.sesion_entrenamiento where id = pg_temp.id_de('ses_m19')
   ) then
     raise exception 'Entrenador no debería ver sesión M19';
   end if;
   if not interno.tiene_permiso(
-    (select id from _t where clave = 'club'),
+    pg_temp.id_de('club'),
     'entrenamientos.tomar_asistencia',
-    (select id from _t where clave = 'da_m17')
+    pg_temp.id_de('da_m17')
   ) then
     raise exception 'Entrenador debería poder tomar asistencia en M17';
   end if;
   if interno.tiene_permiso(
-    (select id from _t where clave = 'club'),
+    pg_temp.id_de('club'),
     'entrenamientos.tomar_asistencia',
-    (select id from _t where clave = 'da_m19')
+    pg_temp.id_de('da_m19')
   ) then
     raise exception 'Entrenador no debería tomar asistencia en M19';
   end if;
   if interno.tiene_permiso(
-    (select id from _t where clave = 'club'),
+    pg_temp.id_de('club'),
     'club.editar',
     null
   ) then
     raise exception 'Entrenador no debería editar sedes';
   end if;
 end $$;
+select pg_temp.salir();
 
 -- Admin de otro club no ve el club ejemplo
-select set_config('request.jwt.claim.sub', (select id::text from _t where clave = 'otro'), true);
-
+select pg_temp.entrar('otro');
 do $$
 begin
   if exists (
-    select 1 from public.sede where id = (select id from _t where clave = 'sede')
+    select 1 from public.sede where id = pg_temp.id_de('sede')
   ) then
     raise exception 'Admin de otro club no debería ver sedes del club ejemplo';
   end if;
 end $$;
+select pg_temp.salir();
+
+do $$ begin raise notice 'Pruebas de RLS permisos efectivos: ok'; end $$;
 
 rollback;
