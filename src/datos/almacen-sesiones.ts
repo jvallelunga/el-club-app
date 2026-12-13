@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sesionTieneAsistencia } from "@/dominio/asistencia";
 import type { OrigenSesion } from "@/dominio/sesion-entrenamiento";
 import { almacenEsquemaSemanal } from "./almacen-esquema-semanal";
 import type {
@@ -53,12 +54,8 @@ function origenDe(valor: string): OrigenSesion | null {
   return null;
 }
 
-/**
- * #132: cuando exista la tabla de asistencia, este flag sale de ahí.
- * Hoy no existe: ninguna sesión tiene asistencia cargada, y el plan de
- * regeneración igual se niega a borrar o pisar una que lo tuviera.
- */
-function sesionDeFila(fila: FilaSesion): SesionPersistida | null {
+/** True si hay al menos una marca. El plan no borra ni pisa esa sesión. */
+function sesionDeFila(fila: FilaSesion, cantidadDeMarcas: number): SesionPersistida | null {
   const anio = fila.division_anio;
   const division = uno(anio?.division ?? null);
   const origen = origenDe(fila.origen);
@@ -87,8 +84,16 @@ function sesionDeFila(fila: FilaSesion): SesionPersistida | null {
     suspendida: fila.suspendida,
     motivoSuspension: fila.motivo_suspension,
     modificada: fila.modificada,
-    tieneAsistencia: false,
+    tieneAsistencia: sesionTieneAsistencia(cantidadDeMarcas),
   };
+}
+
+function cantidadesPorSesion(filas: { sesion_id: string }[]): Map<string, number> {
+  const cantidades = new Map<string, number>();
+  for (const fila of filas) {
+    cantidades.set(fila.sesion_id, (cantidades.get(fila.sesion_id) ?? 0) + 1);
+  }
+  return cantidades;
 }
 
 const SELECT_SESION = `
@@ -152,13 +157,15 @@ export function almacenSesiones(supabase: Cliente): AlmacenSesiones {
     nombreDivision: (divisionId) => esquemas.nombreDivision(divisionId),
     datosDeInstalacion: (clubId, instalacionId) => esquemas.datosDeInstalacion(clubId, instalacionId),
     async listarDelClub(clubId) {
-      const { data, error } = await supabase
-        .from("sesion_entrenamiento")
-        .select(SELECT_SESION)
-        .eq("club_id", clubId);
-      if (error) throw error;
-      return ((data ?? []) as unknown as FilaSesion[]).flatMap((fila) => {
-        const sesion = sesionDeFila(fila);
+      const [sesiones, marcas] = await Promise.all([
+        supabase.from("sesion_entrenamiento").select(SELECT_SESION).eq("club_id", clubId),
+        supabase.from("asistencia_entrenamiento").select("sesion_id").eq("club_id", clubId),
+      ]);
+      if (sesiones.error) throw sesiones.error;
+      if (marcas.error) throw marcas.error;
+      const cantidades = cantidadesPorSesion(marcas.data ?? []);
+      return ((sesiones.data ?? []) as unknown as FilaSesion[]).flatMap((fila) => {
+        const sesion = sesionDeFila(fila, cantidades.get(fila.id) ?? 0);
         return sesion ? [sesion] : [];
       });
     },
@@ -180,6 +187,7 @@ export function almacenSesiones(supabase: Cliente): AlmacenSesiones {
       }));
     },
     async actualizarGenerada(id, datos) {
+      if (await tieneMarcas(supabase, [id])) return false;
       const { data, error } = await supabase
         .from("sesion_entrenamiento")
         .update(columnas(datos))
@@ -192,7 +200,13 @@ export function almacenSesiones(supabase: Cliente): AlmacenSesiones {
     },
     async borrar(ids) {
       if (ids.length === 0) return;
-      const { error } = await supabase.from("sesion_entrenamiento").delete().in("id", [...ids]);
+      const protegidas = await idsConMarcas(supabase, ids);
+      const borrables = ids.filter((id) => !protegidas.has(id));
+      if (borrables.length === 0) return;
+      const { error } = await supabase
+        .from("sesion_entrenamiento")
+        .delete()
+        .in("id", [...borrables]);
       if (error) throw error;
     },
     async reprogramar(id, divisionAnioId, datos) {
@@ -216,4 +230,18 @@ export function almacenSesiones(supabase: Cliente): AlmacenSesiones {
       return (data ?? []).length === 1;
     },
   };
+}
+
+async function idsConMarcas(supabase: Cliente, ids: readonly string[]): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from("asistencia_entrenamiento")
+    .select("sesion_id")
+    .in("sesion_id", [...ids]);
+  if (error) throw error;
+  return new Set((data ?? []).map((fila) => fila.sesion_id));
+}
+
+async function tieneMarcas(supabase: Cliente, ids: readonly string[]): Promise<boolean> {
+  const conMarcas = await idsConMarcas(supabase, ids);
+  return sesionTieneAsistencia(conMarcas.size);
 }

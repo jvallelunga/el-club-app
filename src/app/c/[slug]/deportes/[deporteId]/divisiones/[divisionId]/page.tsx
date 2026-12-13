@@ -3,7 +3,10 @@ import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
 import { SesionesDeLaDivision } from "@/ui/features/deportes/sesiones-de-la-division";
-import { SeccionesDeLaDivision } from "@/ui/features/deportes/secciones-de-la-division";
+import {
+  SeccionesDeLaDivision,
+  seccionInicialDeLaDivision,
+} from "@/ui/features/deportes/secciones-de-la-division";
 import { StaffDeLaDivision } from "@/ui/features/deportes/staff-de-la-division";
 import {
   abrirDivisionAnioDelClub,
@@ -59,10 +62,10 @@ export default async function PaginaDivisionAnio({
   searchParams,
 }: {
   params: Promise<{ slug: string; deporteId: string; divisionId: string }>;
-  searchParams: Promise<{ anio?: string }>;
+  searchParams: Promise<{ anio?: string; seccion?: string }>;
 }) {
   const { slug, deporteId, divisionId } = await params;
-  const { anio: anioEnLaUrl } = await searchParams;
+  const { anio: anioEnLaUrl, seccion } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones/${divisionId}`;
   const sesion = await sesionRequerida(ruta);
   const club = await clubPorSlug(slug);
@@ -133,6 +136,7 @@ export default async function PaginaDivisionAnio({
           baseRuta={ruta}
           soloLectura={soloLectura}
           avisoSoloLectura={avisoSoloLectura}
+          seccionInicial={seccionInicialDeLaDivision(seccion)}
           plantel={
             <DivisionAnio
               anio={abierta.vista.anio}
@@ -250,6 +254,8 @@ export default async function PaginaDivisionAnio({
                 divisionAnioId={abierta.divisionAnio.id}
                 soloLectura={soloLectura}
                 sesiones={entrenamientos.sesiones.sesiones}
+                conteos={entrenamientos.conteos}
+                rutaAsistencia={`${ruta}/sesiones`}
                 otras={entrenamientos.sesiones.otras}
                 sedes={entrenamientos.sedes}
                 reprogramar={reprogramarSesionDeLaDivision.bind(

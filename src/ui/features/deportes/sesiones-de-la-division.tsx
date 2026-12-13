@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { textoConteos, type ConteosAsistencia } from "@/dominio/asistencia";
 import { textoComparteCancha, textoHorario, type SedeParaEsquema } from "@/dominio/esquema-semanal";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
@@ -52,6 +54,10 @@ type Borrador = {
 };
 
 type Formulario = { tipo: "extra" } | { tipo: "reprogramar"; sesion: SesionEnLista };
+
+function conteosVacios(): ConteosAsistencia {
+  return { presentes: 0, ausentes: 0, justificados: 0, sinCargar: 0 };
+}
 
 function sedeInicial(sedes: readonly SedeParaEsquema[]): SedeParaEsquema | undefined {
   return sedes.find((sede) => sede.instalaciones.length > 0) ?? sedes[0];
@@ -112,6 +118,8 @@ export function SesionesDeLaDivision({
   divisionAnioId,
   soloLectura,
   sesiones,
+  conteos,
+  rutaAsistencia,
   otras,
   sedes,
   reprogramar,
@@ -124,6 +132,9 @@ export function SesionesDeLaDivision({
   divisionAnioId: string | null;
   soloLectura: boolean;
   sesiones: readonly SesionEnLista[];
+  conteos: Record<string, ConteosAsistencia>;
+  /** Prefijo `/c/…/sesiones`, sin el id. */
+  rutaAsistencia: string;
   otras: readonly SesionParaAviso[];
   sedes: readonly SedeParaEsquema[];
   reprogramar: (sesionId: string, entrada: EntradaSesionPuntual) => Promise<ResultadoSimple>;
@@ -317,6 +328,13 @@ export function SesionesDeLaDivision({
                     {textoFechaSesion(sesion.fecha)} · {textoHorario(sesion.horaInicio, sesion.horaFin)}
                   </p>
                   <p>{sesion.lugarTexto}</p>
+                  <p>{textoConteos(conteos[sesion.id] ?? conteosVacios())}</p>
+                  <Link
+                    href={`${rutaAsistencia}/${sesion.id}?anio=${anio}`}
+                    className="font-medium underline-offset-4 hover:underline"
+                  >
+                    Asistencia
+                  </Link>
                   <div className="flex flex-wrap gap-1">
                     {sesion.origen === "extra" ? <Badge variant="outline">Extra</Badge> : null}
                     {sesion.modificada ? <Badge variant="outline">Modificada</Badge> : null}

@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { ConteosAsistencia } from "@/dominio/asistencia";
 import type { EsquemaEnLista, EsquemaParaAviso, SedeParaEsquema } from "@/dominio/esquema-semanal";
 import { fechaLocal, type ListaDeSesiones } from "@/dominio/sesion-entrenamiento";
 import { almacenEsquemaSemanal } from "../almacen-esquema-semanal";
@@ -7,6 +8,7 @@ import { almacenSesiones } from "../almacen-sesiones";
 import { listarEsquemasDeLaDivisionAnio } from "../esquema-semanal";
 import { listarSesionesDeLaDivisionAnio } from "../sesiones";
 import { supabaseServidor } from "../supabase-servidor";
+import { conteosDeAsistencia } from "./asistencia";
 import { listarSedes, sedePorId } from "./sedes";
 
 export type EntrenamientosDeLaDivision = {
@@ -14,6 +16,7 @@ export type EntrenamientosDeLaDivision = {
   otros: EsquemaParaAviso[];
   sedes: SedeParaEsquema[];
   sesiones: ListaDeSesiones;
+  conteos: Record<string, ConteosAsistencia>;
   hoy: string;
 };
 
@@ -44,16 +47,24 @@ export async function entrenamientosDeLaDivision(input: {
   const supabase = await supabaseServidor();
   const esquemas = almacenEsquemaSemanal(supabase);
   const sesiones = almacenSesiones(supabase);
-  const [vista, lista, sedes] = await Promise.all([
+  const [vista, lista, sedes, anioGrabado] = await Promise.all([
     listarEsquemasDeLaDivisionAnio(input, esquemas),
     listarSesionesDeLaDivisionAnio(input, sesiones),
     sedesParaEsquema(input.clubId),
+    esquemas.buscarAnio(input.divisionId, input.anio),
   ]);
+  const conteos = anioGrabado
+    ? await conteosDeAsistencia({
+        divisionAnioId: anioGrabado.id,
+        sesionIds: lista.sesiones.map((sesion) => sesion.id),
+      })
+    : {};
   return {
     esquemas: vista.esquemas,
     otros: vista.otros,
     sedes,
     sesiones: lista,
+    conteos,
     hoy: fechaLocal(),
   };
 }

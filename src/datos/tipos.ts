@@ -1013,6 +1013,51 @@ export type Database = {
           },
         ];
       };
+      asistencia_entrenamiento: {
+        Row: {
+          id: string;
+          club_id: string;
+          sesion_id: string;
+          socio_id: string;
+          estado: string;
+          nota: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          sesion_id: string;
+          socio_id: string;
+          estado: string;
+          nota?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          sesion_id?: string;
+          socio_id?: string;
+          estado?: string;
+          nota?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asistencia_entrenamiento_sesion_club_fkey";
+            columns: ["sesion_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "sesion_entrenamiento";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "asistencia_entrenamiento_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

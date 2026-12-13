@@ -3,8 +3,8 @@
  * futuras que siguen iguales al esquema. No borra ni pisa las pasadas, las
  * reprogramadas, las suspendidas ni las que tengan asistencia.
  *
- * #132: `tieneAsistencia` sale del borde. Hoy la tabla no existe y el SQL
- * lo informa en false; el plan ya trata true como intocable.
+ * #132: `tieneAsistencia` sale del borde, de las marcas de esa sesión.
+ * El plan trata true como intocable.
  */
 
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";

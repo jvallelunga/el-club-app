@@ -43,9 +43,8 @@ export type OrigenSesion = "esquema" | "extra";
 
 /**
  * Sesión ya guardada, vista por el plan de regeneración.
- * `tieneAsistencia` es el corte con #132: la tabla de asistencia no existe
- * todavía y el borde SQL lo informa en false. Si es true, esta sesión no
- * se borra ni se pisa.
+ * `tieneAsistencia` sale de las marcas de asistencia (#132). Si es true,
+ * esta sesión no se borra ni se pisa.
  */
 export type SesionParaPlan = {
   id: string;
