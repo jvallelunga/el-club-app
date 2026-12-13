@@ -1,28 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import type { SeccionDivision } from "@/dominio/seccion-division";
 import { SelectorAnioDivision } from "@/ui/features/deportes/selector-anio-division";
 
-const SECCIONES = [
+const SECCIONES: { id: SeccionDivision; titulo: string }[] = [
   { id: "plantel", titulo: "Plantel" },
   { id: "staff", titulo: "Staff" },
   { id: "entrenamientos", titulo: "Entrenamientos" },
   { id: "asistencia", titulo: "Asistencia" },
-] as const;
-
-export type SeccionDivision = (typeof SECCIONES)[number]["id"];
-
-export function seccionInicialDeLaDivision(valor: string | undefined): SeccionDivision {
-  if (
-    valor === "staff" ||
-    valor === "entrenamientos" ||
-    valor === "plantel" ||
-    valor === "asistencia"
-  ) {
-    return valor;
-  }
-  return "plantel";
-}
+];
 
 /**
  * Año compartido y pestañas de la división-año. El plantel, el staff, los

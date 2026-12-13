@@ -4,10 +4,8 @@ import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
 import { ResumenDeAsistencia } from "@/ui/features/deportes/resumen-de-asistencia";
 import { SesionesDeLaDivision } from "@/ui/features/deportes/sesiones-de-la-division";
-import {
-  SeccionesDeLaDivision,
-  seccionInicialDeLaDivision,
-} from "@/ui/features/deportes/secciones-de-la-division";
+import { seccionInicialDeLaDivision } from "@/dominio/seccion-division";
+import { SeccionesDeLaDivision } from "@/ui/features/deportes/secciones-de-la-division";
 import { StaffDeLaDivision } from "@/ui/features/deportes/staff-de-la-division";
 import {
   abrirDivisionAnioDelClub,
