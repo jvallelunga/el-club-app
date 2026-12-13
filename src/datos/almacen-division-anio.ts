@@ -82,7 +82,7 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
     },
     async sociosDelClub(clubId) {
       const { data, error } = await supabase
-        .from("socio")
+        .from("persona")
         .select("id, nombre, apellido, nacimiento, sexo")
         .eq("club_id", clubId)
         .order("apellido")
@@ -98,30 +98,30 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
         }),
       );
     },
-    async socioIdsEnPlantel(divisionAnioId) {
+    async personaIdsEnPlantel(divisionAnioId) {
       const { data, error } = await supabase
         .from("plantel_jugador")
-        .select("socio_id")
+        .select("persona_id")
         .eq("division_anio_id", divisionAnioId);
       if (error) throw error;
-      return (data ?? []).map((fila) => fila.socio_id);
+      return (data ?? []).map((fila) => fila.persona_id);
     },
-    async socioIdsExcluidos(divisionAnioId) {
+    async personaIdsExcluidos(divisionAnioId) {
       const { data, error } = await supabase
         .from("exclusion_jugador")
-        .select("socio_id")
+        .select("persona_id")
         .eq("division_anio_id", divisionAnioId)
         .is("reincorporado_en", null);
       if (error) throw error;
-      return (data ?? []).map((fila) => fila.socio_id);
+      return (data ?? []).map((fila) => fila.persona_id);
     },
-    async anotarEnPlantel(divisionAnioId, clubId, socioId) {
+    async anotarEnPlantel(divisionAnioId, clubId, personaId) {
       const etiquetas = await etiquetasDeDivisionAnio(supabase, divisionAnioId);
       if (!etiquetas) throw new Error("No se pudo leer la división-año.");
       const { error } = await supabase.from("plantel_jugador").insert({
         division_anio_id: divisionAnioId,
         club_id: clubId,
-        socio_id: socioId,
+        persona_id: personaId,
       });
       if (error?.code === YA_EXISTE) throw new Error("ya-estaba");
       if (error) throw error;
@@ -129,7 +129,7 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
         almacenHistorial(supabase),
         {
           clubId,
-          socioId,
+          personaId,
           divisionAnioId,
           deporte: etiquetas.deporte,
           division: etiquetas.division,
@@ -138,13 +138,13 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
         () => new Date().toISOString(),
       );
     },
-    async quitarDelPlantel(divisionAnioId, socioId) {
+    async quitarDelPlantel(divisionAnioId, personaId) {
       const { data, error } = await supabase
         .from("plantel_jugador")
         .delete()
         .eq("division_anio_id", divisionAnioId)
-        .eq("socio_id", socioId)
-        .select("socio_id");
+        .eq("persona_id", personaId)
+        .select("persona_id");
       if (error) throw error;
       // La fila sale acá. El rastro del historial lo borra solo el comando de
       // quitar: excluir también llama a esto y tiene que conservar el alta.

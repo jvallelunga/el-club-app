@@ -63,7 +63,7 @@ export type AlmacenAsistencia = {
   marcasDeSesion(sesionId: string): Promise<MarcaAsistencia[]>;
   marcasDeLaDivisionAnio(
     divisionAnioId: string,
-  ): Promise<{ sesionId: string; socioId: string; estado: EstadoAsistencia }[]>;
+  ): Promise<{ sesionId: string; personaId: string; estado: EstadoAsistencia }[]>;
   /** Todas las sesiones del año, también suspendidas y sin marcas. */
   sesionesDeLaDivisionAnio(divisionAnioId: string): Promise<SesionParaResumen[]>;
   /**
@@ -134,7 +134,7 @@ export async function guardarAsistenciaDeSesion(
     anioEnCurso: number;
     archivado: boolean;
     sesionId: string;
-    marcas: readonly { socioId: string; estado: string; nota: string }[];
+    marcas: readonly { personaId: string; estado: string; nota: string }[];
   },
   almacen: AlmacenAsistencia,
 ): Promise<ResultadoSimple> {
@@ -154,7 +154,7 @@ export async function guardarAsistenciaDeSesion(
 
   const plantel = await almacen.jugadoresDelPlantel(sesion.divisionAnioId);
   const validas = validarMarcasDeAsistencia({
-    plantelIds: plantel.map((jugador) => jugador.socioId),
+    plantelIds: plantel.map((jugador) => jugador.personaId),
     marcas: input.marcas,
   });
   if (!validas.ok) return validas;
@@ -162,7 +162,7 @@ export async function guardarAsistenciaDeSesion(
   await almacen.reemplazarMarcasDelPlantel({
     sesionId: sesion.id,
     clubId: sesion.clubId,
-    plantelIds: plantel.map((jugador) => jugador.socioId),
+    plantelIds: plantel.map((jugador) => jugador.personaId),
     marcas: validas.marcas,
   });
   return { ok: true };
@@ -178,7 +178,7 @@ export async function conteosGuardadosDeSesiones(
     almacen.marcasDeLaDivisionAnio(input.divisionAnioId),
   ]);
   return conteosPorSesion(
-    plantel.map((jugador) => jugador.socioId),
+    plantel.map((jugador) => jugador.personaId),
     marcas,
     input.sesionIds,
   );
@@ -206,7 +206,7 @@ export async function cargarResumenDeAsistencia(
     almacen.marcasDeLaDivisionAnio(divisionAnioId),
   ]);
   return {
-    plantel: jugadores.map(({ socioId, nombre }) => ({ socioId, nombre })),
+    plantel: jugadores.map(({ personaId, nombre }) => ({ personaId, nombre })),
     sesiones,
     marcas,
   };

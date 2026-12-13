@@ -71,24 +71,24 @@ function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
     async sociosDelClub() {
       return socios;
     },
-    async socioIdsEnPlantel(divisionAnioId) {
+    async personaIdsEnPlantel(divisionAnioId) {
       return plantel.get(divisionAnioId) ?? [];
     },
-    async socioIdsExcluidos(divisionAnioId) {
+    async personaIdsExcluidos(divisionAnioId) {
       return excluidos.get(divisionAnioId) ?? [];
     },
-    async anotarEnPlantel(divisionAnioId, clubId, socioId) {
+    async anotarEnPlantel(divisionAnioId, clubId, personaId) {
       const ids = plantel.get(divisionAnioId) ?? [];
-      if (ids.includes(socioId)) throw new Error("ya-estaba");
-      plantel.set(divisionAnioId, [...ids, socioId]);
+      if (ids.includes(personaId)) throw new Error("ya-estaba");
+      plantel.set(divisionAnioId, [...ids, personaId]);
       void clubId;
     },
-    async quitarDelPlantel(divisionAnioId, socioId) {
+    async quitarDelPlantel(divisionAnioId, personaId) {
       const ids = plantel.get(divisionAnioId) ?? [];
-      if (!ids.includes(socioId)) return false;
+      if (!ids.includes(personaId)) return false;
       plantel.set(
         divisionAnioId,
-        ids.filter((id) => id !== socioId),
+        ids.filter((id) => id !== personaId),
       );
       return true;
     },
@@ -123,8 +123,8 @@ describe("abrir una división-año", () => {
     expect(abierta.vista.plantel).toEqual([]);
     expect(abierta.vista.soloLectura).toBe(false);
     expect(abierta.vista.candidatos).toEqual([
-      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
-      { socioId: "s-teo", nombre: "Teo Gómez", sexo: "M", edad: 11 },
+      { personaId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
+      { personaId: "s-teo", nombre: "Teo Gómez", sexo: "M", edad: 11 },
     ]);
     expect(filas).toHaveLength(0);
 
@@ -213,7 +213,7 @@ describe("plantel de la división-año", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       almacen,
     );
@@ -222,7 +222,7 @@ describe("plantel de la división-año", () => {
     const despues = await anioAbierto(almacen);
     expect(despues.vista.plantel).toEqual([
       {
-        socioId: "s-tomi",
+        personaId: "s-tomi",
         nombre: "Tomi Álvarez",
         sexo: "M",
         edad: 10,
@@ -230,7 +230,7 @@ describe("plantel de la división-año", () => {
         motivo: null,
       },
     ]);
-    expect(despues.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-teo"]);
+    expect(despues.vista.candidatos.map((socio) => socio.personaId)).toEqual(["s-teo"]);
   });
 
   it("agrega a quien no cumple y lo deja en conflicto con el motivo", async () => {
@@ -243,7 +243,7 @@ describe("plantel de la división-año", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: mateo.id,
+        personaId: mateo.id,
       },
       almacen,
     );
@@ -252,7 +252,7 @@ describe("plantel de la división-año", () => {
     const despues = await anioAbierto(almacen);
     expect(despues.vista.plantel).toEqual([
       {
-        socioId: "s-mateo",
+        personaId: "s-mateo",
         nombre: "Mateo Ruiz",
         sexo: "M",
         edad: 16,
@@ -260,8 +260,8 @@ describe("plantel de la división-año", () => {
         motivo: "No cumple «hasta 12 años»",
       },
     ]);
-    expect(despues.vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-tomi"]);
-    expect(despues.vista.paraAgregar.map((socio) => socio.socioId)).toEqual(["s-tomi"]);
+    expect(despues.vista.candidatos.map((socio) => socio.personaId)).toEqual(["s-tomi"]);
+    expect(despues.vista.paraAgregar.map((socio) => socio.personaId)).toEqual(["s-tomi"]);
   });
 
   it("quitar borra esa participación y no deja otra marca en el plantel", async () => {
@@ -273,7 +273,7 @@ describe("plantel de la división-año", () => {
         clubId: division.clubId,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       almacen,
     );
@@ -283,7 +283,7 @@ describe("plantel de la división-año", () => {
         divisionAnioId: abierta.divisionAnio.id,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       almacen,
     );
@@ -295,7 +295,7 @@ describe("plantel de la división-año", () => {
       "Tomi Álvarez",
       "Teo Gómez",
     ]);
-    expect(await almacen.socioIdsEnPlantel(abierta.divisionAnio.id)).toEqual([]);
+    expect(await almacen.personaIdsEnPlantel(abierta.divisionAnio.id)).toEqual([]);
   });
 
   it("el mismo socio puede estar en dos división-año del mismo año", async () => {
@@ -311,7 +311,7 @@ describe("plantel de la división-año", () => {
           clubId: division.clubId,
           anio: 2026,
           anioEnCurso: 2026,
-          socioId: tomi.id,
+          personaId: tomi.id,
         },
         almacen,
       );
@@ -320,20 +320,20 @@ describe("plantel de la división-año", () => {
 
     const charitosDespues = await anioAbierto(almacen);
     const m14Despues = await anioAbierto(almacen, 2026, otra);
-    expect(charitosDespues.vista.plantel.map((socio) => socio.socioId)).toEqual([tomi.id]);
-    expect(m14Despues.vista.plantel.map((socio) => socio.socioId)).toEqual([tomi.id]);
+    expect(charitosDespues.vista.plantel.map((socio) => socio.personaId)).toEqual([tomi.id]);
+    expect(m14Despues.vista.plantel.map((socio) => socio.personaId)).toEqual([tomi.id]);
 
     await quitarJugadorDelPlantel(
       {
         divisionAnioId: charitos.divisionAnio.id,
         anio: 2026,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       almacen,
     );
     const m14Sigue = await anioAbierto(almacen, 2026, otra);
-    expect(m14Sigue.vista.plantel.map((socio) => socio.socioId)).toEqual([tomi.id]);
+    expect(m14Sigue.vista.plantel.map((socio) => socio.personaId)).toEqual([tomi.id]);
   });
 
   it("un año pasado no acepta alta ni quita", async () => {
@@ -347,7 +347,7 @@ describe("plantel de la división-año", () => {
         clubId: division.clubId,
         anio: 2025,
         anioEnCurso: 2026,
-        socioId: teo.id,
+        personaId: teo.id,
       },
       almacen,
     );
@@ -356,14 +356,14 @@ describe("plantel de la división-año", () => {
         divisionAnioId: abierta.divisionAnio.id,
         anio: 2025,
         anioEnCurso: 2026,
-        socioId: tomi.id,
+        personaId: tomi.id,
       },
       almacen,
     );
 
     expect(alta).toEqual({ ok: false, error: "Ese año es solo lectura." });
     expect(baja).toEqual({ ok: false, error: "Ese año es solo lectura." });
-    expect(await almacen.socioIdsEnPlantel(abierta.divisionAnio.id)).toEqual([tomi.id]);
+    expect(await almacen.personaIdsEnPlantel(abierta.divisionAnio.id)).toEqual([tomi.id]);
   });
 });
 
@@ -428,7 +428,7 @@ describe("traer jugadores del año anterior", () => {
     const despues = await abrir(almacen, 2026);
     expect(despues.vista.plantel).toEqual([
       {
-        socioId: "s-tomi",
+        personaId: "s-tomi",
         nombre: "Tomi Álvarez",
         sexo: "M",
         edad: 10,
@@ -436,7 +436,7 @@ describe("traer jugadores del año anterior", () => {
         motivo: "No cumple «13 años o más»",
       },
       {
-        socioId: "s-lola",
+        personaId: "s-lola",
         nombre: "Lola Paz",
         sexo: "F",
         edad: 13,
@@ -444,7 +444,7 @@ describe("traer jugadores del año anterior", () => {
         motivo: null,
       },
       {
-        socioId: "s-mateo",
+        personaId: "s-mateo",
         nombre: "Mateo Ruiz",
         sexo: "M",
         edad: 16,
@@ -452,7 +452,7 @@ describe("traer jugadores del año anterior", () => {
         motivo: null,
       },
     ]);
-    expect(await almacen.socioIdsEnPlantel(otra.divisionAnio.id)).toEqual([bruno.id]);
+    expect(await almacen.personaIdsEnPlantel(otra.divisionAnio.id)).toEqual([bruno.id]);
   });
 
   it("traer de nuevo no duplica, y un año sin plantel anterior o pasado no copia", async () => {
@@ -483,7 +483,7 @@ describe("traer jugadores del año anterior", () => {
     );
     expect(otraVez).toEqual({ ok: true });
     const despues = await abrir(almacen, 2026);
-    expect(despues.vista.plantel.map((socio) => socio.socioId)).toEqual([lola.id]);
+    expect(despues.vista.plantel.map((socio) => socio.personaId)).toEqual([lola.id]);
 
     const pasado = await traerJugadoresEnDivisionAnio(
       {
@@ -496,7 +496,7 @@ describe("traer jugadores del año anterior", () => {
       almacen,
     );
     expect(pasado).toEqual({ ok: false, error: "Ese año es solo lectura." });
-    expect(await almacen.socioIdsEnPlantel(anterior.divisionAnio.id)).toEqual([lola.id]);
+    expect(await almacen.personaIdsEnPlantel(anterior.divisionAnio.id)).toEqual([lola.id]);
 
     const { almacen: vacio } = almacenVacio([tomi]);
     await abrir(vacio, 2026);

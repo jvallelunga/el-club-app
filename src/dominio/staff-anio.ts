@@ -29,11 +29,7 @@ export type ResultadoTraerStaff =
   | { ok: false; error: string };
 
 function mismaAsignacion(a: AsignacionStaffAnio, b: AsignacionStaffAnio): boolean {
-  return (
-    a.puesto === b.puesto &&
-    a.socioId === b.socioId &&
-    a.staffPersonaId === b.staffPersonaId
-  );
+  return a.puesto === b.puesto && a.personaId === b.personaId;
 }
 
 /**
@@ -86,7 +82,7 @@ export function asignarPuestoEnElAnio(input: {
   };
 }
 
-/** Baja de un puesto de ese año. No borra la ficha ni el socio. */
+/** Baja de un puesto de ese año. No borra la Persona. */
 export function quitarPuestoEnElAnio(input: {
   anio: number;
   anioEnCurso: number;

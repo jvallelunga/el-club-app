@@ -62,23 +62,23 @@ values
   ((select id from _t where clave = 'club'), (select id from _t where clave = 'rugby')),
   ((select id from _t where clave = 'club_otro'), (select id from _t where clave = 'rugby'));
 
-insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
 values (
   (select id from _t where clave = 'club'),
   'Tomi', 'Álvarez', '30111222', '2016-04-02', 'M'
 );
 insert into _t
 select 'socio', s.id
-from public.socio s
+from public.persona s
 join _t club on club.clave = 'club' and club.id = s.club_id
 where s.documento = '30111222';
 
-insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
 values (
   (select id from _t where clave = 'club_otro'),
   'Nico', 'Pérez', '30999888', '2016-01-15', 'M'
 );
-insert into _t select 'socio_otro', id from public.socio where documento = '30999888';
+insert into _t select 'socio_otro', id from public.persona where documento = '30999888';
 
 grant select, insert on _t to authenticated;
 
@@ -142,12 +142,12 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+  insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
   values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'), 'No quiere jugar este año');
 
   select count(*) into v_n from public.exclusion_jugador
   where division_anio_id = pg_temp.id('anio')
-    and socio_id = pg_temp.id('socio')
+    and persona_id = pg_temp.id('socio')
     and reincorporado_en is null
     and motivo = 'No quiere jugar este año';
   if v_n <> 1 then
@@ -155,7 +155,7 @@ begin
   end if;
 
   begin
-    insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+    insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
     values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'), '   ');
     raise exception 'Un motivo vacío no debería guardarse';
   exception
@@ -163,7 +163,7 @@ begin
   end;
 
   begin
-    insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+    insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
     values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'), 'Otra vez');
     raise exception 'No debería haber dos exclusiones activas del mismo socio';
   exception
@@ -173,7 +173,7 @@ begin
   begin
     update public.exclusion_jugador
     set motivo = 'Cambiado'
-    where division_anio_id = pg_temp.id('anio') and socio_id = pg_temp.id('socio');
+    where division_anio_id = pg_temp.id('anio') and persona_id = pg_temp.id('socio');
     raise exception 'No debería poder cambiar el motivo';
   exception
     when insufficient_privilege then null;
@@ -182,7 +182,7 @@ begin
   update public.exclusion_jugador
   set reincorporado_en = now()
   where division_anio_id = pg_temp.id('anio')
-    and socio_id = pg_temp.id('socio')
+    and persona_id = pg_temp.id('socio')
     and reincorporado_en is null;
   get diagnostics v_n = row_count;
   if v_n <> 1 then
@@ -191,17 +191,17 @@ begin
 
   select count(*) into v_n from public.exclusion_jugador
   where division_anio_id = pg_temp.id('anio')
-    and socio_id = pg_temp.id('socio')
+    and persona_id = pg_temp.id('socio')
     and reincorporado_en is null;
   if v_n <> 0 then
     raise exception 'Reincorporar debería cerrar la exclusión activa, quedaron %', v_n;
   end if;
 
-  insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+  insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
   values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'), 'Se lesionó');
 
   begin
-    insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+    insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
     values (pg_temp.id('anio_otro'), pg_temp.id('club_otro'), pg_temp.id('socio_otro'), 'Ajeno');
     raise exception 'El Admin no debería excluir en otro club';
   exception
@@ -241,7 +241,7 @@ begin
   end if;
 
   begin
-    insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+    insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
     values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'), 'Desde afuera');
     raise exception 'El Admin de otro club no debería excluir en este club';
   exception
@@ -264,7 +264,7 @@ begin
   end if;
 
   begin
-    insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+    insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
     values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'), 'Sin rol');
     raise exception 'Alguien sin rol no debería excluir';
   exception
@@ -284,7 +284,7 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.exclusion_jugador (division_anio_id, club_id, socio_id, motivo)
+  insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
   values (pg_temp.id('anio_otro'), pg_temp.id('club_otro'), pg_temp.id('socio_otro'), 'Desde super');
 
   select count(*) into v_n from public.exclusion_jugador

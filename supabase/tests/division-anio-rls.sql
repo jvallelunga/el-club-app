@@ -64,19 +64,19 @@ values
   ((select id from _t where clave = 'club'), (select id from _t where clave = 'rugby')),
   ((select id from _t where clave = 'club_otro'), (select id from _t where clave = 'rugby'));
 
-insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
 values (
   (select id from _t where clave = 'club'),
   'Tomi', 'Álvarez', '30111222', '2016-04-02', 'M'
 );
-insert into _t select 'socio', id from public.socio where documento = '30111222';
+insert into _t select 'socio', id from public.persona where documento = '30111222';
 
-insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
 values (
   (select id from _t where clave = 'club_otro'),
   'Nico', 'Pérez', '30999888', '2016-01-15', 'M'
 );
-insert into _t select 'socio_otro', id from public.socio where documento = '30999888';
+insert into _t select 'socio_otro', id from public.persona where documento = '30999888';
 
 grant select, insert on _t to authenticated;
 
@@ -215,11 +215,11 @@ begin
     raise exception 'El plantel debería nacer vacío, hay %', v_n;
   end if;
 
-  insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+  insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
   values (v_id, pg_temp.id('club'), pg_temp.id('socio'));
 
   select count(*) into v_n from public.plantel_jugador
-  where division_anio_id = v_id and socio_id = pg_temp.id('socio');
+  where division_anio_id = v_id and persona_id = pg_temp.id('socio');
   if v_n <> 1 then
     raise exception 'El Admin debería poder anotar al plantel de su club, vio %', v_n;
   end if;
@@ -227,20 +227,20 @@ begin
   -- El mismo socio, otra división del mismo año.
   insert into public.division_anio (division_id, club_id, deporte_id, anio)
   values (pg_temp.id('division_m14'), pg_temp.id('club'), pg_temp.id('rugby'), 2026);
-  insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+  insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
   select id, pg_temp.id('club'), pg_temp.id('socio')
   from public.division_anio
   where division_id = pg_temp.id('division_m14') and anio = 2026;
 
   select count(*) into v_n from public.plantel_jugador
-  where club_id = pg_temp.id('club') and socio_id = pg_temp.id('socio');
+  where club_id = pg_temp.id('club') and persona_id = pg_temp.id('socio');
   if v_n <> 2 then
     raise exception 'El socio debería poder estar en dos división-año del mismo año, hay %', v_n;
   end if;
 
   -- Quitar borra solo esa participación.
   delete from public.plantel_jugador
-  where division_anio_id = v_id and socio_id = pg_temp.id('socio');
+  where division_anio_id = v_id and persona_id = pg_temp.id('socio');
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Admin debería poder quitar del plantel, borró %', v_n;
@@ -248,7 +248,7 @@ begin
 
   if exists (
     select 1 from public.plantel_jugador
-    where division_anio_id = v_id and socio_id = pg_temp.id('socio')
+    where division_anio_id = v_id and persona_id = pg_temp.id('socio')
   ) then
     raise exception 'Quitar debería borrar la fila de esa división-año';
   end if;
@@ -263,11 +263,11 @@ begin
   end if;
 
   -- Vuelve a anotarlo para el resto de la prueba (lectura y cascada).
-  insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+  insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
   values (v_id, pg_temp.id('club'), pg_temp.id('socio'));
 
   begin
-    insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+    insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
     values (v_id, pg_temp.id('club_otro'), pg_temp.id('socio'));
     raise exception 'No debería anotar el plantel con el club de otro';
   exception
@@ -290,7 +290,7 @@ declare
   v_n int;
 begin
   select count(*) into v_n from public.plantel_jugador
-  where division_anio_id = pg_temp.id('anio') and socio_id = pg_temp.id('socio');
+  where division_anio_id = pg_temp.id('anio') and persona_id = pg_temp.id('socio');
   if v_n <> 1 then
     raise exception 'El Admin debería ver quién está en el plantel de su club, vio %', v_n;
   end if;
@@ -321,7 +321,7 @@ begin
   end if;
 
   begin
-    insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+    insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
     values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'));
     raise exception 'El Admin de otro club no debería anotar este plantel';
   exception
@@ -347,7 +347,7 @@ begin
   end if;
 
   begin
-    insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+    insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
     values (pg_temp.id('anio'), pg_temp.id('club'), pg_temp.id('socio'));
     raise exception 'Alguien sin rol no debería anotar al plantel';
   exception
@@ -376,13 +376,13 @@ begin
     raise exception 'El Super Admin debería ver división-año de todos los clubes, vio %', v_n;
   end if;
 
-  insert into public.plantel_jugador (division_anio_id, club_id, socio_id)
+  insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
   select id, pg_temp.id('club_otro'), pg_temp.id('socio_otro')
   from public.division_anio
   where division_id = pg_temp.id('div_otro') and anio = 2026;
 
   select count(*) into v_n from public.plantel_jugador
-  where club_id = pg_temp.id('club_otro') and socio_id = pg_temp.id('socio_otro');
+  where club_id = pg_temp.id('club_otro') and persona_id = pg_temp.id('socio_otro');
   if v_n <> 1 then
     raise exception 'El Super Admin debería anotar el plantel de cualquier club, vio %', v_n;
   end if;

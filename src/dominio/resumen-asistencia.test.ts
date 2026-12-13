@@ -9,9 +9,9 @@ import {
 } from "./resumen-asistencia";
 
 const plantel = [
-  { socioId: "s-ana", nombre: "Ana Pérez" },
-  { socioId: "s-leo", nombre: "Leo Díaz" },
-  { socioId: "s-noa", nombre: "Noa Ruiz" },
+  { personaId: "s-ana", nombre: "Ana Pérez" },
+  { personaId: "s-leo", nombre: "Leo Díaz" },
+  { personaId: "s-noa", nombre: "Noa Ruiz" },
 ];
 
 describe("resumen de asistencia de la división-año", () => {
@@ -27,23 +27,23 @@ describe("resumen de asistencia de la división-año", () => {
         { id: "s6", fecha: "2026-01-05", suspendida: false },
       ],
       marcas: [
-        { sesionId: "s1", socioId: "s-ana", estado: "presente" },
-        { sesionId: "s1", socioId: "s-leo", estado: "ausente" },
-        { sesionId: "s1", socioId: "s-noa", estado: "justificado" },
-        { sesionId: "s2", socioId: "s-ana", estado: "presente" },
-        { sesionId: "s2", socioId: "s-leo", estado: "presente" },
-        { sesionId: "s2", socioId: "s-noa", estado: "ausente" },
-        { sesionId: "s5", socioId: "s-ana", estado: "presente" },
-        { sesionId: "s5", socioId: "s-leo", estado: "ausente" },
-        { sesionId: "s5", socioId: "s-baja", estado: "presente" },
-        { sesionId: "s6", socioId: "s-ana", estado: "ausente" },
+        { sesionId: "s1", personaId: "s-ana", estado: "presente" },
+        { sesionId: "s1", personaId: "s-leo", estado: "ausente" },
+        { sesionId: "s1", personaId: "s-noa", estado: "justificado" },
+        { sesionId: "s2", personaId: "s-ana", estado: "presente" },
+        { sesionId: "s2", personaId: "s-leo", estado: "presente" },
+        { sesionId: "s2", personaId: "s-noa", estado: "ausente" },
+        { sesionId: "s5", personaId: "s-ana", estado: "presente" },
+        { sesionId: "s5", personaId: "s-leo", estado: "ausente" },
+        { sesionId: "s5", personaId: "s-baja", estado: "presente" },
+        { sesionId: "s6", personaId: "s-ana", estado: "ausente" },
       ],
       rango: rangoDelAnio(2026),
     });
 
     expect(filas).toEqual([
       {
-        socioId: "s-ana",
+        personaId: "s-ana",
         nombre: "Ana Pérez",
         presentes: 3,
         ausentes: 1,
@@ -52,7 +52,7 @@ describe("resumen de asistencia de la división-año", () => {
         porcentaje: 75,
       },
       {
-        socioId: "s-leo",
+        personaId: "s-leo",
         nombre: "Leo Díaz",
         presentes: 1,
         ausentes: 2,
@@ -61,7 +61,7 @@ describe("resumen de asistencia de la división-año", () => {
         porcentaje: 25,
       },
       {
-        socioId: "s-noa",
+        personaId: "s-noa",
         nombre: "Noa Ruiz",
         presentes: 0,
         ausentes: 1,
@@ -71,7 +71,7 @@ describe("resumen de asistencia de la división-año", () => {
       },
     ]);
     expect(textoPorcentaje(75)).toBe("75 %");
-    expect(filas.map((fila) => fila.socioId)).not.toContain("s-baja");
+    expect(filas.map((fila) => fila.personaId)).not.toContain("s-baja");
   });
 
   it("un mes o un rango recalculan, y sin computadas el porcentaje queda vacío", () => {
@@ -84,15 +84,15 @@ describe("resumen de asistencia de la división-año", () => {
       { id: "s6", fecha: "2026-01-05", suspendida: false },
     ];
     const marcas = [
-      { sesionId: "s1", socioId: "s-ana", estado: "presente" as const },
-      { sesionId: "s1", socioId: "s-leo", estado: "ausente" as const },
-      { sesionId: "s1", socioId: "s-noa", estado: "justificado" as const },
-      { sesionId: "s2", socioId: "s-ana", estado: "presente" as const },
-      { sesionId: "s2", socioId: "s-leo", estado: "presente" as const },
-      { sesionId: "s2", socioId: "s-noa", estado: "ausente" as const },
-      { sesionId: "s5", socioId: "s-ana", estado: "presente" as const },
-      { sesionId: "s5", socioId: "s-leo", estado: "ausente" as const },
-      { sesionId: "s6", socioId: "s-ana", estado: "ausente" as const },
+      { sesionId: "s1", personaId: "s-ana", estado: "presente" as const },
+      { sesionId: "s1", personaId: "s-leo", estado: "ausente" as const },
+      { sesionId: "s1", personaId: "s-noa", estado: "justificado" as const },
+      { sesionId: "s2", personaId: "s-ana", estado: "presente" as const },
+      { sesionId: "s2", personaId: "s-leo", estado: "presente" as const },
+      { sesionId: "s2", personaId: "s-noa", estado: "ausente" as const },
+      { sesionId: "s5", personaId: "s-ana", estado: "presente" as const },
+      { sesionId: "s5", personaId: "s-leo", estado: "ausente" as const },
+      { sesionId: "s6", personaId: "s-ana", estado: "ausente" as const },
     ];
 
     const marzo = rangoDelFiltro(2026, { tipo: "mes", mes: 3 });
@@ -102,14 +102,14 @@ describe("resumen de asistencia de la división-año", () => {
     expect(rangoDelMes(2024, 2)).toEqual({ desde: "2024-02-01", hasta: "2024-02-29" });
 
     const deMarzo = resumenDeAsistencia({ plantel, sesiones, marcas, rango: marzo.rango });
-    expect(deMarzo.find((fila) => fila.socioId === "s-ana")).toMatchObject({
+    expect(deMarzo.find((fila) => fila.personaId === "s-ana")).toMatchObject({
       presentes: 2,
       ausentes: 0,
       justificados: 0,
       computadas: 2,
       porcentaje: 100,
     });
-    expect(deMarzo.find((fila) => fila.socioId === "s-leo")).toMatchObject({
+    expect(deMarzo.find((fila) => fila.personaId === "s-leo")).toMatchObject({
       presentes: 1,
       ausentes: 1,
       computadas: 2,
@@ -127,13 +127,13 @@ describe("resumen de asistencia de la división-año", () => {
     });
     if (!rango.ok) return;
     const delRango = resumenDeAsistencia({ plantel, sesiones, marcas, rango: rango.rango });
-    expect(delRango.find((fila) => fila.socioId === "s-ana")).toMatchObject({
+    expect(delRango.find((fila) => fila.personaId === "s-ana")).toMatchObject({
       presentes: 2,
       ausentes: 0,
       computadas: 2,
       porcentaje: 100,
     });
-    expect(delRango.find((fila) => fila.socioId === "s-noa")).toMatchObject({
+    expect(delRango.find((fila) => fila.personaId === "s-noa")).toMatchObject({
       presentes: 0,
       ausentes: 1,
       justificados: 0,

@@ -68,7 +68,7 @@ describe("validarFichaStaff", () => {
         nacimiento: "",
         sexo: "",
       },
-      { documentosStaff: [], documentosSocios: [] },
+      { documentosPersonas: [] },
     );
     expect(errores.nombre).toBe("Poné el nombre.");
     expect(errores.apellido).toBe("Poné el apellido.");
@@ -81,25 +81,15 @@ describe("validarFichaStaff", () => {
     expect(
       validarFichaStaff(
         { ...fichaValida, nacimiento: "2999-01-01" },
-        { documentosStaff: [], documentosSocios: [] },
+        { documentosPersonas: [] },
       ).nacimiento,
     ).toBe("La fecha no puede ser futura.");
   });
 
-  it("rechaza documento ya usado por otra ficha de staff", () => {
+  it("marca documento de persona existente (sin ficha paralela)", () => {
     expect(
       validarFichaStaff(fichaValida, {
-        documentosStaff: ["30111222"],
-        documentosSocios: [],
-      }).documento,
-    ).toBe("Ya hay alguien del staff con ese documento.");
-  });
-
-  it("marca documento de socio para reutilizarlo (sin ficha paralela)", () => {
-    expect(
-      validarFichaStaff(fichaValida, {
-        documentosStaff: [],
-        documentosSocios: ["30111222"],
+        documentosPersonas: ["30111222"],
       }).documento,
     ).toBe(MENSAJE_DOCUMENTO_DE_SOCIO);
   });
@@ -107,8 +97,7 @@ describe("validarFichaStaff", () => {
   it("al editar, el documento actual no cuenta como repetido", () => {
     expect(
       validarFichaStaff(fichaValida, {
-        documentosStaff: ["30111222"],
-        documentosSocios: [],
+        documentosPersonas: ["30111222"],
         documentoActual: "30111222",
       }),
     ).toEqual({});
@@ -118,7 +107,7 @@ describe("validarFichaStaff", () => {
     expect(
       validarFichaStaff(
         { ...fichaValida, email: "malo" },
-        { documentosStaff: [], documentosSocios: [] },
+        { documentosPersonas: [] },
       ).email,
     ).toBe("Revisá el email, no parece válido.");
     expect(
@@ -128,7 +117,7 @@ describe("validarFichaStaff", () => {
           email: "juan@club.test",
           telefono: "11 5555-1111",
         },
-        { documentosStaff: [], documentosSocios: [] },
+        { documentosPersonas: [] },
       ),
     ).toEqual({});
   });
@@ -163,23 +152,21 @@ describe("fichaStaffParaGuardar", () => {
 });
 
 describe("resolverPersonaStaff", () => {
-  const socios: PersonaReferencia[] = [
-    { id: "socio-1", documento: "30111222", nombre: "Ana", apellido: "López" },
-  ];
-  const fichas: PersonaReferencia[] = [
-    { id: "ficha-1", documento: "40999888", nombre: "Luis", apellido: "Gómez" },
+  const personas: PersonaReferencia[] = [
+    { id: "persona-1", documento: "30111222", nombre: "Ana", apellido: "López" },
+    { id: "persona-2", documento: "40999888", nombre: "Luis", apellido: "Gómez" },
   ];
 
-  it("usa el socio si el documento ya está en el padrón", () => {
+  it("usa la persona si el documento ya está en el club", () => {
     expect(
       resolverPersonaStaff(
         { modo: "ficha", ficha: fichaValida, puesto: "entrenador" },
-        { socios, fichasStaff: fichas },
+        { personas },
       ),
-    ).toEqual({ tipo: "socio", socioId: "socio-1" });
+    ).toEqual({ tipo: "persona", personaId: "persona-1" });
   });
 
-  it("reutiliza la ficha de staff si el documento ya existe", () => {
+  it("reutiliza la persona si el documento ya existe", () => {
     expect(
       resolverPersonaStaff(
         {
@@ -187,9 +174,9 @@ describe("resolverPersonaStaff", () => {
           ficha: { ...fichaValida, documento: "40999888" },
           puesto: "manager",
         },
-        { socios, fichasStaff: fichas },
+        { personas },
       ),
-    ).toEqual({ tipo: "staff_existente", staffPersonaId: "ficha-1" });
+    ).toEqual({ tipo: "persona", personaId: "persona-2" });
   });
 
   it("prepara una ficha nueva si el documento es libre", () => {
@@ -199,7 +186,7 @@ describe("resolverPersonaStaff", () => {
         ficha: { ...fichaValida, documento: "50111222", email: "a@b.co" },
         puesto: "entrenador",
       },
-      { socios, fichasStaff: fichas },
+      { personas },
     );
     expect(resultado).toEqual({
       tipo: "ficha_nueva",
@@ -215,22 +202,22 @@ describe("resolverPersonaStaff", () => {
     });
   });
 
-  it("elige un socio por id cuando el modo es socio", () => {
+  it("elige una persona por id", () => {
     expect(
       resolverPersonaStaff(
-        { modo: "socio", socioId: "socio-1", puesto: "manager" },
-        { socios, fichasStaff: fichas },
+        { modo: "persona", personaId: "persona-1", puesto: "manager" },
+        { personas },
       ),
-    ).toEqual({ tipo: "socio", socioId: "socio-1" });
+    ).toEqual({ tipo: "persona", personaId: "persona-1" });
   });
 
-  it("rechaza un socio que no está en el club", () => {
+  it("rechaza una persona que no está en el club", () => {
     expect(
       resolverPersonaStaff(
-        { modo: "socio", socioId: "inexistente", puesto: "manager" },
-        { socios, fichasStaff: fichas },
+        { modo: "persona", personaId: "inexistente", puesto: "manager" },
+        { personas },
       ),
-    ).toEqual({ tipo: "error", error: "Ese socio no está en el club." });
+    ).toEqual({ tipo: "error", error: "Esa persona no está en el club." });
   });
 
   it("rechaza una ficha inválida cuando el documento es libre", () => {
@@ -240,7 +227,7 @@ describe("resolverPersonaStaff", () => {
         ficha: { ...fichaValida, documento: "50111222", nombre: "" },
         puesto: "entrenador",
       },
-      { socios, fichasStaff: fichas },
+      { personas },
     );
     expect(resultado.tipo).toBe("error");
     if (resultado.tipo === "error") {
@@ -254,7 +241,7 @@ describe("validarAsignacionStaff", () => {
     expect(
       validarAsignacionStaff({
         puesto: "otro",
-        persona: { tipo: "socio", socioId: "s1" },
+        persona: { tipo: "persona", personaId: "s1" },
         asignaciones: [],
       }),
     ).toBe(MENSAJE_PUESTO_INVALIDO);
@@ -264,10 +251,8 @@ describe("validarAsignacionStaff", () => {
     expect(
       validarAsignacionStaff({
         puesto: "entrenador",
-        persona: { tipo: "socio", socioId: "s1" },
-        asignaciones: [
-          { puesto: "entrenador", socioId: "s1", staffPersonaId: null },
-        ],
+        persona: { tipo: "persona", personaId: "s1" },
+        asignaciones: [{ puesto: "entrenador", personaId: "s1" }],
       }),
     ).toBe(MENSAJE_ASIGNACION_REPETIDA);
   });
@@ -276,19 +261,15 @@ describe("validarAsignacionStaff", () => {
     expect(
       validarAsignacionStaff({
         puesto: "manager",
-        persona: { tipo: "socio", socioId: "s1" },
-        asignaciones: [
-          { puesto: "entrenador", socioId: "s1", staffPersonaId: null },
-        ],
+        persona: { tipo: "persona", personaId: "s1" },
+        asignaciones: [{ puesto: "entrenador", personaId: "s1" }],
       }),
     ).toBeNull();
     expect(
       validarAsignacionStaff({
         puesto: "entrenador",
-        persona: { tipo: "staff_persona", staffPersonaId: "f1" },
-        asignaciones: [
-          { puesto: "entrenador", socioId: "s1", staffPersonaId: null },
-        ],
+        persona: { tipo: "persona", personaId: "f1" },
+        asignaciones: [{ puesto: "entrenador", personaId: "s1" }],
       }),
     ).toBeNull();
   });

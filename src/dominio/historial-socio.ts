@@ -35,7 +35,7 @@ const TIPOS_JUGADOR = new Set<TipoEventoHistorial>([
 
 export type EventoHistorial = {
   id: string;
-  socioId: string;
+  personaId: string;
   divisionAnioId: string;
   tipo: TipoEventoHistorial;
   deporte: string;
@@ -50,7 +50,7 @@ export type EventoHistorial = {
 export type EventoNuevo = Omit<EventoHistorial, "id">;
 
 export type ParticipacionHistorial = {
-  socioId: string;
+  personaId: string;
   divisionAnioId: string;
   deporte: string;
   division: string;
@@ -77,11 +77,11 @@ function fechaVisible(iso: string): string {
 }
 
 function mismoLugar(
-  evento: Pick<EventoHistorial, "socioId" | "divisionAnioId">,
-  participacion: Pick<ParticipacionHistorial, "socioId" | "divisionAnioId">,
+  evento: Pick<EventoHistorial, "personaId" | "divisionAnioId">,
+  participacion: Pick<ParticipacionHistorial, "personaId" | "divisionAnioId">,
 ): boolean {
   return (
-    evento.socioId === participacion.socioId &&
+    evento.personaId === participacion.personaId &&
     evento.divisionAnioId === participacion.divisionAnioId
   );
 }
@@ -92,7 +92,7 @@ function porFecha(a: EventoHistorial, b: EventoHistorial): number {
 
 function eventosDeJugador(
   eventos: readonly EventoHistorial[],
-  participacion: Pick<ParticipacionHistorial, "socioId" | "divisionAnioId">,
+  participacion: Pick<ParticipacionHistorial, "personaId" | "divisionAnioId">,
 ): EventoHistorial[] {
   return eventos
     .filter((evento) => mismoLugar(evento, participacion) && TIPOS_JUGADOR.has(evento.tipo))
@@ -123,7 +123,7 @@ function base(
   motivo: string | null,
 ): EventoNuevo {
   return {
-    socioId: participacion.socioId,
+    personaId: participacion.personaId,
     divisionAnioId: participacion.divisionAnioId,
     tipo,
     deporte: participacion.deporte,
@@ -151,7 +151,7 @@ export function altaDePlantel(
  */
 export function quitarDelHistorial(
   eventos: readonly EventoHistorial[],
-  participacion: Pick<ParticipacionHistorial, "socioId" | "divisionAnioId">,
+  participacion: Pick<ParticipacionHistorial, "personaId" | "divisionAnioId">,
 ): EventoHistorial[] {
   return eventos.filter(
     (evento) => !(mismoLugar(evento, participacion) && TIPOS_JUGADOR.has(evento.tipo)),
@@ -268,7 +268,7 @@ export function gruposDeJugadorConAsistencia(
     const delAnio = sesiones.filter((sesion) => sesion.divisionAnioId === divisionAnioId);
     const ids = new Set(delAnio.map((sesion) => sesion.id));
     const fila = resumenDeAsistencia({
-      plantel: [{ socioId: muestra.socioId, nombre: "" }],
+      plantel: [{ personaId: muestra.personaId, nombre: "" }],
       sesiones: delAnio,
       marcas: marcas.filter((marca) => ids.has(marca.sesionId)),
       rango: rangoDelAnio(muestra.anio),
@@ -312,13 +312,13 @@ export function historialesConAsistencia(
 ): Record<string, FichaConAsistencia> {
   const porSocio = new Map<string, EventoHistorial[]>();
   for (const evento of eventos) {
-    const lista = porSocio.get(evento.socioId) ?? [];
+    const lista = porSocio.get(evento.personaId) ?? [];
     lista.push(evento);
-    porSocio.set(evento.socioId, lista);
+    porSocio.set(evento.personaId, lista);
   }
   const fichas: Record<string, FichaConAsistencia> = {};
-  for (const [socioId, lista] of porSocio) {
-    fichas[socioId] = {
+  for (const [personaId, lista] of porSocio) {
+    fichas[personaId] = {
       ficha: historialEnFicha(lista),
       gruposJugador: gruposDeJugadorConAsistencia(lista, sesiones, marcas),
     };

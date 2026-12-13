@@ -117,12 +117,12 @@ describe("candidatos de la división-año", () => {
       socios: [teo, lola, mateo, tomi, nico, bruno],
       ...condiciones,
       anio: 2026,
-      socioIdsEnPlantel: [teo.id],
+      personaIdsEnPlantel: [teo.id],
     });
 
     expect(candidatos).toEqual([
-      { socioId: "s-bruno", nombre: "Bruno Acosta", sexo: "M", edad: 10 },
-      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
+      { personaId: "s-bruno", nombre: "Bruno Acosta", sexo: "M", edad: 10 },
+      { personaId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
     ]);
   });
 
@@ -138,7 +138,7 @@ describe("candidatos de la división-año", () => {
       condicionDeporte: CONDICION_VACIA,
       condicionClub: CONDICION_VACIA,
       condicionDivision: hasta12,
-      socioIdsEnPlantel: [],
+      personaIdsEnPlantel: [],
     };
 
     expect(candidatosDeDivisionAnio({ ...base, anio: 2026 }).map((c) => c.edad)).toEqual([12]);
@@ -152,7 +152,7 @@ describe("candidatos de la división-año", () => {
       condicionClub: CONDICION_VACIA,
       condicionDivision: CONDICION_VACIA,
       anio: 2026,
-      socioIdsEnPlantel: [teo.id],
+      personaIdsEnPlantel: [teo.id],
     }).map((candidato) => candidato.nombre);
 
     expect(nombres).toEqual(["Tomi Álvarez"]);
@@ -176,13 +176,13 @@ describe("vista de la división-año", () => {
       condicionDeporte: masculino,
       condicionClub: desde6,
       condicionDivision: hasta12,
-      socioIdsEnPlantel: [],
+      personaIdsEnPlantel: [],
     });
 
     expect(vista.soloLectura).toBe(false);
     expect(vista.plantel).toEqual([]);
     expect(vista.candidatos).toEqual([
-      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
+      { personaId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10 },
     ]);
     expect(vista.anios).toEqual([2024, 2026, 2027]);
   });
@@ -195,13 +195,13 @@ describe("vista de la división-año", () => {
       condicionDeporte: CONDICION_VACIA,
       condicionClub: CONDICION_VACIA,
       condicionDivision: CONDICION_VACIA,
-      socioIdsEnPlantel: [tomi.id],
+      personaIdsEnPlantel: [tomi.id],
     });
 
     expect(vista.soloLectura).toBe(true);
     expect(vista.plantel).toEqual([
       {
-        socioId: "s-tomi",
+        personaId: "s-tomi",
         nombre: "Tomi Álvarez",
         sexo: "M",
         edad: 9,
@@ -226,12 +226,12 @@ describe("vista de la división-año", () => {
       condicionDeporte: CONDICION_VACIA,
       condicionClub: CONDICION_VACIA,
       condicionDivision: hasta12,
-      socioIdsEnPlantel: [mateo.id, tomi.id],
+      personaIdsEnPlantel: [mateo.id, tomi.id],
     });
 
     expect(vista.plantel).toEqual([
       {
-        socioId: "s-tomi",
+        personaId: "s-tomi",
         nombre: "Tomi Álvarez",
         sexo: "M",
         edad: 10,
@@ -239,7 +239,7 @@ describe("vista de la división-año", () => {
         motivo: null,
       },
       {
-        socioId: "s-mateo",
+        personaId: "s-mateo",
         nombre: "Mateo Ruiz",
         sexo: "M",
         edad: 16,
@@ -327,13 +327,13 @@ describe("buscador para agregar al plantel", () => {
     const paraAgregar = sociosParaAgregar({
       ...condiciones,
       socios: [mateo, tomi, bruno],
-      socioIdsEnPlantel: [bruno.id],
+      personaIdsEnPlantel: [bruno.id],
     });
 
     expect(paraAgregar).toEqual([
-      { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10, motivo: null },
+      { personaId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M", edad: 10, motivo: null },
       {
-        socioId: "s-mateo",
+        personaId: "s-mateo",
         nombre: "Mateo Ruiz",
         sexo: "M",
         edad: 16,
@@ -346,11 +346,11 @@ describe("buscador para agregar al plantel", () => {
     const paraAgregar = sociosParaAgregar({
       ...condiciones,
       socios: [mateo, tomi, bruno],
-      socioIdsEnPlantel: [],
+      personaIdsEnPlantel: [],
     });
 
-    expect(filtrarParaAgregar(paraAgregar, "").map((socio) => socio.socioId)).toEqual([]);
-    expect(filtrarParaAgregar(paraAgregar, "   ").map((socio) => socio.socioId)).toEqual([]);
+    expect(filtrarParaAgregar(paraAgregar, "").map((socio) => socio.personaId)).toEqual([]);
+    expect(filtrarParaAgregar(paraAgregar, "   ").map((socio) => socio.personaId)).toEqual([]);
     expect(filtrarParaAgregar(paraAgregar, "alva").map((socio) => socio.nombre)).toEqual([
       "Tomi Álvarez",
     ]);
@@ -366,14 +366,14 @@ describe("traer jugadores del año anterior", () => {
       anio: 2026,
       anioEnCurso: 2026,
       anterior: [
-        { socioId: "s-tomi", excluido: false },
-        { socioId: "s-teo", excluido: true },
-        { socioId: "s-mateo", excluido: false },
+        { personaId: "s-tomi", excluido: false },
+        { personaId: "s-teo", excluido: true },
+        { personaId: "s-mateo", excluido: false },
       ],
-      socioIdsActuales: [],
+      personaIdsActuales: [],
     });
 
-    expect(resultado).toEqual({ ok: true, socioIds: ["s-tomi", "s-mateo"] });
+    expect(resultado).toEqual({ ok: true, personaIds: ["s-tomi", "s-mateo"] });
     expect(resultado).not.toHaveProperty("enConflicto");
   });
 
@@ -383,12 +383,12 @@ describe("traer jugadores del año anterior", () => {
         anio: 2027,
         anioEnCurso: 2026,
         anterior: [
-          { socioId: "s-tomi", excluido: false },
-          { socioId: "s-mateo", excluido: false },
+          { personaId: "s-tomi", excluido: false },
+          { personaId: "s-mateo", excluido: false },
         ],
-        socioIdsActuales: ["s-tomi"],
+        personaIdsActuales: ["s-tomi"],
       }),
-    ).toEqual({ ok: true, socioIds: ["s-mateo"] });
+    ).toEqual({ ok: true, personaIds: ["s-mateo"] });
   });
 
   it("un año pasado no se puede traer", () => {
@@ -396,8 +396,8 @@ describe("traer jugadores del año anterior", () => {
       traerJugadoresDelAnioAnterior({
         anio: 2025,
         anioEnCurso: 2026,
-        anterior: [{ socioId: "s-tomi", excluido: false }],
-        socioIdsActuales: [],
+        anterior: [{ personaId: "s-tomi", excluido: false }],
+        personaIdsActuales: [],
       }),
     ).toEqual({ ok: false, error: "Ese año es solo lectura." });
   });
@@ -408,15 +408,15 @@ describe("traer jugadores del año anterior", () => {
         anio: 2026,
         anioEnCurso: 2026,
         anterior: [],
-        socioIdsActuales: [],
+        personaIdsActuales: [],
       }),
     ).toEqual({ ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR });
     expect(
       traerJugadoresDelAnioAnterior({
         anio: 2026,
         anioEnCurso: 2026,
-        anterior: [{ socioId: "s-teo", excluido: true }],
-        socioIdsActuales: [],
+        anterior: [{ personaId: "s-teo", excluido: true }],
+        personaIdsActuales: [],
       }),
     ).toEqual({ ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR });
   });

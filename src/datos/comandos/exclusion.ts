@@ -100,7 +100,7 @@ export async function excluirDelPlantelDeLaDivision(
   deporteId: string,
   divisionId: string,
   anio: number,
-  socioId: string,
+  personaId: string,
   motivo: string,
 ): Promise<ResultadoSimple> {
   const contexto = await contextoParaExcluir(clubId, deporteId, divisionId, anio);
@@ -114,14 +114,14 @@ export async function excluirDelPlantelDeLaDivision(
         clubId,
         anio,
         anioEnCurso: contexto.anioEnCurso,
-        socioId,
+        personaId,
         motivo,
       },
       almacenDivisionAnio(supabase),
       almacenExclusion(supabase),
     );
     if (resultado.ok) {
-      await fecharExclusion(clubId, contexto.divisionAnioId, socioId, motivo);
+      await fecharExclusion(clubId, contexto.divisionAnioId, personaId, motivo);
       await revalidarDivision(clubId, deporteId, divisionId);
     }
     return resultado;
@@ -136,7 +136,7 @@ export async function reincorporarAlPlantelDeLaDivision(
   deporteId: string,
   divisionId: string,
   anio: number,
-  socioId: string,
+  personaId: string,
 ): Promise<ResultadoSimple> {
   const contexto = await contextoParaExcluir(clubId, deporteId, divisionId, anio);
   if (!contexto.ok) return contexto;
@@ -150,13 +150,13 @@ export async function reincorporarAlPlantelDeLaDivision(
         clubId,
         anio,
         anioEnCurso: contexto.anioEnCurso,
-        socioId,
+        personaId,
       },
       almacenDivisionAnio(supabase),
       almacenExclusion(supabase),
     );
     if (resultado.ok) {
-      await fecharReincorporacion(clubId, contexto.divisionAnioId, socioId);
+      await fecharReincorporacion(clubId, contexto.divisionAnioId, personaId);
       await revalidarDivision(clubId, deporteId, divisionId);
     }
     return resultado;
@@ -165,7 +165,7 @@ export async function reincorporarAlPlantelDeLaDivision(
   }
 }
 
-async function etiquetasParaFechar(clubId: string, divisionAnioId: string, socioId: string) {
+async function etiquetasParaFechar(clubId: string, divisionAnioId: string, personaId: string) {
   const supabase = await supabaseServidor();
   const etiquetas = await etiquetasDeDivisionAnio(supabase, divisionAnioId);
   if (!etiquetas) throw new Error("No se pudo leer la división-año.");
@@ -173,7 +173,7 @@ async function etiquetasParaFechar(clubId: string, divisionAnioId: string, socio
     supabase,
     datos: {
       clubId,
-      socioId,
+      personaId,
       divisionAnioId,
       deporte: etiquetas.deporte,
       division: etiquetas.division,
@@ -186,10 +186,10 @@ async function etiquetasParaFechar(clubId: string, divisionAnioId: string, socio
 async function fecharExclusion(
   clubId: string,
   divisionAnioId: string,
-  socioId: string,
+  personaId: string,
   motivo: string,
 ) {
-  const { supabase, datos } = await etiquetasParaFechar(clubId, divisionAnioId, socioId);
+  const { supabase, datos } = await etiquetasParaFechar(clubId, divisionAnioId, personaId);
   const guardado = await anotarExclusionEnHistorial(
     almacenHistorial(supabase),
     { ...datos, motivo },
@@ -202,8 +202,8 @@ async function fecharExclusion(
  * #122 ya volvió a anotar la fila (sin otra alta). Si este año no hubo
  * exclusión, el arrastre no se fecha como reincorporación.
  */
-async function fecharReincorporacion(clubId: string, divisionAnioId: string, socioId: string) {
-  const { supabase, datos } = await etiquetasParaFechar(clubId, divisionAnioId, socioId);
+async function fecharReincorporacion(clubId: string, divisionAnioId: string, personaId: string) {
+  const { supabase, datos } = await etiquetasParaFechar(clubId, divisionAnioId, personaId);
   const guardado = await anotarReincorporacionEnHistorial(
     almacenHistorial(supabase),
     datos,

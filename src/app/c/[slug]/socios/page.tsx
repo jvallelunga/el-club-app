@@ -1,44 +1,73 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
-import { PersonasPrototypeHost } from "@/ui/features/personas/prototype/host";
-import { PlanillaSocios } from "@/ui/features/socios/planilla-socios";
-import { borrarSocio, cargarSocio, editarSocio } from "@/datos/comandos/socios";
+import {
+  PersonasMasterDetail,
+  type PersonaEnFicha,
+} from "@/ui/features/personas/personas-master-detail";
+import {
+  cargarPersona,
+  editarPersona,
+  registrarAltaOReAltaSocio,
+  registrarBajaSocio,
+} from "@/datos/comandos/personas";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
-import { listarDeportes } from "@/datos/consultas/deportes";
-import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { historialesDelClub } from "@/datos/consultas/historial";
-import { sociosDelClub } from "@/datos/consultas/socios";
+import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { personasDelClub } from "@/datos/consultas/personas";
 import { urlYClaveAnon } from "@/datos/env-supabase";
-import { nombresDeportesPorSocio } from "@/dominio/jugadores";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
-
 export const dynamic = "force-dynamic";
 
-export default async function PaginaSocios({
+/** Extrae yyyy-mm-dd de un texto de historial «dd/mm/yyyy · …» (es-AR). */
+function hoyDesdeTexto(texto: string): string {
+  const m = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) return new Date().toISOString().slice(0, 10);
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+export default async function PaginaPersonas({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ variant?: string; prototype?: string }>;
 }) {
   const { slug } = await params;
-  const sp = await searchParams;
   const ruta = `/c/${slug}/socios`;
   const sesion = await sesionRequerida(ruta);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
   await adminDelClubRequerido(club.id, ruta);
-  const [socios, participaciones, catalogo, paneles, historialPorSocio] = await Promise.all([
-    sociosDelClub(club.id),
-    participacionesEnPlantelDelClub(club.id),
-    listarDeportes(),
+
+  const [personas, paneles, historialPorPersona] = await Promise.all([
+    personasDelClub(club.id),
     panelesDeLaSesion(sesion),
     historialesDelClub(club.id),
   ]);
-  const deportesPorSocio = nombresDeportesPorSocio(participaciones, catalogo);
+
+  const personasEnFicha: PersonaEnFicha[] = personas.map((p) => {
+    const bloque = historialPorPersona[p.id];
+    const comoJugador =
+      bloque?.gruposJugador.map((grupo) => ({
+        id: `${grupo.divisionAnioId}-jugador`,
+        etiqueta: grupo.titulo,
+        desde: `${grupo.titulo.slice(0, 4)}-01-01`,
+        hasta: null as string | null,
+      })) ?? [];
+    const comoStaff =
+      bloque?.ficha.staff.map((linea) => ({
+        id: linea.id,
+        etiqueta: linea.texto,
+        desde: hoyDesdeTexto(linea.texto),
+        hasta: null as string | null,
+      })) ?? [];
+    return {
+      ...p,
+      comoJugador,
+      comoStaff,
+      vinculoExterno: comoStaff[0]?.etiqueta ?? null,
+    };
+  });
 
   const clubShell = {
     slug: club.slug,
@@ -47,13 +76,9 @@ export default async function PaginaSocios({
     escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
   };
 
-  // Prototipo #141: por defecto en esta rama. `?prototype=0` vuelve a la planilla actual.
-  const prototipoActivo = sp.prototype !== "0";
-  const variant = sp.variant ?? "B";
-
   return (
     <ShellAdmin
-      titulo={prototipoActivo ? "Personas (prototipo)" : "Socios"}
+      titulo="Personas"
       subtitulo={club.nombre}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
@@ -61,18 +86,14 @@ export default async function PaginaSocios({
       activo="socios"
       salirEnMobile={false}
     >
-      {prototipoActivo ? (
-        <PersonasPrototypeHost socios={socios} variant={variant} />
-      ) : (
-        <PlanillaSocios
-          socios={socios}
-          deportesPorSocio={deportesPorSocio}
-          cargar={cargarSocio.bind(null, club.id)}
-          editar={editarSocio.bind(null, club.id)}
-          borrar={borrarSocio.bind(null, club.id)}
-          historialPorSocio={historialPorSocio}
-        />
-      )}
+      <PersonasMasterDetail
+        personas={personasEnFicha}
+        clubSlug={club.slug}
+        cargar={cargarPersona.bind(null, club.id)}
+        editar={editarPersona.bind(null, club.id)}
+        baja={registrarBajaSocio.bind(null, club.id)}
+        altaSocio={registrarAltaOReAltaSocio.bind(null, club.id)}
+      />
     </ShellAdmin>
   );
 }

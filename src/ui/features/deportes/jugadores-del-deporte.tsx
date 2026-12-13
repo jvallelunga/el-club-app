@@ -78,7 +78,7 @@ export function JugadoresDelDeporte({
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {jugadores.map((jugador) => (
-            <li key={jugador.socioId} className="flex items-center gap-3 px-4 py-3">
+            <li key={jugador.personaId} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{jugador.nombre}</p>
                 <p className="text-xs text-muted-foreground">

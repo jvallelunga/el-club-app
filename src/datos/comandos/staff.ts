@@ -11,7 +11,7 @@ import {
   validarFichaStaff,
   type FichaStaffInput,
 } from "@/dominio/staff";
-import { fichasStaffDelClub, sociosParaStaff } from "../consultas/staff-referencias";
+import { personasParaStaff } from "../consultas/staff-referencias";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -43,14 +43,15 @@ async function revalidar(clubId: string, deporteId: string) {
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
   if (data?.slug) {
     revalidatePath(`/c/${data.slug}/deportes/${deporteId}/divisiones`, "layout");
+    revalidatePath(`/c/${data.slug}/socios`);
   }
 }
 
-/** Edita la ficha propia de alguien del staff (no socios). */
+/** Edita los datos de una Persona del staff. */
 export async function editarFichaStaff(
   clubId: string,
   deporteId: string,
-  staffPersonaId: string,
+  personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
   const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
@@ -62,25 +63,21 @@ export async function editarFichaStaff(
 
   const supabase = await supabaseServidor();
   const { data: actual, error: errorActual } = await supabase
-    .from("staff_persona")
-    .select("id, documento, foto_ruta")
-    .eq("id", staffPersonaId)
+    .from("persona")
+    .select("id, documento, foto_ruta, foto_bucket")
+    .eq("id", personaId)
     .eq("club_id", clubId)
     .maybeSingle();
   if (errorActual) {
     return { ok: false, error: "No se pudo guardar la ficha. Probá de nuevo." };
   }
   if (!actual) {
-    return { ok: false, error: "Esa ficha ya no está en el club." };
+    return { ok: false, error: "Esa persona ya no está en el club." };
   }
 
-  const [socios, fichas] = await Promise.all([
-    sociosParaStaff(clubId),
-    fichasStaffDelClub(clubId),
-  ]);
+  const personas = await personasParaStaff(clubId);
   const errores = validarFichaStaff(ficha, {
-    documentosStaff: fichas.map((item) => item.documento),
-    documentosSocios: socios.map((item) => item.documento),
+    documentosPersonas: personas.map((item) => item.documento),
     documentoActual: actual.documento,
   });
   const mensaje = Object.values(errores).find((texto) => texto);
@@ -89,11 +86,12 @@ export async function editarFichaStaff(
   const datos = fichaStaffParaGuardar(ficha);
   let fotoRuta: string | null | undefined = undefined;
   let rutaNueva: string | null = null;
+  let fotoBucket: string | undefined;
 
   if (archivo) {
     const errorFoto = validarArchivoFotoStaff(archivo.type, archivo.size);
     if (errorFoto) return { ok: false, error: errorFoto };
-    rutaNueva = rutaFotoStaff(clubId, staffPersonaId, archivo.type);
+    rutaNueva = rutaFotoStaff(clubId, personaId, archivo.type);
     const { error: errorSubida } = await supabase.storage
       .from(BUCKET_FOTOS_STAFF)
       .upload(rutaNueva, archivo, { contentType: archivo.type, upsert: true });
@@ -101,12 +99,13 @@ export async function editarFichaStaff(
       return { ok: false, error: "No se pudo subir la foto. Probá de nuevo." };
     }
     fotoRuta = rutaNueva;
+    fotoBucket = "fotos-staff";
   } else if (quitarFoto) {
     fotoRuta = null;
   }
 
   const { data, error } = await supabase
-    .from("staff_persona")
+    .from("persona")
     .update({
       nombre: datos.nombre,
       apellido: datos.apellido,
@@ -116,19 +115,23 @@ export async function editarFichaStaff(
       email: datos.email,
       telefono: datos.telefono,
       ...(fotoRuta !== undefined ? { foto_ruta: fotoRuta } : {}),
+      ...(fotoBucket ? { foto_bucket: fotoBucket } : {}),
     })
-    .eq("id", staffPersonaId)
+    .eq("id", personaId)
     .eq("club_id", clubId)
     .select("id");
   if (error) {
     if (rutaNueva) await supabase.storage.from(BUCKET_FOTOS_STAFF).remove([rutaNueva]);
     if (error.code === YA_ESTABA) {
-      return { ok: false, error: "Ya hay alguien del staff con ese documento." };
+      return {
+        ok: false,
+        error: "Ya hay una persona con ese documento. Abrí su ficha en lugar de duplicarla.",
+      };
     }
     return { ok: false, error: "No se pudo guardar la ficha. Probá de nuevo." };
   }
   if (!data?.length) {
-    return { ok: false, error: "Esa ficha ya no está en el club." };
+    return { ok: false, error: "Esa persona ya no está en el club." };
   }
 
   if (
@@ -136,7 +139,8 @@ export async function editarFichaStaff(
     actual.foto_ruta &&
     actual.foto_ruta !== fotoRuta
   ) {
-    await supabase.storage.from(BUCKET_FOTOS_STAFF).remove([actual.foto_ruta]);
+    const bucket = actual.foto_bucket || BUCKET_FOTOS_STAFF;
+    await supabase.storage.from(bucket).remove([actual.foto_ruta]);
   }
 
   await revalidar(clubId, deporteId);

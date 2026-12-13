@@ -45,7 +45,7 @@ function socio(parcial: Partial<SocioParaJugar> & Pick<SocioParaJugar, "id">): S
 
 function participacion(
   parcial: Partial<ParticipacionEnPlantel> &
-    Pick<ParticipacionEnPlantel, "socioId" | "deporteId" | "anio" | "division">,
+    Pick<ParticipacionEnPlantel, "personaId" | "deporteId" | "anio" | "division">,
 ): ParticipacionEnPlantel {
   return {
     nombre: "Juan",
@@ -61,7 +61,7 @@ describe("jugadoresDelDeporteEnElAnio", () => {
     const lista = jugadoresDelDeporteEnElAnio(
       [
         participacion({
-          socioId: "luis",
+          personaId: "luis",
           nombre: "Luis",
           apellido: "Gómez",
           deporteId: "rugby",
@@ -69,7 +69,7 @@ describe("jugadoresDelDeporteEnElAnio", () => {
           division: "M18",
         }),
         participacion({
-          socioId: "luis",
+          personaId: "luis",
           nombre: "Luis",
           apellido: "Gómez",
           deporteId: "rugby",
@@ -77,7 +77,7 @@ describe("jugadoresDelDeporteEnElAnio", () => {
           division: "Los Charitos",
         }),
         participacion({
-          socioId: "ana",
+          personaId: "ana",
           nombre: "Ana",
           apellido: "López",
           sexo: "F",
@@ -87,7 +87,7 @@ describe("jugadoresDelDeporteEnElAnio", () => {
           division: "M18",
         }),
         participacion({
-          socioId: "pedro",
+          personaId: "pedro",
           nombre: "Pedro",
           apellido: "Ruiz",
           deporteId: "rugby",
@@ -95,7 +95,7 @@ describe("jugadoresDelDeporteEnElAnio", () => {
           division: "M18",
         }),
         participacion({
-          socioId: "marta",
+          personaId: "marta",
           nombre: "Marta",
           apellido: "Díaz",
           sexo: "F",
@@ -110,14 +110,14 @@ describe("jugadoresDelDeporteEnElAnio", () => {
 
     expect(lista).toEqual([
       {
-        socioId: "luis",
+        personaId: "luis",
         nombre: "Luis Gómez",
         sexo: "M",
         edad: 26,
         divisiones: ["Los Charitos", "M18"],
       },
       {
-        socioId: "ana",
+        personaId: "ana",
         nombre: "Ana López",
         sexo: "F",
         edad: 8,
@@ -173,11 +173,11 @@ describe("textoJugadores", () => {
 
 describe("impactoAlQuitarDeporte", () => {
   const vinculos: VinculoJugador[] = [
-    { socioId: "a", deporteId: "rugby" },
-    { socioId: "b", deporteId: "rugby" },
-    { socioId: "c", deporteId: "rugby" },
-    { socioId: "a", deporteId: "hockey" },
-    { socioId: "b", deporteId: "tenis" },
+    { personaId: "a", deporteId: "rugby" },
+    { personaId: "b", deporteId: "rugby" },
+    { personaId: "c", deporteId: "rugby" },
+    { personaId: "a", deporteId: "hockey" },
+    { personaId: "b", deporteId: "tenis" },
   ];
 
   it("cuenta quiénes pierden el vínculo y quiénes dejan de ser jugadores", () => {
@@ -255,9 +255,9 @@ describe("textoConfirmacionBorrarSocio", () => {
 
 describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
   const vinculos: VinculoJugador[] = [
-    { socioId: "a", deporteId: "r" },
-    { socioId: "b", deporteId: "r" },
-    { socioId: "a", deporteId: "h" },
+    { personaId: "a", deporteId: "r" },
+    { personaId: "b", deporteId: "r" },
+    { personaId: "a", deporteId: "h" },
   ];
   const deportes = [
     { id: "r", nombre: "Rugby" },
@@ -272,7 +272,7 @@ describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
     expect(
       cantidadJugadoresPorDeporte([
         ...vinculos,
-        { socioId: "a", deporteId: "r" },
+        { personaId: "a", deporteId: "r" },
       ]),
     ).toEqual({ r: 2, h: 1 });
   });
@@ -285,10 +285,10 @@ describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
       { id: "hockey-2025", deporteId: "h", anio: 2025 },
     ];
     const plantel = [
-      { divisionAnioId: "rugby-2026", socioId: "a" },
-      { divisionAnioId: "rugby-2026-b", socioId: "a" },
-      { divisionAnioId: "rugby-2025", socioId: "b" },
-      { divisionAnioId: "hockey-2025", socioId: "c" },
+      { divisionAnioId: "rugby-2026", personaId: "a" },
+      { divisionAnioId: "rugby-2026-b", personaId: "a" },
+      { divisionAnioId: "rugby-2025", personaId: "b" },
+      { divisionAnioId: "hockey-2025", personaId: "c" },
     ];
     expect(
       cantidadJugadoresPorDeporte(vinculosDelPlantelEnElAnio(anios, plantel, 2026)),
@@ -299,10 +299,10 @@ describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
     expect(
       cantidadJugadoresPorDeporteEnElAnio(
         [
-          { socioId: "a", deporteId: "r", anio: 2026 },
-          { socioId: "a", deporteId: "r", anio: 2026 },
-          { socioId: "b", deporteId: "r", anio: 2025 },
-          { socioId: "c", deporteId: "h", anio: 2026 },
+          { personaId: "a", deporteId: "r", anio: 2026 },
+          { personaId: "a", deporteId: "r", anio: 2026 },
+          { personaId: "b", deporteId: "r", anio: 2025 },
+          { personaId: "c", deporteId: "h", anio: 2026 },
         ],
         2026,
       ),
@@ -319,7 +319,7 @@ describe("cantidadJugadoresPorDeporte y nombresDeportesPorSocio", () => {
   it("no repite un deporte si el socio está en dos planteles", () => {
     expect(
       nombresDeportesPorSocio(
-        [...vinculos, { socioId: "a", deporteId: "r" }],
+        [...vinculos, { personaId: "a", deporteId: "r" }],
         deportes,
       ),
     ).toEqual({

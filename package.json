@@ -7,7 +7,6 @@
   },
   "scripts": {
     "dev": "next dev",
-    "prototype:personas": "next dev",
     "worktree": "bash scripts/levantar-worktree.sh",
     "build": "next build",
     "start": "next start",

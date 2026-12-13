@@ -20,7 +20,7 @@ const RELOJ = () => "2026-03-12T15:00:00.000Z";
 
 const PARTICIPACION = {
   clubId: CLUB,
-  socioId: "s-tomi",
+  personaId: "s-tomi",
   divisionAnioId: "da-m18-2026",
   deporte: "Rugby masculino",
   division: "M18",
@@ -31,10 +31,10 @@ function memoria() {
   const eventos: EventoHistorial[] = [];
   const plantel = new Set<string>();
   let n = 0;
-  const clave = (divisionAnioId: string, socioId: string) => `${divisionAnioId}:${socioId}`;
+  const clave = (divisionAnioId: string, personaId: string) => `${divisionAnioId}:${personaId}`;
   const almacen: AlmacenHistorial = {
-    async deSocio(socioId) {
-      return eventos.filter((evento) => evento.socioId === socioId);
+    async dePersona(personaId) {
+      return eventos.filter((evento) => evento.personaId === personaId);
     },
     async agregar(clubId, evento: EventoNuevo) {
       void clubId;
@@ -42,11 +42,11 @@ function memoria() {
       eventos.push(guardado);
       return guardado;
     },
-    async borrarEventosDeJugador(socioId, divisionAnioId) {
+    async borrarEventosDeJugador(personaId, divisionAnioId) {
       for (let i = eventos.length - 1; i >= 0; i -= 1) {
         const evento = eventos[i]!;
         if (
-          evento.socioId === socioId &&
+          evento.personaId === personaId &&
           evento.divisionAnioId === divisionAnioId &&
           (evento.tipo === "alta_plantel" ||
             evento.tipo === "exclusion" ||
@@ -58,12 +58,12 @@ function memoria() {
     },
   };
   const puerto: PuertoPlantel = {
-    async anotarFila(divisionAnioId, clubId, socioId) {
+    async anotarFila(divisionAnioId, clubId, personaId) {
       void clubId;
-      plantel.add(clave(divisionAnioId, socioId));
+      plantel.add(clave(divisionAnioId, personaId));
     },
-    async quitarFila(divisionAnioId, socioId) {
-      plantel.delete(clave(divisionAnioId, socioId));
+    async quitarFila(divisionAnioId, personaId) {
+      plantel.delete(clave(divisionAnioId, personaId));
     },
   };
   return { almacen, puerto, plantel, clave };
@@ -123,7 +123,7 @@ describe("registro del historial", () => {
     );
     const sinSocio = await registrarAltaPuesto(
       almacen,
-      { ...PARTICIPACION, socioId: null, puesto: "entrenador" },
+      { ...PARTICIPACION, personaId: null, puesto: "entrenador" },
       RELOJ,
     );
     expect(sinSocio).toEqual({ ok: true });

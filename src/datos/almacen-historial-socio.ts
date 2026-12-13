@@ -15,7 +15,7 @@ const YA_EXISTE = "23505";
 
 type FilaHistorial = {
   id: string;
-  socio_id: string;
+  persona_id: string;
   division_anio_id: string;
   tipo: string;
   nombre_deporte: string;
@@ -37,7 +37,7 @@ function eventoDeFila(fila: FilaHistorial): EventoHistorial | null {
   if ((fila.tipo === "alta_puesto" || fila.tipo === "baja_puesto") && !puesto) return null;
   return {
     id: fila.id,
-    socioId: fila.socio_id,
+    personaId: fila.persona_id,
     divisionAnioId: fila.division_anio_id,
     tipo: fila.tipo,
     deporte: fila.nombre_deporte,
@@ -50,7 +50,7 @@ function eventoDeFila(fila: FilaHistorial): EventoHistorial | null {
 }
 
 const COLUMNAS =
-  "id, socio_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio, puesto, motivo, ocurrido_en";
+  "id, persona_id, division_anio_id, tipo, nombre_deporte, nombre_division, anio, puesto, motivo, ocurrido_en";
 
 /** Nombres y año de esa división-año, para fechar el evento con lo que se llama hoy. */
 export async function etiquetasDeDivisionAnio(
@@ -91,7 +91,7 @@ export async function eventosDelClub(
   clubId: string,
 ): Promise<EventoHistorial[]> {
   const { data, error } = await supabase
-    .from("historial_socio")
+    .from("historial_persona")
     .select(COLUMNAS)
     .eq("club_id", clubId);
   if (error) throw error;
@@ -104,11 +104,11 @@ export async function eventosDelClub(
 /** Borde con Supabase. La exclusión (#122) usa `puertoPlantel`, que no borra eventos. */
 export function almacenHistorial(supabase: Cliente): AlmacenHistorial {
   return {
-    async deSocio(socioId) {
+    async dePersona(personaId) {
       const { data, error } = await supabase
-        .from("historial_socio")
+        .from("historial_persona")
         .select(COLUMNAS)
-        .eq("socio_id", socioId);
+        .eq("persona_id", personaId);
       if (error) throw error;
       return (data ?? []).flatMap((fila) => {
         const evento = eventoDeFila(fila);
@@ -117,10 +117,10 @@ export function almacenHistorial(supabase: Cliente): AlmacenHistorial {
     },
     async agregar(clubId, evento: EventoNuevo) {
       const { data, error } = await supabase
-        .from("historial_socio")
+        .from("historial_persona")
         .insert({
           club_id: clubId,
-          socio_id: evento.socioId,
+          persona_id: evento.personaId,
           division_anio_id: evento.divisionAnioId,
           tipo: evento.tipo,
           nombre_deporte: evento.deporte,
@@ -140,11 +140,11 @@ export function almacenHistorial(supabase: Cliente): AlmacenHistorial {
       if (!guardado) throw new Error("No se pudo guardar el historial.");
       return guardado;
     },
-    async borrarEventosDeJugador(socioId, divisionAnioId) {
+    async borrarEventosDeJugador(personaId, divisionAnioId) {
       const { error } = await supabase
-        .from("historial_socio")
+        .from("historial_persona")
         .delete()
-        .eq("socio_id", socioId)
+        .eq("persona_id", personaId)
         .eq("division_anio_id", divisionAnioId)
         .in("tipo", ["alta_plantel", "exclusion", "reincorporacion"]);
       if (error) throw error;
@@ -158,20 +158,20 @@ export function almacenHistorial(supabase: Cliente): AlmacenHistorial {
  */
 export function puertoPlantel(supabase: Cliente): PuertoPlantel {
   return {
-    async anotarFila(divisionAnioId, clubId, socioId) {
+    async anotarFila(divisionAnioId, clubId, personaId) {
       const { error } = await supabase.from("plantel_jugador").insert({
         division_anio_id: divisionAnioId,
         club_id: clubId,
-        socio_id: socioId,
+        persona_id: personaId,
       });
       if (error && error.code !== YA_EXISTE) throw error;
     },
-    async quitarFila(divisionAnioId, socioId) {
+    async quitarFila(divisionAnioId, personaId) {
       const { error } = await supabase
         .from("plantel_jugador")
         .delete()
         .eq("division_anio_id", divisionAnioId)
-        .eq("socio_id", socioId);
+        .eq("persona_id", personaId);
       if (error) throw error;
     },
   };

@@ -12,11 +12,11 @@ import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 function marcasSeguras(
-  marcas: readonly { socioId?: string; estado?: string; nota?: string }[] | null,
-): { socioId: string; estado: string; nota: string }[] {
+  marcas: readonly { personaId?: string; estado?: string; nota?: string }[] | null,
+): { personaId: string; estado: string; nota: string }[] {
   if (!Array.isArray(marcas)) return [];
   return marcas.map((marca) => ({
-    socioId: String(marca?.socioId ?? ""),
+    personaId: String(marca?.personaId ?? ""),
     estado: String(marca?.estado ?? ""),
     nota: String(marca?.nota ?? ""),
   }));
@@ -43,7 +43,7 @@ export async function guardarAsistenciaDeLaSesion(
   divisionId: string,
   anio: number,
   sesionId: string,
-  marcas: readonly { socioId: string; estado: string; nota: string }[],
+  marcas: readonly { personaId: string; estado: string; nota: string }[],
 ): Promise<ResultadoSimple> {
   const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
   if (permiso) return { ok: false, error: permiso };

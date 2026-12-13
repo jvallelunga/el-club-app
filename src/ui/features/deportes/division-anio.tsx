@@ -83,10 +83,10 @@ export function DivisionAnio({
   candidatos: SocioEnDivisionAnio[];
   cumplen: SocioEnDivisionAnio[];
   paraAgregar: SocioParaBuscar[];
-  agregar: (socioId: string) => Promise<ResultadoSimple>;
-  quitar: (socioId: string) => Promise<ResultadoSimple>;
-  excluir: (socioId: string, motivo: string) => Promise<ResultadoSimple>;
-  reincorporar: (socioId: string) => Promise<ResultadoSimple>;
+  agregar: (personaId: string) => Promise<ResultadoSimple>;
+  quitar: (personaId: string) => Promise<ResultadoSimple>;
+  excluir: (personaId: string, motivo: string) => Promise<ResultadoSimple>;
+  reincorporar: (personaId: string) => Promise<ResultadoSimple>;
   traer?: () => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
@@ -105,8 +105,8 @@ export function DivisionAnio({
   const [, startSumar] = useTransition();
   const coincidencias = filtrarParaAgregar(paraAgregar, busqueda);
 
-  function datosDe(socioId: string): SocioParaBuscar | undefined {
-    return paraAgregar.find((socio) => socio.socioId === socioId);
+  function datosDe(personaId: string): SocioParaBuscar | undefined {
+    return paraAgregar.find((socio) => socio.personaId === personaId);
   }
 
   function traerJugadores() {
@@ -122,12 +122,12 @@ export function DivisionAnio({
     });
   }
 
-  function reincorporarSocio(socioId: string) {
+  function reincorporarSocio(personaId: string) {
     if (soloLectura || pendienteSumar) return;
     setErrorSumar(null);
-    setPendienteSumar(socioId);
+    setPendienteSumar(personaId);
     startSumar(async () => {
-      const resultado = await reincorporar(socioId);
+      const resultado = await reincorporar(personaId);
       if (!resultado.ok) {
         setErrorSumar(resultado.error);
         setPendienteSumar(null);
@@ -139,15 +139,15 @@ export function DivisionAnio({
     });
   }
 
-  function sumarSocio(socioId: string) {
+  function sumarSocio(personaId: string) {
     if (soloLectura || pendienteSumar) return;
-    const datos = datosDe(socioId);
+    const datos = datosDe(personaId);
     const modo = datos ? accionParaSumar(datos) : "Agregar";
     setErrorSumar(null);
-    setPendienteSumar(socioId);
+    setPendienteSumar(personaId);
     startSumar(async () => {
       const resultado =
-        modo === "Reincorporar" ? await reincorporar(socioId) : await agregar(socioId);
+        modo === "Reincorporar" ? await reincorporar(personaId) : await agregar(personaId);
       if (!resultado.ok) {
         setErrorSumar(resultado.error);
         setPendienteSumar(null);
@@ -159,14 +159,14 @@ export function DivisionAnio({
     });
   }
 
-  function textoBoton(socioId: string, accion: "Agregar" | "Reincorporar"): string {
-    if (pendienteSumar !== socioId) return accion;
+  function textoBoton(personaId: string, accion: "Agregar" | "Reincorporar"): string {
+    if (pendienteSumar !== personaId) return accion;
     return accion === "Reincorporar" ? "Reincorporando…" : "Agregando…";
   }
 
   function confirmarQuitar() {
     if (!aQuitar || soloLectura) return;
-    const id = aQuitar.socioId;
+    const id = aQuitar.personaId;
     startQuitar(async () => {
       const resultado = await quitar(id);
       if (!resultado.ok) {
@@ -180,7 +180,7 @@ export function DivisionAnio({
 
   function confirmarExcluir() {
     if (!aExcluir || soloLectura) return;
-    const id = aExcluir.socioId;
+    const id = aExcluir.personaId;
     const motivo = motivoExcluir;
     startExcluir(async () => {
       const resultado = await excluir(id, motivo);
@@ -194,8 +194,8 @@ export function DivisionAnio({
     });
   }
 
-  function botonSumar(socioId: string) {
-    const datos = datosDe(socioId);
+  function botonSumar(personaId: string) {
+    const datos = datosDe(personaId);
     const accion = datos ? accionParaSumar(datos) : "Agregar";
     return (
       <Button
@@ -203,10 +203,10 @@ export function DivisionAnio({
         variant="outline"
         size="sm"
         disabled={pendienteSumar !== null}
-        onClick={() => sumarSocio(socioId)}
+        onClick={() => sumarSocio(personaId)}
       >
         <UserPlus className="size-3.5" />
-        {textoBoton(socioId, accion)}
+        {textoBoton(personaId, accion)}
       </Button>
     );
   }
@@ -242,7 +242,7 @@ export function DivisionAnio({
             {plantel.map((socio) => {
               const conflicto = textoConflictoEnPlantel(socio);
               return (
-                <li key={socio.socioId} className="flex items-center gap-3 px-4 py-2.5">
+                <li key={socio.personaId} className="flex items-center gap-3 px-4 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{socio.nombre}</p>
                     <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
@@ -295,7 +295,7 @@ export function DivisionAnio({
         ) : (
           <ul className="divide-y divide-border">
             {excluidos.map((socio) => (
-              <li key={socio.socioId} className="flex items-center gap-3 px-4 py-2.5">
+              <li key={socio.personaId} className="flex items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{socio.nombre}</p>
                   <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
@@ -307,10 +307,10 @@ export function DivisionAnio({
                     variant="outline"
                     size="sm"
                     disabled={pendienteSumar !== null}
-                    onClick={() => reincorporarSocio(socio.socioId)}
+                    onClick={() => reincorporarSocio(socio.personaId)}
                   >
                     <UserPlus className="size-3.5" />
-                    {textoBoton(socio.socioId, "Reincorporar")}
+                    {textoBoton(socio.personaId, "Reincorporar")}
                   </Button>
                 )}
               </li>
@@ -353,7 +353,7 @@ export function DivisionAnio({
                   {coincidencias.map((socio) => {
                     const nota = notaDeExclusion(socio);
                     return (
-                      <li key={socio.socioId} className="flex items-center gap-3 px-3 py-2.5">
+                      <li key={socio.personaId} className="flex items-center gap-3 px-3 py-2.5">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium">{socio.nombre}</p>
                           <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
@@ -364,7 +364,7 @@ export function DivisionAnio({
                             </p>
                           ) : null}
                         </div>
-                        {botonSumar(socio.socioId)}
+                        {botonSumar(socio.personaId)}
                       </li>
                     );
                   })}
@@ -386,12 +386,12 @@ export function DivisionAnio({
         ) : (
           <ul className="divide-y divide-border">
             {candidatos.map((socio) => (
-              <li key={socio.socioId} className="flex items-center gap-3 px-4 py-2.5">
+              <li key={socio.personaId} className="flex items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{socio.nombre}</p>
                   <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
                 </div>
-                {soloLectura ? null : botonSumar(socio.socioId)}
+                {soloLectura ? null : botonSumar(socio.personaId)}
               </li>
             ))}
           </ul>
@@ -413,16 +413,16 @@ export function DivisionAnio({
         ) : (
           <ul className="divide-y divide-border">
             {cumplen.map((socio) => {
-              const datos = datosDe(socio.socioId);
+              const datos = datosDe(socio.personaId);
               const nota = datos ? notaDeExclusion(datos) : null;
               return (
-                <li key={socio.socioId} className="flex items-center gap-3 px-4 py-2.5">
+                <li key={socio.personaId} className="flex items-center gap-3 px-4 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{socio.nombre}</p>
                     <p className="text-xs text-muted-foreground">{detalle(socio, anio)}</p>
                     {nota ? <p className="mt-1 text-xs text-destructive">{nota}</p> : null}
                   </div>
-                  {soloLectura ? null : botonSumar(socio.socioId)}
+                  {soloLectura ? null : botonSumar(socio.personaId)}
                 </li>
               );
             })}

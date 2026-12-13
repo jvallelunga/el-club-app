@@ -11,8 +11,7 @@ import {
 
 const ana: AsignacionStaffAnio = {
   puesto: "entrenador",
-  socioId: "socio-ana",
-  staffPersonaId: null,
+  personaId: "persona-ana",
 };
 
 describe("traer staff del año anterior", () => {
@@ -33,8 +32,7 @@ describe("traer staff del año anterior", () => {
   it("no trae a quien ya tiene ese puesto en el año, y deja el resto", () => {
     const juan: AsignacionStaffAnio = {
       puesto: "manager",
-      socioId: null,
-      staffPersonaId: "ficha-juan",
+      personaId: "ficha-juan",
     };
     expect(
       traerStaffDelAnioAnterior({
@@ -60,8 +58,7 @@ describe("traer staff del año anterior", () => {
   it("copia a alguien chico o de cualquier sexo sin marcarlo en conflicto", () => {
     const nino: AsignacionStaffAnio = {
       puesto: "preparador_fisico",
-      socioId: "socio-5-anios",
-      staffPersonaId: null,
+      personaId: "socio-5-anios",
     };
     const resultado = traerStaffDelAnioAnterior({
       anio: 2026,
@@ -90,7 +87,7 @@ describe("traer staff del año anterior", () => {
 
 describe("asignar y quitar un puesto en el año", () => {
   it("asigna en el año en curso y en uno futuro", () => {
-    const persona = { tipo: "socio" as const, socioId: "socio-ana" };
+    const persona = { tipo: "persona" as const, personaId: "persona-ana" };
     expect(
       asignarPuestoEnElAnio({
         anio: 2026,
@@ -105,7 +102,7 @@ describe("asignar y quitar un puesto en el año", () => {
         anio: 2027,
         anioEnCurso: 2026,
         puesto: "manager",
-        persona: { tipo: "staff_persona", staffPersonaId: "ficha-1" },
+        persona: { tipo: "persona", personaId: "ficha-1" },
         asignaciones: [],
       }).ok,
     ).toBe(true);
@@ -117,7 +114,7 @@ describe("asignar y quitar un puesto en el año", () => {
         anio: 2026,
         anioEnCurso: 2026,
         puesto: "entrenador",
-        persona: { tipo: "socio", socioId: "socio-ana" },
+        persona: { tipo: "persona", personaId: "persona-ana" },
         asignaciones: [ana],
       }),
     ).toEqual({ ok: false, error: MENSAJE_ASIGNACION_REPETIDA });
@@ -129,7 +126,7 @@ describe("asignar y quitar un puesto en el año", () => {
         anio: 2025,
         anioEnCurso: 2026,
         puesto: "entrenador",
-        persona: { tipo: "socio", socioId: "socio-ana" },
+        persona: { tipo: "persona", personaId: "persona-ana" },
         asignaciones: [],
       }),
     ).toEqual({ ok: false, error: MENSAJE_STAFF_SOLO_LECTURA });

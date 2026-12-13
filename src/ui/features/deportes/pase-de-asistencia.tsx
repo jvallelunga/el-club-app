@@ -30,7 +30,7 @@ function etiquetaEstado(estado: EstadoAsistencia | null): string {
 }
 
 function firmaDe(filas: readonly FilaDePase[]): string {
-  return filas.map((fila) => `${fila.socioId}:${fila.estado ?? ""}:${fila.nota}`).join("\n");
+  return filas.map((fila) => `${fila.personaId}:${fila.estado ?? ""}:${fila.nota}`).join("\n");
 }
 
 /**
@@ -63,7 +63,7 @@ export function PaseDeAsistencia({
   suspendida: boolean;
   motivoSuspension: string | null;
   guardar: (
-    marcas: readonly { socioId: string; estado: EstadoAsistencia; nota: string }[],
+    marcas: readonly { personaId: string; estado: EstadoAsistencia; nota: string }[],
   ) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
@@ -83,10 +83,10 @@ export function PaseDeAsistencia({
   const editable = !soloLectura && !aviso;
   const conteos = textoConteos(conteosDe(borrador));
 
-  function elegir(socioId: string, estado: EstadoAsistencia) {
+  function elegir(personaId: string, estado: EstadoAsistencia) {
     setBorrador((actual) =>
       actual.map((fila) =>
-        fila.socioId === socioId
+        fila.personaId === personaId
           ? { ...fila, estado: fila.estado === estado ? null : estado }
           : fila,
       ),
@@ -95,9 +95,9 @@ export function PaseDeAsistencia({
     setError(null);
   }
 
-  function anotar(socioId: string, nota: string) {
+  function anotar(personaId: string, nota: string) {
     setBorrador((actual) =>
-      actual.map((fila) => (fila.socioId === socioId ? { ...fila, nota } : fila)),
+      actual.map((fila) => (fila.personaId === personaId ? { ...fila, nota } : fila)),
     );
     setMensaje(null);
     setError(null);
@@ -106,7 +106,7 @@ export function PaseDeAsistencia({
   function guardarBorrador() {
     if (!editable || guardando) return;
     const marcas = borrador.flatMap((fila) =>
-      fila.estado ? [{ socioId: fila.socioId, estado: fila.estado, nota: fila.nota }] : [],
+      fila.estado ? [{ personaId: fila.personaId, estado: fila.estado, nota: fila.nota }] : [],
     );
     startGuardar(async () => {
       const resultado = await guardar(marcas);
@@ -162,7 +162,7 @@ export function PaseDeAsistencia({
           <ul className="flex flex-col px-4">
             {borrador.map((fila) => (
               <li
-                key={fila.socioId}
+                key={fila.personaId}
                 className="grid gap-2 border-b border-border py-3 last:border-b-0 sm:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1fr)] sm:items-center"
               >
                 <div className="min-w-0">
@@ -188,7 +188,7 @@ export function PaseDeAsistencia({
                           type="button"
                           aria-pressed={activo}
                           aria-label={`${item.etiqueta}, ${fila.nombre}`}
-                          onClick={() => elegir(fila.socioId, item.estado)}
+                          onClick={() => elegir(fila.personaId, item.estado)}
                           className={
                             activo
                               ? "h-11 rounded-md bg-foreground text-sm font-medium text-background"
@@ -209,7 +209,7 @@ export function PaseDeAsistencia({
                     value={fila.nota}
                     maxLength={200}
                     placeholder="Nota opcional"
-                    onChange={(evento) => anotar(fila.socioId, evento.target.value)}
+                    onChange={(evento) => anotar(fila.personaId, evento.target.value)}
                   />
                 ) : (
                   <p className="text-sm text-muted-foreground">{fila.nota}</p>

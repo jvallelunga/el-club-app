@@ -184,8 +184,8 @@ describe("jugadoresPorDivisiones", () => {
   it("lista en cada división a los jugadores del deporte que cumplen su condición", () => {
     const resultado = jugadoresPorDivisiones([charitos, m18], [nene, juvenil, mayor], anio);
     expect(resultado.porDivision.map((fila) => fila.division.id)).toEqual(["d1", "d2"]);
-    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s1"]);
-    expect(resultado.porDivision[1]!.jugadores.map((j) => j.socioId)).toEqual(["s2", "s3"]);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.personaId)).toEqual(["s1"]);
+    expect(resultado.porDivision[1]!.jugadores.map((j) => j.personaId)).toEqual(["s2", "s3"]);
   });
 
   it("un jugador que cumple varias divisiones aparece en todas", () => {
@@ -198,22 +198,22 @@ describe("jugadoresPorDivisiones", () => {
     // Leo (s2): M18 y Varones. Ana (s3): solo M18. Nadie sin división.
     const resultado = jugadoresPorDivisiones([m18, varones], [juvenil, mayor], anio);
     expect(resultado.porDivision.map((fila) => fila.division.id)).toEqual(["d2", "d4"]);
-    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s2", "s3"]);
-    expect(resultado.porDivision[1]!.jugadores.map((j) => j.socioId)).toEqual(["s2"]);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.personaId)).toEqual(["s2", "s3"]);
+    expect(resultado.porDivision[1]!.jugadores.map((j) => j.personaId)).toEqual(["s2"]);
     expect(resultado.sinDivision).toEqual([]);
   });
 
   it("condición vacía incluye a todos los jugadores del deporte", () => {
     const resultado = jugadoresPorDivisiones([todos], [nene, medio], anio);
-    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s1", "s4"]);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.personaId)).toEqual(["s1", "s4"]);
     expect(resultado.sinDivision).toEqual([]);
   });
 
   it("quien no cumple ninguna queda sin división", () => {
     const resultado = jugadoresPorDivisiones([charitos, m18], [nene, medio, juvenil], anio);
-    expect(resultado.sinDivision.map((j) => j.socioId)).toEqual(["s4"]);
+    expect(resultado.sinDivision.map((j) => j.personaId)).toEqual(["s4"]);
     expect(resultado.sinDivision[0]).toMatchObject({
-      socioId: "s4",
+      personaId: "s4",
       nombre: "Sol Díaz",
       sexo: "F",
       edad: 11,
@@ -223,17 +223,17 @@ describe("jugadoresPorDivisiones", () => {
   it("sin divisiones, todos los jugadores quedan sin división", () => {
     const resultado = jugadoresPorDivisiones([], [nene, juvenil], anio);
     expect(resultado.porDivision).toEqual([]);
-    expect(resultado.sinDivision.map((j) => j.socioId)).toEqual(["s1", "s2"]);
+    expect(resultado.sinDivision.map((j) => j.personaId)).toEqual(["s1", "s2"]);
   });
 
   it("al cambiar el año de evaluación, entran y salen solos", () => {
     // Nacido 2020: en 2026 tiene 6 (entra a Charitos); en 2027 tiene 7 (sale).
     const en2026 = jugadoresPorDivisiones([charitos], [nene], 2026);
     const en2027 = jugadoresPorDivisiones([charitos], [nene], 2027);
-    expect(en2026.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s1"]);
+    expect(en2026.porDivision[0]!.jugadores.map((j) => j.personaId)).toEqual(["s1"]);
     expect(en2026.sinDivision).toEqual([]);
     expect(en2027.porDivision[0]!.jugadores).toEqual([]);
-    expect(en2027.sinDivision.map((j) => j.socioId)).toEqual(["s1"]);
+    expect(en2027.sinDivision.map((j) => j.personaId)).toEqual(["s1"]);
   });
 
   it("respeta el orden de visualización de las divisiones", () => {
@@ -244,7 +244,7 @@ describe("jugadoresPorDivisiones", () => {
 
   it("mantiene el orden de los socios anotados dentro de cada lista", () => {
     const resultado = jugadoresPorDivisiones([m18], [mayor, juvenil], anio);
-    expect(resultado.porDivision[0]!.jugadores.map((j) => j.socioId)).toEqual(["s3", "s2"]);
+    expect(resultado.porDivision[0]!.jugadores.map((j) => j.personaId)).toEqual(["s3", "s2"]);
   });
 });
 

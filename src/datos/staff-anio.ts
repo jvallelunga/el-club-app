@@ -41,8 +41,7 @@ const ANIO_NO_ABIERTO = "Esa división-año no está abierta.";
 function sinId(fila: AsignacionGuardada): AsignacionStaffAnio {
   return {
     puesto: fila.puesto,
-    socioId: fila.socioId,
-    staffPersonaId: fila.staffPersonaId,
+    personaId: fila.personaId,
   };
 }
 
@@ -82,9 +81,7 @@ export async function asignarStaffEnDivisionAnio(
     divisionAnioId: anio.id,
     clubId: input.clubId,
     puesto: decision.puesto,
-    socioId: decision.persona.tipo === "socio" ? decision.persona.socioId : null,
-    staffPersonaId:
-      decision.persona.tipo === "staff_persona" ? decision.persona.staffPersonaId : null,
+    personaId: decision.persona.personaId,
   });
   return { ok: true, id: guardada.id };
 }
@@ -145,8 +142,7 @@ export async function traerStaffEnDivisionAnio(
       divisionAnioId: actual.id,
       clubId: input.clubId,
       puesto: puesto.puesto,
-      socioId: puesto.socioId,
-      staffPersonaId: puesto.staffPersonaId,
+      personaId: puesto.personaId,
     });
   }
   return { ok: true };

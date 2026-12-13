@@ -43,7 +43,7 @@ import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { entrenamientosDeLaDivision } from "@/datos/consultas/entrenamientos";
 import { resumenDeLaDivision } from "@/datos/consultas/asistencia";
 import { staffDeDivisionAnio } from "@/datos/consultas/staff";
-import { fichasStaffDelClub, sociosParaStaff } from "@/datos/consultas/staff-referencias";
+import { personasParaStaff } from "@/datos/consultas/staff-referencias";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
 import { anioPedido, periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
@@ -89,10 +89,9 @@ export default async function PaginaDivisionAnio({
   const division = divisiones.find((item) => item.id === divisionId);
   if (!deporte || !division) notFound();
 
-  const [abierta, socios, fichas, entrenamientos] = await Promise.all([
+  const [abierta, personas, entrenamientos] = await Promise.all([
     abrirDivisionAnioDelClub(club.id, deporteId, divisionId, anio),
-    sociosParaStaff(club.id),
-    fichasStaffDelClub(club.id),
+    personasParaStaff(club.id),
     entrenamientosDeLaDivision({ clubId: club.id, divisionId, anio }),
   ]);
   if (!abierta.ok && ERRORES_AUSENTE.has(abierta.error)) notFound();
@@ -207,8 +206,8 @@ export default async function PaginaDivisionAnio({
                 anioEnCurso={anioEnCurso}
                 archivado={archivado}
                 integrantes={staff}
-                socios={socios}
-                documentosStaff={fichas.map((ficha) => ficha.documento)}
+                socios={personas}
+                documentosPersonas={personas.map((p) => p.documento)}
                 asignar={asignarStaffADivisionAnio.bind(
                   null,
                   club.id,

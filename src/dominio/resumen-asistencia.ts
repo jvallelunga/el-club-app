@@ -8,7 +8,7 @@
 import type { EstadoAsistencia } from "./asistencia";
 
 export type JugadorDelResumen = {
-  socioId: string;
+  personaId: string;
   nombre: string;
 };
 
@@ -20,7 +20,7 @@ export type SesionParaResumen = {
 
 export type MarcaParaResumen = {
   sesionId: string;
-  socioId: string;
+  personaId: string;
   estado: EstadoAsistencia;
 };
 
@@ -30,7 +30,7 @@ export type RangoFechas = {
 };
 
 export type FilaResumenAsistencia = {
-  socioId: string;
+  personaId: string;
   nombre: string;
   presentes: number;
   ausentes: number;
@@ -116,7 +116,7 @@ export function resumenDeAsistencia(input: {
     let justificados = 0;
     const contadas = new Set<string>();
     for (const marca of input.marcas) {
-      if (marca.socioId !== jugador.socioId || !ids.has(marca.sesionId)) continue;
+      if (marca.personaId !== jugador.personaId || !ids.has(marca.sesionId)) continue;
       if (contadas.has(marca.sesionId)) continue;
       contadas.add(marca.sesionId);
       if (marca.estado === "presente") presentes += 1;
@@ -125,7 +125,7 @@ export function resumenDeAsistencia(input: {
     }
     const total = computadas.length;
     return {
-      socioId: jugador.socioId,
+      personaId: jugador.personaId,
       nombre: jugador.nombre,
       presentes,
       ausentes,

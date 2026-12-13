@@ -125,8 +125,8 @@ export function fotoParaMostrar(
 }
 
 /** Ruta en el bucket: <club_id>/<socio_id>.<ext>. El tipo ya fue aceptado. */
-export function rutaFotoSocio(clubId: string, socioId: string, tipo: string): string {
+export function rutaFotoSocio(clubId: string, personaId: string, tipo: string): string {
   const ext = FOTO_EXTENSIONES[tipo];
   if (!ext) throw new Error("Tipo de foto no aceptado.");
-  return `${clubId}/${socioId}.${ext}`;
+  return `${clubId}/${personaId}.${ext}`;
 }

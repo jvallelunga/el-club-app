@@ -44,15 +44,15 @@ export type AlmacenDivisionAnio = {
     datos: Omit<DivisionAnio, "id" | "inicioActividades" | "finActividades">,
   ): Promise<DivisionAnioGrabada>;
   sociosDelClub(clubId: string): Promise<SocioParaJugar[]>;
-  socioIdsEnPlantel(divisionAnioId: string): Promise<string[]>;
+  personaIdsEnPlantel(divisionAnioId: string): Promise<string[]>;
   /**
    * Excluidos de esa división-año. No están para copiar: si además figuran
    * en el plantel, traer los saltea. Vacío mientras no haya lista (#122).
    */
-  socioIdsExcluidos(divisionAnioId: string): Promise<string[]>;
-  anotarEnPlantel(divisionAnioId: string, clubId: string, socioId: string): Promise<void>;
+  personaIdsExcluidos(divisionAnioId: string): Promise<string[]>;
+  anotarEnPlantel(divisionAnioId: string, clubId: string, personaId: string): Promise<void>;
   /** False si esa participación ya no estaba. */
-  quitarDelPlantel(divisionAnioId: string, socioId: string): Promise<boolean>;
+  quitarDelPlantel(divisionAnioId: string, personaId: string): Promise<boolean>;
 };
 
 export type DivisionParaAbrir = {
@@ -94,8 +94,8 @@ export async function abrirDivisionAnio(
     almacen.sociosDelClub(input.division.clubId),
     almacen.aniosDeLaDivision(input.division.id),
   ]);
-  const socioIdsEnPlantel = existente
-    ? await almacen.socioIdsEnPlantel(existente.id)
+  const personaIdsEnPlantel = existente
+    ? await almacen.personaIdsEnPlantel(existente.id)
     : [];
   const divisionAnio: DivisionAnio = existente ?? {
     id: null,
@@ -115,7 +115,7 @@ export async function abrirDivisionAnio(
       anioEnCurso: input.anioEnCurso,
       aniosGrabados,
       socios,
-      socioIdsEnPlantel,
+      personaIdsEnPlantel,
       condicionDeporte: input.condicionDeporte,
       condicionClub: input.condicionClub,
       condicionDivision: input.condicionDivision,
@@ -151,24 +151,24 @@ export async function agregarJugadorAlPlantel(
     clubId: string;
     anio: number;
     anioEnCurso: number;
-    socioId: string;
+    personaId: string;
   },
   almacen: AlmacenDivisionAnio,
 ): Promise<ResultadoSimple> {
   const [socios, enPlantel] = await Promise.all([
     almacen.sociosDelClub(input.clubId),
-    almacen.socioIdsEnPlantel(input.divisionAnioId),
+    almacen.personaIdsEnPlantel(input.divisionAnioId),
   ]);
   const error = errorAlAgregarAlPlantel({
     anio: input.anio,
     anioEnCurso: input.anioEnCurso,
-    socioEnElClub: socios.some((socio) => socio.id === input.socioId),
-    yaEnPlantel: enPlantel.includes(input.socioId),
+    socioEnElClub: socios.some((socio) => socio.id === input.personaId),
+    yaEnPlantel: enPlantel.includes(input.personaId),
   });
   if (error) return { ok: false, error };
 
   try {
-    await almacen.anotarEnPlantel(input.divisionAnioId, input.clubId, input.socioId);
+    await almacen.anotarEnPlantel(input.divisionAnioId, input.clubId, input.personaId);
   } catch (causa) {
     if (causa instanceof Error && causa.message === YA_ESTABA) {
       return { ok: false, error: "Ese socio ya está en el plantel de esta división-año." };
@@ -187,19 +187,19 @@ export async function quitarJugadorDelPlantel(
     divisionAnioId: string;
     anio: number;
     anioEnCurso: number;
-    socioId: string;
+    personaId: string;
   },
   almacen: AlmacenDivisionAnio,
 ): Promise<ResultadoSimple> {
-  const enPlantel = await almacen.socioIdsEnPlantel(input.divisionAnioId);
+  const enPlantel = await almacen.personaIdsEnPlantel(input.divisionAnioId);
   const error = errorAlQuitarDelPlantel({
     anio: input.anio,
     anioEnCurso: input.anioEnCurso,
-    yaEnPlantel: enPlantel.includes(input.socioId),
+    yaEnPlantel: enPlantel.includes(input.personaId),
   });
   if (error) return { ok: false, error };
 
-  const borrado = await almacen.quitarDelPlantel(input.divisionAnioId, input.socioId);
+  const borrado = await almacen.quitarDelPlantel(input.divisionAnioId, input.personaId);
   if (!borrado) {
     return { ok: false, error: "Ese socio no está en el plantel de esta división-año." };
   }
@@ -232,28 +232,28 @@ export async function traerJugadoresEnDivisionAnio(
   );
   const anterior = await almacen.buscar(input.divisionId, input.anio - 1);
   const [idsActuales, idsAnteriores, idsExcluidos] = await Promise.all([
-    almacen.socioIdsEnPlantel(actual.id),
-    anterior ? almacen.socioIdsEnPlantel(anterior.id) : Promise.resolve([]),
-    anterior ? almacen.socioIdsExcluidos(anterior.id) : Promise.resolve([]),
+    almacen.personaIdsEnPlantel(actual.id),
+    anterior ? almacen.personaIdsEnPlantel(anterior.id) : Promise.resolve([]),
+    anterior ? almacen.personaIdsExcluidos(anterior.id) : Promise.resolve([]),
   ]);
   const excluidos = new Set(idsExcluidos);
   const vistos = new Set<string>();
   const lista: JugadorParaTraer[] = [];
-  for (const socioId of [...idsAnteriores, ...idsExcluidos]) {
-    if (vistos.has(socioId)) continue;
-    vistos.add(socioId);
-    lista.push({ socioId, excluido: excluidos.has(socioId) });
+  for (const personaId of [...idsAnteriores, ...idsExcluidos]) {
+    if (vistos.has(personaId)) continue;
+    vistos.add(personaId);
+    lista.push({ personaId, excluido: excluidos.has(personaId) });
   }
   const decision = traerJugadoresDelAnioAnterior({
     anio: input.anio,
     anioEnCurso: input.anioEnCurso,
     anterior: lista,
-    socioIdsActuales: idsActuales,
+    personaIdsActuales: idsActuales,
   });
   if (!decision.ok) return decision;
-  for (const socioId of decision.socioIds) {
+  for (const personaId of decision.personaIds) {
     try {
-      await almacen.anotarEnPlantel(actual.id, input.clubId, socioId);
+      await almacen.anotarEnPlantel(actual.id, input.clubId, personaId);
     } catch (causa) {
       if (causa instanceof Error && causa.message === YA_ESTABA) continue;
       throw causa;

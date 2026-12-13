@@ -3,7 +3,7 @@ import type { JugadorEnPlantel } from "@/dominio/division-anio";
 import { accionParaSumar, notaDeExclusion, textoConflictoEnPlantel } from "./division-anio";
 
 const mateo: JugadorEnPlantel = {
-  socioId: "s-mateo",
+  personaId: "s-mateo",
   nombre: "Mateo Ruiz",
   sexo: "M",
   edad: 16,

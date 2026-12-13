@@ -33,13 +33,13 @@ export type AlmacenExclusion = {
   registrar(
     divisionAnioId: string,
     clubId: string,
-    socioId: string,
+    personaId: string,
     motivo: string,
   ): Promise<void>;
   /** False si no había una exclusión activa. */
-  reincorporar(divisionAnioId: string, socioId: string): Promise<boolean>;
+  reincorporar(divisionAnioId: string, personaId: string): Promise<boolean>;
   /** Borra la exclusión activa. Compensa un alta que no pudo salir del plantel. */
-  anular(divisionAnioId: string, socioId: string): Promise<void>;
+  anular(divisionAnioId: string, personaId: string): Promise<void>;
 };
 
 export type ResultadoAbrirConExclusiones =
@@ -59,7 +59,7 @@ export async function abrirConExclusiones(
   const abierta: ResultadoAbrirDivisionAnio = await abrirDivisionAnio(input, plantel);
   if (!abierta.ok) return abierta;
 
-  const [exclusiones, socioIdsArrastre] = await Promise.all([
+  const [exclusiones, personaIdsArrastre] = await Promise.all([
     abierta.divisionAnio.id
       ? exclusion.activas(abierta.divisionAnio.id)
       : Promise.resolve([]),
@@ -69,7 +69,7 @@ export async function abrirConExclusiones(
   return {
     ok: true,
     divisionAnio: abierta.divisionAnio,
-    vista: aplicarExclusiones(abierta.vista, { exclusiones, socioIdsArrastre }),
+    vista: aplicarExclusiones(abierta.vista, { exclusiones, personaIdsArrastre }),
   };
 }
 
@@ -80,17 +80,17 @@ export async function excluirJugador(
     clubId: string;
     anio: number;
     anioEnCurso: number;
-    socioId: string;
+    personaId: string;
     motivo: string;
   },
   plantel: AlmacenDivisionAnio,
   exclusion: AlmacenExclusion,
 ): Promise<ResultadoSimple> {
-  const enPlantel = await plantel.socioIdsEnPlantel(input.divisionAnioId);
+  const enPlantel = await plantel.personaIdsEnPlantel(input.divisionAnioId);
   const error = errorAlExcluir({
     anio: input.anio,
     anioEnCurso: input.anioEnCurso,
-    yaEnPlantel: enPlantel.includes(input.socioId),
+    yaEnPlantel: enPlantel.includes(input.personaId),
     motivo: input.motivo,
   });
   if (error) return { ok: false, error };
@@ -99,7 +99,7 @@ export async function excluirJugador(
   if (!motivo.ok) return motivo;
 
   try {
-    await exclusion.registrar(input.divisionAnioId, input.clubId, input.socioId, motivo.motivo);
+    await exclusion.registrar(input.divisionAnioId, input.clubId, input.personaId, motivo.motivo);
   } catch (causa) {
     if (causa instanceof Error && causa.message === YA_EXCLUIDO) {
       return { ok: false, error: "Ese socio ya está excluido de esta división-año." };
@@ -107,9 +107,9 @@ export async function excluirJugador(
     throw causa;
   }
 
-  const quitado = await plantel.quitarDelPlantel(input.divisionAnioId, input.socioId);
+  const quitado = await plantel.quitarDelPlantel(input.divisionAnioId, input.personaId);
   if (!quitado) {
-    await exclusion.anular(input.divisionAnioId, input.socioId);
+    await exclusion.anular(input.divisionAnioId, input.personaId);
     return { ok: false, error: "Ese socio no está en el plantel de esta división-año." };
   }
   return { ok: true };
@@ -127,7 +127,7 @@ export async function reincorporarJugador(
     clubId: string;
     anio: number;
     anioEnCurso: number;
-    socioId: string;
+    personaId: string;
   },
   plantel: AlmacenDivisionAnio,
   exclusion: AlmacenExclusion,
@@ -135,22 +135,22 @@ export async function reincorporarJugador(
   const [activas, arrastre, enPlantel] = await Promise.all([
     exclusion.activas(input.divisionAnioId),
     exclusion.arrastre(input.divisionId, input.anio),
-    plantel.socioIdsEnPlantel(input.divisionAnioId),
+    plantel.personaIdsEnPlantel(input.divisionAnioId),
   ]);
-  const excluido = activas.some((fila) => fila.socioId === input.socioId);
-  const yaEnPlantel = enPlantel.includes(input.socioId);
+  const excluido = activas.some((fila) => fila.personaId === input.personaId);
+  const yaEnPlantel = enPlantel.includes(input.personaId);
   const error = errorAlReincorporar({
     anio: input.anio,
     anioEnCurso: input.anioEnCurso,
     excluido,
-    arrastra: arrastre.includes(input.socioId),
+    arrastra: arrastre.includes(input.personaId),
     yaEnPlantel,
   });
   if (error) return { ok: false, error };
 
   if (!yaEnPlantel) {
     try {
-      await plantel.anotarEnPlantel(input.divisionAnioId, input.clubId, input.socioId);
+      await plantel.anotarEnPlantel(input.divisionAnioId, input.clubId, input.personaId);
     } catch (causa) {
       if (!(causa instanceof Error && causa.message === YA_ESTABA)) throw causa;
     }
@@ -158,9 +158,9 @@ export async function reincorporarJugador(
 
   if (!excluido) return { ok: true };
 
-  const marcado = await exclusion.reincorporar(input.divisionAnioId, input.socioId);
+  const marcado = await exclusion.reincorporar(input.divisionAnioId, input.personaId);
   if (!marcado) {
-    if (!yaEnPlantel) await plantel.quitarDelPlantel(input.divisionAnioId, input.socioId);
+    if (!yaEnPlantel) await plantel.quitarDelPlantel(input.divisionAnioId, input.personaId);
     return { ok: false, error: "Ese socio no está excluido de esta división-año." };
   }
   return { ok: true };
@@ -173,13 +173,13 @@ export async function agregarJugadorSiNoExcluido(
     clubId: string;
     anio: number;
     anioEnCurso: number;
-    socioId: string;
+    personaId: string;
   },
   plantel: AlmacenDivisionAnio,
   exclusion: AlmacenExclusion,
 ): Promise<ResultadoSimple> {
   const activas = await exclusion.activas(input.divisionAnioId);
-  const error = errorSiExcluidoAlAgregar(activas.some((fila) => fila.socioId === input.socioId));
+  const error = errorSiExcluidoAlAgregar(activas.some((fila) => fila.personaId === input.personaId));
   if (error) return { ok: false, error };
   return agregarJugadorAlPlantel(input, plantel);
 }

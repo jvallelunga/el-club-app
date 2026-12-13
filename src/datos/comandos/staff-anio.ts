@@ -17,7 +17,7 @@ import {
   type EntradaAsignacionStaff,
   type FichaStaffInput,
 } from "@/dominio/staff";
-import { fichasStaffDelClub, sociosParaStaff } from "../consultas/staff-referencias";
+import { personasParaStaff } from "../consultas/staff-referencias";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { cargarSesion } from "../consultas/sesion";
 import { almacenDivisionAnio } from "../almacen-division-anio";
@@ -88,19 +88,13 @@ async function divisionDelDeporte(
   return Boolean(data);
 }
 
-async function personaResueltaAIds(
+async function personaResueltaAId(
   clubId: string,
   resolucion: Exclude<ReturnType<typeof resolverPersonaStaff>, { tipo: "error" }>,
   archivo: File | null,
-): Promise<
-  | { ok: true; socioId: string | null; staffPersonaId: string | null }
-  | { ok: false; error: string }
-> {
-  if (resolucion.tipo === "socio") {
-    return { ok: true, socioId: resolucion.socioId, staffPersonaId: null };
-  }
-  if (resolucion.tipo === "staff_existente") {
-    return { ok: true, socioId: null, staffPersonaId: resolucion.staffPersonaId };
+): Promise<{ ok: true; personaId: string } | { ok: false; error: string }> {
+  if (resolucion.tipo === "persona") {
+    return { ok: true, personaId: resolucion.personaId };
   }
 
   const supabase = await supabaseServidor();
@@ -118,7 +112,7 @@ async function personaResueltaAIds(
     }
   }
 
-  const { error } = await supabase.from("staff_persona").insert({
+  const { error } = await supabase.from("persona").insert({
     id,
     club_id: clubId,
     nombre: resolucion.ficha.nombre,
@@ -129,15 +123,19 @@ async function personaResueltaAIds(
     email: resolucion.ficha.email,
     telefono: resolucion.ficha.telefono,
     foto_ruta: fotoRuta,
+    foto_bucket: fotoRuta ? "fotos-staff" : "fotos-socios",
   });
   if (error) {
     if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_STAFF).remove([fotoRuta]);
     if (error.code === YA_ESTABA) {
-      return { ok: false, error: "Ya hay alguien del staff con ese documento." };
+      return {
+        ok: false,
+        error: "Ya hay una persona con ese documento. Abrí su ficha en lugar de duplicarla.",
+      };
     }
-    return { ok: false, error: "No se pudo crear la ficha. Probá de nuevo." };
+    return { ok: false, error: "No se pudo crear la persona. Probá de nuevo." };
   }
-  return { ok: true, socioId: null, staffPersonaId: id };
+  return { ok: true, personaId: id };
 }
 
 /** Asigna un puesto del staff en esa división-año (socio o ficha propia). */
@@ -167,10 +165,10 @@ export async function asignarStaffADivisionAnio(
   const archivo = archivoFoto(formData.get("foto"));
 
   let entrada: EntradaAsignacionStaff;
-  if (modo === "socio") {
+  if (modo === "persona" || modo === "socio") {
     entrada = {
-      modo: "socio",
-      socioId: String(formData.get("socioId") ?? ""),
+      modo: "persona",
+      personaId: String(formData.get("personaId") ?? formData.get("socioId") ?? ""),
       puesto: puestoRaw,
     };
   } else if (modo === "ficha") {
@@ -180,7 +178,7 @@ export async function asignarStaffADivisionAnio(
       puesto: puestoRaw,
     };
   } else {
-    return { ok: false, error: "Elegí un socio o cargá una ficha." };
+    return { ok: false, error: "Elegí una persona o cargá una ficha." };
   }
 
   if (!esClavePuestoStaff(puestoRaw)) {
@@ -193,11 +191,8 @@ export async function asignarStaffADivisionAnio(
       return { ok: false, error: "Esa división ya no está en el deporte." };
     }
 
-    const [socios, fichas] = await Promise.all([
-      sociosParaStaff(clubId),
-      fichasStaffDelClub(clubId),
-    ]);
-    const resolucion = resolverPersonaStaff(entrada, { socios, fichasStaff: fichas });
+    const personas = await personasParaStaff(clubId);
+    const resolucion = resolverPersonaStaff(entrada, { personas });
     if (resolucion.tipo === "error") return { ok: false, error: resolucion.error };
 
     const supabase = await supabaseServidor();
@@ -210,23 +205,16 @@ export async function asignarStaffADivisionAnio(
     const anioAbierto = await almacen.buscarAnio(divisionId, anio);
     if (!anioAbierto) return { ok: false, error: "Esa división-año no está abierta." };
 
-    const persona =
-      resolucion.tipo === "socio"
-        ? ({ tipo: "socio", socioId: resolucion.socioId } as const)
-        : resolucion.tipo === "staff_existente"
-          ? ({ tipo: "staff_persona", staffPersonaId: resolucion.staffPersonaId } as const)
-          : null;
-    if (persona) {
-      const repetida = validarAsignacionStaff({
-        puesto,
-        persona,
-        asignaciones: await almacen.listar(anioAbierto.id),
-      });
-      if (repetida) return { ok: false, error: repetida };
-    }
-
-    const ids = await personaResueltaAIds(clubId, resolucion, archivo);
+    const ids = await personaResueltaAId(clubId, resolucion, archivo);
     if (!ids.ok) return ids;
+
+    const persona = { tipo: "persona" as const, personaId: ids.personaId };
+    const repetida = validarAsignacionStaff({
+      puesto,
+      persona,
+      asignaciones: await almacen.listar(anioAbierto.id),
+    });
+    if (repetida) return { ok: false, error: repetida };
 
     const resultado = await asignarStaffEnDivisionAnio(
       {
@@ -235,9 +223,7 @@ export async function asignarStaffADivisionAnio(
         anio,
         anioEnCurso,
         puesto,
-        persona: ids.socioId
-          ? { tipo: "socio", socioId: ids.socioId }
-          : { tipo: "staff_persona", staffPersonaId: ids.staffPersonaId! },
+        persona,
       },
       almacen,
     );

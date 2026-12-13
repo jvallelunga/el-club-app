@@ -178,7 +178,7 @@ export function aniosDelSelectorDeDivision(
 
 /** Un socio como se muestra en el plantel o entre los candidatos. */
 export type SocioEnDivisionAnio = {
-  socioId: string;
+  personaId: string;
   nombre: string;
   sexo: Sexo;
   /** Edad que cumple en el año de la división-año. */
@@ -212,7 +212,7 @@ function ordenarSocios(socios: readonly SocioParaJugar[]): SocioParaJugar[] {
 
 function socioEnListado(socio: SocioParaJugar, anio: number): SocioEnDivisionAnio {
   return {
-    socioId: socio.id,
+    personaId: socio.id,
     nombre: nombreCompleto(socio),
     sexo: socio.sexo,
     edad: edadEnElAnio(socio.nacimiento, anio),
@@ -249,10 +249,10 @@ export function candidatosDeDivisionAnio(
   input: CondicionesDeLaDivisionAnio & {
     socios: readonly SocioParaJugar[];
     anio: number;
-    socioIdsEnPlantel: readonly string[];
+    personaIdsEnPlantel: readonly string[];
   },
 ): SocioEnDivisionAnio[] {
-  const enPlantel = new Set(input.socioIdsEnPlantel);
+  const enPlantel = new Set(input.personaIdsEnPlantel);
   const efectiva = efectivaDe(input);
   return ordenarSocios(input.socios)
     .filter((socio) => !enPlantel.has(socio.id))
@@ -303,12 +303,12 @@ export const MENSAJE_SIN_JUGADORES_ANTERIOR =
  * se guarda ni se arrastra.
  */
 export type JugadorParaTraer = {
-  socioId: string;
+  personaId: string;
   excluido: boolean;
 };
 
 export type ResultadoTraerJugadores =
-  | { ok: true; socioIds: string[] }
+  | { ok: true; personaIds: string[] }
   | { ok: false; error: string };
 
 /**
@@ -320,7 +320,7 @@ export function traerJugadoresDelAnioAnterior(input: {
   anio: number;
   anioEnCurso: number;
   anterior: readonly JugadorParaTraer[];
-  socioIdsActuales: readonly string[];
+  personaIdsActuales: readonly string[];
 }): ResultadoTraerJugadores {
   if (anioSoloLectura(input.anio, input.anioEnCurso)) {
     return { ok: false, error: "Ese año es solo lectura." };
@@ -329,13 +329,13 @@ export function traerJugadoresDelAnioAnterior(input: {
   if (enPlantel.length === 0) {
     return { ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR };
   }
-  const ya = new Set(input.socioIdsActuales);
-  const socioIds: string[] = [];
+  const ya = new Set(input.personaIdsActuales);
+  const personaIds: string[] = [];
   for (const jugador of enPlantel) {
-    if (ya.has(jugador.socioId) || socioIds.includes(jugador.socioId)) continue;
-    socioIds.push(jugador.socioId);
+    if (ya.has(jugador.personaId) || personaIds.includes(jugador.personaId)) continue;
+    personaIds.push(jugador.personaId);
   }
-  return { ok: true, socioIds };
+  return { ok: true, personaIds };
 }
 
 /** Null si se puede quitar. Quitar borra la participación: no deja historial. */
@@ -354,10 +354,10 @@ export function sociosParaAgregar(
   input: CondicionesDeLaDivisionAnio & {
     socios: readonly SocioParaJugar[];
     anio: number;
-    socioIdsEnPlantel: readonly string[];
+    personaIdsEnPlantel: readonly string[];
   },
 ): SocioParaAgregar[] {
-  const enPlantel = new Set(input.socioIdsEnPlantel);
+  const enPlantel = new Set(input.personaIdsEnPlantel);
   const efectiva = efectivaDe(input);
   return ordenarSocios(input.socios)
     .filter((socio) => !enPlantel.has(socio.id))
@@ -389,10 +389,10 @@ export function vistaDeDivisionAnio(
     /** Años con división-año ya grabada en esta división. */
     aniosGrabados?: readonly number[];
     socios: readonly SocioParaJugar[];
-    socioIdsEnPlantel: readonly string[];
+    personaIdsEnPlantel: readonly string[];
   },
 ): VistaDivisionAnio {
-  const enPlantel = new Set(input.socioIdsEnPlantel);
+  const enPlantel = new Set(input.personaIdsEnPlantel);
   const efectiva = efectivaDe(input);
   const plantel = ordenarSocios(input.socios.filter((socio) => enPlantel.has(socio.id))).map(
     (socio) => jugadorEnPlantel(socio, input.anio, efectiva),

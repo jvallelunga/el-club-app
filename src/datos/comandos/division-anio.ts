@@ -166,7 +166,7 @@ export async function agregarAlPlantelDeLaDivision(
   deporteId: string,
   divisionId: string,
   anio: number,
-  socioId: string,
+  personaId: string,
 ): Promise<ResultadoSimple> {
   const contexto = await contextoParaEditarPlantel(clubId, deporteId, divisionId, anio);
   if (!contexto.ok) return contexto;
@@ -179,7 +179,7 @@ export async function agregarAlPlantelDeLaDivision(
         clubId,
         anio,
         anioEnCurso: contexto.anioEnCurso,
-        socioId,
+        personaId,
       },
       almacenDivisionAnio(supabase),
       almacenExclusion(supabase),
@@ -197,7 +197,7 @@ export async function quitarDelPlantelDeLaDivision(
   deporteId: string,
   divisionId: string,
   anio: number,
-  socioId: string,
+  personaId: string,
 ): Promise<ResultadoSimple> {
   const contexto = await contextoParaEditarPlantel(clubId, deporteId, divisionId, anio);
   if (!contexto.ok) return contexto;
@@ -209,12 +209,12 @@ export async function quitarDelPlantelDeLaDivision(
         divisionAnioId: contexto.divisionAnioId,
         anio,
         anioEnCurso: contexto.anioEnCurso,
-        socioId,
+        personaId,
       },
       almacenDivisionAnio(supabase),
     );
     if (resultado.ok) {
-      await borrarRastroDeJugador(almacenHistorial(supabase), socioId, contexto.divisionAnioId);
+      await borrarRastroDeJugador(almacenHistorial(supabase), personaId, contexto.divisionAnioId);
       await revalidarDivision(clubId, deporteId, divisionId);
     }
     return resultado;
