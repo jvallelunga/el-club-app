@@ -253,7 +253,10 @@ export async function registrarBajaSocio(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "personas.gestionar_membresia",
+  });
   if (permiso) return { ok: false, error: permiso };
 
   const fechaBaja = String(formData.get("fechaBaja") ?? hoyIso());
@@ -288,7 +291,10 @@ export async function registrarAltaOReAltaSocio(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "personas.gestionar_membresia",
+  });
   if (permiso) return { ok: false, error: permiso };
 
   const fechaAlta = String(formData.get("fechaAlta") ?? hoyIso());
