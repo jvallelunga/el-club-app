@@ -126,12 +126,20 @@ Agrupación de un deporte del club (por edad, sexo u otra condición) con nombre
 _Avoid_: categoría del club, categoría (para lo del club)
 
 **División-año**:
-La instancia de una división en un año calendario concreto: ahí se arma el plantel definitivo (jugadores y staff) de ese año. Por defecto se muestra el año en curso; se pueden ver otros años con un selector. Nace vacía, con candidatos sugeridos, y se puede traer el plantel del año anterior (jugadores, staff o ambos, en momentos distintos). Los años pasados son solo lectura; el año en curso y los futuros se pueden editar.
+La instancia de una división en un año calendario concreto: ahí se arma el plantel definitivo (jugadores y staff) de ese año. Por defecto se muestra el año en curso; se pueden ver otros años con un selector. Nace vacía, con candidatos sugeridos, y se puede traer el plantel del año anterior (jugadores, staff o ambos, en momentos distintos). Tiene un **inicio y fin de actividades** opcional (un solo período para toda la división-año); si no está cargado, el período efectivo es el 1 de enero al 31 de diciembre de ese año. Los años pasados son solo lectura; el año en curso y los futuros se pueden editar.
 _Avoid_: temporada (salvo que el club la nombre así), división a secas (cuando se habla del plantel de un año)
 
+**Inicio y fin de actividades**:
+El período de la división-año durante el cual se generan las sesiones a partir de los esquemas semanales. Es de la división-año, no del esquema. Si no está configurado, vale el año calendario completo.
+_Avoid_: temporada (como sinónimo técnico), fechas del esquema
+
 **Esquema semanal**:
-El patrón recurrente de entrenamientos de una división-año: días de la semana, horario, lugar y el período entre el inicio y el fin de actividades.
+El patrón recurrente de entrenamientos de una división-año: días de la semana, horario y lugar. No lleva fechas de inicio ni fin: el período lo define la división-año. El lugar es una instalación del club (con nota opcional) o un **lugar externo**.
 _Avoid_: cronograma, grilla
+
+**Lugar externo**:
+Sitio de entrenamiento fuera de las instalaciones del club: tiene nombre obligatorio y un link opcional de Google Maps (como las sedes; sin buscador Places). No genera aviso de cancha compartida.
+_Avoid_: dirección libre (como único campo), pin sin nombre
 
 **Sesión**:
 Un entrenamiento de una división-año en una fecha, con horario y lugar. Sale del esquema semanal o es un entrenamiento extra.

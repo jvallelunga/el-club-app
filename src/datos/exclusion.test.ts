@@ -72,7 +72,12 @@ function escenario(socios: SocioParaJugar[] = [tomi, teo, mateo]) {
         .sort((a, b) => a - b);
     },
     async crear(datos) {
-      const creada: DivisionAnioGrabada = { ...datos, id: `da-${++n}` };
+      const creada: DivisionAnioGrabada = {
+        ...datos,
+        id: `da-${++n}`,
+        inicioActividades: null,
+        finActividades: null,
+      };
       filas.push(creada);
       plantel.set(creada.id, []);
       return creada;

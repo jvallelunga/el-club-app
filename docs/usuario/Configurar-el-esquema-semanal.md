@@ -1,12 +1,12 @@
 # Configurar el esquema semanal
 
-El **esquema semanal** es el patrón de entrenamientos de una **división-año**: días, horario, lugar y el período entre el inicio y el fin de actividades. Lo configura un Admin del club. Cada división-año tiene los suyos. Las fechas de ese patrón son las [sesiones](Ver-las-sesiones-de-entrenamiento).
+El **esquema semanal** es el patrón de entrenamientos de una **división-año**: días, horario y lugar. Lo configura un Admin del club. Cada división-año tiene los suyos. El [inicio y fin de actividades](Configurar-inicio-y-fin-de-actividades) es de la división-año, no del esquema. Las fechas de ese patrón son las [sesiones](Ver-las-sesiones-de-entrenamiento).
 
 ## Abrir Entrenamientos
 
 1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
-3. En **Año**, elegí el año. Arranca en el año en curso. El mismo año vale para **Plantel**, **Staff**, **Entrenamientos** y **Asistencia**.
+3. En **Año**, elegí el año. Arranca en el año en curso. El mismo año vale para **Plantel**, **Staff**, **Entrenamientos** y **Asistencia**. Al lado del selector ves el período de actividades.
 4. Tocá la pestaña **Entrenamientos**.
 
 Arriba está **Esquema semanal**. Si todavía no hay ninguno, dice «Todavía no hay esquema semanal».
@@ -14,19 +14,19 @@ Arriba está **Esquema semanal**. Si todavía no hay ninguno, dice «Todavía no
 ## Agregar un esquema
 
 1. Tocá **Agregar esquema**.
-2. El panel se llama **Esquema semanal** y el nombre de la división con el año. Completá **Inicio de actividades** y **Fin de actividades**. Las dos fechas son de ese año, y el inicio es anterior o igual al fin.
+2. El panel se llama **Esquema semanal** y el nombre de la división con el año.
 3. En **Días**, tocá uno o varios: **Lun**, **Mar**, **Mié**, **Jue**, **Vie**, **Sáb**, **Dom**.
 4. Completá **Desde** y **Hasta**. La hora de inicio es anterior a la de fin.
 5. En **Lugar**, elegí **Instalación del club** o **Lugar externo**.
 6. Tocá **Guardar**.
 
-Con **Instalación del club** elegís **Sede** e **Instalación** de tu club. La **Nota** es opcional (por ejemplo «media cancha norte»). Con **Lugar externo** escribís el lugar (por ejemplo «Parque Municipal»). Hay que elegir uno de los dos.
+Con **Instalación del club** elegís **Sede** e **Instalación** de tu club. La **Nota** es opcional (por ejemplo «media cancha norte»). Con **Lugar externo** escribís el **Nombre** (obligatorio) y, si querés, el **Link de Google Maps** (pegás el link que sacás en Maps). Si el link tiene coordenadas, se muestra un pin como en las sedes. Hay que elegir uno de los dos modos.
 
 Podés tener más de un esquema en el mismo año: por ejemplo entre semana en una cancha y el sábado en otro lugar.
 
-Cada esquema muestra los días y el horario (por ejemplo «Mar y Jue · 19:00–20:30»), el lugar y el período («Del 02/03/2026 al 28/11/2026»).
+Cada esquema muestra los días y el horario (por ejemplo «Mar y Jue · 19:00–20:30») y el lugar.
 
-Al guardar, la app arma una sesión por cada día elegido entre el inicio y el fin, inclusive.
+Al guardar, la app arma una sesión por cada día elegido entre el inicio y el fin de actividades de la división-año, inclusive.
 
 ## Editar o eliminar
 
@@ -39,14 +39,14 @@ Un **entrenamiento extra** no sale del esquema: eliminarlo no lo borra.
 
 ## Cancha compartida
 
-Si el esquema coincide en instalación, día y horario con el de otra división-año del club, y los períodos se pisan en ese día, la tarjeta y el formulario dicen «Comparte cancha con …» (o «Comparte cancha con … y …» si hay más de una). **Guardar** sigue habilitado. Un lugar externo no avisa. Si dos divisiones entrenan juntas, cada una tiene su esquema.
+Si el esquema coincide en instalación, día y horario con el de otra división-año del club, y los períodos de actividades se pisan en ese día, la tarjeta y el formulario dicen «Comparte cancha con …» (o «Comparte cancha con … y …» si hay más de una). **Guardar** sigue habilitado. Un lugar externo no avisa. Si dos divisiones entrenan juntas, cada una tiene su esquema.
 
 Que una termine cuando la otra empieza no cuenta como cancha compartida.
 
 ## Notas
 
-- Si falta un dato, la app lo dice: «El inicio y el fin de actividades tienen que estar dentro de» el año; «El inicio de actividades no puede ser posterior al fin.»; «Elegí al menos un día de la semana.»; «La hora de inicio tiene que ser anterior a la de fin.»; «Elegí una instalación del club o un lugar externo.»
-- La nota del lugar puede tener hasta 120 caracteres. El lugar externo, hasta 200.
+- Si falta un dato, la app lo dice: «Elegí al menos un día de la semana.»; «La hora de inicio tiene que ser anterior a la de fin.»; «Elegí una instalación del club o un lugar externo.»
+- La nota del lugar puede tener hasta 120 caracteres. El nombre del lugar externo, hasta 200.
 - Si el club no tiene sedes, **Sede** dice «Sin sedes». Si la sede no tiene instalaciones, **Instalación** dice «Esta sede no tiene instalaciones».
 - El año se graba al guardar el primer esquema, aunque el plantel siga vacío.
 - En un año pasado no están **Agregar esquema**, **Editar** ni la X. El cartel dice «Año pasado: solo lectura.»

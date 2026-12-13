@@ -164,6 +164,37 @@ begin
     when check_violation then null;
   end;
 
+  -- Período de actividades (#136): ambas fechas o ninguna, dentro del año.
+  update public.division_anio
+  set inicio_actividades = '2026-03-02', fin_actividades = '2026-11-28'
+  where id = v_id;
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then
+    raise exception 'El Admin debería poder editar el período, tocó %', v_n;
+  end if;
+
+  begin
+    update public.division_anio
+    set inicio_actividades = '2026-03-02', fin_actividades = null
+    where id = v_id;
+    raise exception 'No debería guardar solo el inicio de actividades';
+  exception
+    when check_violation then null;
+  end;
+
+  begin
+    update public.division_anio
+    set inicio_actividades = '2025-12-31', fin_actividades = '2026-11-28'
+    where id = v_id;
+    raise exception 'No debería aceptar un período fuera del año';
+  exception
+    when check_violation then null;
+  end;
+
+  update public.division_anio
+  set inicio_actividades = null, fin_actividades = null
+  where id = v_id;
+
   -- No materializa una división de otro club.
   begin
     insert into public.division_anio (division_id, club_id, deporte_id, anio)

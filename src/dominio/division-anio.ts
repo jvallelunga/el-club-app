@@ -47,6 +47,106 @@ export function anioSoloLectura(anio: number, anioEnCurso: number): boolean {
   return anio < anioEnCurso;
 }
 
+export const MENSAJE_FECHAS_FUERA_DEL_ANIO =
+  "El inicio y el fin de actividades tienen que estar dentro de";
+
+export const MENSAJE_INICIO_POSTERIOR =
+  "El inicio de actividades no puede ser posterior al fin.";
+
+/** Rango inclusive de fechas (`YYYY-MM-DD`). Cruza dominio, datos y UI. */
+export type Periodo = {
+  inicio: string;
+  fin: string;
+};
+
+export type PeriodoDeActividades = Periodo & {
+  /** True si la división-año tiene fechas propias; false si vale el default del año. */
+  propio: boolean;
+};
+
+function fechaReal(valor: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const [anio, mes, dia] = valor.split("-").map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return (
+    fecha.getUTCFullYear() === anio &&
+    fecha.getUTCMonth() === mes - 1 &&
+    fecha.getUTCDate() === dia
+  );
+}
+
+function anioDeFecha(valor: string): number {
+  return Number(valor.slice(0, 4));
+}
+
+/**
+ * Período efectivo para generar sesiones. Sin fechas propias, 1/1–31/12
+ * del año de la división-año.
+ */
+export function periodoEfectivoDeDivisionAnio(input: {
+  anio: number;
+  inicio: string | null;
+  fin: string | null;
+}): PeriodoDeActividades {
+  if (input.inicio && input.fin) {
+    return { inicio: input.inicio, fin: input.fin, propio: true };
+  }
+  return {
+    inicio: `${input.anio}-01-01`,
+    fin: `${input.anio}-12-31`,
+    propio: false,
+  };
+}
+
+/**
+ * Valida o limpia el período propio. Vacío en ambos vuelve al default del año
+ * (guarda null/null). Una sola fecha o fechas inválidas se rechazan.
+ */
+export function validarPeriodoDeActividades(input: {
+  anio: number;
+  inicio: string;
+  fin: string;
+}):
+  | { ok: true; inicio: string | null; fin: string | null }
+  | { ok: false; error: string } {
+  const inicio = input.inicio.trim();
+  const fin = input.fin.trim();
+  if (!inicio && !fin) {
+    return { ok: true, inicio: null, fin: null };
+  }
+  if (!inicio || !fin) {
+    return {
+      ok: false,
+      error: "Completá el inicio y el fin de actividades, o borrá las dos fechas.",
+    };
+  }
+  if (!fechaReal(inicio)) {
+    return { ok: false, error: "La fecha de inicio no es válida." };
+  }
+  if (!fechaReal(fin)) {
+    return { ok: false, error: "La fecha de fin no es válida." };
+  }
+  if (anioDeFecha(inicio) !== input.anio || anioDeFecha(fin) !== input.anio) {
+    return {
+      ok: false,
+      error: `${MENSAJE_FECHAS_FUERA_DEL_ANIO} ${input.anio}.`,
+    };
+  }
+  if (inicio > fin) {
+    return { ok: false, error: MENSAJE_INICIO_POSTERIOR };
+  }
+  return { ok: true, inicio, fin };
+}
+
+/** «Del 02/03/2026 al 28/11/2026». */
+export function textoPeriodoDeActividades(inicio: string, fin: string): string {
+  const mostrar = (fecha: string) => {
+    const [anio, mes, dia] = fecha.split("-");
+    return `${dia}/${mes}/${anio}`;
+  };
+  return `Del ${mostrar(inicio)} al ${mostrar(fin)}`;
+}
+
 /**
  * Años del selector de jugadores del deporte: una ventana alrededor del en
  * curso. Si el elegido cae afuera (un link viejo), igual entra para que se

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
+import { periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
 import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
 import type { EntradaEsquemaSemanal } from "@/dominio/esquema-semanal";
 import {
@@ -46,8 +47,6 @@ const division = { id: "div-m18", clubId: "club-1", deporteId: "rugby" };
 
 function entrada(parcial: Partial<EntradaEsquemaSemanal> = {}): EntradaEsquemaSemanal {
   return {
-    inicio: "2026-03-02",
-    fin: "2026-11-28",
     dias: [2, 4],
     horaInicio: "19:00",
     horaFin: "20:30",
@@ -55,6 +54,7 @@ function entrada(parcial: Partial<EntradaEsquemaSemanal> = {}): EntradaEsquemaSe
     instalacionId: "cancha-1",
     nota: "media cancha norte",
     lugarExterno: "",
+    lugarExternoMapsUrl: "",
     ...parcial,
   };
 }
@@ -80,7 +80,24 @@ function mundo() {
       return null;
     },
     async listarDelClub(clubId) {
-      return esquemas.filter((fila) => fila.clubId === clubId);
+      return esquemas
+        .filter((fila) => fila.clubId === clubId)
+        .map((fila) => {
+          const anio = anios.find((item) => item.id === fila.divisionAnioId);
+          const periodo = periodoEfectivoDeDivisionAnio({
+            anio: fila.anio,
+            inicio: anio?.inicioActividades ?? null,
+            fin: anio?.finActividades ?? null,
+          });
+          return { ...fila, periodo: { inicio: periodo.inicio, fin: periodo.fin } };
+        });
+    },
+    async fijarPeriodo(divisionAnioId, inicio, fin) {
+      const anio = anios.find((fila) => fila.id === divisionAnioId);
+      if (!anio) return false;
+      anio.inicioActividades = inicio;
+      anio.finActividades = fin;
+      return true;
     },
     async datosDeInstalacion(_clubId, instalacionId) {
       return instalaciones.get(instalacionId) ?? null;
@@ -118,6 +135,8 @@ function abrir(anios: AnioDeDivision[], anio = 2026, divisionId = division.id) {
     clubId: division.clubId,
     deporteId: division.deporteId,
     anio,
+    inicioActividades: null,
+    finActividades: null,
   };
   anios.push(fila);
   return fila;
@@ -184,7 +203,7 @@ describe("esquemas de la división-año", () => {
         anioEnCurso: 2026,
         archivado: false,
         esquemaId: null,
-        entrada: entrada({ inicio: "2025-03-02", fin: "2025-11-28" }),
+        entrada: entrada(),
       },
       almacen,
       sesiones,

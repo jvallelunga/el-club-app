@@ -28,6 +28,7 @@ function entradaSegura(entrada: EntradaSesionPuntual): EntradaSesionPuntual {
     instalacionId: String(entrada?.instalacionId ?? ""),
     nota: String(entrada?.nota ?? ""),
     lugarExterno: String(entrada?.lugarExterno ?? ""),
+    lugarExternoMapsUrl: String(entrada?.lugarExternoMapsUrl ?? ""),
   };
 }
 

@@ -1,9 +1,11 @@
 /**
- * Sesiones del calendario de una división-año (#131). Salen de un esquema
- * semanal, entre el inicio y el fin de actividades, o son un entrenamiento
- * extra. Reprogramar, cambiar lugar o suspender es un cambio de esa sesión.
+ * Sesiones del calendario de una división-año (#131, #136). Salen de un
+ * esquema semanal, entre el inicio y el fin de actividades de la
+ * división-año, o son un entrenamiento extra. Reprogramar, cambiar lugar o
+ * suspender es un cambio de esa sesión.
  */
 
+import type { Periodo } from "@/dominio/division-anio";
 import { DIAS_DE_SEMANA, type DiaSemana, type EsquemaValidado } from "@/dominio/esquema-semanal";
 import {
   validarHorarioYLugar,
@@ -20,6 +22,7 @@ export type OcurrenciaDeEsquema = {
   instalacionId: string | null;
   nota: string | null;
   lugarExterno: string | null;
+  lugarExternoMapsUrl: string | null;
 };
 
 function diaIso(fecha: string): DiaSemana {
@@ -55,6 +58,7 @@ export type SesionParaPlan = {
   instalacionId: string | null;
   nota: string | null;
   lugarExterno: string | null;
+  lugarExternoMapsUrl: string | null;
   suspendida: boolean;
   modificada: boolean;
   tieneAsistencia: boolean;
@@ -86,7 +90,8 @@ function coincideConOcurrencia(sesion: SesionParaPlan, ocurrencia: OcurrenciaDeE
     sesion.horaFin === ocurrencia.horaFin &&
     sesion.instalacionId === ocurrencia.instalacionId &&
     sesion.nota === ocurrencia.nota &&
-    sesion.lugarExterno === ocurrencia.lugarExterno
+    sesion.lugarExterno === ocurrencia.lugarExterno &&
+    sesion.lugarExternoMapsUrl === ocurrencia.lugarExternoMapsUrl
   );
 }
 
@@ -138,12 +143,18 @@ export function planAlCambiarEsquema(input: {
   return { crear, actualizar, conservar, borrar };
 }
 
-/** Cada día elegido del período, inclusive, con el horario y el lugar del esquema. */
-export function ocurrenciasDelEsquema(esquema: EsquemaValidado): OcurrenciaDeEsquema[] {
+/**
+ * Cada día elegido del período de la división-año, inclusive, con el horario
+ * y el lugar del esquema.
+ */
+export function ocurrenciasDelEsquema(
+  esquema: EsquemaValidado,
+  periodo: Periodo,
+): OcurrenciaDeEsquema[] {
   const dias = new Set(esquema.dias);
   const sesiones: OcurrenciaDeEsquema[] = [];
-  let cursor = esquema.inicio;
-  while (cursor <= esquema.fin) {
+  let cursor = periodo.inicio;
+  while (cursor <= periodo.fin) {
     if (dias.has(diaIso(cursor))) {
       sesiones.push({
         fechaEsquema: cursor,
@@ -153,12 +164,37 @@ export function ocurrenciasDelEsquema(esquema: EsquemaValidado): OcurrenciaDeEsq
         instalacionId: esquema.instalacionId,
         nota: esquema.nota,
         lugarExterno: esquema.lugarExterno,
+        lugarExternoMapsUrl: esquema.lugarExternoMapsUrl,
       });
     }
-    if (cursor === esquema.fin) break;
+    if (cursor === periodo.fin) break;
     cursor = diaSiguiente(cursor);
   }
   return sesiones;
+}
+
+/**
+ * Al achicar o agrandar el período de la división-año: un plan por esquema
+ * con el período nuevo (`rellenarPasadas: true` para completar el tramo).
+ * Conserva pasadas, modificadas, suspendidas y con asistencia; borra
+ * futuras regenerables fuera; crea las faltantes.
+ */
+export function planAlCambiarPeriodo(input: {
+  esquemas: readonly { id: string; esquema: EsquemaValidado }[];
+  periodo: Periodo;
+  existentes: readonly SesionParaPlan[];
+  hoy: string;
+}): { esquemaId: string; plan: PlanDeRegeneracion }[] {
+  return input.esquemas.map((item) => ({
+    esquemaId: item.id,
+    plan: planAlCambiarEsquema({
+      esquemaId: item.id,
+      deseadas: ocurrenciasDelEsquema(item.esquema, input.periodo),
+      existentes: input.existentes,
+      hoy: input.hoy,
+      rellenarPasadas: true,
+    }),
+  }));
 }
 
 export type ModoSesiones = "proximas" | "pasadas";
@@ -311,6 +347,7 @@ export type SesionEnLista = {
   instalacionId: string | null;
   nota: string | null;
   lugarExterno: string | null;
+  lugarExternoMapsUrl: string | null;
   sedeId: string | null;
 };
 

@@ -29,6 +29,9 @@ export type DivisionAnio = {
   clubId: string;
   deporteId: string;
   anio: number;
+  /** Inicio y fin propios de actividades (#136). Null y null: el año completo. */
+  inicioActividades: string | null;
+  finActividades: string | null;
 };
 
 export type DivisionAnioGrabada = DivisionAnio & { id: string };
@@ -37,7 +40,9 @@ export type AlmacenDivisionAnio = {
   buscar(divisionId: string, anio: number): Promise<DivisionAnioGrabada | null>;
   /** Años con fila grabada de esa división, ordenados. */
   aniosDeLaDivision(divisionId: string): Promise<number[]>;
-  crear(datos: Omit<DivisionAnio, "id">): Promise<DivisionAnioGrabada>;
+  crear(
+    datos: Omit<DivisionAnio, "id" | "inicioActividades" | "finActividades">,
+  ): Promise<DivisionAnioGrabada>;
   sociosDelClub(clubId: string): Promise<SocioParaJugar[]>;
   socioIdsEnPlantel(divisionAnioId: string): Promise<string[]>;
   /**
@@ -98,6 +103,8 @@ export async function abrirDivisionAnio(
     clubId: input.division.clubId,
     deporteId: input.division.deporteId,
     anio: input.anio,
+    inicioActividades: null,
+    finActividades: null,
   };
 
   return {

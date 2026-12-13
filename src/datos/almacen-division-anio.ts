@@ -19,7 +19,12 @@ type FilaDivisionAnio = {
   club_id: string;
   deporte_id: string;
   anio: number;
+  inicio_actividades: string | null;
+  fin_actividades: string | null;
 };
+
+const SELECT_ANIO =
+  "id, division_id, club_id, deporte_id, anio, inicio_actividades, fin_actividades";
 
 function divisionAnioDeFila(fila: FilaDivisionAnio): DivisionAnioGrabada {
   return {
@@ -28,6 +33,8 @@ function divisionAnioDeFila(fila: FilaDivisionAnio): DivisionAnioGrabada {
     clubId: fila.club_id,
     deporteId: fila.deporte_id,
     anio: fila.anio,
+    inicioActividades: fila.inicio_actividades,
+    finActividades: fila.fin_actividades,
   };
 }
 
@@ -36,7 +43,7 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
   async function buscar(divisionId: string, anio: number): Promise<DivisionAnioGrabada | null> {
     const { data, error } = await supabase
       .from("division_anio")
-      .select("id, division_id, club_id, deporte_id, anio")
+      .select(SELECT_ANIO)
       .eq("division_id", divisionId)
       .eq("anio", anio)
       .maybeSingle();
@@ -64,7 +71,7 @@ export function almacenDivisionAnio(supabase: Cliente): AlmacenDivisionAnio {
           deporte_id: datos.deporteId,
           anio: datos.anio,
         })
-        .select("id, division_id, club_id, deporte_id, anio")
+        .select(SELECT_ANIO)
         .single();
       if (error?.code === YA_EXISTE) {
         const existente = await buscar(datos.divisionId, datos.anio);

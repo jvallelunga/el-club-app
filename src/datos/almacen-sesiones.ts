@@ -24,6 +24,7 @@ type FilaSesion = {
   instalacion_id: string | null;
   nota: string | null;
   lugar_externo: string | null;
+  lugar_externo_maps_url: string | null;
   origen: string;
   suspendida: boolean;
   motivo_suspension: string | null;
@@ -78,6 +79,7 @@ function sesionDeFila(fila: FilaSesion, cantidadDeMarcas: number): SesionPersist
     instalacionId: fila.instalacion_id,
     nota: fila.nota,
     lugarExterno: fila.lugar_externo,
+    lugarExternoMapsUrl: fila.lugar_externo_maps_url,
     sedeId: instalacion?.sede_id ?? null,
     sedeNombre: sede?.nombre ?? null,
     instalacionNombre: instalacion?.nombre ?? null,
@@ -108,6 +110,7 @@ const SELECT_SESION = `
   instalacion_id,
   nota,
   lugar_externo,
+  lugar_externo_maps_url,
   origen,
   suspendida,
   motivo_suspension,
@@ -132,6 +135,7 @@ function columnas(datos: CamposDeSesion) {
     instalacion_id: datos.instalacionId,
     nota: datos.nota,
     lugar_externo: datos.lugarExterno,
+    lugar_externo_maps_url: datos.lugarExternoMapsUrl,
   };
 }
 

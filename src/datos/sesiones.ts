@@ -7,14 +7,16 @@
  * El plan trata true como intocable.
  */
 
+import type { Periodo } from "@/dominio/division-anio";
 import { errorSiNoSePuedeEditar, textoComparteCancha, textoLugar } from "@/dominio/esquema-semanal";
-import type { LugarVisible } from "@/dominio/esquema-semanal";
+import type { EsquemaValidado, LugarVisible } from "@/dominio/esquema-semanal";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
   divisionesQueCompartenCanchaEnSesion,
   fechaLocal,
   motivoDeSuspension,
   planAlCambiarEsquema,
+  planAlCambiarPeriodo,
   textoFechaSesion,
   validarSesionPuntual,
   type EntradaSesionPuntual,
@@ -22,6 +24,7 @@ import {
   type ListaDeSesiones,
   type OcurrenciaDeEsquema,
   type OrigenSesion,
+  type PlanDeRegeneracion,
   type SesionEnLista,
   type SesionParaAviso,
   type SesionParaPlan,
@@ -48,6 +51,7 @@ export type NuevaSesion = {
   instalacionId: string | null;
   nota: string | null;
   lugarExterno: string | null;
+  lugarExternoMapsUrl: string | null;
   sedeId: string | null;
   sedeNombre: string | null;
   instalacionNombre: string | null;
@@ -69,6 +73,7 @@ export type CamposDeSesion = Pick<
   | "instalacionId"
   | "nota"
   | "lugarExterno"
+  | "lugarExternoMapsUrl"
   | "sedeId"
   | "sedeNombre"
   | "instalacionNombre"
@@ -113,6 +118,7 @@ function paraPlan(fila: SesionPersistida): SesionParaPlan {
     instalacionId: fila.instalacionId,
     nota: fila.nota,
     lugarExterno: fila.lugarExterno,
+    lugarExternoMapsUrl: fila.lugarExternoMapsUrl,
     suspendida: fila.suspendida,
     modificada: fila.modificada,
     tieneAsistencia: fila.tieneAsistencia,
@@ -133,7 +139,9 @@ function paraAviso(fila: SesionPersistida): SesionParaAviso {
 }
 
 function lugarVisible(fila: SesionPersistida): LugarVisible {
-  if (fila.lugarExterno) return { tipo: "externo", texto: fila.lugarExterno };
+  if (fila.lugarExterno) {
+    return { tipo: "externo", nombre: fila.lugarExterno, mapsUrl: fila.lugarExternoMapsUrl };
+  }
   return {
     tipo: "instalacion",
     sedeNombre: fila.sedeNombre ?? "Sede",
@@ -151,6 +159,7 @@ function camposDe(ocurrencia: OcurrenciaDeEsquema, encabezado: EncabezadoDeEsque
     instalacionId: ocurrencia.instalacionId,
     nota: ocurrencia.nota,
     lugarExterno: ocurrencia.lugarExterno,
+    lugarExternoMapsUrl: ocurrencia.lugarExternoMapsUrl,
     sedeId: enClub ? encabezado.sedeId : null,
     sedeNombre: enClub ? encabezado.sedeNombre : null,
     instalacionNombre: enClub ? encabezado.instalacionNombre : null,
@@ -202,17 +211,52 @@ export async function aplicarPlanDeSesiones(
     hoy: input.hoy,
     rellenarPasadas: input.rellenarPasadas,
   });
-  if (plan.borrar.length > 0) await almacen.borrar(plan.borrar);
-  if (input.encabezado) {
-    for (const cambio of plan.actualizar) {
-      await almacen.actualizarGenerada(cambio.id, camposDe(cambio.ocurrencia, input.encabezado));
-    }
+  await ejecutarPlan(plan, input.clubId, input.esquemaId, input.encabezado, almacen);
+}
+
+/**
+ * Aplica el período nuevo de la división-año a cada uno de sus esquemas:
+ * crea las sesiones que faltan y saca las futuras que quedaron afuera.
+ */
+export async function aplicarPlanAlCambiarPeriodo(
+  input: {
+    clubId: string;
+    hoy: string;
+    periodo: Periodo;
+    esquemas: readonly { id: string; esquema: EsquemaValidado; encabezado: EncabezadoDeEsquema }[];
+  },
+  almacen: AlmacenSesiones,
+): Promise<void> {
+  if (input.esquemas.length === 0) return;
+  const club = await almacen.listarDelClub(input.clubId);
+  const planes = planAlCambiarPeriodo({
+    esquemas: input.esquemas.map((item) => ({ id: item.id, esquema: item.esquema })),
+    periodo: input.periodo,
+    existentes: club.map(paraPlan),
+    hoy: input.hoy,
+  });
+  for (const { esquemaId, plan } of planes) {
+    const esquema = input.esquemas.find((item) => item.id === esquemaId);
+    if (!esquema) continue;
+    await ejecutarPlan(plan, input.clubId, esquemaId, esquema.encabezado, almacen);
   }
-  if (plan.crear.length > 0 && input.encabezado) {
+}
+
+async function ejecutarPlan(
+  plan: PlanDeRegeneracion,
+  clubId: string,
+  esquemaId: string,
+  encabezado: EncabezadoDeEsquema | null,
+  almacen: AlmacenSesiones,
+): Promise<void> {
+  if (plan.borrar.length > 0) await almacen.borrar(plan.borrar);
+  if (!encabezado) return;
+  for (const cambio of plan.actualizar) {
+    await almacen.actualizarGenerada(cambio.id, camposDe(cambio.ocurrencia, encabezado));
+  }
+  if (plan.crear.length > 0) {
     await almacen.insertar(
-      plan.crear.map((ocurrencia) =>
-        filaGenerada(input.clubId, input.encabezado as EncabezadoDeEsquema, input.esquemaId, ocurrencia),
-      ),
+      plan.crear.map((ocurrencia) => filaGenerada(clubId, encabezado, esquemaId, ocurrencia)),
     );
   }
 }
@@ -233,6 +277,7 @@ function visible(fila: SesionPersistida, club: readonly SesionPersistida[]): Ses
     instalacionId: fila.instalacionId,
     nota: fila.nota,
     lugarExterno: fila.lugarExterno,
+    lugarExternoMapsUrl: fila.lugarExternoMapsUrl,
     sedeId: fila.sedeId,
   };
 }
@@ -286,6 +331,7 @@ async function lugarValidado(
       instalacionId: decision.sesion.instalacionId,
       nota: decision.sesion.nota,
       lugarExterno: decision.sesion.lugarExterno,
+      lugarExternoMapsUrl: decision.sesion.lugarExternoMapsUrl,
       sedeId: instalacion?.sedeId ?? null,
       sedeNombre: instalacion?.sedeNombre ?? null,
       instalacionNombre: instalacion?.instalacionNombre ?? null,

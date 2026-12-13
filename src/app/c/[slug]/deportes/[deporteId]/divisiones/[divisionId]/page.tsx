@@ -25,6 +25,7 @@ import {
 import {
   eliminarEsquemaDeLaDivision,
   guardarEsquemaDeLaDivision,
+  guardarPeriodoDeActividadesDeLaDivision,
 } from "@/datos/comandos/esquema-semanal";
 import {
   agregarEntrenamientoExtraDeLaDivision,
@@ -45,7 +46,7 @@ import { staffDeDivisionAnio } from "@/datos/consultas/staff";
 import { fichasStaffDelClub, sociosParaStaff } from "@/datos/consultas/staff-referencias";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
-import { anioPedido } from "@/dominio/division-anio";
+import { anioPedido, periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
 import { deportesDelClub } from "@/dominio/deportes";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { inicialesDesdeNombre } from "@/dominio/slug";
@@ -111,6 +112,11 @@ export default async function PaginaDivisionAnio({
   const avisoSoloLectura = archivado
     ? MENSAJE_ARCHIVADO_SOLO_LECTURA
     : "Año pasado: solo lectura.";
+  const periodo = periodoEfectivoDeDivisionAnio({
+    anio,
+    inicio: abierta.ok ? abierta.divisionAnio.inicioActividades : null,
+    fin: abierta.ok ? abierta.divisionAnio.finActividades : null,
+  });
   const clubShell = {
     slug: club.slug,
     nombre: club.nombre,
@@ -138,6 +144,14 @@ export default async function PaginaDivisionAnio({
           baseRuta={ruta}
           soloLectura={soloLectura}
           avisoSoloLectura={avisoSoloLectura}
+          periodo={periodo}
+          guardarPeriodo={guardarPeriodoDeActividadesDeLaDivision.bind(
+            null,
+            club.id,
+            deporteId,
+            divisionId,
+            abierta.vista.anio,
+          )}
           seccionInicial={seccionInicialDeLaDivision(seccion)}
           plantel={
             <DivisionAnio
@@ -227,6 +241,7 @@ export default async function PaginaDivisionAnio({
                 anio={abierta.vista.anio}
                 divisionAnioId={abierta.divisionAnio.id}
                 soloLectura={soloLectura}
+                periodo={periodo}
                 esquemas={entrenamientos.esquemas}
                 otros={entrenamientos.otros}
                 sedes={entrenamientos.sedes}

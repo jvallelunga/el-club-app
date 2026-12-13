@@ -165,10 +165,10 @@ declare
   v_esq uuid;
 begin
   insert into public.esquema_semanal (
-    club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, instalacion_id, nota
+    club_id, division_anio_id, hora_inicio, hora_fin, instalacion_id, nota
   )
   values (
-    pg_temp.id('club'), pg_temp.id('anio'), '2026-03-02', '2026-11-28',
+    pg_temp.id('club'), pg_temp.id('anio'),
     '19:00', '20:30', pg_temp.id('cancha'), 'media cancha norte'
   )
   returning id into v_esq;
@@ -197,37 +197,38 @@ begin
 
   -- Otra división-año del mismo club también puede tener el suyo.
   insert into public.esquema_semanal (
-    club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, lugar_externo
+    club_id, division_anio_id, hora_inicio, hora_fin, lugar_externo,
+    lugar_externo_maps_url
   )
   values (
-    pg_temp.id('club'), pg_temp.id('anio_m16'), '2026-03-07', '2026-11-21',
-    '10:00', '12:00', 'Parque Municipal'
+    pg_temp.id('club'), pg_temp.id('anio_m16'),
+    '10:00', '12:00', 'Parque Municipal',
+    'https://www.google.com/maps/@-34.6,-58.4,16z'
   );
 
-  -- Fechas fuera del año: no.
+  -- Maps URL sin lugar externo: no.
   begin
     insert into public.esquema_semanal (
-      club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, lugar_externo
+      club_id, division_anio_id, hora_inicio, hora_fin, instalacion_id,
+      lugar_externo_maps_url
     )
     values (
-      pg_temp.id('club'), pg_temp.id('anio'), '2025-03-02', '2026-11-28',
-      '19:00', '20:30', 'Afuera'
+      pg_temp.id('club'), pg_temp.id('anio'),
+      '18:00', '19:00', pg_temp.id('cancha'),
+      'https://www.google.com/maps/@-34.6,-58.4,16z'
     );
-    raise exception 'No debería aceptar fechas fuera del año';
+    raise exception 'No debería guardar Maps URL sin lugar externo';
   exception
-    when others then
-      if sqlerrm not like '%dentro del año%' then
-        raise;
-      end if;
+    when check_violation then null;
   end;
 
   -- Instalación de otro club: no.
   begin
     insert into public.esquema_semanal (
-      club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, instalacion_id
+      club_id, division_anio_id, hora_inicio, hora_fin, instalacion_id
     )
     values (
-      pg_temp.id('club'), pg_temp.id('anio'), '2026-04-01', '2026-04-30',
+      pg_temp.id('club'), pg_temp.id('anio'),
       '18:00', '19:00', pg_temp.id('cancha_ajena')
     );
     raise exception 'No debería aceptar una instalación de otro club';
@@ -241,11 +242,11 @@ begin
   -- Instalación y lugar externo a la vez: no.
   begin
     insert into public.esquema_semanal (
-      club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin,
+      club_id, division_anio_id, hora_inicio, hora_fin,
       instalacion_id, lugar_externo
     )
     values (
-      pg_temp.id('club'), pg_temp.id('anio'), '2026-05-01', '2026-05-31',
+      pg_temp.id('club'), pg_temp.id('anio'),
       '18:00', '19:00', pg_temp.id('cancha'), 'También afuera'
     );
     raise exception 'No debería aceptar instalación y lugar externo juntos';
@@ -256,10 +257,10 @@ begin
   -- Sin división-año: no.
   begin
     insert into public.esquema_semanal (
-      club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, lugar_externo
+      club_id, division_anio_id, hora_inicio, hora_fin, lugar_externo
     )
     values (
-      pg_temp.id('club'), gen_random_uuid(), '2026-05-01', '2026-05-31',
+      pg_temp.id('club'), gen_random_uuid(),
       '18:00', '19:00', 'Sin año'
     );
     raise exception 'No debería existir un esquema sin división-año';
@@ -285,10 +286,10 @@ begin
   -- No puede escribir en otro club.
   begin
     insert into public.esquema_semanal (
-      club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, lugar_externo
+      club_id, division_anio_id, hora_inicio, hora_fin, lugar_externo
     )
     values (
-      pg_temp.id('club_otro'), pg_temp.id('anio_otro'), '2026-03-02', '2026-11-28',
+      pg_temp.id('club_otro'), pg_temp.id('anio_otro'),
       '19:00', '20:30', 'No'
     );
     raise exception 'El Admin no debería crear esquemas en otro club';
@@ -338,10 +339,10 @@ declare
   v_n int;
 begin
   insert into public.esquema_semanal (
-    club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, instalacion_id
+    club_id, division_anio_id, hora_inicio, hora_fin, instalacion_id
   )
   values (
-    pg_temp.id('club'), pg_temp.id('anio'), '2026-06-01', '2026-06-30',
+    pg_temp.id('club'), pg_temp.id('anio'),
     '08:00', '09:00', pg_temp.id('cancha')
   );
   select count(*) into v_n from public.esquema_semanal where club_id = pg_temp.id('club');
