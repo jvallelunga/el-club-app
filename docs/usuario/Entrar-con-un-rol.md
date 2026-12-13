@@ -1,0 +1,20 @@
+# Entrar con un rol
+
+Si te asignaron un rol en un club y te habilitaron el acceso, entrás a la app con el email que te pasaron (link de ingreso). No sos Admin del club: ves y hacés solo lo que permiten tus roles.
+
+## Cómo entras
+
+1. Abrí el link que te mandaron al email.
+2. Completá el ingreso.
+3. Entrá al club que te corresponde.
+
+## Qué ves
+
+El menú muestra solo las secciones que tus permisos permiten (por ejemplo, un entrenador puede ver **Inicio** y **Deportes**, y no **Sedes** ni **Personas**).
+
+Si intentás abrir algo que no te corresponde, la app muestra **Acceso restringido** y te explica que no tenés permiso para esa sección.
+
+## Qué no cambia
+
+- Tus roles y el acceso los gestiona quien administra el club: [Asignar roles y habilitar acceso](Asignar-roles-y-habilitar-acceso).
+- Si te revocan todos los roles o el acceso, dejás de entrar a ese club.

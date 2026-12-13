@@ -45,7 +45,7 @@ La condición efectiva junta la del deporte, la [del club](Sumar-una-condicion-d
 2. El diálogo pregunta «¿Quitar a … del plantel?» y explica que se borra de esta división-año como si nunca hubiera estado, que no queda en el historial y que no es una exclusión.
 3. Confirmá con **Quitar del plantel**.
 
-Sigue siendo socio. Esa participación no aparece en el [historial](Cargar-y-borrar-socios).
+Sigue siendo Persona del club. Esa participación no aparece en el [historial](Gestionar-personas).
 
 ## Excluir
 
