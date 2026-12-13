@@ -502,8 +502,9 @@ export function EntrenamientosDeLaDivision({
         onConfirmar={confirmarEliminar}
       >
         <p>
-          Se borra este esquema. Las sesiones futuras que no se cambiaron se van con él. Las
-          pasadas y las que ya modificaste o suspendiste quedan.
+          Se borra este esquema. Las sesiones futuras sin asistencia que siguen iguales al
+          esquema se van con él. Las pasadas, las que ya modificaste o suspendiste, y las que
+          ya tienen asistencia cargada quedan.
         </p>
       </DialogoConfirmar>
     </section>

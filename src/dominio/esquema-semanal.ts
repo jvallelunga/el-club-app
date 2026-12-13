@@ -6,10 +6,33 @@
  * externos no avisan. Las sesiones del calendario no viven acá.
  */
 
+import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "./archivado";
+import {
+  validarHorarioYLugar,
+  type EntradaHorarioYLugar,
+  type HorarioYLugarValidado,
+} from "./horario-lugar";
+
+export {
+  MENSAJE_HORA_NO_AVANZA,
+  MENSAJE_INSTALACION_AJENA,
+  MENSAJE_LUGAR_OBLIGATORIO,
+} from "./horario-lugar";
+
 export const TEXTO_SIN_ESQUEMA = "Todavía no hay esquema semanal";
 
 export const MENSAJE_ESQUEMA_SOLO_LECTURA =
   "Año pasado: los entrenamientos son solo lectura.";
+
+/** Año pasado o archivado: no se editan el esquema, las sesiones ni la asistencia. */
+export function errorSiNoSePuedeEditar(input: {
+  anio: number;
+  anioEnCurso: number;
+  archivado: boolean;
+}): string | null {
+  if (sePuedeArmarElAnio(input)) return null;
+  return input.archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : MENSAJE_ESQUEMA_SOLO_LECTURA;
+}
 
 export const MENSAJE_FECHAS_FUERA_DEL_ANIO =
   "El inicio y el fin de actividades tienen que estar dentro de";
@@ -17,20 +40,9 @@ export const MENSAJE_FECHAS_FUERA_DEL_ANIO =
 export const MENSAJE_INICIO_POSTERIOR =
   "El inicio de actividades no puede ser posterior al fin.";
 
-export const MENSAJE_HORA_NO_AVANZA =
-  "La hora de inicio tiene que ser anterior a la de fin.";
-
 export const MENSAJE_SIN_DIAS = "Elegí al menos un día de la semana.";
 
 export const MENSAJE_DIA_INVALIDO = "Elegí días de lunes a domingo.";
-
-export const MENSAJE_LUGAR_OBLIGATORIO =
-  "Elegí una instalación del club o un lugar externo.";
-
-export const MENSAJE_INSTALACION_AJENA = "Esa instalación no es del club.";
-
-const NOTA_MAX = 120;
-const LUGAR_EXTERNO_MAX = 200;
 
 /** Lunes = 1 … domingo = 7. */
 export const DIAS_DE_SEMANA = [
@@ -45,28 +57,17 @@ export const DIAS_DE_SEMANA = [
 
 export type DiaSemana = (typeof DIAS_DE_SEMANA)[number]["dia"];
 
-export type EntradaEsquemaSemanal = {
+export type EntradaEsquemaSemanal = EntradaHorarioYLugar & {
   inicio: string;
   fin: string;
   dias: number[];
-  horaInicio: string;
-  horaFin: string;
-  modoLugar: "instalacion" | "externo";
-  instalacionId: string;
-  nota: string;
-  lugarExterno: string;
 };
 
 /** Esquema ya válido. El lugar es una instalación o un texto, nunca los dos. */
-export type EsquemaValidado = {
+export type EsquemaValidado = HorarioYLugarValidado & {
   inicio: string;
   fin: string;
   dias: DiaSemana[];
-  horaInicio: string;
-  horaFin: string;
-  instalacionId: string | null;
-  nota: string | null;
-  lugarExterno: string | null;
 };
 
 export type EsquemaParaAviso = EsquemaValidado & {
@@ -132,11 +133,6 @@ function minutos(valor: string): number | null {
   return hora * 60 + minuto;
 }
 
-function horaNormalizada(valor: string): string {
-  const [hora, minuto] = valor.trim().split(":");
-  return `${hora.padStart(2, "0")}:${minuto}`;
-}
-
 function esDiaSemana(dia: number): dia is DiaSemana {
   return DIAS_DE_SEMANA.some((item) => item.dia === dia);
 }
@@ -191,68 +187,21 @@ export function validarEsquemaSemanal(input: {
   }
   const dias = [...diasUnicos].sort((a, b) => a - b);
 
-  const inicioMin = minutos(entrada.horaInicio);
-  const finMin = minutos(entrada.horaFin);
-  if (inicioMin === null) {
-    return { ok: false, error: "La hora de inicio no es válida." };
-  }
-  if (finMin === null) {
-    return { ok: false, error: "La hora de fin no es válida." };
-  }
-  if (inicioMin >= finMin) {
-    return { ok: false, error: MENSAJE_HORA_NO_AVANZA };
-  }
+  const horario = validarHorarioYLugar({
+    entrada,
+    instalacionEsDelClub: input.instalacionEsDelClub,
+  });
+  if (!horario.ok) return horario;
 
-  if (entrada.modoLugar === "instalacion") {
-    const instalacionId = entrada.instalacionId.trim();
-    if (!instalacionId) return { ok: false, error: MENSAJE_LUGAR_OBLIGATORIO };
-    if (!input.instalacionEsDelClub) {
-      return { ok: false, error: MENSAJE_INSTALACION_AJENA };
-    }
-    const nota = entrada.nota.trim();
-    if (nota.length > NOTA_MAX) {
-      return { ok: false, error: `La nota puede tener hasta ${NOTA_MAX} caracteres.` };
-    }
-    return {
-      ok: true,
-      esquema: {
-        inicio: entrada.inicio,
-        fin: entrada.fin,
-        dias,
-        horaInicio: horaNormalizada(entrada.horaInicio),
-        horaFin: horaNormalizada(entrada.horaFin),
-        instalacionId,
-        nota: nota.length > 0 ? nota : null,
-        lugarExterno: null,
-      },
-    };
-  }
-
-  if (entrada.modoLugar === "externo") {
-    const lugarExterno = entrada.lugarExterno.trim();
-    if (!lugarExterno) return { ok: false, error: MENSAJE_LUGAR_OBLIGATORIO };
-    if (lugarExterno.length > LUGAR_EXTERNO_MAX) {
-      return {
-        ok: false,
-        error: `El lugar externo puede tener hasta ${LUGAR_EXTERNO_MAX} caracteres.`,
-      };
-    }
-    return {
-      ok: true,
-      esquema: {
-        inicio: entrada.inicio,
-        fin: entrada.fin,
-        dias,
-        horaInicio: horaNormalizada(entrada.horaInicio),
-        horaFin: horaNormalizada(entrada.horaFin),
-        instalacionId: null,
-        nota: null,
-        lugarExterno,
-      },
-    };
-  }
-
-  return { ok: false, error: MENSAJE_LUGAR_OBLIGATORIO };
+  return {
+    ok: true,
+    esquema: {
+      inicio: entrada.inicio,
+      fin: entrada.fin,
+      dias,
+      ...horario.validado,
+    },
+  };
 }
 
 function horariosSePisan(a: EsquemaValidado, b: EsquemaValidado): boolean {

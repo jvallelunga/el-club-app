@@ -6,10 +6,9 @@
  * no se borran ni se pisan.
  */
 
-import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
 import {
-  MENSAJE_ESQUEMA_SOLO_LECTURA,
   divisionesQueCompartenCancha,
+  errorSiNoSePuedeEditar,
   textoComparteCancha,
   validarEsquemaSemanal,
   type EntradaEsquemaSemanal,
@@ -59,15 +58,6 @@ export type AlmacenEsquemaSemanal = {
 
 const ANIO_NO_ABIERTO = "Esa división-año no está abierta.";
 const ESQUEMA_AUSENTE = "Ese esquema ya no está en este año.";
-
-function errorSiNoSePuedeEditar(input: {
-  anio: number;
-  anioEnCurso: number;
-  archivado: boolean;
-}): string | null {
-  if (sePuedeArmarElAnio(input)) return null;
-  return input.archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : MENSAJE_ESQUEMA_SOLO_LECTURA;
-}
 
 function lugarDe(esquema: EsquemaValidado, instalacion: InstalacionDelClub | null) {
   if (!esquema.instalacionId || !instalacion) {

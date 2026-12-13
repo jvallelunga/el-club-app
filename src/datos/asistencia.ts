@@ -6,8 +6,7 @@
  * el plan de regeneración no borra ni pisa esa sesión.
  */
 
-import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
-import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
+import { errorSiNoSePuedeEditar } from "@/dominio/esquema-semanal";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
   armarPase,
@@ -87,15 +86,6 @@ export type PaseAbierto = {
   soloLectura: boolean;
   tieneAsistencia: boolean;
 };
-
-function errorSiNoSePuedeEditar(input: {
-  anio: number;
-  anioEnCurso: number;
-  archivado: boolean;
-}): string | null {
-  if (sePuedeArmarElAnio(input)) return null;
-  return input.archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : MENSAJE_ESQUEMA_SOLO_LECTURA;
-}
 
 export async function abrirPaseDeAsistencia(
   input: {

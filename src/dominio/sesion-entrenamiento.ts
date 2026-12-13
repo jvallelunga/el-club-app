@@ -4,14 +4,12 @@
  * extra. Reprogramar, cambiar lugar o suspender es un cambio de esa sesión.
  */
 
+import { DIAS_DE_SEMANA, type DiaSemana, type EsquemaValidado } from "@/dominio/esquema-semanal";
 import {
-  DIAS_DE_SEMANA,
-  MENSAJE_HORA_NO_AVANZA,
-  MENSAJE_INSTALACION_AJENA,
-  MENSAJE_LUGAR_OBLIGATORIO,
-  type DiaSemana,
-  type EsquemaValidado,
-} from "@/dominio/esquema-semanal";
+  validarHorarioYLugar,
+  type EntradaHorarioYLugar,
+  type HorarioYLugarValidado,
+} from "@/dominio/horario-lugar";
 
 /** Una ocurrencia del esquema, todavía sin id. La fecha es la del esquema. */
 export type OcurrenciaDeEsquema = {
@@ -254,30 +252,17 @@ export function divisionesQueCompartenCanchaEnSesion(
   return nombres;
 }
 
-const NOTA_MAX = 120;
-const LUGAR_EXTERNO_MAX = 200;
 const MOTIVO_MAX = 200;
 
 export const MENSAJE_FECHA_FUERA_DEL_ANIO = "La fecha tiene que estar dentro de";
 export const MENSAJE_MOTIVO_LARGO = `El motivo puede tener hasta ${MOTIVO_MAX} caracteres.`;
 
-export type EntradaSesionPuntual = {
+export type EntradaSesionPuntual = EntradaHorarioYLugar & {
   fecha: string;
-  horaInicio: string;
-  horaFin: string;
-  modoLugar: "instalacion" | "externo";
-  instalacionId: string;
-  nota: string;
-  lugarExterno: string;
 };
 
-export type SesionPuntualValidada = {
+export type SesionPuntualValidada = HorarioYLugarValidado & {
   fecha: string;
-  horaInicio: string;
-  horaFin: string;
-  instalacionId: string | null;
-  nota: string | null;
-  lugarExterno: string | null;
 };
 
 function fechaReal(valor: string): boolean {
@@ -291,11 +276,6 @@ function fechaReal(valor: string): boolean {
   );
 }
 
-function horaNormalizada(valor: string): string {
-  const [hora, minuto] = valor.trim().split(":");
-  return `${hora.padStart(2, "0")}:${minuto}`;
-}
-
 /** Fecha dentro del año, inicio anterior al fin, y un solo lugar. */
 export function validarSesionPuntual(input: {
   anio: number;
@@ -307,56 +287,12 @@ export function validarSesionPuntual(input: {
   if (Number(entrada.fecha.slice(0, 4)) !== input.anio) {
     return { ok: false, error: `${MENSAJE_FECHA_FUERA_DEL_ANIO} ${input.anio}.` };
   }
-  const inicioMin = minutos(entrada.horaInicio);
-  const finMin = minutos(entrada.horaFin);
-  if (inicioMin === null) return { ok: false, error: "La hora de inicio no es válida." };
-  if (finMin === null) return { ok: false, error: "La hora de fin no es válida." };
-  if (inicioMin >= finMin) return { ok: false, error: MENSAJE_HORA_NO_AVANZA };
-
-  if (entrada.modoLugar === "instalacion") {
-    const instalacionId = entrada.instalacionId.trim();
-    if (!instalacionId) return { ok: false, error: MENSAJE_LUGAR_OBLIGATORIO };
-    if (!input.instalacionEsDelClub) return { ok: false, error: MENSAJE_INSTALACION_AJENA };
-    const nota = entrada.nota.trim();
-    if (nota.length > NOTA_MAX) {
-      return { ok: false, error: `La nota puede tener hasta ${NOTA_MAX} caracteres.` };
-    }
-    return {
-      ok: true,
-      sesion: {
-        fecha: entrada.fecha,
-        horaInicio: horaNormalizada(entrada.horaInicio),
-        horaFin: horaNormalizada(entrada.horaFin),
-        instalacionId,
-        nota: nota.length > 0 ? nota : null,
-        lugarExterno: null,
-      },
-    };
-  }
-
-  if (entrada.modoLugar === "externo") {
-    const lugarExterno = entrada.lugarExterno.trim();
-    if (!lugarExterno) return { ok: false, error: MENSAJE_LUGAR_OBLIGATORIO };
-    if (lugarExterno.length > LUGAR_EXTERNO_MAX) {
-      return {
-        ok: false,
-        error: `El lugar externo puede tener hasta ${LUGAR_EXTERNO_MAX} caracteres.`,
-      };
-    }
-    return {
-      ok: true,
-      sesion: {
-        fecha: entrada.fecha,
-        horaInicio: horaNormalizada(entrada.horaInicio),
-        horaFin: horaNormalizada(entrada.horaFin),
-        instalacionId: null,
-        nota: null,
-        lugarExterno,
-      },
-    };
-  }
-
-  return { ok: false, error: MENSAJE_LUGAR_OBLIGATORIO };
+  const horario = validarHorarioYLugar({
+    entrada,
+    instalacionEsDelClub: input.instalacionEsDelClub,
+  });
+  if (!horario.ok) return horario;
+  return { ok: true, sesion: { fecha: entrada.fecha, ...horario.validado } };
 }
 
 /** Lo que muestra la lista de la división-año. El aviso no bloquea. */

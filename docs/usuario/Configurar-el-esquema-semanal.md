@@ -31,7 +31,7 @@ Al guardar, la app arma una sesión por cada día elegido entre el inicio y el f
 ## Editar o eliminar
 
 1. En la tarjeta del esquema, tocá **Editar**. Cambiá lo que haga falta y tocá **Guardar**.
-2. Para sacarlo, tocá la X (**Eliminar esquema**). El diálogo **Eliminar esquema** dice que se borra este esquema: las sesiones futuras que no se cambiaron se van con él, y las pasadas y las que ya modificaste o suspendiste quedan. Confirmá con **Eliminar esquema**.
+2. Para sacarlo, tocá la X (**Eliminar esquema**). El diálogo **Eliminar esquema** dice que se borra este esquema: las sesiones futuras sin asistencia que siguen iguales al esquema se van con él, y las pasadas, las que ya modificaste o suspendiste, y las que ya tienen asistencia cargada quedan. Confirmá con **Eliminar esquema**.
 
 Al editar, las sesiones futuras que siguen iguales al esquema toman el horario y el lugar que guardaste. Una sesión pasada, una **Modificada**, una **Suspendida** o una que ya tiene al menos una marca en el [pase de asistencia](Pasar-la-asistencia) queda como está. El esquema no pregunta si la pisás.
 

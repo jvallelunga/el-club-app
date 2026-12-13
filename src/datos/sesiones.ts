@@ -7,8 +7,7 @@
  * El plan trata true como intocable.
  */
 
-import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
-import { MENSAJE_ESQUEMA_SOLO_LECTURA, textoComparteCancha, textoLugar } from "@/dominio/esquema-semanal";
+import { errorSiNoSePuedeEditar, textoComparteCancha, textoLugar } from "@/dominio/esquema-semanal";
 import type { LugarVisible } from "@/dominio/esquema-semanal";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
@@ -101,15 +100,6 @@ export type EncabezadoDeEsquema = {
   sedeNombre: string | null;
   instalacionNombre: string | null;
 };
-
-function errorSiNoSePuedeEditar(input: {
-  anio: number;
-  anioEnCurso: number;
-  archivado: boolean;
-}): string | null {
-  if (sePuedeArmarElAnio(input)) return null;
-  return input.archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : MENSAJE_ESQUEMA_SOLO_LECTURA;
-}
 
 function paraPlan(fila: SesionPersistida): SesionParaPlan {
   return {
