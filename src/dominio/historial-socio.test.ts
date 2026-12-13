@@ -4,7 +4,9 @@ import {
   altaDePuesto,
   bajaDePuesto,
   exclusionDelPlantel,
+  gruposDeJugadorConAsistencia,
   historialEnFicha,
+  historialesConAsistencia,
   quitarDelHistorial,
   reincorporacionAlPlantel,
   TIPOS_EVENTO_HISTORIAL,
@@ -178,5 +180,95 @@ describe("historial del socio", () => {
       divisionAnioId: "da-primera-2026",
     });
     expect(queda).toEqual(eventos);
+  });
+
+  it("junto a cada división-año en la que jugó muestra su asistencia de ese año", () => {
+    const m18 = { ...PARTICIPACION, ocurridoEn: ALTA_EN };
+    const m17 = {
+      socioId: "s-tomi",
+      divisionAnioId: "da-m17-2025",
+      deporte: "Rugby masculino",
+      division: "M17",
+      anio: 2025,
+      ocurridoEn: "2025-04-02T15:00:00.000Z",
+    };
+    const altaM18 = altaDePlantel([], m18);
+    const altaM17 = altaDePlantel([], m17);
+    const puesto = altaDePuesto([], {
+      socioId: "s-tomi",
+      divisionAnioId: "da-staff-2026",
+      deporte: "Hockey",
+      division: "Primera",
+      anio: 2026,
+      puesto: "entrenador",
+      ocurridoEn: ALTA_EN,
+    });
+    const eventos = [
+      conId(altaM17.ok ? altaM17.evento! : ({} as EventoHistorial), "e-m17"),
+      conId(altaM18.ok ? altaM18.evento! : ({} as EventoHistorial), "e-m18"),
+      conId(puesto.ok ? puesto.evento! : ({} as EventoHistorial), "e-staff"),
+    ];
+
+    const grupos = gruposDeJugadorConAsistencia(
+      eventos,
+      [
+        { id: "s-a", divisionAnioId: "da-m18-2026", fecha: "2026-03-03", suspendida: false },
+        { id: "s-b", divisionAnioId: "da-m18-2026", fecha: "2026-03-10", suspendida: false },
+        { id: "s-sus", divisionAnioId: "da-m18-2026", fecha: "2026-03-17", suspendida: true },
+        { id: "s-vacia", divisionAnioId: "da-m18-2026", fecha: "2026-03-24", suspendida: false },
+        { id: "s-25", divisionAnioId: "da-m17-2025", fecha: "2025-05-06", suspendida: false },
+      ],
+      [
+        { sesionId: "s-a", socioId: "s-tomi", estado: "presente" },
+        { sesionId: "s-b", socioId: "s-tomi", estado: "ausente" },
+        { sesionId: "s-25", socioId: "s-tomi", estado: "justificado" },
+      ],
+    );
+
+    expect(grupos.map((grupo) => grupo.titulo)).toEqual([
+      "2026 · Rugby masculino · M18",
+      "2025 · Rugby masculino · M17",
+    ]);
+    expect(grupos[0]).toMatchObject({
+      divisionAnioId: "da-m18-2026",
+      asistencia: "1 P · 1 A · 0 J · 50 %",
+      eventos: [
+        {
+          id: "e-m18",
+          texto: "12/03/2026 · Alta al plantel · Rugby masculino · M18 · 2026",
+        },
+      ],
+    });
+    expect(grupos[1]).toMatchObject({
+      divisionAnioId: "da-m17-2025",
+      asistencia: "0 P · 0 A · 1 J · 0 %",
+    });
+    expect(grupos.map((grupo) => grupo.divisionAnioId)).not.toContain("da-staff-2026");
+  });
+
+  it("dos socios de la misma división-año tienen cada uno su porcentaje", () => {
+    const lugar = {
+      divisionAnioId: "da-m18-2026",
+      deporte: "Rugby masculino",
+      division: "M18",
+      anio: 2026,
+    };
+    const ana = altaDePlantel([], { ...lugar, socioId: "s-ana", ocurridoEn: ALTA_EN });
+    const leo = altaDePlantel([], { ...lugar, socioId: "s-leo", ocurridoEn: ALTA_EN });
+    const fichas = historialesConAsistencia(
+      [
+        conId(ana.ok ? ana.evento! : ({} as EventoHistorial), "e-ana"),
+        conId(leo.ok ? leo.evento! : ({} as EventoHistorial), "e-leo"),
+      ],
+      [{ id: "s-1", divisionAnioId: "da-m18-2026", fecha: "2026-03-03", suspendida: false }],
+      [
+        { sesionId: "s-1", socioId: "s-ana", estado: "presente" },
+        { sesionId: "s-1", socioId: "s-leo", estado: "ausente" },
+      ],
+    );
+
+    expect(fichas["s-ana"]?.gruposJugador[0]?.asistencia).toBe("1 P · 0 A · 0 J · 100 %");
+    expect(fichas["s-leo"]?.gruposJugador[0]?.asistencia).toBe("0 P · 1 A · 0 J · 0 %");
+    expect(fichas["s-ana"]?.ficha.jugador).toHaveLength(1);
   });
 });

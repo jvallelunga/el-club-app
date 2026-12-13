@@ -22,9 +22,11 @@ El padrón de tu club: las personas que lo componen. Lo carga un Admin. Un socio
 1. En la fila del socio, tocá **Editar**.
 2. Al final del panel, **Historial** tiene **Como jugador** y **Como staff**.
 
-Cada línea lleva la fecha, qué pasó, el deporte, la división y el año. Por ejemplo: «12/03/2026 · Alta al plantel · Rugby masculino · M18 · 2026».
+**Como jugador** agrupa cada división-año. El título es el año, el deporte y la división (por ejemplo «2026 · Rugby masculino · M18»). El año más reciente va primero. Cada línea de adentro lleva la fecha y qué pasó: «12/03/2026 · Alta al plantel · Rugby masculino · M18 · 2026». Puede decir **Alta al plantel**, **Exclusión** (con el motivo) o **Reincorporación**.
 
-Como jugador puede decir **Alta al plantel**, **Exclusión** (con el motivo) o **Reincorporación**. Como staff, **Alta de puesto** o **Baja de puesto**, con el puesto.
+Debajo, **Asistencia** es el [resumen](Ver-el-resumen-de-asistencia) de todo ese año en esa división-año: «40 P · 5 A · 3 J · 83 %» (presentes, ausentes, justificados y el porcentaje). Sin sesiones computadas dice «0 P · 0 A · 0 J · —».
+
+**Como staff** lista el **Alta de puesto** o la **Baja de puesto**, con el puesto. No lleva asistencia.
 
 Si todavía no jugó en una división, **Como jugador** dice «Todavía no jugó en una división.» Si no tuvo un puesto, **Como staff** dice «Todavía no tuvo un puesto.»
 

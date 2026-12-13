@@ -1,6 +1,6 @@
 # Armar el plantel de una división
 
-Una **división-año** es una división de tu club en un año concreto: ahí confirmás el **plantel**. La condición solo sugiere **candidatos**. Lo arma un Admin del club. El staff de ese mismo año está en [Asignar staff a una división](Asignar-staff-a-una-division).
+Una **división-año** es una división de tu club en un año concreto: ahí confirmás el **plantel**. La condición solo sugiere **candidatos**. Lo arma un Admin del club. En la misma pantalla, **Staff**, **Entrenamientos** y **Asistencia** usan el mismo año. El staff está en [Asignar staff a una división](Asignar-staff-a-una-division). Los entrenamientos, en [Configurar el esquema semanal](Configurar-el-esquema-semanal).
 
 ## Abrir un año
 

@@ -8,6 +8,13 @@
  * alta ni la quita. Una ficha que no es socia no entra en este historial.
  */
 
+import {
+  rangoDelAnio,
+  resumenDeAsistencia,
+  textoResumenAsistencia,
+  type MarcaParaResumen,
+  type SesionParaResumen,
+} from "./resumen-asistencia";
 import { esClavePuestoStaff, textoPuestoStaff, type ClavePuestoStaff } from "./staff";
 
 export const TIPOS_EVENTO_HISTORIAL = [
@@ -227,6 +234,96 @@ function textoDe(evento: EventoHistorial): string {
     case "baja_puesto":
       return `${fecha} · Baja de puesto · ${textoPuestoStaff(evento.puesto!)} · ${lugar}`;
   }
+}
+
+export type GrupoJugadorEnFicha = {
+  divisionAnioId: string;
+  titulo: string;
+  eventos: LineaHistorial[];
+  asistencia: string;
+};
+
+/**
+ * Una entrada por división-año en la que jugó, con sus eventos y el resumen
+ * de asistencia de ese año. El staff no entra. El año más nuevo va primero.
+ */
+export function gruposDeJugadorConAsistencia(
+  eventos: readonly EventoHistorial[],
+  sesiones: readonly (SesionParaResumen & { divisionAnioId: string })[],
+  marcas: readonly MarcaParaResumen[],
+): GrupoJugadorEnFicha[] {
+  const porDivision = new Map<string, EventoHistorial[]>();
+  for (const evento of eventos) {
+    if (!TIPOS_JUGADOR.has(evento.tipo)) continue;
+    const lista = porDivision.get(evento.divisionAnioId) ?? [];
+    lista.push(evento);
+    porDivision.set(evento.divisionAnioId, lista);
+  }
+
+  const grupos: (GrupoJugadorEnFicha & { anio: number; deporte: string; division: string })[] =
+    [];
+  for (const [divisionAnioId, lista] of porDivision) {
+    const ordenados = [...lista].sort(porFecha);
+    const muestra = ordenados[0]!;
+    const delAnio = sesiones.filter((sesion) => sesion.divisionAnioId === divisionAnioId);
+    const ids = new Set(delAnio.map((sesion) => sesion.id));
+    const fila = resumenDeAsistencia({
+      plantel: [{ socioId: muestra.socioId, nombre: "" }],
+      sesiones: delAnio,
+      marcas: marcas.filter((marca) => ids.has(marca.sesionId)),
+      rango: rangoDelAnio(muestra.anio),
+    })[0];
+    grupos.push({
+      divisionAnioId,
+      titulo: `${muestra.anio} · ${muestra.deporte} · ${muestra.division}`,
+      eventos: ordenados.map((evento) => ({ id: evento.id, texto: textoDe(evento) })),
+      asistencia: fila ? textoResumenAsistencia(fila) : "0 P · 0 A · 0 J · —",
+      anio: muestra.anio,
+      deporte: muestra.deporte,
+      division: muestra.division,
+    });
+  }
+
+  grupos.sort(
+    (a, b) =>
+      b.anio - a.anio ||
+      a.deporte.localeCompare(b.deporte, "es") ||
+      a.division.localeCompare(b.division, "es") ||
+      a.divisionAnioId.localeCompare(b.divisionAnioId),
+  );
+  return grupos.map(({ divisionAnioId, titulo, eventos: lineas, asistencia }) => ({
+    divisionAnioId,
+    titulo,
+    eventos: lineas,
+    asistencia,
+  }));
+}
+
+export type FichaConAsistencia = {
+  ficha: FichaHistorial;
+  gruposJugador: GrupoJugadorEnFicha[];
+};
+
+/** Ficha de cada socio, con el resumen de asistencia de las divisiones-año en las que jugó. */
+export function historialesConAsistencia(
+  eventos: readonly EventoHistorial[],
+  sesiones: readonly (SesionParaResumen & { divisionAnioId: string })[],
+  marcas: readonly MarcaParaResumen[],
+): Record<string, FichaConAsistencia> {
+  const porSocio = new Map<string, EventoHistorial[]>();
+  for (const evento of eventos) {
+    const lista = porSocio.get(evento.socioId) ?? [];
+    lista.push(evento);
+    porSocio.set(evento.socioId, lista);
+  }
+  const fichas: Record<string, FichaConAsistencia> = {};
+  for (const [socioId, lista] of porSocio) {
+    fichas[socioId] = {
+      ficha: historialEnFicha(lista),
+      gruposJugador: gruposDeJugadorConAsistencia(lista, sesiones, marcas),
+    };
+  }
+  return fichas;
 }
 
 /** Lo que muestra la ficha: jugador y staff, del más antiguo al más nuevo. */

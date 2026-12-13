@@ -129,6 +129,30 @@ _Avoid_: categoría del club, categoría (para lo del club)
 La instancia de una división en un año calendario concreto: ahí se arma el plantel definitivo (jugadores y staff) de ese año. Por defecto se muestra el año en curso; se pueden ver otros años con un selector. Nace vacía, con candidatos sugeridos, y se puede traer el plantel del año anterior (jugadores, staff o ambos, en momentos distintos). Los años pasados son solo lectura; el año en curso y los futuros se pueden editar.
 _Avoid_: temporada (salvo que el club la nombre así), división a secas (cuando se habla del plantel de un año)
 
+**Esquema semanal**:
+El patrón recurrente de entrenamientos de una división-año: días de la semana, horario, lugar y el período entre el inicio y el fin de actividades.
+_Avoid_: cronograma, grilla
+
+**Sesión**:
+Un entrenamiento de una división-año en una fecha, con horario y lugar. Sale del esquema semanal o es un entrenamiento extra.
+_Avoid_: clase, turno, práctica
+
+**Pase de asistencia**:
+El registro de una sesión sobre los jugadores del plantel, también los que están en conflicto. Cada jugador queda **Presente**, **Ausente**, **Justificado** o, si nadie lo marcó, **Sin cargar**. La nota es opcional (por ejemplo «avisó por examen» o «hizo diferenciado»). No incluye al staff y no tiene estado Lesionado: quien está lesionado y va al entrenamiento se anota Presente. En una sesión suspendida no se pasa. En un año pasado se ve y no se edita. Con al menos una marca, regenerar el esquema no borra ni pisa esa sesión.
+_Avoid_: lesionado (como estado del pase), asistencia del staff, falta
+
+**Sesión computada**:
+Sesión de una división-año que cuenta para el resumen de asistencia: no está suspendida y ya tiene asistencia cargada.
+_Avoid_: sesión jugada, sesión válida
+
+**Resumen de asistencia**:
+La lectura, por jugador del plantel y por período, de Presentes, Ausentes, Justificados, sesiones computadas y el porcentaje de presentes. En la ficha del socio acompaña cada división-año en la que jugó.
+_Avoid_: estadística, reporte
+
+**Entrenamiento extra**:
+Una sesión de la división-año que no sale del esquema semanal.
+_Avoid_: sesión suelta, amistoso
+
 **Archivado** (deporte del club o división):
 Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.
 _Avoid_: borrado (cuando hay historial), eliminado

@@ -69,3 +69,13 @@ El modelo está en el [DER](docs/der-el-club.mmd) ([imagen](docs/der-el-club.png
 ```bash
 bash scripts/der-png.sh
 ```
+
+## Decisiones
+
+Agrupadas por feature. El detalle y la fecha están en el issue.
+
+### Entrenamientos
+
+El esquema semanal cuelga de la división-año, no de la división a secas (#130, decisión de Jerónimo del 12/12/2026). El año se materializa al guardar el primer esquema, igual que el plantel. Cada bloque tiene inicio y fin de actividades dentro de ese año, uno o más días, horario, y un lugar: una instalación de una sede del club (con nota opcional) o un lugar externo, nunca los dos. Si dos división-año coinciden en instalación, día, horario y fechas, se avisa «Comparte cancha con …» y el guardado sigue. Los lugares externos no avisan. Cada división-año tiene sus propios esquemas.
+
+Las sesiones (#131) se generan al guardar el esquema, una por cada día elegido entre el inicio y el fin, inclusive. También se puede agregar un entrenamiento extra. Reprogramar, cambiar lugar o suspender (motivo opcional, se puede reactivar) afecta solo esa sesión y la marca. Al editar o borrar el esquema se regeneran únicamente las sesiones futuras que siguen iguales al esquema. Quedan como están las pasadas (`fecha` anterior a hoy), las reprogramadas, las suspendidas y las que tengan asistencia: no se ofrece pisarlas al guardar el esquema. Reactivar una suspendida le saca la suspensión y el motivo; si no estaba reprogramada, un guardado posterior del esquema sí puede actualizarla. La asistencia (#132) es una marca por jugador del plantel en esa sesión: Presente, Ausente o Justificado, con nota opcional. Sin marca queda Sin cargar. No incluye al staff ni el estado Lesionado. La pasa el Admin; una sesión suspendida no se edita y un año pasado se ve en solo lectura. Si hay al menos una marca, al regenerar el esquema esa sesión no se borra ni se pisa. Borrar el esquema no borra sesiones en cascada. Si dos sesiones no suspendidas de distintas división-año se solapan en fecha, instalación y horario, se avisa y no se bloquea; el borde exacto no cuenta, y un lugar externo tampoco.

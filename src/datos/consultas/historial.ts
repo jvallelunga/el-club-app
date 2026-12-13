@@ -5,34 +5,21 @@ import {
   exclusionCuentaComoHistorial,
   type ConteosDePlantel,
 } from "@/dominio/archivado";
-import {
-  historialEnFicha,
-  type EventoHistorial,
-  type FichaHistorial,
-} from "@/dominio/historial-socio";
+import { historialesConAsistencia, type FichaConAsistencia } from "@/dominio/historial-socio";
+import { asistenciaDelClub } from "../almacen-asistencia";
 import { eventosDelClub } from "../almacen-historial-socio";
 import { supabaseServidor } from "../supabase-servidor";
 
-function agrupar(eventos: readonly EventoHistorial[]): Record<string, FichaHistorial> {
-  const porSocio = new Map<string, EventoHistorial[]>();
-  for (const evento of eventos) {
-    const lista = porSocio.get(evento.socioId) ?? [];
-    lista.push(evento);
-    porSocio.set(evento.socioId, lista);
-  }
-  const fichas: Record<string, FichaHistorial> = {};
-  for (const [socioId, lista] of porSocio) {
-    fichas[socioId] = historialEnFicha(lista);
-  }
-  return fichas;
-}
-
-/** Historial de cada socio del club, para la ficha. */
+/** Historial de cada socio del club, con la asistencia de cada división-año en la que jugó. */
 export async function historialesDelClub(
   clubId: string,
-): Promise<Record<string, FichaHistorial>> {
-  const eventos = await eventosDelClub(await supabaseServidor(), clubId);
-  return agrupar(eventos);
+): Promise<Record<string, FichaConAsistencia>> {
+  const supabase = await supabaseServidor();
+  const [eventos, asistencia] = await Promise.all([
+    eventosDelClub(supabase, clubId),
+    asistenciaDelClub(supabase, clubId),
+  ]);
+  return historialesConAsistencia(eventos, asistencia.sesiones, asistencia.marcas);
 }
 
 async function idsDeAnios(

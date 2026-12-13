@@ -851,6 +851,213 @@ export type Database = {
           },
         ];
       };
+      esquema_semanal: {
+        Row: {
+          id: string;
+          club_id: string;
+          division_anio_id: string;
+          inicio: string;
+          fin: string;
+          hora_inicio: string;
+          hora_fin: string;
+          instalacion_id: string | null;
+          nota: string | null;
+          lugar_externo: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          division_anio_id: string;
+          inicio: string;
+          fin: string;
+          hora_inicio: string;
+          hora_fin: string;
+          instalacion_id?: string | null;
+          nota?: string | null;
+          lugar_externo?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          division_anio_id?: string;
+          inicio?: string;
+          fin?: string;
+          hora_inicio?: string;
+          hora_fin?: string;
+          instalacion_id?: string | null;
+          nota?: string | null;
+          lugar_externo?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "esquema_semanal_anio_club_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "esquema_semanal_instalacion_fkey";
+            columns: ["instalacion_id"];
+            isOneToOne: false;
+            referencedRelation: "instalacion";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      esquema_semanal_dia: {
+        Row: {
+          esquema_id: string;
+          club_id: string;
+          dia: number;
+        };
+        Insert: {
+          esquema_id: string;
+          club_id: string;
+          dia: number;
+        };
+        Update: {
+          esquema_id?: string;
+          club_id?: string;
+          dia?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "esquema_semanal_dia_esquema_fkey";
+            columns: ["esquema_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "esquema_semanal";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      sesion_entrenamiento: {
+        Row: {
+          id: string;
+          club_id: string;
+          division_anio_id: string;
+          esquema_id: string | null;
+          fecha_esquema: string | null;
+          fecha: string;
+          hora_inicio: string;
+          hora_fin: string;
+          instalacion_id: string | null;
+          nota: string | null;
+          lugar_externo: string | null;
+          origen: string;
+          suspendida: boolean;
+          motivo_suspension: string | null;
+          modificada: boolean;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          division_anio_id: string;
+          esquema_id?: string | null;
+          fecha_esquema?: string | null;
+          fecha: string;
+          hora_inicio: string;
+          hora_fin: string;
+          instalacion_id?: string | null;
+          nota?: string | null;
+          lugar_externo?: string | null;
+          origen: string;
+          suspendida?: boolean;
+          motivo_suspension?: string | null;
+          modificada?: boolean;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          division_anio_id?: string;
+          esquema_id?: string | null;
+          fecha_esquema?: string | null;
+          fecha?: string;
+          hora_inicio?: string;
+          hora_fin?: string;
+          instalacion_id?: string | null;
+          nota?: string | null;
+          lugar_externo?: string | null;
+          origen?: string;
+          suspendida?: boolean;
+          motivo_suspension?: string | null;
+          modificada?: boolean;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sesion_entrenamiento_anio_club_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "sesion_entrenamiento_esquema_fkey";
+            columns: ["esquema_id"];
+            isOneToOne: false;
+            referencedRelation: "esquema_semanal";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sesion_entrenamiento_instalacion_fkey";
+            columns: ["instalacion_id"];
+            isOneToOne: false;
+            referencedRelation: "instalacion";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      asistencia_entrenamiento: {
+        Row: {
+          id: string;
+          club_id: string;
+          sesion_id: string;
+          socio_id: string;
+          estado: string;
+          nota: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          sesion_id: string;
+          socio_id: string;
+          estado: string;
+          nota?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          sesion_id?: string;
+          socio_id?: string;
+          estado?: string;
+          nota?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asistencia_entrenamiento_sesion_club_fkey";
+            columns: ["sesion_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "sesion_entrenamiento";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "asistencia_entrenamiento_socio_club_fkey";
+            columns: ["socio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "socio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

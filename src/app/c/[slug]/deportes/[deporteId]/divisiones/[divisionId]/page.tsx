@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
+import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
+import { ResumenDeAsistencia } from "@/ui/features/deportes/resumen-de-asistencia";
+import { SesionesDeLaDivision } from "@/ui/features/deportes/sesiones-de-la-division";
+import { seccionInicialDeLaDivision } from "@/dominio/seccion-division";
+import { SeccionesDeLaDivision } from "@/ui/features/deportes/secciones-de-la-division";
 import { StaffDeLaDivision } from "@/ui/features/deportes/staff-de-la-division";
 import {
   abrirDivisionAnioDelClub,
@@ -17,6 +22,16 @@ import {
   quitarStaffDeDivisionAnio,
   traerStaffDeDivisionAnio,
 } from "@/datos/comandos/staff-anio";
+import {
+  eliminarEsquemaDeLaDivision,
+  guardarEsquemaDeLaDivision,
+} from "@/datos/comandos/esquema-semanal";
+import {
+  agregarEntrenamientoExtraDeLaDivision,
+  reactivarSesionDeLaDivision,
+  reprogramarSesionDeLaDivision,
+  suspenderSesionDeLaDivision,
+} from "@/datos/comandos/sesiones";
 import { editarFichaStaff } from "@/datos/comandos/staff";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
@@ -24,6 +39,8 @@ import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { entrenamientosDeLaDivision } from "@/datos/consultas/entrenamientos";
+import { resumenDeLaDivision } from "@/datos/consultas/asistencia";
 import { staffDeDivisionAnio } from "@/datos/consultas/staff";
 import { fichasStaffDelClub, sociosParaStaff } from "@/datos/consultas/staff-referencias";
 import { urlYClaveAnon } from "@/datos/env-supabase";
@@ -45,10 +62,10 @@ export default async function PaginaDivisionAnio({
   searchParams,
 }: {
   params: Promise<{ slug: string; deporteId: string; divisionId: string }>;
-  searchParams: Promise<{ anio?: string }>;
+  searchParams: Promise<{ anio?: string; seccion?: string }>;
 }) {
   const { slug, deporteId, divisionId } = await params;
-  const { anio: anioEnLaUrl } = await searchParams;
+  const { anio: anioEnLaUrl, seccion } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones/${divisionId}`;
   const sesion = await sesionRequerida(ruta);
   const club = await clubPorSlug(slug);
@@ -71,18 +88,29 @@ export default async function PaginaDivisionAnio({
   const division = divisiones.find((item) => item.id === divisionId);
   if (!deporte || !division) notFound();
 
-  const [abierta, socios, fichas] = await Promise.all([
+  const [abierta, socios, fichas, entrenamientos] = await Promise.all([
     abrirDivisionAnioDelClub(club.id, deporteId, divisionId, anio),
     sociosParaStaff(club.id),
     fichasStaffDelClub(club.id),
+    entrenamientosDeLaDivision({ clubId: club.id, divisionId, anio }),
   ]);
   if (!abierta.ok && ERRORES_AUSENTE.has(abierta.error)) notFound();
-  const staff =
+  const [staff, resumen] = await Promise.all([
     abierta.ok && abierta.divisionAnio.id
-      ? await staffDeDivisionAnio(club.id, abierta.divisionAnio.id, division.id)
-      : [];
+      ? staffDeDivisionAnio(club.id, abierta.divisionAnio.id, division.id)
+      : Promise.resolve([]),
+    abierta.ok ? resumenDeLaDivision(abierta.divisionAnio.id) : Promise.resolve(null),
+  ]);
 
   const archivado = division.archivada === true || deporte.archivado;
+  const soloLectura = !sePuedeArmarElAnio({
+    anio,
+    anioEnCurso,
+    archivado,
+  });
+  const avisoSoloLectura = archivado
+    ? MENSAJE_ARCHIVADO_SOLO_LECTURA
+    : "Año pasado: solo lectura.";
   const clubShell = {
     slug: club.slug,
     nombre: club.nombre,
@@ -104,96 +132,175 @@ export default async function PaginaDivisionAnio({
       salirEnMobile={false}
     >
       {abierta.ok ? (
-        <>
-          <DivisionAnio
-            anio={abierta.vista.anio}
-            anios={abierta.vista.anios}
-            soloLectura={
-              !sePuedeArmarElAnio({
-                anio: abierta.vista.anio,
-                anioEnCurso,
-                archivado,
-              })
-            }
-            avisoSoloLectura={
-              archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : "Año pasado: solo lectura."
-            }
-            plantel={abierta.vista.plantel}
-            excluidos={abierta.vista.excluidos}
-            candidatos={abierta.vista.candidatos}
-            cumplen={abierta.vista.cumplen}
-            paraAgregar={abierta.vista.paraAgregar}
-            baseRuta={ruta}
-            agregar={agregarAlPlantelDeLaDivision.bind(
-              null,
-              club.id,
-              deporteId,
-              divisionId,
-              anio,
-            )}
-            quitar={quitarDelPlantelDeLaDivision.bind(
-              null,
-              club.id,
-              deporteId,
-              divisionId,
-              anio,
-            )}
-            excluir={excluirDelPlantelDeLaDivision.bind(
-              null,
-              club.id,
-              deporteId,
-              divisionId,
-              anio,
-            )}
-            reincorporar={reincorporarAlPlantelDeLaDivision.bind(
-              null,
-              club.id,
-              deporteId,
-              divisionId,
-              anio,
-            )}
-            traer={traerJugadoresDeDivisionAnio.bind(
-              null,
-              club.id,
-              deporteId,
-              divisionId,
-              anio,
-            )}
-          />
-          <section className="mx-auto mt-6 w-full max-w-3xl rounded-xl border border-border bg-card px-4 pb-4">
-            <StaffDeLaDivision
-              nombreDivision={division.nombre}
+        <SeccionesDeLaDivision
+          anio={abierta.vista.anio}
+          anios={abierta.vista.anios}
+          baseRuta={ruta}
+          soloLectura={soloLectura}
+          avisoSoloLectura={avisoSoloLectura}
+          seccionInicial={seccionInicialDeLaDivision(seccion)}
+          plantel={
+            <DivisionAnio
               anio={abierta.vista.anio}
-              anioEnCurso={anioEnCurso}
-              archivado={archivado}
-              integrantes={staff}
-              socios={socios}
-              documentosStaff={fichas.map((ficha) => ficha.documento)}
-              asignar={asignarStaffADivisionAnio.bind(
+              anios={abierta.vista.anios}
+              soloLectura={soloLectura}
+              avisoSoloLectura={avisoSoloLectura}
+              plantel={abierta.vista.plantel}
+              excluidos={abierta.vista.excluidos}
+              candidatos={abierta.vista.candidatos}
+              cumplen={abierta.vista.cumplen}
+              paraAgregar={abierta.vista.paraAgregar}
+              baseRuta={ruta}
+              ocultarSelectorDeAnio
+              agregar={agregarAlPlantelDeLaDivision.bind(
                 null,
                 club.id,
                 deporteId,
                 divisionId,
-                abierta.vista.anio,
+                anio,
               )}
-              quitar={quitarStaffDeDivisionAnio.bind(
+              quitar={quitarDelPlantelDeLaDivision.bind(
                 null,
                 club.id,
                 deporteId,
                 divisionId,
-                abierta.vista.anio,
+                anio,
               )}
-              editarFicha={editarFichaStaff.bind(null, club.id, deporteId)}
-              traerStaff={traerStaffDeDivisionAnio.bind(
+              excluir={excluirDelPlantelDeLaDivision.bind(
                 null,
                 club.id,
                 deporteId,
                 divisionId,
-                abierta.vista.anio,
+                anio,
+              )}
+              reincorporar={reincorporarAlPlantelDeLaDivision.bind(
+                null,
+                club.id,
+                deporteId,
+                divisionId,
+                anio,
+              )}
+              traer={traerJugadoresDeDivisionAnio.bind(
+                null,
+                club.id,
+                deporteId,
+                divisionId,
+                anio,
               )}
             />
-          </section>
-        </>
+          }
+          staff={
+            <section className="rounded-xl border border-border bg-card px-4 pb-4">
+              <StaffDeLaDivision
+                nombreDivision={division.nombre}
+                anio={abierta.vista.anio}
+                anioEnCurso={anioEnCurso}
+                archivado={archivado}
+                integrantes={staff}
+                socios={socios}
+                documentosStaff={fichas.map((ficha) => ficha.documento)}
+                asignar={asignarStaffADivisionAnio.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                quitar={quitarStaffDeDivisionAnio.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                editarFicha={editarFichaStaff.bind(null, club.id, deporteId)}
+                traerStaff={traerStaffDeDivisionAnio.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+              />
+            </section>
+          }
+          entrenamientos={
+            <>
+              <EntrenamientosDeLaDivision
+                nombreDivision={division.nombre}
+                anio={abierta.vista.anio}
+                divisionAnioId={abierta.divisionAnio.id}
+                soloLectura={soloLectura}
+                esquemas={entrenamientos.esquemas}
+                otros={entrenamientos.otros}
+                sedes={entrenamientos.sedes}
+                guardar={guardarEsquemaDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                eliminar={eliminarEsquemaDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+              />
+              <SesionesDeLaDivision
+                key={abierta.vista.anio}
+                anio={abierta.vista.anio}
+                hoy={entrenamientos.hoy}
+                divisionAnioId={abierta.divisionAnio.id}
+                soloLectura={soloLectura}
+                sesiones={entrenamientos.sesiones.sesiones}
+                conteos={entrenamientos.conteos}
+                rutaAsistencia={`${ruta}/sesiones`}
+                otras={entrenamientos.sesiones.otras}
+                sedes={entrenamientos.sedes}
+                reprogramar={reprogramarSesionDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                suspender={suspenderSesionDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                reactivar={reactivarSesionDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+                agregarExtra={agregarEntrenamientoExtraDeLaDivision.bind(
+                  null,
+                  club.id,
+                  deporteId,
+                  divisionId,
+                  abierta.vista.anio,
+                )}
+              />
+            </>
+          }
+          asistencia={
+            <ResumenDeAsistencia
+              key={abierta.vista.anio}
+              anio={abierta.vista.anio}
+              plantel={resumen?.plantel ?? []}
+              sesiones={resumen?.sesiones ?? []}
+              marcas={resumen?.marcas ?? []}
+            />
+          }
+        />
       ) : (
         <p className="text-sm text-destructive" role="alert">
           {abierta.error}
