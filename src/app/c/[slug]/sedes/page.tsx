@@ -1,20 +1,12 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { MapPin, Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
-import {
-  adminDelClubRequerido,
-  sesionRequerida,
-} from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { listarSedes } from "@/datos/consultas/sedes";
-import { urlYClaveAnon } from "@/datos/env-supabase";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import { inicialesDesdeNombre } from "@/dominio/slug";
+import { tienePermiso } from "@/dominio/permisos-efectivos";
 
 export const dynamic = "force-dynamic";
 
@@ -24,19 +16,14 @@ export default async function PaginaSedes({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/sedes`);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/sedes`);
-  const paneles = await panelesDeLaSesion(sesion);
+  const { club, efectivos, paneles, secciones, clubShell } =
+    await cargarPanelClub({
+      slug,
+      siguiente: `/c/${slug}/sedes`,
+      permiso: { codigo: "club.ver", seccion: "Sedes e instalaciones" },
+    });
   const sedes = await listarSedes(club.id);
-
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
+  const puedeEditar = tienePermiso(efectivos, "club.editar");
 
   return (
     <ShellAdmin
@@ -45,15 +32,18 @@ export default async function PaginaSedes({
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="sedes"
       salirEnMobile={false}
       accion={
-        <Button asChild className="h-11 rounded-xl px-4">
-          <Link href={`/c/${club.slug}/sedes/nueva`}>
-            <Plus className="size-4" />
-            Nueva sede
-          </Link>
-        </Button>
+        puedeEditar ? (
+          <Button asChild className="h-11 rounded-xl px-4">
+            <Link href={`/c/${club.slug}/sedes/nueva`}>
+              <Plus className="size-4" />
+              Nueva sede
+            </Link>
+          </Button>
+        ) : undefined
       }
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
@@ -80,12 +70,14 @@ export default async function PaginaSedes({
                 social o el lugar que usen.
               </p>
             </div>
-            <Button asChild className="h-11 rounded-xl px-4">
-              <Link href={`/c/${club.slug}/sedes/nueva`}>
-                <Plus className="size-4" />
-                Nueva sede
-              </Link>
-            </Button>
+            {puedeEditar ? (
+              <Button asChild className="h-11 rounded-xl px-4">
+                <Link href={`/c/${club.slug}/sedes/nueva`}>
+                  <Plus className="size-4" />
+                  Nueva sede
+                </Link>
+              </Button>
+            ) : null}
           </div>
         ) : (
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">

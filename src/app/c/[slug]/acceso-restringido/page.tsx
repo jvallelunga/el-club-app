@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ShieldOff } from "lucide-react";
+import { Button } from "@/ui/nativos/button";
+import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { sesionRequerida } from "@/datos/consultas/acceso";
+import { clubPorSlug } from "@/datos/consultas/clubes";
+import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { permisosDelClubDelPedido } from "@/datos/consultas/permisos-efectivos";
+import { urlYClaveAnon } from "@/datos/env-supabase";
+import { urlEscudoPublico } from "@/dominio/nuevo-club";
+import {
+  mensajeAccesoRestringido,
+  seccionesNavDelClub,
+  tieneAccesoAlClub,
+} from "@/dominio/permisos-efectivos";
+import { inicialesDesdeNombre } from "@/dominio/slug";
+
+export const dynamic = "force-dynamic";
+
+export default async function PaginaAccesoRestringido({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ seccion?: string }>;
+}) {
+  const { slug } = await params;
+  const { seccion } = await searchParams;
+  const sesion = await sesionRequerida(`/c/${slug}/acceso-restringido`);
+  const club = await clubPorSlug(slug);
+  if (!club) notFound();
+
+  const efectivos = await permisosDelClubDelPedido(club.id);
+  if (!tieneAccesoAlClub(efectivos)) {
+    redirect("/sin-acceso");
+  }
+
+  const paneles = await panelesDeLaSesion(sesion);
+  const secciones = seccionesNavDelClub(efectivos);
+  const nombreSeccion = seccion?.trim() || "esta sección";
+
+  const clubShell = {
+    slug: club.slug,
+    nombre: club.nombre,
+    iniciales: inicialesDesdeNombre(club.nombre),
+    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
+  };
+
+  return (
+    <ShellAdmin
+      titulo="Acceso restringido"
+      subtitulo={club.nombre}
+      club={clubShell}
+      paneles={paneles}
+      secciones={secciones}
+      salirEnMobile={false}
+    >
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-6 py-4">
+        <div className="flex size-14 items-center justify-center rounded-full bg-muted">
+          <ShieldOff className="size-6 text-muted-foreground" aria-hidden />
+        </div>
+        <div className="flex flex-col gap-3">
+          <h2 className="text-2xl font-medium tracking-tight">
+            Acceso restringido
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {mensajeAccesoRestringido({
+              seccion: nombreSeccion,
+              nombreClub: club.nombre,
+            })}
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Si lo necesitás, pedíselo a un administrador.
+          </p>
+        </div>
+        <Button asChild className="h-12 w-full rounded-xl text-base sm:w-auto">
+          <Link href={`/c/${club.slug}`}>Volver al inicio</Link>
+        </Button>
+      </div>
+    </ShellAdmin>
+  );
+}

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
   BUCKET_FOTOS_STAFF,
@@ -12,7 +12,6 @@ import {
   type FichaStaffInput,
 } from "@/dominio/staff";
 import { personasParaStaff } from "../consultas/staff-referencias";
-import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 const YA_ESTABA = "23505";
@@ -54,7 +53,7 @@ export async function editarFichaStaff(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_staff" });
   if (permiso) return { ok: false, error: permiso };
 
   const ficha = fichaDesdeFormData(formData);

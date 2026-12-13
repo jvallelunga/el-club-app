@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
@@ -34,23 +34,19 @@ import {
   suspenderSesionDeLaDivision,
 } from "@/datos/comandos/sesiones";
 import { editarFichaStaff } from "@/datos/comandos/staff";
-import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { entrenamientosDeLaDivision } from "@/datos/consultas/entrenamientos";
 import { resumenDeLaDivision } from "@/datos/consultas/asistencia";
 import { listarRolesAsignables } from "@/datos/consultas/asignacion-roles";
 import { staffDeDivisionAnio } from "@/datos/consultas/staff";
 import { personasParaStaff } from "@/datos/consultas/staff-referencias";
-import { urlYClaveAnon } from "@/datos/env-supabase";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
 import { anioPedido, periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
 import { deportesDelClub } from "@/dominio/deportes";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import { inicialesDesdeNombre } from "@/dominio/slug";
+import { tienePermiso } from "@/dominio/permisos-efectivos";
 
 export const dynamic = "force-dynamic";
 
@@ -69,19 +65,28 @@ export default async function PaginaDivisionAnio({
   const { slug, deporteId, divisionId } = await params;
   const { anio: anioEnLaUrl, seccion } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones/${divisionId}`;
-  const sesion = await sesionRequerida(ruta);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, ruta);
+  const { club, efectivos, paneles, secciones, clubShell } =
+    await cargarPanelClub({
+      slug,
+      siguiente: ruta,
+      permiso: {
+        codigos: [
+          "divisiones_anio.ver",
+          "entrenamientos.ver",
+          "deportes.ver",
+        ],
+        enAlgunAlcance: true,
+        seccion: "División-año",
+      },
+    });
 
   const anioEnCurso = new Date().getFullYear();
   const anio = anioPedido(anioEnLaUrl, anioEnCurso);
 
-  const [catalogo, elegidos, divisiones, paneles] = await Promise.all([
+  const [catalogo, elegidos, divisiones] = await Promise.all([
     listarDeportes(),
     deportesElegidosPorElClub(club.id),
     divisionesDelDeporte(club.id, deporteId),
-    panelesDeLaSesion(sesion),
   ]);
 
   const deporte = deportesDelClub(catalogo, elegidos).find(
@@ -105,25 +110,49 @@ export default async function PaginaDivisionAnio({
   ]);
 
   const archivado = division.archivada === true || deporte.archivado;
-  const soloLectura = !sePuedeArmarElAnio({
+  const divisionAnioId = abierta.ok ? abierta.divisionAnio.id : null;
+  const puedeVerDivision =
+    !divisionAnioId ||
+    tienePermiso(efectivos, "divisiones_anio.ver", divisionAnioId) ||
+    tienePermiso(efectivos, "entrenamientos.ver", divisionAnioId) ||
+    tienePermiso(efectivos, "deportes.ver", divisionAnioId);
+  if (divisionAnioId && !puedeVerDivision) {
+    const q = new URLSearchParams({ seccion: "esta división" });
+    redirect(`/c/${club.slug}/acceso-restringido?${q.toString()}`);
+  }
+  const sinPermisoEdicion =
+    !!divisionAnioId &&
+    !tienePermiso(
+      efectivos,
+      "divisiones_anio.gestionar_jugadores",
+      divisionAnioId,
+    ) &&
+    !tienePermiso(
+      efectivos,
+      "entrenamientos.gestionar_cronograma",
+      divisionAnioId,
+    ) &&
+    !tienePermiso(
+      efectivos,
+      "divisiones_anio.gestionar_staff",
+      divisionAnioId,
+    );
+  const soloLecturaPorAnio = !sePuedeArmarElAnio({
     anio,
     anioEnCurso,
     archivado,
   });
+  const soloLectura = soloLecturaPorAnio || sinPermisoEdicion;
   const avisoSoloLectura = archivado
     ? MENSAJE_ARCHIVADO_SOLO_LECTURA
-    : "Año pasado: solo lectura.";
+    : soloLecturaPorAnio
+      ? "Año pasado: solo lectura."
+      : "Solo lectura: no tenés permiso para editar esta división.";
   const periodo = periodoEfectivoDeDivisionAnio({
     anio,
     inicio: abierta.ok ? abierta.divisionAnio.inicioActividades : null,
     fin: abierta.ok ? abierta.divisionAnio.finActividades : null,
   });
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
 
   return (
     <ShellAdmin
@@ -135,6 +164,7 @@ export default async function PaginaDivisionAnio({
       }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="deportes-club"
       salirEnMobile={false}
     >

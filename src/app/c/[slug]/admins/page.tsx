@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { PantallaAdminsReal } from "@/ui/features/admin/pantalla-admins";
 import {
   cancelarInvitacionClub,
@@ -6,12 +5,8 @@ import {
   quitarAdminClub,
   reenviarLinkInvitacionClub,
 } from "@/datos/comandos/clubes";
-import {
-  adminDelClubRequerido,
-  sesionRequerida,
-} from "@/datos/consultas/acceso";
-import { adminsYInvitaciones, clubPorSlug } from "@/datos/consultas/clubes";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { adminsYInvitaciones } from "@/datos/consultas/clubes";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 
@@ -23,11 +18,11 @@ export default async function PaginaAdminsDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/admins`);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/admins`);
-  const paneles = await panelesDeLaSesion(sesion);
+  const { club, sesion, paneles, secciones } = await cargarPanelClub({
+    slug,
+    siguiente: `/c/${slug}/admins`,
+    permiso: { codigo: "roles.ver", seccion: "Roles y accesos" },
+  });
 
   const clubId = club.id;
   const clubVisible = {
@@ -66,6 +61,7 @@ export default async function PaginaAdminsDelClub({
       invitaciones={invitaciones}
       usuarioId={sesion.usuarioId}
       paneles={paneles}
+      secciones={secciones}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       invitar={invitar}
       quitar={quitar}

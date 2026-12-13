@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import {
   PersonasMasterDetail,
@@ -21,14 +20,9 @@ import {
   divisionesAnioParaAsignar,
   listarRolesAsignables,
 } from "@/datos/consultas/asignacion-roles";
-import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
 import { historialesDelClub } from "@/datos/consultas/historial";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { personasDelClub } from "@/datos/consultas/personas";
-import { urlYClaveAnon } from "@/datos/env-supabase";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 export const dynamic = "force-dynamic";
 
 /** Extrae yyyy-mm-dd de un texto de historial «dd/mm/yyyy · …» (es-AR). */
@@ -45,15 +39,15 @@ export default async function PaginaPersonas({
 }) {
   const { slug } = await params;
   const ruta = `/c/${slug}/socios`;
-  const sesion = await sesionRequerida(ruta);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, ruta);
+  const { club, paneles, secciones, clubShell } = await cargarPanelClub({
+    slug,
+    siguiente: ruta,
+    permiso: { codigo: "personas.ver", seccion: "Personas" },
+  });
 
-  const [personas, paneles, historialPorPersona, asignaciones, roles, divisionesAnio] =
+  const [personas, historialPorPersona, asignaciones, roles, divisionesAnio] =
     await Promise.all([
       personasDelClub(club.id),
-      panelesDeLaSesion(sesion),
       historialesDelClub(club.id),
       asignacionesDelClub(club.id),
       listarRolesAsignables(),
@@ -85,13 +79,6 @@ export default async function PaginaPersonas({
     };
   });
 
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
-
   return (
     <ShellAdmin
       titulo="Personas"
@@ -99,6 +86,7 @@ export default async function PaginaPersonas({
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="socios"
       salirEnMobile={false}
     >

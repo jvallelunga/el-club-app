@@ -9,7 +9,7 @@ import {
 import { listarRolesAsignables } from "../consultas/asignacion-roles";
 import { claveRolDesdePuestoStaff, fechaHoyIso } from "@/dominio/asignacion-roles";
 import { anioSoloLectura } from "@/dominio/division-anio";
-import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { MENSAJE_STAFF_SOLO_LECTURA } from "@/dominio/staff-anio";
 import {
@@ -148,9 +148,12 @@ export async function asignarStaffADivisionAnio(
   formData: FormData,
 ): Promise<ResultadoConId> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarDivisiones(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_staff" });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const anioEnCurso = new Date().getFullYear();
@@ -250,9 +253,12 @@ export async function quitarStaffDeDivisionAnio(
   asignacionId: string,
 ): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarDivisiones(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_staff" });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
   if (anioSoloLectura(anio, new Date().getFullYear())) {
     return { ok: false, error: MENSAJE_STAFF_SOLO_LECTURA };
@@ -304,7 +310,7 @@ export async function traerStaffDeDivisionAnio(
   divisionId: string,
   anio: number,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_staff" });
   if (permiso) return { ok: false, error: permiso };
   if (anioSoloLectura(anio, new Date().getFullYear())) {
     return { ok: false, error: MENSAJE_STAFF_SOLO_LECTURA };

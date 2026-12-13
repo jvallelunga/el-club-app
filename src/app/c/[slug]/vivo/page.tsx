@@ -1,11 +1,9 @@
-import { notFound } from "next/navigation";
 import {
   Contenido,
   MarcoPagina,
   Cabecera,
 } from "@/ui/compartidos/marco";
-import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +13,10 @@ export default async function PaginaVivoClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  await sesionRequerida(`/c/${slug}/vivo`);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/vivo`);
+  const { club } = await cargarPanelClub({
+    slug,
+    siguiente: `/c/${slug}/vivo`,
+  });
 
   const hostVivo = club.dominio_base ? `vivo.${club.dominio_base}` : null;
 

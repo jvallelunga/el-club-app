@@ -12,7 +12,7 @@ import { enviarMagicLinkIngreso } from "../enviar-link-ingreso";
 import { origenDePeticion } from "../origen-peticion";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
-import { errorSiNoPuedeAsignarRoles } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import { fechaHoyIso } from "@/dominio/asignacion-roles";
 import { emailValido, normalizarEmail } from "@/dominio/email";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
@@ -33,9 +33,15 @@ export async function asignarRol(
   formData: FormData,
 ): Promise<ResultadoConId> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAsignarRoles(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.asignar_revocar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
   const supabase = await supabaseServidor();
   const resultado = await asignarRolPersona(
@@ -60,9 +66,15 @@ export async function revocarAsignacion(
   formData: FormData,
 ): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAsignarRoles(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.asignar_revocar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
   const supabase = await supabaseServidor();
   const resultado = await revocarAsignacionPersona(
@@ -85,9 +97,15 @@ export async function habilitarAcceso(
   formData: FormData,
 ): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAsignarRoles(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.habilitar_acceso",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
   const email = normalizarEmail(String(formData.get("email") ?? ""));
   if (email && !emailValido(email)) {
@@ -126,9 +144,15 @@ export async function revocarAcceso(
   personaId: string,
 ): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAsignarRoles(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.habilitar_acceso",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
   const supabase = await supabaseServidor();
   const resultado = await revocarAccesoPersona(

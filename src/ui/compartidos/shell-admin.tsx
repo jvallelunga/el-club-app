@@ -6,6 +6,7 @@ import { EscudoClub, type ClubConEscudo } from "./escudo-club";
 import { BotonSalir, EnlaceSalir } from "./boton-salir";
 import { LogoElClub } from "@/ui/marca/logo-el-club";
 import type { ClubDelSelector, PanelesSesion } from "@/dominio/permisos";
+import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
 import { MenuMovil } from "./menu-movil";
 import { SelectorPanel } from "./selector-panel";
 
@@ -62,15 +63,18 @@ export type ItemNav = {
 /**
  * El menú del panel en el que se está: con club, el Panel del club (igual
  * para su Admin y para el Super Admin); sin club, el Panel del Super Admin.
+ * `secciones` acota el menú del club a lo que permiten los permisos efectivos.
  */
 export function itemsNav({
   club,
   activo,
   rutas,
+  secciones,
 }: {
   club?: { slug: string };
   activo?: ActivoShell;
   rutas: RutasShell;
+  secciones?: readonly SeccionNavClub[];
 }): ItemNav[] {
   const item = (etiqueta: string, href: string, clave: ActivoShell): ItemNav => ({
     etiqueta,
@@ -87,14 +91,22 @@ export function itemsNav({
     ];
   }
 
-  return [
-    item("Inicio", rutas.inicioClub(club.slug), "inicio"),
-    item("Club", rutas.club(club.slug), "club"),
-    item("Sedes", rutas.sedes(club.slug), "sedes"),
-    item("Deportes", rutas.deportesClub(club.slug), "deportes-club"),
-    item("Personas", rutas.socios(club.slug), "socios"),
-    item("Admins", rutas.admins(club.slug), "admins"),
+  const todos: { etiqueta: string; href: string; clave: SeccionNavClub }[] = [
+    { etiqueta: "Inicio", href: rutas.inicioClub(club.slug), clave: "inicio" },
+    { etiqueta: "Club", href: rutas.club(club.slug), clave: "club" },
+    { etiqueta: "Sedes", href: rutas.sedes(club.slug), clave: "sedes" },
+    {
+      etiqueta: "Deportes",
+      href: rutas.deportesClub(club.slug),
+      clave: "deportes-club",
+    },
+    { etiqueta: "Personas", href: rutas.socios(club.slug), clave: "socios" },
+    { etiqueta: "Admins", href: rutas.admins(club.slug), clave: "admins" },
   ];
+  const permitidas = secciones ? new Set<SeccionNavClub>(secciones) : null;
+  return todos
+    .filter((entrada) => !permitidas || permitidas.has(entrada.clave))
+    .map((entrada) => item(entrada.etiqueta, entrada.href, entrada.clave));
 }
 
 export type OpcionesSelector = {
@@ -236,6 +248,7 @@ export function ShellAdmin({
   accion,
   salirEnMobile = true,
   rutas = RUTAS_SHELL_APP,
+  secciones,
   pie,
 }: {
   children: React.ReactNode;
@@ -251,9 +264,11 @@ export function ShellAdmin({
   accion?: React.ReactNode;
   salirEnMobile?: boolean;
   rutas?: RutasShell;
+  /** Secciones del menú del club según permisos efectivos (#144). */
+  secciones?: readonly SeccionNavClub[];
   pie?: React.ReactNode;
 }) {
-  const items = itemsNav({ club, activo, rutas });
+  const items = itemsNav({ club, activo, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
   const descripcionMenu = textoRol(paneles);
   const propsBarra = { club, paneles, rutas, items };

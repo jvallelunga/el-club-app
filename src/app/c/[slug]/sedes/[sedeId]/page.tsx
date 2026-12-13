@@ -11,19 +11,11 @@ import { BloquePredio } from "@/ui/features/predio/bloque-predio";
 import { SeccionPredio } from "@/ui/features/predio/seccion-predio";
 import { actualizarSede, eliminarInstalacion } from "@/datos/comandos/sedes";
 import { guardarPredio } from "@/datos/comandos/predio";
-import {
-  adminDelClubRequerido,
-  sesionRequerida,
-} from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { predioEnVisorDeSede, predioParaEditor } from "@/datos/consultas/predio";
 import { sedePorId } from "@/datos/consultas/sedes";
-import { urlYClaveAnon } from "@/datos/env-supabase";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { tiposPorInstalacion, type DatosPredio } from "@/dominio/predio";
 import { predioParaVisor } from "@/dominio/predio-3d";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 
 export const dynamic = "force-dynamic";
 
@@ -33,11 +25,11 @@ export default async function PaginaSede({
   params: Promise<{ slug: string; sedeId: string }>;
 }) {
   const { slug, sedeId } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/sedes/${sedeId}`);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/sedes/${sedeId}`);
-  const paneles = await panelesDeLaSesion(sesion);
+  const { club, sesion, paneles, secciones, clubShell } = await cargarPanelClub({
+    slug,
+    siguiente: `/c/${slug}/sedes/${sedeId}`,
+    permiso: { codigo: "club.ver", seccion: "Sedes e instalaciones" },
+  });
   const sede = await sedePorId(club.id, sedeId);
   if (!sede) notFound();
 
@@ -74,13 +66,6 @@ export default async function PaginaSede({
     ? predioParaVisor(predio.guardado, instalaciones)
     : await predioEnVisorDeSede({ id: sedeId, instalaciones });
 
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
-
   return (
     <ShellAdmin
       titulo={sede.nombre}
@@ -91,6 +76,7 @@ export default async function PaginaSede({
       }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="sedes"
       salirEnMobile={false}
     >

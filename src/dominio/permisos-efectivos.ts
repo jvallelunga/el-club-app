@@ -171,6 +171,15 @@ export function tienePermisoEnAlgunAlcance(
   return false;
 }
 
+/** True si hay al menos un permiso efectivo (acceso al club). */
+export function tieneAccesoAlClub(efectivos: PermisosEfectivos): boolean {
+  if (efectivos.club.size > 0) return true;
+  for (const set of efectivos.porDivisionAnio.values()) {
+    if (set.size > 0) return true;
+  }
+  return false;
+}
+
 export type SeccionNavClub =
   | "inicio"
   | "club"

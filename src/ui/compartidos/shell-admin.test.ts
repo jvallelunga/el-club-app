@@ -153,6 +153,17 @@ describe("itemsNav", () => {
       },
     ]);
   });
+
+  it("con secciones filtradas solo lista lo permitido (p. ej. Entrenador)", () => {
+    expect(
+      itemsNav({
+        club: CLUB,
+        activo: "deportes-club",
+        rutas: RUTAS_SHELL_APP,
+        secciones: ["inicio", "deportes-club"],
+      }).map((item) => item.etiqueta),
+    ).toEqual(["Inicio", "Deportes"]);
+  });
 });
 
 const clubDeEjemplo = (n: number) => ({
