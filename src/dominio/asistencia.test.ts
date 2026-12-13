@@ -141,6 +141,7 @@ describe("pase de asistencia", () => {
       instalacionId: "cancha-1",
       nota: null,
       lugarExterno: null,
+      lugarExternoMapsUrl: null,
       suspendida: false,
       modificada: false,
       tieneAsistencia: false,
@@ -153,6 +154,7 @@ describe("pase de asistencia", () => {
       instalacionId: "cancha-2",
       nota: null,
       lugarExterno: null,
+      lugarExternoMapsUrl: null,
     };
 
     const conMarca = planAlCambiarEsquema({

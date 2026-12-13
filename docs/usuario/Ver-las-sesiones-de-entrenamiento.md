@@ -19,7 +19,7 @@ Una sesión del esquema que cambiaste lleva **Modificada**. Un entrenamiento ext
 
 1. En la fila, tocá **Acciones** y después **Reprogramar**.
 2. El panel se llama **Reprogramar sesión** y la fecha. Dice que cambia solo esta fecha y que el resto del esquema sigue igual.
-3. Completá **Fecha** (dentro del año), **Desde**, **Hasta** y el **Lugar**: **Instalación del club** (con **Sede**, **Instalación** y **Nota** opcional) o **Lugar externo**.
+3. Completá **Fecha** (dentro del año; puede quedar fuera del [período de actividades](Configurar-inicio-y-fin-de-actividades)), **Desde**, **Hasta** y el **Lugar**: **Instalación del club** (con **Sede**, **Instalación** y **Nota** opcional) o **Lugar externo** (**Nombre** obligatorio y **Link de Google Maps** opcional).
 4. Tocá **Guardar**.
 
 La sesión queda **Modificada**. Las demás del esquema no cambian.
@@ -41,7 +41,7 @@ Si la reactivás y no estaba **Modificada**, un guardado posterior del esquema p
 
 1. En **Sesiones**, tocá **Extra**.
 2. El panel **Entrenamiento extra** dice que es una sesión suelta, fuera del esquema semanal.
-3. Completá **Fecha**, **Desde**, **Hasta** y el **Lugar**, igual que al reprogramar.
+3. Completá **Fecha** (dentro del año; puede quedar fuera del período de actividades), **Desde**, **Hasta** y el **Lugar**, igual que al reprogramar.
 4. Tocá **Guardar**.
 
 La fila lleva **Extra**.
@@ -55,8 +55,8 @@ Cada división-año tiene sus propias sesiones. Si dos divisiones entrenan junta
 ## Notas
 
 - Si la fecha o el horario no cierran, la app lo dice: «La fecha tiene que estar dentro de» el año; «La hora de inicio tiene que ser anterior a la de fin.»; «Elegí una instalación del club o un lugar externo.»
-- La nota del lugar puede tener hasta 120 caracteres. El lugar externo y el motivo de suspensión, hasta 200.
-- Al crear un esquema, las sesiones de todo el período aparecen, también las que ya pasaron. Al editarlo después, se actualizan las futuras que siguen iguales al esquema. Una pasada, una **Modificada**, una **Suspendida** o una con al menos una marca del pase queda como está. Esas no se crean de nuevo si no existían.
+- La nota del lugar puede tener hasta 120 caracteres. El nombre del lugar externo y el motivo de suspensión, hasta 200.
+- Al crear un esquema, las sesiones de todo el [período de actividades](Configurar-inicio-y-fin-de-actividades) aparecen, también las que ya pasaron. Al editarlo después, o al cambiar el período, se actualizan según el plan: una pasada, una **Modificada**, una **Suspendida** o una con al menos una marca del pase queda como está.
 - En un año pasado no están **Extra** ni **Acciones**. El cartel dice «Año pasado: solo lectura.»
 - Si la división o el deporte están archivados, cualquier año dice «Archivado: se consulta en solo lectura.» y las sesiones no se editan.
 - Solo un Admin del club gestiona las sesiones.

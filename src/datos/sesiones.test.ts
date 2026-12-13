@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
 import type { EntradaEsquemaSemanal } from "@/dominio/esquema-semanal";
 import { sesionEntraEnFiltro, type EntradaSesionPuntual } from "@/dominio/sesion-entrenamiento";
+import { periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
 import {
   eliminarEsquemaEnDivisionAnio,
   guardarEsquemaEnDivisionAnio,
+  guardarPeriodoDeActividadesEnDivisionAnio,
   type AlmacenEsquemaSemanal,
   type AnioDeDivision,
   type EsquemaGuardado,
@@ -23,8 +25,6 @@ const division = { id: "div-m18", clubId: "club-1", deporteId: "rugby" };
 
 function entradaEsquema(parcial: Partial<EntradaEsquemaSemanal> = {}): EntradaEsquemaSemanal {
   return {
-    inicio: "2026-03-02",
-    fin: "2026-03-12",
     dias: [2, 4],
     horaInicio: "19:00",
     horaFin: "20:30",
@@ -32,6 +32,7 @@ function entradaEsquema(parcial: Partial<EntradaEsquemaSemanal> = {}): EntradaEs
     instalacionId: "cancha-1",
     nota: "media cancha norte",
     lugarExterno: "",
+    lugarExternoMapsUrl: "",
     ...parcial,
   };
 }
@@ -45,6 +46,7 @@ function entradaPuntual(parcial: Partial<EntradaSesionPuntual> = {}): EntradaSes
     instalacionId: "",
     nota: "",
     lugarExterno: "Parque Municipal",
+    lugarExternoMapsUrl: "",
     ...parcial,
   };
 }
@@ -76,10 +78,27 @@ function mundo() {
       return null;
     },
     async listarDelClub(clubId) {
-      return esquemas.filter((fila) => fila.clubId === clubId);
+      return esquemas
+        .filter((fila) => fila.clubId === clubId)
+        .map((fila) => {
+          const anio = anios.find((item) => item.id === fila.divisionAnioId);
+          const periodo = periodoEfectivoDeDivisionAnio({
+            anio: fila.anio,
+            inicio: anio?.inicioActividades ?? null,
+            fin: anio?.finActividades ?? null,
+          });
+          return { ...fila, periodo: { inicio: periodo.inicio, fin: periodo.fin } };
+        });
     },
     async datosDeInstalacion(_clubId, instalacionId) {
       return instalaciones.get(instalacionId) ?? null;
+    },
+    async fijarPeriodo(divisionAnioId, inicio, fin) {
+      const anio = anios.find((fila) => fila.id === divisionAnioId);
+      if (!anio) return false;
+      anio.inicioActividades = inicio;
+      anio.finActividades = fin;
+      return true;
     },
     async insertar(datos) {
       const creada: EsquemaGuardado = { ...datos, id: `esq-${++nEsquema}` };
@@ -153,13 +172,22 @@ function mundo() {
   return { anios, sesiones, almacenEsquemas, almacenSesiones };
 }
 
-function abrir(anios: AnioDeDivision[], anio = 2026, divisionId = division.id) {
+const PERIODO_MARZO = { inicio: "2026-03-02", fin: "2026-03-12" };
+
+function abrir(
+  anios: AnioDeDivision[],
+  anio = 2026,
+  divisionId = division.id,
+  periodo?: { inicio: string; fin: string },
+) {
   anios.push({
     id: `anio-${divisionId}-${anio}`,
     divisionId,
     clubId: division.clubId,
     deporteId: division.deporteId,
     anio,
+    inicioActividades: periodo?.inicio ?? null,
+    finActividades: periodo?.fin ?? null,
   });
 }
 
@@ -172,9 +200,9 @@ const base = {
 };
 
 describe("sesiones de la división-año", () => {
-  it("genera una sesión por cada día del esquema, con su horario y lugar", async () => {
+  it("genera una sesión por cada día del esquema dentro del período de la división-año, con su horario y lugar", async () => {
     const { anios, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
+    abrir(anios, 2026, division.id, PERIODO_MARZO);
     const guardado = await guardarEsquemaEnDivisionAnio(
       { ...base, esquemaId: null, hoy: "2026-03-06", entrada: entradaEsquema() },
       almacenEsquemas,
@@ -207,7 +235,7 @@ describe("sesiones de la división-año", () => {
 
   it("al editar el esquema actualiza las futuras planas y no toca pasadas, modificadas ni con asistencia", async () => {
     const { anios, sesiones, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
+    abrir(anios, 2026, division.id, PERIODO_MARZO);
     const creado = await guardarEsquemaEnDivisionAnio(
       { ...base, esquemaId: null, hoy: "2026-03-01", entrada: entradaEsquema() },
       almacenEsquemas,
@@ -243,7 +271,6 @@ describe("sesiones de la división-año", () => {
         esquemaId: creado.id,
         hoy: "2026-03-06",
         entrada: entradaEsquema({
-          fin: "2026-03-19",
           dias: [4],
           horaInicio: "18:00",
           horaFin: "19:30",
@@ -272,24 +299,17 @@ describe("sesiones de la división-año", () => {
       modificada: true,
       lugarTexto: "Sede Central · Cancha 2",
     });
-    expect(porFecha["2026-03-19"]).toMatchObject({
-      horaInicio: "18:00",
-      horaFin: "19:30",
-      instalacionId: "cancha-2",
-      origen: "esquema",
-    });
     expect(lista.sesiones.map((sesion) => sesion.fecha)).toEqual([
       "2026-03-03",
       "2026-03-05",
       "2026-03-10",
       "2026-03-12",
-      "2026-03-19",
     ]);
   });
 
   it("al borrar el esquema saca las futuras planas y deja las pasadas y las suspendidas", async () => {
     const { anios, sesiones, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
+    abrir(anios, 2026, division.id, PERIODO_MARZO);
     const creado = await guardarEsquemaEnDivisionAnio(
       { ...base, esquemaId: null, hoy: "2026-03-01", entrada: entradaEsquema() },
       almacenEsquemas,
@@ -332,15 +352,15 @@ describe("sesiones de la división-año", () => {
 
   it("borrar un esquema de otra división no toca sus sesiones", async () => {
     const { anios, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
-    abrir(anios, 2026, "div-m16");
+    abrir(anios, 2026, division.id, PERIODO_MARZO);
+    abrir(anios, 2026, "div-m16", { inicio: "2026-03-10", fin: "2026-03-10" });
     const ajeno = await guardarEsquemaEnDivisionAnio(
       {
         ...base,
         divisionId: "div-m16",
         esquemaId: null,
         hoy: "2026-03-01",
-        entrada: entradaEsquema({ inicio: "2026-03-10", fin: "2026-03-10", dias: [2] }),
+        entrada: entradaEsquema({ dias: [2] }),
       },
       almacenEsquemas,
       almacenSesiones,
@@ -370,7 +390,7 @@ describe("sesiones de la división-año", () => {
 
   it("reprogramar una sesión no cambia las otras", async () => {
     const { anios, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
+    abrir(anios, 2026, division.id, PERIODO_MARZO);
     await guardarEsquemaEnDivisionAnio(
       { ...base, esquemaId: null, hoy: "2026-03-01", entrada: entradaEsquema() },
       almacenEsquemas,
@@ -413,13 +433,9 @@ describe("sesiones de la división-año", () => {
 
   it("suspende con motivo opcional y al reactivar vuelve sin ese motivo", async () => {
     const { anios, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
+    abrir(anios, 2026, division.id, { inicio: "2026-12-14", fin: "2026-12-16" });
     await guardarEsquemaEnDivisionAnio(
-      { ...base, esquemaId: null, hoy: "2026-12-01", entrada: entradaEsquema({
-        inicio: "2026-12-14",
-        fin: "2026-12-16",
-        dias: [2],
-      }) },
+      { ...base, esquemaId: null, hoy: "2026-12-01", entrada: entradaEsquema({ dias: [2] }) },
       almacenEsquemas,
       almacenSesiones,
     );
@@ -458,13 +474,9 @@ describe("sesiones de la división-año", () => {
 
   it("agrega un entrenamiento extra dentro del año y no lo mezcla con el esquema", async () => {
     const { anios, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
+    abrir(anios, 2026, division.id, { inicio: "2026-12-15", fin: "2026-12-15" });
     await guardarEsquemaEnDivisionAnio(
-      { ...base, esquemaId: null, hoy: "2026-12-01", entrada: entradaEsquema({
-        inicio: "2026-12-15",
-        fin: "2026-12-15",
-        dias: [2],
-      }) },
+      { ...base, esquemaId: null, hoy: "2026-12-01", entrada: entradaEsquema({ dias: [2] }) },
       almacenEsquemas,
       almacenSesiones,
     );
@@ -490,8 +502,9 @@ describe("sesiones de la división-año", () => {
 
   it("avisa cancha compartida con otra división-año y no si esa sesión está suspendida", async () => {
     const { anios, almacenEsquemas, almacenSesiones } = mundo();
-    abrir(anios);
-    abrir(anios, 2026, "div-m16");
+    const unDia = { inicio: "2026-12-15", fin: "2026-12-15" };
+    abrir(anios, 2026, division.id, unDia);
+    abrir(anios, 2026, "div-m16", unDia);
     await guardarEsquemaEnDivisionAnio(
       {
         ...base,
@@ -499,8 +512,6 @@ describe("sesiones de la división-año", () => {
         esquemaId: null,
         hoy: "2026-12-01",
         entrada: entradaEsquema({
-          inicio: "2026-12-15",
-          fin: "2026-12-15",
           dias: [2],
           horaInicio: "20:00",
           horaFin: "21:00",
@@ -515,7 +526,7 @@ describe("sesiones de la división-año", () => {
         ...base,
         esquemaId: null,
         hoy: "2026-12-01",
-        entrada: entradaEsquema({ inicio: "2026-12-15", fin: "2026-12-15", dias: [2], nota: "" }),
+        entrada: entradaEsquema({ dias: [2], nota: "" }),
       },
       almacenEsquemas,
       almacenSesiones,
@@ -552,7 +563,7 @@ describe("sesiones de la división-año", () => {
       {
         ...pasado,
         esquemaId: null,
-        entrada: entradaEsquema({ inicio: "2025-03-04", fin: "2025-03-04", dias: [2] }),
+        entrada: entradaEsquema({ dias: [2] }),
       },
       almacenEsquemas,
       almacenSesiones,
@@ -575,6 +586,7 @@ describe("sesiones de la división-año", () => {
       instalacionId: "cancha-1",
       nota: null,
       lugarExterno: null,
+      lugarExternoMapsUrl: null,
       sedeId: "sede-1",
       sedeNombre: "Sede Central",
       instalacionNombre: "Cancha 1",
@@ -603,5 +615,212 @@ describe("sesiones de la división-año", () => {
     const lista = await listarSesionesDeLaDivisionAnio(pasado, almacenSesiones);
     expect(lista.sesiones).toHaveLength(1);
     expect(lista.sesiones[0]).toMatchObject({ fecha: "2025-06-01", suspendida: false });
+  });
+
+  it("el link de Maps del lugar externo pasa del esquema a sus sesiones y de la sesión extra a la lista", async () => {
+    const { anios, almacenEsquemas, almacenSesiones } = mundo();
+    abrir(anios, 2026, division.id, PERIODO_MARZO);
+    const mapsUrl = "https://maps.app.goo.gl/abc123";
+    await guardarEsquemaEnDivisionAnio(
+      {
+        ...base,
+        esquemaId: null,
+        hoy: "2026-03-01",
+        entrada: entradaEsquema({
+          dias: [2],
+          modoLugar: "externo",
+          instalacionId: "",
+          nota: "",
+          lugarExterno: "Parque Municipal",
+          lugarExternoMapsUrl: ` ${mapsUrl} `,
+        }),
+      },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    const extra = await agregarEntrenamientoExtra(
+      { ...base, entrada: entradaPuntual({ lugarExternoMapsUrl: mapsUrl }) },
+      almacenSesiones,
+    );
+    expect(extra.ok).toBe(true);
+
+    const lista = await listarSesionesDeLaDivisionAnio(base, almacenSesiones);
+    expect(lista.sesiones.map((sesion) => sesion.lugarExternoMapsUrl)).toEqual([
+      mapsUrl,
+      mapsUrl,
+      mapsUrl,
+    ]);
+    expect(lista.sesiones[0]).toMatchObject({
+      lugarExterno: "Parque Municipal",
+      instalacionId: null,
+      lugarTexto: "Lugar externo: Parque Municipal",
+    });
+  });
+
+  it("un lugar del club no arrastra el link de Maps", async () => {
+    const { anios, almacenEsquemas, almacenSesiones } = mundo();
+    abrir(anios, 2026, division.id, PERIODO_MARZO);
+    await guardarEsquemaEnDivisionAnio(
+      {
+        ...base,
+        esquemaId: null,
+        hoy: "2026-03-01",
+        entrada: entradaEsquema({ lugarExternoMapsUrl: "https://maps.app.goo.gl/abc123" }),
+      },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    const lista = await listarSesionesDeLaDivisionAnio(base, almacenSesiones);
+    expect(lista.sesiones.every((sesion) => sesion.lugarExternoMapsUrl === null)).toBe(true);
+  });
+});
+
+describe("período de actividades de la división-año", () => {
+  async function conEsquema(periodo?: { inicio: string; fin: string }) {
+    const mundoDelTest = mundo();
+    abrir(mundoDelTest.anios, 2026, division.id, periodo ?? PERIODO_MARZO);
+    const creado = await guardarEsquemaEnDivisionAnio(
+      { ...base, esquemaId: null, hoy: "2026-03-01", entrada: entradaEsquema() },
+      mundoDelTest.almacenEsquemas,
+      mundoDelTest.almacenSesiones,
+    );
+    if (!creado.ok) throw new Error(creado.error);
+    return mundoDelTest;
+  }
+
+  it("al achicarlo saca las futuras que quedan afuera y deja las pasadas", async () => {
+    const { anios, almacenEsquemas, almacenSesiones } = await conEsquema();
+    const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      { ...base, inicio: "2026-03-02", fin: "2026-03-06", hoy: "2026-03-04" },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    expect(resultado).toEqual({ ok: true });
+    expect(anios[0]).toMatchObject({
+      inicioActividades: "2026-03-02",
+      finActividades: "2026-03-06",
+    });
+    const lista = await listarSesionesDeLaDivisionAnio(base, almacenSesiones);
+    expect(lista.sesiones.map((sesion) => sesion.fecha)).toEqual(["2026-03-03", "2026-03-05"]);
+  });
+
+  it("al agrandarlo crea las que faltan, también en el tramo ya pasado", async () => {
+    const { almacenEsquemas, almacenSesiones } = await conEsquema();
+    const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      { ...base, inicio: "2026-02-23", fin: "2026-03-19", hoy: "2026-03-06" },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    expect(resultado).toEqual({ ok: true });
+    const lista = await listarSesionesDeLaDivisionAnio(base, almacenSesiones);
+    expect(lista.sesiones.map((sesion) => sesion.fecha)).toEqual([
+      "2026-02-24",
+      "2026-02-26",
+      "2026-03-03",
+      "2026-03-05",
+      "2026-03-10",
+      "2026-03-12",
+      "2026-03-17",
+      "2026-03-19",
+    ]);
+  });
+
+  it("no pisa las reprogramadas, las suspendidas ni las que tienen asistencia", async () => {
+    const { sesiones, almacenEsquemas, almacenSesiones } = await conEsquema();
+    const [primera, segunda, tercera] = sesiones;
+    if (!primera || !segunda || !tercera) throw new Error("faltan sesiones");
+    primera.tieneAsistencia = true;
+    await suspenderSesionEnDivisionAnio(
+      { ...base, sesionId: segunda.id, motivo: "lluvia", suspendida: true },
+      almacenSesiones,
+    );
+    await reprogramarSesionEnDivisionAnio(
+      { ...base, sesionId: tercera.id, entrada: entradaPuntual({ fecha: "2026-03-11" }) },
+      almacenSesiones,
+    );
+
+    const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      { ...base, inicio: "2026-03-30", fin: "2026-03-31", hoy: "2026-03-01" },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    expect(resultado).toEqual({ ok: true });
+    const lista = await listarSesionesDeLaDivisionAnio(base, almacenSesiones);
+    const fechas = lista.sesiones.map((sesion) => sesion.fecha);
+    expect(fechas).toContain(primera.fecha);
+    expect(fechas).toContain(segunda.fecha);
+    expect(fechas).toContain("2026-03-11");
+    expect(fechas).toContain("2026-03-31");
+    expect(fechas).not.toContain("2026-03-12");
+  });
+
+  it("vacío vuelve al año completo", async () => {
+    const { anios, almacenEsquemas, almacenSesiones } = await conEsquema();
+    const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      { ...base, inicio: "", fin: "", hoy: "2026-03-01" },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    expect(resultado).toEqual({ ok: true });
+    expect(anios[0]).toMatchObject({ inicioActividades: null, finActividades: null });
+    const lista = await listarSesionesDeLaDivisionAnio(base, almacenSesiones);
+    expect(lista.sesiones[0]?.fecha).toBe("2026-01-01");
+    expect(lista.sesiones.at(-1)?.fecha).toBe("2026-12-31");
+  });
+
+  it("rechaza un período inválido sin tocar el año ni las sesiones", async () => {
+    const { anios, almacenEsquemas, almacenSesiones } = await conEsquema();
+    for (const entrada of [
+      { inicio: "2026-03-02", fin: "" },
+      { inicio: "2026-03-10", fin: "2026-03-02" },
+      { inicio: "2025-12-01", fin: "2026-03-02" },
+    ]) {
+      const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+        { ...base, ...entrada, hoy: "2026-03-01" },
+        almacenEsquemas,
+        almacenSesiones,
+      );
+      expect(resultado.ok).toBe(false);
+    }
+    expect(anios[0]).toMatchObject({
+      inicioActividades: PERIODO_MARZO.inicio,
+      finActividades: PERIODO_MARZO.fin,
+    });
+    const lista = await listarSesionesDeLaDivisionAnio(base, almacenSesiones);
+    expect(lista.sesiones).toHaveLength(4);
+  });
+
+  it("graba el año si todavía no estaba y no deja guardar en un año pasado", async () => {
+    const { anios, almacenEsquemas, almacenSesiones } = mundo();
+    const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      { ...base, inicio: "2026-03-02", fin: "2026-11-28" },
+      almacenEsquemas,
+      almacenSesiones,
+      async () => {
+        abrir(anios);
+      },
+    );
+    expect(resultado).toEqual({ ok: true });
+    expect(anios[0]).toMatchObject({
+      inicioActividades: "2026-03-02",
+      finActividades: "2026-11-28",
+    });
+
+    const pasado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      { ...base, anio: 2025, inicio: "2025-03-02", fin: "2025-11-28" },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    expect(pasado).toEqual({ ok: false, error: MENSAJE_ESQUEMA_SOLO_LECTURA });
+  });
+
+  it("sin el año abierto ni forma de abrirlo no guarda", async () => {
+    const { almacenEsquemas, almacenSesiones } = mundo();
+    const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      { ...base, inicio: "2026-03-02", fin: "2026-11-28" },
+      almacenEsquemas,
+      almacenSesiones,
+    );
+    expect(resultado).toEqual({ ok: false, error: "Esa división-año no está abierta." });
   });
 });

@@ -20,6 +20,7 @@ import {
   type SesionParaAviso,
 } from "@/dominio/sesion-entrenamiento";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { CampoLugarExterno, EnlaceMaps } from "@/ui/features/deportes/campo-lugar-externo";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -76,6 +77,7 @@ function borradorNuevo(sedes: readonly SedeParaEsquema[]): Borrador {
       instalacionId: instalacion?.id ?? "",
       nota: "",
       lugarExterno: "",
+      lugarExternoMapsUrl: "",
     },
   };
 }
@@ -92,6 +94,7 @@ function borradorDe(sesion: SesionEnLista, sedes: readonly SedeParaEsquema[]): B
       instalacionId: sesion.instalacionId ?? sede?.instalaciones[0]?.id ?? "",
       nota: sesion.nota ?? "",
       lugarExterno: sesion.lugarExterno ?? "",
+      lugarExternoMapsUrl: sesion.lugarExternoMapsUrl ?? "",
     },
   };
 }
@@ -328,6 +331,7 @@ export function SesionesDeLaDivision({
                     {textoFechaSesion(sesion.fecha)} · {textoHorario(sesion.horaInicio, sesion.horaFin)}
                   </p>
                   <p>{sesion.lugarTexto}</p>
+                  <EnlaceMaps mapsUrl={sesion.lugarExterno ? sesion.lugarExternoMapsUrl : null} />
                   <p>{textoConteos(conteos[sesion.id] ?? conteosVacios())}</p>
                   <Link
                     href={`${rutaAsistencia}/${sesion.id}?anio=${anio}`}
@@ -534,18 +538,13 @@ export function SesionesDeLaDivision({
                     Lugar externo
                   </label>
                   {borrador.entrada.modoLugar === "externo" ? (
-                    <div className="pl-6">
-                      <Label htmlFor="sesion-externo" className="sr-only">
-                        Lugar externo
-                      </Label>
-                      <Input
-                        id="sesion-externo"
-                        value={borrador.entrada.lugarExterno}
-                        maxLength={200}
-                        placeholder="Parque Municipal"
-                        onChange={(evento) => cambiarEntrada({ lugarExterno: evento.target.value })}
-                      />
-                    </div>
+                    <CampoLugarExterno
+                      idBase="sesion"
+                      nombre={borrador.entrada.lugarExterno}
+                      mapsUrl={borrador.entrada.lugarExternoMapsUrl}
+                      onNombre={(valor) => cambiarEntrada({ lugarExterno: valor })}
+                      onMapsUrl={(valor) => cambiarEntrada({ lugarExternoMapsUrl: valor })}
+                    />
                   ) : null}
                 </fieldset>
                 {aviso ? (

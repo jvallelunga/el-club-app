@@ -11,7 +11,6 @@ import {
   textoDias,
   textoHorario,
   textoLugar,
-  textoPeriodo,
   validarEsquemaSemanal,
   type EntradaEsquemaSemanal,
   type EsquemaEnLista,
@@ -19,8 +18,10 @@ import {
   type LugarVisible,
   type SedeParaEsquema,
 } from "@/dominio/esquema-semanal";
+import type { PeriodoDeActividades } from "@/dominio/division-anio";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { CampoLugarExterno, EnlaceMaps } from "@/ui/features/deportes/campo-lugar-externo";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -50,8 +51,6 @@ function borradorNuevo(sedes: readonly SedeParaEsquema[]): Borrador {
     id: null,
     sedeId: sede?.id ?? "",
     entrada: {
-      inicio: "",
-      fin: "",
       dias: [],
       horaInicio: "19:00",
       horaFin: "20:30",
@@ -59,6 +58,7 @@ function borradorNuevo(sedes: readonly SedeParaEsquema[]): Borrador {
       instalacionId: instalacion?.id ?? "",
       nota: "",
       lugarExterno: "",
+      lugarExternoMapsUrl: "",
     },
   };
 }
@@ -68,8 +68,6 @@ function borradorDe(esquema: EsquemaEnLista): Borrador {
     id: esquema.id,
     sedeId: esquema.sedeId ?? "",
     entrada: {
-      inicio: esquema.inicio,
-      fin: esquema.fin,
       dias: [...esquema.dias],
       horaInicio: esquema.horaInicio,
       horaFin: esquema.horaFin,
@@ -77,12 +75,15 @@ function borradorDe(esquema: EsquemaEnLista): Borrador {
       instalacionId: esquema.instalacionId ?? "",
       nota: esquema.nota ?? "",
       lugarExterno: esquema.lugarExterno ?? "",
+      lugarExternoMapsUrl: esquema.lugarExternoMapsUrl ?? "",
     },
   };
 }
 
 function lugarVisible(esquema: EsquemaEnLista): LugarVisible {
-  if (esquema.lugarExterno) return { tipo: "externo", texto: esquema.lugarExterno };
+  if (esquema.lugarExterno) {
+    return { tipo: "externo", nombre: esquema.lugarExterno, mapsUrl: esquema.lugarExternoMapsUrl };
+  }
   return {
     tipo: "instalacion",
     sedeNombre: esquema.sedeNombre ?? "Sede",
@@ -92,13 +93,13 @@ function lugarVisible(esquema: EsquemaEnLista): LugarVisible {
 }
 
 function avisoDelBorrador(
-  anio: number,
+  periodo: PeriodoDeActividades,
   divisionAnioId: string | null,
+  nombreDivision: string,
   borrador: Borrador,
   otros: readonly EsquemaParaAviso[],
 ): string | null {
   const decision = validarEsquemaSemanal({
-    anio,
     entrada: borrador.entrada,
     instalacionEsDelClub: true,
   });
@@ -107,8 +108,11 @@ function avisoDelBorrador(
     divisionesQueCompartenCancha(
       {
         ...decision.esquema,
-        id: borrador.id ?? undefined,
+        id: borrador.id ?? "esquema-sin-grabar",
         divisionAnioId: divisionAnioId ?? "anio-sin-grabar",
+        divisionNombre: nombreDivision,
+        inicio: periodo.inicio,
+        fin: periodo.fin,
       },
       otros,
     ),
@@ -116,14 +120,16 @@ function avisoDelBorrador(
 }
 
 /**
- * Esquemas semanales de una división-año (#130). Un año pasado se ve y no
- * se edita. Compartir cancha avisa y deja guardar.
+ * Esquemas semanales de una división-año (#130). El inicio y fin de
+ * actividades es de la división-año (#136), no de cada esquema. Un año pasado
+ * se ve y no se edita. Compartir cancha avisa y deja guardar.
  */
 export function EntrenamientosDeLaDivision({
   nombreDivision,
   anio,
   divisionAnioId,
   soloLectura,
+  periodo,
   esquemas,
   otros,
   sedes,
@@ -134,6 +140,8 @@ export function EntrenamientosDeLaDivision({
   anio: number;
   divisionAnioId: string | null;
   soloLectura: boolean;
+  /** Período efectivo de la división-año; solo para el aviso de cancha. */
+  periodo: PeriodoDeActividades;
   esquemas: EsquemaEnLista[];
   otros: readonly EsquemaParaAviso[];
   sedes: readonly SedeParaEsquema[];
@@ -149,7 +157,7 @@ export function EntrenamientosDeLaDivision({
   const [eliminando, startEliminar] = useTransition();
 
   const sedeElegida = sedes.find((sede) => sede.id === borrador?.sedeId);
-  const aviso = borrador ? avisoDelBorrador(anio, divisionAnioId, borrador, otros) : null;
+  const aviso = borrador ? avisoDelBorrador(periodo, divisionAnioId, nombreDivision, borrador, otros) : null;
 
   function cambiarEntrada(parcial: Partial<EntradaEsquemaSemanal>) {
     setBorrador((actual) =>
@@ -188,7 +196,6 @@ export function EntrenamientosDeLaDivision({
   function guardarBorrador() {
     if (!borrador || guardando) return;
     const decision = validarEsquemaSemanal({
-      anio,
       entrada: borrador.entrada,
       instalacionEsDelClub: true,
     });
@@ -247,7 +254,7 @@ export function EntrenamientosDeLaDivision({
                     {textoDias(esquema.dias)} · {textoHorario(esquema.horaInicio, esquema.horaFin)}
                   </p>
                   <p>{textoLugar(lugarVisible(esquema))}</p>
-                  <p className="text-muted-foreground">{textoPeriodo(esquema.inicio, esquema.fin)}</p>
+                  <EnlaceMaps mapsUrl={esquema.lugarExterno ? esquema.lugarExternoMapsUrl : null} />
                   {esquema.aviso ? (
                     <p className="text-amber-800 dark:text-amber-200" role="status">
                       {esquema.aviso}
@@ -300,34 +307,10 @@ export function EntrenamientosDeLaDivision({
               <SheetHeader>
                 <SheetTitle>Esquema semanal · {nombreDivision} {anio}</SheetTitle>
                 <SheetDescription>
-                  Se repite entre el inicio y el fin de actividades. Si comparte cancha, se avisa y se puede guardar igual.
+                  Se repite entre el inicio y el fin de actividades de la división. Si comparte cancha, se avisa y se puede guardar igual.
                 </SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-4 px-4">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="esquema-inicio">Inicio de actividades</Label>
-                    <Input
-                      id="esquema-inicio"
-                      type="date"
-                      min={`${anio}-01-01`}
-                      max={`${anio}-12-31`}
-                      value={borrador.entrada.inicio}
-                      onChange={(evento) => cambiarEntrada({ inicio: evento.target.value })}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="esquema-fin">Fin de actividades</Label>
-                    <Input
-                      id="esquema-fin"
-                      type="date"
-                      min={`${anio}-01-01`}
-                      max={`${anio}-12-31`}
-                      value={borrador.entrada.fin}
-                      onChange={(evento) => cambiarEntrada({ fin: evento.target.value })}
-                    />
-                  </div>
-                </div>
                 <fieldset className="flex flex-col gap-2">
                   <legend className="text-sm font-medium">Días</legend>
                   <div className="flex flex-wrap gap-2">
@@ -440,18 +423,13 @@ export function EntrenamientosDeLaDivision({
                     Lugar externo
                   </label>
                   {borrador.entrada.modoLugar === "externo" ? (
-                    <div className="pl-6">
-                      <Label htmlFor="esquema-externo" className="sr-only">
-                        Lugar externo
-                      </Label>
-                      <Input
-                        id="esquema-externo"
-                        value={borrador.entrada.lugarExterno}
-                        maxLength={200}
-                        placeholder="Parque Municipal"
-                        onChange={(evento) => cambiarEntrada({ lugarExterno: evento.target.value })}
-                      />
-                    </div>
+                    <CampoLugarExterno
+                      idBase="esquema"
+                      nombre={borrador.entrada.lugarExterno}
+                      mapsUrl={borrador.entrada.lugarExternoMapsUrl}
+                      onNombre={(valor) => cambiarEntrada({ lugarExterno: valor })}
+                      onMapsUrl={(valor) => cambiarEntrada({ lugarExternoMapsUrl: valor })}
+                    />
                   ) : null}
                 </fieldset>
                 {aviso ? (

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
 import { DIAS_DE_SEMANA, type DiaSemana } from "@/dominio/esquema-semanal";
 import type {
   AlmacenEsquemaSemanal,
@@ -16,21 +17,26 @@ type FilaAnio = {
   club_id: string;
   deporte_id: string;
   anio: number;
+  inicio_actividades: string | null;
+  fin_actividades: string | null;
 };
+
+const SELECT_ANIO = "id, division_id, club_id, deporte_id, anio, inicio_actividades, fin_actividades";
 
 type FilaEsquema = {
   id: string;
   club_id: string;
   division_anio_id: string;
-  inicio: string;
-  fin: string;
   hora_inicio: string;
   hora_fin: string;
   instalacion_id: string | null;
   nota: string | null;
   lugar_externo: string | null;
+  lugar_externo_maps_url: string | null;
   division_anio: {
     anio: number;
+    inicio_actividades: string | null;
+    fin_actividades: string | null;
     division_id: string;
     division: { nombre: string } | { nombre: string }[] | null;
   } | null;
@@ -49,6 +55,8 @@ function anioDeFila(fila: FilaAnio): AnioDeDivision {
     clubId: fila.club_id,
     deporteId: fila.deporte_id,
     anio: fila.anio,
+    inicioActividades: fila.inicio_actividades,
+    finActividades: fila.fin_actividades,
   };
 }
 
@@ -75,6 +83,11 @@ function esquemaDeFila(fila: FilaEsquema): EsquemaGuardado | null {
   if (!anio || !division) return null;
   const instalacion = fila.instalacion;
   const sede = uno(instalacion?.sede ?? null);
+  const periodo = periodoEfectivoDeDivisionAnio({
+    anio: anio.anio,
+    inicio: anio.inicio_actividades,
+    fin: anio.fin_actividades,
+  });
   return {
     id: fila.id,
     divisionAnioId: fila.division_anio_id,
@@ -82,14 +95,14 @@ function esquemaDeFila(fila: FilaEsquema): EsquemaGuardado | null {
     divisionId: anio.division_id,
     divisionNombre: division.nombre,
     anio: anio.anio,
-    inicio: fila.inicio,
-    fin: fila.fin,
+    periodo: { inicio: periodo.inicio, fin: periodo.fin },
     dias: diasDe(fila.esquema_semanal_dia),
     horaInicio: horaCorta(fila.hora_inicio),
     horaFin: horaCorta(fila.hora_fin),
     instalacionId: fila.instalacion_id,
     nota: fila.nota,
     lugarExterno: fila.lugar_externo,
+    lugarExternoMapsUrl: fila.lugar_externo_maps_url,
     sedeId: instalacion?.sede_id ?? null,
     sedeNombre: sede?.nombre ?? null,
     instalacionNombre: instalacion?.nombre ?? null,
@@ -100,15 +113,16 @@ const SELECT_ESQUEMA = `
   id,
   club_id,
   division_anio_id,
-  inicio,
-  fin,
   hora_inicio,
   hora_fin,
   instalacion_id,
   nota,
   lugar_externo,
+  lugar_externo_maps_url,
   division_anio!esquema_semanal_anio_club_fkey (
     anio,
+    inicio_actividades,
+    fin_actividades,
     division_id,
     division!division_anio_division_fkey ( nombre )
   ),
@@ -126,7 +140,7 @@ export function almacenEsquemaSemanal(supabase: Cliente): AlmacenEsquemaSemanal 
     async buscarAnio(divisionId, anio) {
       const { data, error } = await supabase
         .from("division_anio")
-        .select("id, division_id, club_id, deporte_id, anio")
+        .select(SELECT_ANIO)
         .eq("division_id", divisionId)
         .eq("anio", anio)
         .maybeSingle();
@@ -178,13 +192,12 @@ export function almacenEsquemaSemanal(supabase: Cliente): AlmacenEsquemaSemanal 
         .insert({
           club_id: datos.clubId,
           division_anio_id: datos.divisionAnioId,
-          inicio: datos.inicio,
-          fin: datos.fin,
           hora_inicio: datos.horaInicio,
           hora_fin: datos.horaFin,
           instalacion_id: datos.instalacionId,
           nota: datos.nota,
           lugar_externo: datos.lugarExterno,
+          lugar_externo_maps_url: datos.lugarExternoMapsUrl,
         })
         .select("id")
         .single();
@@ -208,13 +221,12 @@ export function almacenEsquemaSemanal(supabase: Cliente): AlmacenEsquemaSemanal 
       const { data, error } = await supabase
         .from("esquema_semanal")
         .update({
-          inicio: datos.inicio,
-          fin: datos.fin,
           hora_inicio: datos.horaInicio,
           hora_fin: datos.horaFin,
           instalacion_id: datos.instalacionId,
           nota: datos.nota,
           lugar_externo: datos.lugarExterno,
+          lugar_externo_maps_url: datos.lugarExternoMapsUrl,
         })
         .eq("id", esquemaId)
         .eq("division_anio_id", divisionAnioId)
@@ -266,6 +278,15 @@ export function almacenEsquemaSemanal(supabase: Cliente): AlmacenEsquemaSemanal 
         .delete()
         .eq("id", esquemaId)
         .eq("division_anio_id", divisionAnioId)
+        .select("id");
+      if (error) throw error;
+      return (data ?? []).length === 1;
+    },
+    async fijarPeriodo(divisionAnioId, inicio, fin) {
+      const { data, error } = await supabase
+        .from("division_anio")
+        .update({ inicio_actividades: inicio, fin_actividades: fin })
+        .eq("id", divisionAnioId)
         .select("id");
       if (error) throw error;
       return (data ?? []).length === 1;

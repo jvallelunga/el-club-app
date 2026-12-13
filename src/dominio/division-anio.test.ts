@@ -10,8 +10,11 @@ import {
   errorAlQuitarDelPlantel,
   filtrarParaAgregar,
   MENSAJE_SIN_JUGADORES_ANTERIOR,
+  periodoEfectivoDeDivisionAnio,
   sociosParaAgregar,
+  textoPeriodoDeActividades,
   traerJugadoresDelAnioAnterior,
+  validarPeriodoDeActividades,
   vistaDeDivisionAnio,
 } from "./division-anio";
 import type { SocioParaJugar } from "./jugadores";
@@ -416,5 +419,82 @@ describe("traer jugadores del año anterior", () => {
         socioIdsActuales: [],
       }),
     ).toEqual({ ok: false, error: MENSAJE_SIN_JUGADORES_ANTERIOR });
+  });
+});
+
+describe("inicio y fin de actividades de la división-año", () => {
+  it("sin configurar, el período efectivo es el año calendario completo", () => {
+    expect(periodoEfectivoDeDivisionAnio({ anio: 2026, inicio: null, fin: null })).toEqual({
+      inicio: "2026-01-01",
+      fin: "2026-12-31",
+      propio: false,
+    });
+  });
+
+  it("con fechas propias, el período efectivo son esas fechas", () => {
+    expect(
+      periodoEfectivoDeDivisionAnio({
+        anio: 2026,
+        inicio: "2026-03-02",
+        fin: "2026-11-28",
+      }),
+    ).toEqual({
+      inicio: "2026-03-02",
+      fin: "2026-11-28",
+      propio: true,
+    });
+  });
+
+  it("acepta un período válido dentro del año y permite limpiarlo", () => {
+    expect(
+      validarPeriodoDeActividades({
+        anio: 2026,
+        inicio: "2026-03-02",
+        fin: "2026-11-28",
+      }),
+    ).toEqual({ ok: true, inicio: "2026-03-02", fin: "2026-11-28" });
+    expect(
+      validarPeriodoDeActividades({
+        anio: 2026,
+        inicio: "",
+        fin: "",
+      }),
+    ).toEqual({ ok: true, inicio: null, fin: null });
+  });
+
+  it("rechaza fechas fuera del año, inválidas o con inicio posterior al fin", () => {
+    expect(
+      validarPeriodoDeActividades({
+        anio: 2026,
+        inicio: "2025-12-31",
+        fin: "2026-11-28",
+      }),
+    ).toEqual({
+      ok: false,
+      error: "El inicio y el fin de actividades tienen que estar dentro de 2026.",
+    });
+    expect(
+      validarPeriodoDeActividades({
+        anio: 2026,
+        inicio: "2026-11-28",
+        fin: "2026-03-02",
+      }),
+    ).toEqual({
+      ok: false,
+      error: "El inicio de actividades no puede ser posterior al fin.",
+    });
+    expect(
+      validarPeriodoDeActividades({
+        anio: 2026,
+        inicio: "2026-03-02",
+        fin: "",
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("describe el período como lo ve el Admin", () => {
+    expect(textoPeriodoDeActividades("2026-03-02", "2026-11-28")).toBe(
+      "Del 02/03/2026 al 28/11/2026",
+    );
   });
 });

@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import type { PeriodoDeActividades } from "@/dominio/division-anio";
+import type { ResultadoSimple } from "@/dominio/resultado";
 import type { SeccionDivision } from "@/dominio/seccion-division";
+import { PeriodoDeLaDivisionAnio } from "@/ui/features/deportes/periodo-de-actividades";
 import { SelectorAnioDivision } from "@/ui/features/deportes/selector-anio-division";
 
 const SECCIONES: { id: SeccionDivision; titulo: string }[] = [
@@ -13,7 +16,8 @@ const SECCIONES: { id: SeccionDivision; titulo: string }[] = [
 
 /**
  * Año compartido y pestañas de la división-año. El plantel, el staff, los
- * entrenamientos y el resumen de asistencia leen el mismo `?anio=`.
+ * entrenamientos y el resumen de asistencia leen el mismo `?anio=`. Junto al
+ * año va el inicio y fin de actividades, que vale para todos los esquemas.
  */
 export function SeccionesDeLaDivision({
   anio,
@@ -21,6 +25,8 @@ export function SeccionesDeLaDivision({
   baseRuta,
   soloLectura,
   avisoSoloLectura,
+  periodo,
+  guardarPeriodo,
   seccionInicial = "plantel",
   plantel,
   staff,
@@ -32,6 +38,8 @@ export function SeccionesDeLaDivision({
   baseRuta: string;
   soloLectura: boolean;
   avisoSoloLectura: string;
+  periodo: PeriodoDeActividades;
+  guardarPeriodo: (inicio: string, fin: string) => Promise<ResultadoSimple>;
   seccionInicial?: SeccionDivision;
   plantel: React.ReactNode;
   staff: React.ReactNode;
@@ -49,7 +57,15 @@ export function SeccionesDeLaDivision({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <SelectorAnioDivision anio={anio} anios={anios} baseRuta={baseRuta} />
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+          <SelectorAnioDivision anio={anio} anios={anios} baseRuta={baseRuta} />
+          <PeriodoDeLaDivisionAnio
+            anio={anio}
+            periodo={periodo}
+            soloLectura={soloLectura}
+            guardar={guardarPeriodo}
+          />
+        </div>
         {soloLectura ? (
           <p className="rounded-xl border border-border bg-muted px-4 py-3 text-sm" role="status">
             {avisoSoloLectura}

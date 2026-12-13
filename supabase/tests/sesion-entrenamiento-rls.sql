@@ -157,10 +157,10 @@ declare
   v_esquema uuid;
 begin
   insert into public.esquema_semanal (
-    club_id, division_anio_id, inicio, fin, hora_inicio, hora_fin, instalacion_id
+    club_id, division_anio_id, hora_inicio, hora_fin, instalacion_id
   )
   values (
-    pg_temp.id('club'), pg_temp.id('anio'), '2026-03-02', '2026-03-31',
+    pg_temp.id('club'), pg_temp.id('anio'),
     '19:00', '20:30', pg_temp.id('cancha')
   )
   returning id into v_esq;

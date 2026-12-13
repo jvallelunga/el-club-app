@@ -16,14 +16,13 @@ import { materializarDivisionAnio } from "../division-anio";
 import {
   eliminarEsquemaEnDivisionAnio,
   guardarEsquemaEnDivisionAnio,
+  guardarPeriodoDeActividadesEnDivisionAnio,
 } from "../esquema-semanal";
 import { supabaseServidor } from "../supabase-servidor";
 
 function entradaSegura(entrada: EntradaEsquemaSemanal): EntradaEsquemaSemanal {
   const modo = entrada?.modoLugar === "externo" ? "externo" : "instalacion";
   return {
-    inicio: String(entrada?.inicio ?? ""),
-    fin: String(entrada?.fin ?? ""),
     dias: Array.isArray(entrada?.dias) ? entrada.dias.map((dia) => Number(dia)) : [],
     horaInicio: String(entrada?.horaInicio ?? ""),
     horaFin: String(entrada?.horaFin ?? ""),
@@ -31,6 +30,7 @@ function entradaSegura(entrada: EntradaEsquemaSemanal): EntradaEsquemaSemanal {
     instalacionId: String(entrada?.instalacionId ?? ""),
     nota: String(entrada?.nota ?? ""),
     lugarExterno: String(entrada?.lugarExterno ?? ""),
+    lugarExternoMapsUrl: String(entrada?.lugarExternoMapsUrl ?? ""),
   };
 }
 
@@ -159,5 +159,55 @@ export async function eliminarEsquemaDeLaDivision(
     return resultado;
   } catch {
     return { ok: false, error: "No se pudo eliminar el esquema. Probá de nuevo." };
+  }
+}
+
+/**
+ * Fija el inicio y el fin de actividades de la división-año y regenera las
+ * sesiones de sus esquemas. Vacíos: vuelve al año completo. El año se graba
+ * en el primer guardado.
+ */
+export async function guardarPeriodoDeActividadesDeLaDivision(
+  clubId: string,
+  deporteId: string,
+  divisionId: string,
+  anio: number,
+  inicio: string,
+  fin: string,
+): Promise<ResultadoSimple> {
+  const rechazo = await rechazoSiNoSeEdita(clubId, deporteId, divisionId, anio);
+  if (rechazo) return { ok: false, error: rechazo };
+
+  try {
+    if (!(await divisionDelDeporte(clubId, deporteId, divisionId))) {
+      return { ok: false, error: "Esa división ya no está en el deporte." };
+    }
+    const supabase = await supabaseServidor();
+    const resultado = await guardarPeriodoDeActividadesEnDivisionAnio(
+      {
+        divisionId,
+        clubId,
+        anio,
+        anioEnCurso: new Date().getFullYear(),
+        archivado: false,
+        inicio: String(inicio ?? ""),
+        fin: String(fin ?? ""),
+        hoy: fechaLocal(),
+      },
+      almacenEsquemaSemanal(supabase),
+      almacenSesiones(supabase),
+      async () => {
+        await materializarDivisionAnio(
+          { id: divisionId, clubId, deporteId },
+          anio,
+          almacenDivisionAnio(supabase),
+        );
+      },
+    );
+    if (!resultado.ok) return resultado;
+    await revalidar(clubId, deporteId, divisionId);
+    return resultado;
+  } catch {
+    return { ok: false, error: "No se pudo guardar el período. Probá de nuevo." };
   }
 }

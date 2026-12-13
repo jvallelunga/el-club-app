@@ -58,7 +58,12 @@ function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
     async crear(datos) {
       const ya = filas.find((fila) => fila.divisionId === datos.divisionId && fila.anio === datos.anio);
       if (ya) throw new Error("El año ya estaba materializado.");
-      const creada: DivisionAnioGrabada = { ...datos, id: `da-${++n}` };
+      const creada: DivisionAnioGrabada = {
+        ...datos,
+        id: `da-${++n}`,
+        inicioActividades: null,
+        finActividades: null,
+      };
       filas.push(creada);
       plantel.set(creada.id, []);
       return creada;

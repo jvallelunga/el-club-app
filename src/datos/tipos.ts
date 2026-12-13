@@ -373,6 +373,8 @@ export type Database = {
           club_id: string;
           deporte_id: string;
           anio: number;
+          inicio_actividades: string | null;
+          fin_actividades: string | null;
           creado_en: string;
         };
         Insert: {
@@ -381,6 +383,8 @@ export type Database = {
           club_id: string;
           deporte_id: string;
           anio: number;
+          inicio_actividades?: string | null;
+          fin_actividades?: string | null;
           creado_en?: string;
         };
         Update: {
@@ -389,6 +393,8 @@ export type Database = {
           club_id?: string;
           deporte_id?: string;
           anio?: number;
+          inicio_actividades?: string | null;
+          fin_actividades?: string | null;
           creado_en?: string;
         };
         Relationships: [
@@ -856,39 +862,36 @@ export type Database = {
           id: string;
           club_id: string;
           division_anio_id: string;
-          inicio: string;
-          fin: string;
           hora_inicio: string;
           hora_fin: string;
           instalacion_id: string | null;
           nota: string | null;
           lugar_externo: string | null;
+          lugar_externo_maps_url: string | null;
           creado_en: string;
         };
         Insert: {
           id?: string;
           club_id: string;
           division_anio_id: string;
-          inicio: string;
-          fin: string;
           hora_inicio: string;
           hora_fin: string;
           instalacion_id?: string | null;
           nota?: string | null;
           lugar_externo?: string | null;
+          lugar_externo_maps_url?: string | null;
           creado_en?: string;
         };
         Update: {
           id?: string;
           club_id?: string;
           division_anio_id?: string;
-          inicio?: string;
-          fin?: string;
           hora_inicio?: string;
           hora_fin?: string;
           instalacion_id?: string | null;
           nota?: string | null;
           lugar_externo?: string | null;
+          lugar_externo_maps_url?: string | null;
           creado_en?: string;
         };
         Relationships: [
@@ -947,6 +950,7 @@ export type Database = {
           instalacion_id: string | null;
           nota: string | null;
           lugar_externo: string | null;
+          lugar_externo_maps_url: string | null;
           origen: string;
           suspendida: boolean;
           motivo_suspension: string | null;
@@ -965,6 +969,7 @@ export type Database = {
           instalacion_id?: string | null;
           nota?: string | null;
           lugar_externo?: string | null;
+          lugar_externo_maps_url?: string | null;
           origen: string;
           suspendida?: boolean;
           motivo_suspension?: string | null;
@@ -983,6 +988,7 @@ export type Database = {
           instalacion_id?: string | null;
           nota?: string | null;
           lugar_externo?: string | null;
+          lugar_externo_maps_url?: string | null;
           origen?: string;
           suspendida?: boolean;
           motivo_suspension?: string | null;

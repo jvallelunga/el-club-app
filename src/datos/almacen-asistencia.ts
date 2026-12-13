@@ -41,6 +41,7 @@ type FilaSesion = {
   hora_fin: string;
   nota: string | null;
   lugar_externo: string | null;
+  lugar_externo_maps_url: string | null;
   suspendida: boolean;
   motivo_suspension: string | null;
   division_anio: {
@@ -63,6 +64,7 @@ const SELECT_SESION = `
   hora_fin,
   nota,
   lugar_externo,
+  lugar_externo_maps_url,
   suspendida,
   motivo_suspension,
   division_anio!sesion_entrenamiento_anio_club_fkey (
@@ -77,7 +79,9 @@ const SELECT_SESION = `
 `;
 
 function lugarDe(fila: FilaSesion): LugarVisible {
-  if (fila.lugar_externo) return { tipo: "externo", texto: fila.lugar_externo };
+  if (fila.lugar_externo) {
+    return { tipo: "externo", nombre: fila.lugar_externo, mapsUrl: fila.lugar_externo_maps_url };
+  }
   const sede = uno(fila.instalacion?.sede ?? null);
   return {
     tipo: "instalacion",

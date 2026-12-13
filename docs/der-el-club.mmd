@@ -103,12 +103,14 @@
 %% exclusión, reincorporación, alta y baja de puesto. Quitar del plantel
 %% borra el rastro de jugador de esa división-año. La FK a division_anio
 %% es ON DELETE RESTRICT: borrar el año no se lleva el historial.
-%% esquema_semanal (#130) es un bloque recurrente de una división-año:
-%% inicio y fin de actividades dentro de ese año, horario, y un lugar
-%% (instalacion_id con nota opcional, o lugar_externo, nunca los dos).
+%% division_anio (#136) tiene inicio_actividades y fin_actividades
+%% opcionales; sin configurar, el período efectivo es 1/1–31/12 del año.
+%% esquema_semanal (#130, #136) es un bloque recurrente: días, horario y
+%% un lugar (instalacion_id con nota opcional, o lugar_externo con
+%% maps_url opcional, nunca los dos). El período es de la división-año.
 %% esquema_semanal_dia es un día de ese bloque (1 lunes … 7 domingo); la
 %% app exige al menos uno. Coincidir con otra división-año en instalación,
-%% día, horario y fechas no se bloquea: la app avisa.
+%% día, horario y períodos no se bloquea: la app avisa.
 %% sesion_entrenamiento (#131) es un entrenamiento en una fecha. Sale del
 %% esquema (fecha_esquema es el día generado) o es extra. modificada marca
 %% un cambio puntual. Borrar el esquema pone esquema_id en null y no borra
@@ -227,6 +229,8 @@ erDiagram
         uuid club_id FK
         uuid deporte_id FK
         int anio
+        date inicio_actividades
+        date fin_actividades
         timestamptz creado_en
     }
     PLANTEL_JUGADOR {
@@ -283,13 +287,12 @@ erDiagram
         uuid id PK
         uuid division_anio_id FK
         uuid club_id FK
-        date inicio
-        date fin
         time hora_inicio
         time hora_fin
         uuid instalacion_id FK
         string nota
         string lugar_externo
+        string lugar_externo_maps_url
         timestamptz creado_en
     }
     ESQUEMA_SEMANAL_DIA {
@@ -309,6 +312,7 @@ erDiagram
         uuid instalacion_id FK
         string nota
         string lugar_externo
+        string lugar_externo_maps_url
         string origen
         boolean suspendida
         string motivo_suspension

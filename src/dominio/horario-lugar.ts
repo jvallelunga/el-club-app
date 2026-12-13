@@ -1,7 +1,8 @@
 /**
  * Horario y un solo lugar, compartidos por el esquema semanal y la sesión
- * puntual. Instalación del club con nota opcional, o un texto externo:
- * nunca los dos. La hora de inicio tiene que ser anterior a la de fin.
+ * puntual. Instalación del club con nota opcional, o un lugar externo con
+ * nombre obligatorio y link de Maps opcional: nunca los dos. La hora de
+ * inicio tiene que ser anterior a la de fin.
  */
 
 export const MENSAJE_HORA_NO_AVANZA =
@@ -14,6 +15,7 @@ export const MENSAJE_INSTALACION_AJENA = "Esa instalación no es del club.";
 
 const NOTA_MAX = 120;
 const LUGAR_EXTERNO_MAX = 200;
+const MAPS_URL_MAX = 500;
 
 export type EntradaHorarioYLugar = {
   horaInicio: string;
@@ -22,6 +24,7 @@ export type EntradaHorarioYLugar = {
   instalacionId: string;
   nota: string;
   lugarExterno: string;
+  lugarExternoMapsUrl: string;
 };
 
 export type HorarioYLugarValidado = {
@@ -30,6 +33,7 @@ export type HorarioYLugarValidado = {
   instalacionId: string | null;
   nota: string | null;
   lugarExterno: string | null;
+  lugarExternoMapsUrl: string | null;
 };
 
 function minutos(valor: string): number | null {
@@ -46,7 +50,7 @@ function horaNormalizada(valor: string): string {
   return `${hora.padStart(2, "0")}:${minuto}`;
 }
 
-/** Inicio anterior al fin, y un lugar: instalación del club o texto externo. */
+/** Inicio anterior al fin, y un lugar: instalación del club o lugar externo. */
 export function validarHorarioYLugar(input: {
   entrada: EntradaHorarioYLugar;
   instalacionEsDelClub: boolean;
@@ -82,6 +86,7 @@ export function validarHorarioYLugar(input: {
         instalacionId,
         nota: nota.length > 0 ? nota : null,
         lugarExterno: null,
+        lugarExternoMapsUrl: null,
       },
     };
   }
@@ -95,6 +100,13 @@ export function validarHorarioYLugar(input: {
         error: `El lugar externo puede tener hasta ${LUGAR_EXTERNO_MAX} caracteres.`,
       };
     }
+    const mapsUrl = entrada.lugarExternoMapsUrl.trim();
+    if (mapsUrl.length > MAPS_URL_MAX) {
+      return {
+        ok: false,
+        error: `El link de Maps puede tener hasta ${MAPS_URL_MAX} caracteres.`,
+      };
+    }
     return {
       ok: true,
       validado: {
@@ -103,6 +115,7 @@ export function validarHorarioYLugar(input: {
         instalacionId: null,
         nota: null,
         lugarExterno,
+        lugarExternoMapsUrl: mapsUrl.length > 0 ? mapsUrl : null,
       },
     };
   }

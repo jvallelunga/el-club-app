@@ -1,9 +1,11 @@
 /**
- * Esquema semanal de una división-año (#130). Cada división-año tiene los
- * suyos: días, horario y un lugar (instalación del club con nota opcional,
- * o texto externo). Si dos de distintas división-año coinciden en
- * instalación, día, horario y fechas, se avisa y no se bloquea. Los lugares
- * externos no avisan. Las sesiones del calendario no viven acá.
+ * Esquema semanal de una división-año (#130, #136). Cada división-año tiene
+ * los suyos: días, horario y un lugar (instalación del club con nota
+ * opcional, o lugar externo con nombre y Maps opcional). El período de
+ * actividades es de la división-año, no del esquema. Si dos de distintas
+ * división-año coinciden en instalación, día, horario y períodos, se avisa
+ * y no se bloquea. Los lugares externos no avisan. Las sesiones del
+ * calendario no viven acá.
  */
 
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "./archivado";
@@ -19,6 +21,8 @@ export {
   MENSAJE_LUGAR_OBLIGATORIO,
 } from "./horario-lugar";
 
+export { textoPeriodoDeActividades as textoPeriodo } from "./division-anio";
+
 export const TEXTO_SIN_ESQUEMA = "Todavía no hay esquema semanal";
 
 export const MENSAJE_ESQUEMA_SOLO_LECTURA =
@@ -33,12 +37,6 @@ export function errorSiNoSePuedeEditar(input: {
   if (sePuedeArmarElAnio(input)) return null;
   return input.archivado ? MENSAJE_ARCHIVADO_SOLO_LECTURA : MENSAJE_ESQUEMA_SOLO_LECTURA;
 }
-
-export const MENSAJE_FECHAS_FUERA_DEL_ANIO =
-  "El inicio y el fin de actividades tienen que estar dentro de";
-
-export const MENSAJE_INICIO_POSTERIOR =
-  "El inicio de actividades no puede ser posterior al fin.";
 
 export const MENSAJE_SIN_DIAS = "Elegí al menos un día de la semana.";
 
@@ -58,15 +56,11 @@ export const DIAS_DE_SEMANA = [
 export type DiaSemana = (typeof DIAS_DE_SEMANA)[number]["dia"];
 
 export type EntradaEsquemaSemanal = EntradaHorarioYLugar & {
-  inicio: string;
-  fin: string;
   dias: number[];
 };
 
-/** Esquema ya válido. El lugar es una instalación o un texto, nunca los dos. */
+/** Esquema ya válido. El lugar es una instalación o un lugar externo, nunca los dos. */
 export type EsquemaValidado = HorarioYLugarValidado & {
-  inicio: string;
-  fin: string;
   dias: DiaSemana[];
 };
 
@@ -74,6 +68,9 @@ export type EsquemaParaAviso = EsquemaValidado & {
   id: string;
   divisionAnioId: string;
   divisionNombre: string;
+  /** Período efectivo de esa división-año (para ver si se pisan). */
+  inicio: string;
+  fin: string;
 };
 
 /** Lo que ve el Admin en la lista. El aviso no bloquea. */
@@ -103,26 +100,11 @@ export type LugarVisible =
       instalacionNombre: string;
       nota: string | null;
     }
-  | { tipo: "externo"; texto: string };
+  | { tipo: "externo"; nombre: string; mapsUrl: string | null };
 
 export type ResultadoValidarEsquema =
   | { ok: true; esquema: EsquemaValidado }
   | { ok: false; error: string };
-
-function fechaReal(valor: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
-  const [anio, mes, dia] = valor.split("-").map(Number);
-  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
-  return (
-    fecha.getUTCFullYear() === anio &&
-    fecha.getUTCMonth() === mes - 1 &&
-    fecha.getUTCDate() === dia
-  );
-}
-
-function anioDeFecha(valor: string): number {
-  return Number(valor.slice(0, 4));
-}
 
 function minutos(valor: string): number | null {
   const coincidencia = /^(\d{1,2}):(\d{2})$/.exec(valor.trim());
@@ -152,31 +134,12 @@ function diaSiguiente(fecha: string): string {
   return `${utc.getUTCFullYear()}-${mesTexto}-${diaTexto}`;
 }
 
-/** Fechas, días, horario y un solo lugar. No mira otras divisiones. */
+/** Días, horario y un solo lugar. No mira otras divisiones ni el período. */
 export function validarEsquemaSemanal(input: {
-  anio: number;
   entrada: EntradaEsquemaSemanal;
   instalacionEsDelClub: boolean;
 }): ResultadoValidarEsquema {
   const { entrada } = input;
-  if (!fechaReal(entrada.inicio)) {
-    return { ok: false, error: "La fecha de inicio no es válida." };
-  }
-  if (!fechaReal(entrada.fin)) {
-    return { ok: false, error: "La fecha de fin no es válida." };
-  }
-  if (
-    anioDeFecha(entrada.inicio) !== input.anio ||
-    anioDeFecha(entrada.fin) !== input.anio
-  ) {
-    return {
-      ok: false,
-      error: `${MENSAJE_FECHAS_FUERA_DEL_ANIO} ${input.anio}.`,
-    };
-  }
-  if (entrada.inicio > entrada.fin) {
-    return { ok: false, error: MENSAJE_INICIO_POSTERIOR };
-  }
 
   const diasUnicos = [...new Set(entrada.dias)];
   if (diasUnicos.length === 0) {
@@ -196,8 +159,6 @@ export function validarEsquemaSemanal(input: {
   return {
     ok: true,
     esquema: {
-      inicio: entrada.inicio,
-      fin: entrada.fin,
       dias,
       ...horario.validado,
     },
@@ -213,7 +174,10 @@ function horariosSePisan(a: EsquemaValidado, b: EsquemaValidado): boolean {
   return aInicio < bFin && bInicio < aFin;
 }
 
-function hayDiaCompartidoEnElRango(a: EsquemaValidado, b: EsquemaValidado): boolean {
+function hayDiaCompartidoEnElRango(
+  a: EsquemaParaAviso,
+  b: EsquemaParaAviso,
+): boolean {
   const compartidos = new Set(a.dias.filter((dia) => b.dias.includes(dia)));
   if (compartidos.size === 0) return false;
   const desde = a.inicio > b.inicio ? a.inicio : b.inicio;
@@ -230,11 +194,11 @@ function hayDiaCompartidoEnElRango(a: EsquemaValidado, b: EsquemaValidado): bool
 
 /**
  * Nombres de otras división-año que usan la misma instalación en un día,
- * horario y rango que se pisan. No incluye a la propia división-año ni a
+ * horario y período que se pisan. No incluye a la propia división-año ni a
  * lugares externos. El guardado no depende de esta lista.
  */
 export function divisionesQueCompartenCancha(
-  esquema: EsquemaValidado & { id?: string; divisionAnioId: string },
+  esquema: EsquemaParaAviso,
   otros: readonly EsquemaParaAviso[],
 ): string[] {
   if (!esquema.instalacionId) return [];
@@ -273,16 +237,8 @@ export function textoHorario(horaInicio: string, horaFin: string): string {
   return `${horaInicio}–${horaFin}`;
 }
 
-export function textoPeriodo(inicio: string, fin: string): string {
-  const mostrar = (fecha: string) => {
-    const [anio, mes, dia] = fecha.split("-");
-    return `${dia}/${mes}/${anio}`;
-  };
-  return `Del ${mostrar(inicio)} al ${mostrar(fin)}`;
-}
-
 export function textoLugar(lugar: LugarVisible): string {
-  if (lugar.tipo === "externo") return `Lugar externo: ${lugar.texto}`;
+  if (lugar.tipo === "externo") return `Lugar externo: ${lugar.nombre}`;
   const base = `${lugar.sedeNombre} · ${lugar.instalacionNombre}`;
   return lugar.nota ? `${base} (${lugar.nota})` : base;
 }

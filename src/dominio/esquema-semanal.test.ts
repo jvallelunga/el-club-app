@@ -11,15 +11,12 @@ import {
   validarEsquemaSemanal,
   type EntradaEsquemaSemanal,
   type EsquemaParaAviso,
-  type EsquemaValidado,
 } from "./esquema-semanal";
 
 const CANCHA = "cancha-1";
 
 function entrada(parcial: Partial<EntradaEsquemaSemanal> = {}): EntradaEsquemaSemanal {
   return {
-    inicio: "2026-03-02",
-    fin: "2026-11-28",
     dias: [2, 4],
     horaInicio: "19:00",
     horaFin: "20:30",
@@ -27,13 +24,13 @@ function entrada(parcial: Partial<EntradaEsquemaSemanal> = {}): EntradaEsquemaSe
     instalacionId: CANCHA,
     nota: "media cancha norte",
     lugarExterno: "",
+    lugarExternoMapsUrl: "",
     ...parcial,
   };
 }
 
-function validar(parcial: Partial<EntradaEsquemaSemanal> = {}, anio = 2026) {
+function validar(parcial: Partial<EntradaEsquemaSemanal> = {}) {
   return validarEsquemaSemanal({
-    anio,
     entrada: entrada(parcial),
     instalacionEsDelClub: true,
   });
@@ -44,54 +41,41 @@ describe("validar un esquema semanal", () => {
     expect(validar()).toEqual({
       ok: true,
       esquema: {
-        inicio: "2026-03-02",
-        fin: "2026-11-28",
         dias: [2, 4],
         horaInicio: "19:00",
         horaFin: "20:30",
         instalacionId: CANCHA,
         nota: "media cancha norte",
         lugarExterno: null,
+        lugarExternoMapsUrl: null,
       },
     });
   });
 
-  it("acepta un lugar externo y no guarda nota ni instalación", () => {
+  it("acepta un lugar externo con nombre y link de Maps opcional", () => {
     expect(
       validar({
         modoLugar: "externo",
         instalacionId: "",
         nota: "no va",
         lugarExterno: "  Parque Municipal  ",
+        lugarExternoMapsUrl: " https://www.google.com/maps/@-34.6,-58.4,16z ",
       }),
     ).toEqual({
       ok: true,
       esquema: {
-        inicio: "2026-03-02",
-        fin: "2026-11-28",
         dias: [2, 4],
         horaInicio: "19:00",
         horaFin: "20:30",
         instalacionId: null,
         nota: null,
         lugarExterno: "Parque Municipal",
+        lugarExternoMapsUrl: "https://www.google.com/maps/@-34.6,-58.4,16z",
       },
     });
   });
 
-  it("rechaza fechas fuera del año de la división-año", () => {
-    expect(validar({ inicio: "2025-12-31" })).toEqual({
-      ok: false,
-      error: "El inicio y el fin de actividades tienen que estar dentro de 2026.",
-    });
-    expect(validar({ fin: "2027-01-01" }).ok).toBe(false);
-  });
-
-  it("rechaza un inicio posterior al fin y un horario que no avanza", () => {
-    expect(validar({ inicio: "2026-11-28", fin: "2026-03-02" })).toEqual({
-      ok: false,
-      error: "El inicio de actividades no puede ser posterior al fin.",
-    });
+  it("rechaza un horario que no avanza", () => {
     expect(validar({ horaInicio: "20:30", horaFin: "19:00" })).toEqual({
       ok: false,
       error: "La hora de inicio tiene que ser anterior a la de fin.",
@@ -121,7 +105,6 @@ describe("validar un esquema semanal", () => {
     });
     expect(
       validarEsquemaSemanal({
-        anio: 2026,
         entrada: entrada(),
         instalacionEsDelClub: false,
       }),
@@ -130,15 +113,10 @@ describe("validar un esquema semanal", () => {
       error: "Esa instalación no es del club.",
     });
   });
-
-  it("permite el mismo día como inicio y fin de actividades", () => {
-    const resultado = validar({ inicio: "2026-06-01", fin: "2026-06-01" });
-    expect(resultado.ok).toBe(true);
-  });
 });
 
 function esquema(
-  parcial: Partial<EsquemaValidado> & { id: string; divisionAnioId: string; divisionNombre: string },
+  parcial: Partial<EsquemaParaAviso> & { id: string; divisionAnioId: string; divisionNombre: string },
 ): EsquemaParaAviso {
   return {
     inicio: "2026-03-02",
@@ -149,6 +127,7 @@ function esquema(
     instalacionId: CANCHA,
     nota: null,
     lugarExterno: null,
+    lugarExternoMapsUrl: null,
     ...parcial,
   };
 }
@@ -279,7 +258,7 @@ describe("textos del esquema", () => {
         nota: "media cancha norte",
       }),
     ).toBe("Sede Central · Cancha 1 (media cancha norte)");
-    expect(textoLugar({ tipo: "externo", texto: "Parque Municipal" })).toBe(
+    expect(textoLugar({ tipo: "externo", nombre: "Parque Municipal", mapsUrl: null })).toBe(
       "Lugar externo: Parque Municipal",
     );
   });

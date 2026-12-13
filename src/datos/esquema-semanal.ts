@@ -1,9 +1,10 @@
 /**
- * Esquemas semanales de una división-año (#130). El año se materializa al
- * guardar el primero, igual que el plantel. Al crear, editar o borrar se
+ * Esquemas semanales de una división-año (#130, #136). El año se materializa
+ * al guardar el primero, igual que el plantel. Al crear, editar o borrar se
  * regeneran las sesiones futuras que siguen iguales al esquema (#131). Las
  * pasadas, las reprogramadas, las suspendidas y las que tengan asistencia
- * no se borran ni se pisan.
+ * no se borran ni se pisan. El período de actividades es de la división-año:
+ * al cambiarlo se regeneran los esquemas de ese año con el mismo criterio.
  */
 
 import {
@@ -16,9 +17,18 @@ import {
   type EsquemaParaAviso,
   type EsquemaValidado,
 } from "@/dominio/esquema-semanal";
+import {
+  periodoEfectivoDeDivisionAnio,
+  validarPeriodoDeActividades,
+} from "@/dominio/division-anio";
 import { ocurrenciasDelEsquema } from "@/dominio/sesion-entrenamiento";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
-import { aplicarPlanDeSesiones, hoyPorDefecto, type AlmacenSesiones } from "./sesiones";
+import {
+  aplicarPlanDeSesiones,
+  aplicarPlanAlCambiarPeriodo,
+  hoyPorDefecto,
+  type AlmacenSesiones,
+} from "./sesiones";
 
 export type AnioDeDivision = {
   id: string;
@@ -26,6 +36,8 @@ export type AnioDeDivision = {
   clubId: string;
   deporteId: string;
   anio: number;
+  inicioActividades: string | null;
+  finActividades: string | null;
 };
 
 export type InstalacionDelClub = {
@@ -36,6 +48,8 @@ export type InstalacionDelClub = {
 
 export type EsquemaGuardado = Omit<EsquemaEnLista, "aviso"> & {
   clubId: string;
+  /** Período efectivo de su división-año: el propio o el año calendario. */
+  periodo: { inicio: string; fin: string };
 };
 
 export type AlmacenEsquemaSemanal = {
@@ -54,6 +68,12 @@ export type AlmacenEsquemaSemanal = {
     },
   ): Promise<EsquemaGuardado | null>;
   borrar(esquemaId: string, divisionAnioId: string): Promise<boolean>;
+  /** Guarda el inicio y fin propios; null y null vuelve al año completo. */
+  fijarPeriodo(
+    divisionAnioId: string,
+    inicio: string | null,
+    fin: string | null,
+  ): Promise<boolean>;
 };
 
 const ANIO_NO_ABIERTO = "Esa división-año no está abierta.";
@@ -66,19 +86,42 @@ function lugarDe(esquema: EsquemaValidado, instalacion: InstalacionDelClub | nul
   return instalacion;
 }
 
+/** Período con el que se generan las sesiones de esa división-año. */
+export function periodoDeAnio(anio: AnioDeDivision): { inicio: string; fin: string } {
+  const efectivo = periodoEfectivoDeDivisionAnio({
+    anio: anio.anio,
+    inicio: anio.inicioActividades,
+    fin: anio.finActividades,
+  });
+  return { inicio: efectivo.inicio, fin: efectivo.fin };
+}
+
 function paraAviso(fila: EsquemaGuardado): EsquemaParaAviso {
   return {
     id: fila.id,
     divisionAnioId: fila.divisionAnioId,
     divisionNombre: fila.divisionNombre,
-    inicio: fila.inicio,
-    fin: fila.fin,
+    inicio: fila.periodo.inicio,
+    fin: fila.periodo.fin,
     dias: fila.dias,
     horaInicio: fila.horaInicio,
     horaFin: fila.horaFin,
     instalacionId: fila.instalacionId,
     nota: fila.nota,
     lugarExterno: fila.lugarExterno,
+    lugarExternoMapsUrl: fila.lugarExternoMapsUrl,
+  };
+}
+
+function validadoDe(fila: EsquemaGuardado): EsquemaValidado {
+  return {
+    dias: fila.dias,
+    horaInicio: fila.horaInicio,
+    horaFin: fila.horaFin,
+    instalacionId: fila.instalacionId,
+    nota: fila.nota,
+    lugarExterno: fila.lugarExterno,
+    lugarExternoMapsUrl: fila.lugarExternoMapsUrl,
   };
 }
 
@@ -108,7 +151,7 @@ async function regenerar(
       clubId,
       hoy,
       rellenarPasadas,
-      deseadas: fila ? ocurrenciasDelEsquema(fila) : [],
+      deseadas: fila ? ocurrenciasDelEsquema(fila, fila.periodo) : [],
       encabezado: fila ? encabezadoDe(fila) : null,
     },
     sesiones,
@@ -119,7 +162,7 @@ function conAviso(fila: EsquemaGuardado, club: readonly EsquemaGuardado[]): Esqu
   const otros = club.filter((item) => item.divisionAnioId !== fila.divisionAnioId);
   return {
     ...fila,
-    aviso: textoComparteCancha(divisionesQueCompartenCancha(fila, otros.map(paraAviso))),
+    aviso: textoComparteCancha(divisionesQueCompartenCancha(paraAviso(fila), otros.map(paraAviso))),
   };
 }
 
@@ -144,7 +187,10 @@ export async function listarEsquemasDeLaDivisionAnio(
   if (!anio) return { esquemas: [], otros: club.map(paraAviso) };
   const propios = club
     .filter((fila) => fila.divisionAnioId === anio.id)
-    .sort((a, b) => a.inicio.localeCompare(b.inicio) || a.horaInicio.localeCompare(b.horaInicio));
+    .sort(
+      (a, b) =>
+        (a.dias[0] ?? 0) - (b.dias[0] ?? 0) || a.horaInicio.localeCompare(b.horaInicio),
+    );
   return {
     esquemas: propios.map((fila) => conAviso(fila, club)),
     otros: club.filter((fila) => fila.divisionAnioId !== anio.id).map(paraAviso),
@@ -183,7 +229,6 @@ export async function guardarEsquemaEnDivisionAnio(
     ? await almacen.datosDeInstalacion(input.clubId, input.entrada.instalacionId.trim())
     : null;
   const decision = validarEsquemaSemanal({
-    anio: input.anio,
     entrada: input.entrada,
     instalacionEsDelClub: input.entrada.modoLugar !== "instalacion" || instalacion !== null,
   });
@@ -215,6 +260,7 @@ export async function guardarEsquemaEnDivisionAnio(
     divisionId: input.divisionId,
     divisionNombre: nombre,
     anio: input.anio,
+    periodo: periodoDeAnio(anio),
   });
   await regenerar(creada, creada.id, input.clubId, hoyPorDefecto(input.hoy), true, sesiones);
   return { ok: true, id: creada.id };
@@ -249,5 +295,67 @@ export async function eliminarEsquemaEnDivisionAnio(
   await regenerar(null, input.esquemaId, anio.clubId, hoyPorDefecto(input.hoy), false, sesiones);
   const borro = await almacen.borrar(input.esquemaId, anio.id);
   if (!borro) return { ok: false, error: ESQUEMA_AUSENTE };
+  return { ok: true };
+}
+
+/**
+ * Fija el inicio y el fin de actividades de la división-año (vacíos: vuelve al
+ * año completo) y regenera las sesiones de cada esquema con ese período. Si el
+ * año todavía no está grabado, `materializar` lo abre. No toca las sesiones
+ * pasadas, reprogramadas, suspendidas ni con asistencia.
+ */
+export async function guardarPeriodoDeActividadesEnDivisionAnio(
+  input: {
+    divisionId: string;
+    clubId: string;
+    anio: number;
+    anioEnCurso: number;
+    archivado: boolean;
+    inicio: string;
+    fin: string;
+    hoy?: string;
+  },
+  almacen: AlmacenEsquemaSemanal,
+  sesiones: AlmacenSesiones,
+  materializar?: () => Promise<void>,
+): Promise<ResultadoSimple> {
+  const bloqueo = errorSiNoSePuedeEditar(input);
+  if (bloqueo) return { ok: false, error: bloqueo };
+
+  const periodo = validarPeriodoDeActividades({
+    anio: input.anio,
+    inicio: input.inicio,
+    fin: input.fin,
+  });
+  if (!periodo.ok) return periodo;
+
+  const anio = await anioAbierto(input, almacen, materializar);
+  if (!anio || anio.clubId !== input.clubId) {
+    return { ok: false, error: ANIO_NO_ABIERTO };
+  }
+
+  const fijado = await almacen.fijarPeriodo(anio.id, periodo.inicio, periodo.fin);
+  if (!fijado) return { ok: false, error: ANIO_NO_ABIERTO };
+
+  const efectivo = periodoDeAnio({
+    ...anio,
+    inicioActividades: periodo.inicio,
+    finActividades: periodo.fin,
+  });
+  const club = await almacen.listarDelClub(input.clubId);
+  const propios = club.filter((fila) => fila.divisionAnioId === anio.id);
+  await aplicarPlanAlCambiarPeriodo(
+    {
+      clubId: input.clubId,
+      hoy: hoyPorDefecto(input.hoy),
+      periodo: efectivo,
+      esquemas: propios.map((fila) => ({
+        id: fila.id,
+        esquema: validadoDe(fila),
+        encabezado: encabezadoDe(fila),
+      })),
+    },
+    sesiones,
+  );
   return { ok: true };
 }
