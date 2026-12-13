@@ -25,7 +25,7 @@ export async function personasDelClub(clubId: string): Promise<Persona[]> {
       supabase
         .from("persona")
         .select(
-          "id, nombre, apellido, documento, nacimiento, sexo, email, telefono, foto_ruta, foto_bucket",
+          "id, nombre, apellido, documento, nacimiento, sexo, email, telefono, usuario_id, foto_ruta, foto_bucket",
         )
         .eq("club_id", clubId)
         .order("apellido")
@@ -82,6 +82,7 @@ export async function personasDelClub(clubId: string): Promise<Persona[]> {
     sexo: sexoGuardado(fila.sexo),
     email: fila.email,
     telefono: fila.telefono,
+    usuarioId: fila.usuario_id,
     periodos: porPersona.get(fila.id) ?? [],
     ...fotoParaMostrar(fila.foto_ruta, firmas),
   }));

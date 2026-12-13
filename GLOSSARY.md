@@ -12,8 +12,8 @@ Quien administra un club. En el catálogo de roles aparece como «Admin de Club�
 _Avoid_: administrador del club
 
 **Rol**:
-Conjunto nombrado de permisos del catálogo, con alcance `club` (transversal) o `division_anio`. Lo arma el Super Admin. El Super Admin del sistema es el único rol fijo.
-_Avoid_: puesto (eso es staff de una división-año hasta #143)
+Conjunto nombrado de permisos del catálogo, con alcance `club` (transversal) o `division_anio`. Lo arma el Super Admin. El Super Admin del sistema es el único rol fijo. Se asigna a una Persona por períodos (inicio y fin).
+_Avoid_: puesto (el staff de una división-año usa roles de alcance `division_anio`)
 
 **Permiso**:
 Código estable en el catálogo en código (módulo + acción), con nombre y descripción. Los roles eligen de esa lista; sumar un permiso nuevo es agregarlo al catálogo.
@@ -193,7 +193,7 @@ Jugador que estaba en el plantel de una división-año y el Admin marcó fuera c
 _Avoid_: sacado, eliminado del plantel (eso es quitar, no excluir)
 
 **Historial de la Persona**:
-Registro en la ficha de la Persona de su membresía de Socio y su paso por divisiones-año como jugador y como integrante del staff (deporte, división, año, puestos si aplica). Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
+Registro en la ficha de la Persona de su membresía de Socio, sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
 _Avoid_: currículum, trayectoria (si se usa para otra cosa)
 
 **Categoría**:
@@ -201,9 +201,9 @@ Agrupación que define un torneo para presentar equipos (por ejemplo «M18»). T
 _Avoid_: división (para lo del torneo)
 
 **Puesto del staff**:
-Función de alguien en el staff de una división-año. En la app hay cuatro: entrenador, manager, director técnico y preparador físico.
-_Avoid_: rol (eso queda para permisos de la app, #67)
+Antes, función fija en la división-año (entrenador, manager, director técnico, preparador físico). Desde #143 el staff se asigna con roles de alcance `division_anio` del catálogo; esos cuatro viven como roles seed.
+_Avoid_: rol (si se usa para otra cosa)
 
 **Integrante del staff**:
-Persona asignada a una división-año con un puesto del staff. Siempre cuelga de la ficha de Persona (socia o externa). Puede estar en varias división-año y con más de un puesto en la misma. No se evalúa con la condición del plantel de jugadores.
+Persona con un rol de alcance `division_anio` vigente en esa división-año. Siempre cuelga de la ficha de Persona (socia o externa). Puede tener varios roles en la misma división-año y en varias. No se evalúa con la condición del plantel de jugadores.
 _Avoid_: staff (a secas), miembro del staff, usuario del staff

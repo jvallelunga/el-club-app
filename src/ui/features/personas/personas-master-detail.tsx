@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { ResultadoSimple } from "@/dominio/resultado";
+import type { AsignacionParaFicha, DivisionAnioParaRol } from "@/dominio/asignacion-roles";
 import {
   clasificarPersona,
   conteosPorPestana,
@@ -14,6 +14,9 @@ import {
   type Persona,
   type PestanaPersonas,
 } from "@/dominio/personas";
+import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+import type { Rol } from "@/dominio/roles";
+import { SeccionRoles } from "./seccion-roles";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -29,15 +32,27 @@ export type PersonaEnFicha = Persona & {
   comoJugador: VinculoHistorial[];
   comoStaff: VinculoHistorial[];
   vinculoExterno?: string | null;
+  asignaciones: AsignacionParaFicha[];
 };
 
 type Props = {
   personas: PersonaEnFicha[];
   clubSlug: string;
+  roles: Rol[];
+  divisionesAnio: DivisionAnioParaRol[];
+  anioEnCurso: number;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   editar: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
   baja: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
   altaSocio: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
+  asignarRol: (personaId: string, formData: FormData) => Promise<ResultadoConId>;
+  revocarAsignacion: (
+    personaId: string,
+    asignacionId: string,
+    formData: FormData,
+  ) => Promise<ResultadoSimple>;
+  habilitarAcceso: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
+  revocarAcceso: (personaId: string) => Promise<ResultadoSimple>;
 };
 
 function hoyIso(): string {
@@ -50,10 +65,17 @@ function hoyIso(): string {
 export function PersonasMasterDetail({
   personas,
   clubSlug,
+  roles,
+  divisionesAnio,
+  anioEnCurso,
   cargar,
   editar,
   baja,
   altaSocio,
+  asignarRol,
+  revocarAsignacion,
+  habilitarAcceso,
+  revocarAcceso,
 }: Props) {
   const router = useRouter();
   const [filtro, setFiltro] = useState<PestanaPersonas | "todas">("todas");
@@ -287,9 +309,18 @@ export function PersonasMasterDetail({
                 )}
               </div>
 
-              <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                Roles del club: reservado para 3/5 (también entrarán a esta línea).
-              </p>
+              <SeccionRoles
+                emailPersona={sel.email}
+                usuarioId={sel.usuarioId ?? null}
+                asignaciones={sel.asignaciones}
+                roles={roles}
+                divisionesAnio={divisionesAnio}
+                anioEnCurso={anioEnCurso}
+                asignar={(fd) => asignarRol(sel.id, fd)}
+                revocar={(id, fd) => revocarAsignacion(sel.id, id, fd)}
+                habilitar={(fd) => habilitarAcceso(sel.id, fd)}
+                revocarAcceso={() => revocarAcceso(sel.id)}
+              />
             </div>
           )}
         </section>

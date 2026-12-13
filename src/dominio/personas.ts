@@ -97,6 +97,7 @@ export type Persona = {
   sexo: Sexo;
   email: string | null;
   telefono: string | null;
+  usuarioId?: string | null;
   fotoUrl: string | null;
   fotoNoSePudoMostrar: boolean;
   periodos: PeriodoMembresia[];

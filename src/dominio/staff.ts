@@ -114,7 +114,9 @@ export type AsignacionExistente = {
 export type IntegranteStaff = {
   id: string;
   divisionId: string;
-  puesto: ClavePuestoStaff;
+  puesto: ClavePuestoStaff | null;
+  nombreRol: string;
+  desde: string;
   nombre: string;
   apellido: string;
   documento: string;

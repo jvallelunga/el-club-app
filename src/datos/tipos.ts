@@ -332,6 +332,7 @@ export type Database = {
           foto_bucket: string;
           email: string | null;
           telefono: string | null;
+          usuario_id: string | null;
           creado_en: string;
         };
         Insert: {
@@ -346,6 +347,7 @@ export type Database = {
           foto_bucket?: string;
           email?: string | null;
           telefono?: string | null;
+          usuario_id?: string | null;
           creado_en?: string;
         };
         Update: {
@@ -360,6 +362,7 @@ export type Database = {
           foto_bucket?: string;
           email?: string | null;
           telefono?: string | null;
+          usuario_id?: string | null;
           creado_en?: string;
         };
         Relationships: [
@@ -368,6 +371,13 @@ export type Database = {
             columns: ["club_id"];
             isOneToOne: false;
             referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "persona_usuario_id_fkey";
+            columns: ["usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "usuario";
             referencedColumns: ["id"];
           },
         ];
@@ -827,6 +837,13 @@ export type Database = {
             columns: ["persona_id", "club_id"];
             isOneToOne: false;
             referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "asignacion_rol_division_anio_club_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
             referencedColumns: ["id", "club_id"];
           },
         ];

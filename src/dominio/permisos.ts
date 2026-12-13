@@ -2,11 +2,13 @@ import { rutaFallbackClub, type SuperficieApp } from "./host";
 
 export type RolClub = "admin";
 
+export type RolEnClub = "admin" | "acceso";
+
 export type MembresiaClub = {
   clubId: string;
   slug: string;
   nombre: string;
-  rol: RolClub;
+  rol: RolEnClub;
 };
 
 export type SesionApp = {
@@ -174,6 +176,18 @@ export function errorSiNoPuedeAdministrarRoles(sesion: SesionApp | null): string
   if (!sesion) return "Tenés que ingresar de nuevo.";
   if (!sesion.esSuperAdmin) {
     return "Solo el Super Admin puede administrar los roles y permisos.";
+  }
+  return null;
+}
+
+/** Mensaje si no puede asignar roles o accesos de un club: su Admin o Super Admin. */
+export function errorSiNoPuedeAsignarRoles(
+  sesion: SesionApp | null,
+  clubId: string,
+): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!puedeAdministrarClub(sesion, clubId)) {
+    return "No tenés permiso para gestionar roles y accesos de este club.";
   }
   return null;
 }

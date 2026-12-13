@@ -42,6 +42,7 @@ import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { entrenamientosDeLaDivision } from "@/datos/consultas/entrenamientos";
 import { resumenDeLaDivision } from "@/datos/consultas/asistencia";
+import { listarRolesAsignables } from "@/datos/consultas/asignacion-roles";
 import { staffDeDivisionAnio } from "@/datos/consultas/staff";
 import { personasParaStaff } from "@/datos/consultas/staff-referencias";
 import { urlYClaveAnon } from "@/datos/env-supabase";
@@ -89,10 +90,11 @@ export default async function PaginaDivisionAnio({
   const division = divisiones.find((item) => item.id === divisionId);
   if (!deporte || !division) notFound();
 
-  const [abierta, personas, entrenamientos] = await Promise.all([
+  const [abierta, personas, entrenamientos, rolesCatalogo] = await Promise.all([
     abrirDivisionAnioDelClub(club.id, deporteId, divisionId, anio),
     personasParaStaff(club.id),
     entrenamientosDeLaDivision({ clubId: club.id, divisionId, anio }),
+    listarRolesAsignables(),
   ]);
   if (!abierta.ok && ERRORES_AUSENTE.has(abierta.error)) notFound();
   const [staff, resumen] = await Promise.all([
@@ -208,6 +210,7 @@ export default async function PaginaDivisionAnio({
                 integrantes={staff}
                 socios={personas}
                 documentosPersonas={personas.map((p) => p.documento)}
+                rolesDivisionAnio={rolesCatalogo.filter((r) => r.alcance === "division_anio")}
                 asignar={asignarStaffADivisionAnio.bind(
                   null,
                   club.id,
