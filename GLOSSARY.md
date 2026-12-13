@@ -196,6 +196,14 @@ _Avoid_: sacado, eliminado del plantel (eso es quitar, no excluir)
 Registro en la ficha de la Persona de su membresía de Socio, sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
 _Avoid_: currículum, trayectoria (si se usa para otra cosa)
 
+**Lesión**:
+Problema físico de una Persona, con fecha de inicio, zona del cuerpo, diagnóstico o descripción corta, y un estado de actividad: **Reposo total**, **Diferenciado** (carga reducida) o **Alta** (alta médica, lesión cerrada). Forma parte del historial de la Persona y es independiente de la asistencia. Una Persona puede tener varias lesiones activas a la vez. Cada una lleva una **evolución**: línea de tiempo de solo agregado con notas y cambios de estado, con autor y fecha/hora. Se gestiona con los permisos `lesiones.ver` y `lesiones.gestionar`.
+_Avoid_: lesionado como estado del pase de asistencia
+
+**Estado operativo**:
+Badge de una Persona en una fecha según sus lesiones activas: Reposo total (gana sobre Diferenciado), Diferenciado o ninguno. Se puede consultar sin acceso al diagnóstico.
+_Avoid_: estado de salud
+
 **Categoría**:
 Agrupación que define un torneo para presentar equipos (por ejemplo «M18»). Tiene su propia condición; no es de un club.
 _Avoid_: división (para lo del torneo)
