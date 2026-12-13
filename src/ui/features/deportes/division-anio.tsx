@@ -11,7 +11,6 @@ import {
 import type { Excluido, SocioParaBuscar } from "@/dominio/exclusion";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
-import { SelectorAnioDivision } from "@/ui/features/deportes/selector-anio-division";
 import { Button } from "@/ui/nativos/button";
 import {
   Dialog,
@@ -65,16 +64,12 @@ function detalle(socio: SocioEnDivisionAnio, anio: number): string {
  */
 export function DivisionAnio({
   anio,
-  anios,
   soloLectura,
-  avisoSoloLectura = "Año pasado: solo lectura.",
   plantel,
   excluidos,
   candidatos,
   cumplen,
   paraAgregar,
-  baseRuta,
-  ocultarSelectorDeAnio = false,
   agregar,
   quitar,
   excluir,
@@ -82,23 +77,12 @@ export function DivisionAnio({
   traer,
 }: {
   anio: number;
-  anios: number[];
   soloLectura: boolean;
-  /** Texto del cartel cuando no se puede editar. */
-  avisoSoloLectura?: string;
   plantel: JugadorEnPlantel[];
   excluidos: Excluido[];
   candidatos: SocioEnDivisionAnio[];
   cumplen: SocioEnDivisionAnio[];
   paraAgregar: SocioParaBuscar[];
-  /** Ruta de la división; el selector agrega `?anio=`. */
-  baseRuta: string;
-  /**
-   * La página de la división muestra el año arriba, compartido con Staff y
-   * Entrenamientos. El contrato de plantel no cambia: sin esto, el selector
-   * sigue acá.
-   */
-  ocultarSelectorDeAnio?: boolean;
   agregar: (socioId: string) => Promise<ResultadoSimple>;
   quitar: (socioId: string) => Promise<ResultadoSimple>;
   excluir: (socioId: string, motivo: string) => Promise<ResultadoSimple>;
@@ -229,17 +213,6 @@ export function DivisionAnio({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      {ocultarSelectorDeAnio ? null : (
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <SelectorAnioDivision anio={anio} anios={anios} baseRuta={baseRuta} />
-          {soloLectura ? (
-            <p className="rounded-xl border border-border bg-muted px-4 py-3 text-sm" role="status">
-              {avisoSoloLectura}
-            </p>
-          ) : null}
-        </div>
-      )}
-
       <section className="rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
           <h2 className="text-sm font-medium">Plantel</h2>

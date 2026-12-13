@@ -142,16 +142,12 @@ export default async function PaginaDivisionAnio({
           plantel={
             <DivisionAnio
               anio={abierta.vista.anio}
-              anios={abierta.vista.anios}
               soloLectura={soloLectura}
-              avisoSoloLectura={avisoSoloLectura}
               plantel={abierta.vista.plantel}
               excluidos={abierta.vista.excluidos}
               candidatos={abierta.vista.candidatos}
               cumplen={abierta.vista.cumplen}
               paraAgregar={abierta.vista.paraAgregar}
-              baseRuta={ruta}
-              ocultarSelectorDeAnio
               agregar={agregarAlPlantelDeLaDivision.bind(
                 null,
                 club.id,
