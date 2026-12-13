@@ -627,14 +627,15 @@ $$;
 create or replace function interno.asistencia_entrenamiento_valida()
 returns trigger
 language plpgsql
+security definer
 set search_path = pg_catalog, public
 as $$
 declare
-  v_division_anio uuid;
   v_suspendida boolean;
+  v_division_anio uuid;
 begin
-  select s.division_anio_id, s.suspendida
-    into v_division_anio, v_suspendida
+  select s.suspendida, s.division_anio_id
+    into v_suspendida, v_division_anio
   from public.sesion_entrenamiento s
   where s.id = new.sesion_id
     and s.club_id = new.club_id;
