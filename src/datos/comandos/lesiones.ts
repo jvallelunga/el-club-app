@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { almacenLesiones } from "../almacen-lesiones";
 import { cargarSesion } from "../consultas/sesion";
-import { errorSiFaltaPermisoSobrePersona } from "../consultas/lesiones";
+import { errorSiFaltaPermisoSobrePersona, fichaDeLesiones, type FichaDeLesiones } from "../consultas/lesiones";
 import { registrarEvolucionDeLesion, registrarLesion } from "../lesiones";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -112,4 +112,12 @@ export async function agregarEvolucionALesion(
   } catch {
     return { ok: false, error: MENSAJE_ERROR_GENERICO };
   }
+}
+
+/** Lectura bajo demanda de la ficha (la usa la sección Lesiones de Personas). Exige `lesiones.ver`. */
+export async function cargarFichaDeLesiones(
+  clubId: string,
+  personaId: string,
+): Promise<({ ok: true } & FichaDeLesiones) | { ok: false; error: string }> {
+  return fichaDeLesiones(clubId, personaId);
 }

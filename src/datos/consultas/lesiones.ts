@@ -2,7 +2,15 @@ import "server-only";
 
 import type { EstadoOperativo } from "@/dominio/lesiones";
 import { MENSAJE_SIN_PERMISO } from "@/dominio/permisos-efectivos";
+import {
+  puedeGestionarLesionesDe,
+  type LesionadoActivo,
+} from "@/dominio/lesionados";
 import { almacenLesiones } from "../almacen-lesiones";
+import { almacenLesionados } from "../almacen-lesionados";
+import { lesionadosActivosDelClub } from "../lesionados-activos";
+import { cargarPermisosEfectivosDelClub } from "./permisos-efectivos";
+import { cargarSesion } from "./sesion";
 import {
   autorizarSobrePersona,
   estadoOperativoDePersonas as estadoOperativo,
@@ -78,5 +86,52 @@ export async function estadoOperativoDeLasPersonas(
     return { ok: true, estados };
   } catch {
     return { ok: false, error: "No se pudo cargar el estado de los jugadores." };
+  }
+}
+
+export type FichaDeLesiones = { lesiones: LesionConEvolucion[]; puedeGestionar: boolean };
+
+/** Ficha de lesiones de la Persona: exige `lesiones.ver`; informa si además puede gestionar. */
+export async function fichaDeLesiones(
+  clubId: string,
+  personaId: string,
+): Promise<({ ok: true } & FichaDeLesiones) | { ok: false; error: string }> {
+  const lectura = await lesionesDeLaPersona(clubId, personaId);
+  if (!lectura.ok) return lectura;
+  try {
+    const almacen = almacenLesiones(await supabaseServidor());
+    const error = await errorSiFaltaPermisoSobrePersona(clubId, personaId, "lesiones.gestionar", almacen);
+    return { ok: true, lesiones: lectura.lesiones, puedeGestionar: error === null };
+  } catch {
+    return { ok: true, lesiones: lectura.lesiones, puedeGestionar: false };
+  }
+}
+
+export type LesionadoConAcciones = LesionadoActivo & { puedeGestionar: boolean };
+
+/** «Lesionados activos» acotados al alcance del usuario (club o sus divisiones-año). */
+export async function lesionadosActivosDelUsuario(
+  clubId: string,
+): Promise<{ ok: true; lesionados: LesionadoConAcciones[] } | { ok: false; error: string }> {
+  try {
+    const sesion = await cargarSesion();
+    if (!sesion) return { ok: false, error: "Tenés que ingresar de nuevo." };
+    const efectivos = await cargarPermisosEfectivosDelClub(sesion, clubId);
+    const lista = await lesionadosActivosDelClub(
+      { clubId, efectivos },
+      almacenLesionados(await supabaseServidor()),
+    );
+    return {
+      ok: true,
+      lesionados: lista.map((l) => ({
+        ...l,
+        puedeGestionar: puedeGestionarLesionesDe(
+          efectivos,
+          l.divisionesAnio.map((d) => d.id),
+        ),
+      })),
+    };
+  } catch {
+    return { ok: false, error: "No se pudieron cargar los lesionados. Probá de nuevo." };
   }
 }

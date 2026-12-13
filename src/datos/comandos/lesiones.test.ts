@@ -4,6 +4,7 @@ const errorSiFaltaPermiso = vi.fn();
 const registrarLesionAlmacen = vi.fn();
 const buscarLesion = vi.fn();
 const divisiones = vi.fn();
+const lesionesDePersona = vi.fn();
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
@@ -26,11 +27,13 @@ vi.mock("../almacen-lesiones", () => ({
     crearLesion: (...a: unknown[]) => registrarLesionAlmacen(...a),
     buscarLesion: (...a: unknown[]) => buscarLesion(...a),
     guardarEvolucion: vi.fn(),
+    lesionesDePersona: (...a: unknown[]) => lesionesDePersona(...a),
+    evolucionDeLesion: vi.fn(async () => []),
   }),
 }));
 
 import { MENSAJE_SIN_PERMISO } from "@/dominio/permisos-efectivos";
-import { agregarEvolucionALesion, cargarLesion } from "./lesiones";
+import { agregarEvolucionALesion, cargarFichaDeLesiones, cargarLesion } from "./lesiones";
 
 const form = (campos: Record<string, string>) => {
   const f = new FormData();
@@ -91,5 +94,37 @@ describe("permisos de lesiones (403 limpio)", () => {
     );
     expect(r).toEqual({ ok: false, error: MENSAJE_SIN_PERMISO });
     expect(buscarLesion).not.toHaveBeenCalled();
+  });
+});
+
+describe("ficha de lesiones (UI de #147)", () => {
+  beforeEach(() => {
+    errorSiFaltaPermiso.mockReset();
+    lesionesDePersona.mockReset();
+    divisiones.mockReset();
+    divisiones.mockResolvedValue([]);
+    lesionesDePersona.mockResolvedValue([]);
+  });
+
+  it("sin lesiones.ver no devuelve nada (acceso restringido)", async () => {
+    errorSiFaltaPermiso.mockResolvedValue({ error: MENSAJE_SIN_PERMISO, efectivos: null });
+    const r = await cargarFichaDeLesiones("club-1", "persona-1");
+    expect(r).toEqual({ ok: false, error: MENSAJE_SIN_PERMISO });
+    expect(lesionesDePersona).not.toHaveBeenCalled();
+  });
+
+  it("con solo lesiones.ver se ve la ficha pero sin acciones de escritura", async () => {
+    errorSiFaltaPermiso.mockImplementation(async ({ codigo }: { codigo: string }) => ({
+      error: codigo === "lesiones.ver" ? null : MENSAJE_SIN_PERMISO,
+      efectivos: null,
+    }));
+    const r = await cargarFichaDeLesiones("club-1", "persona-1");
+    expect(r).toEqual({ ok: true, lesiones: [], puedeGestionar: false });
+  });
+
+  it("con lesiones.gestionar habilita las acciones de escritura", async () => {
+    errorSiFaltaPermiso.mockResolvedValue({ error: null, efectivos: null });
+    const r = await cargarFichaDeLesiones("club-1", "persona-1");
+    expect(r).toEqual({ ok: true, lesiones: [], puedeGestionar: true });
   });
 });

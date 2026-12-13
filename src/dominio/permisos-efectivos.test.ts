@@ -221,8 +221,22 @@ describe("seccionesNavDelClub", () => {
       "sedes",
       "deportes-club",
       "socios",
+      "lesiones",
       "admins",
     ]);
+  });
+
+  it("Lesionados activos aparece con lesiones.ver en cualquier alcance y no sin él", () => {
+    const conVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [{ ...entrenadorM17, permisos: [...entrenadorM17.permisos, "lesiones.ver"] }],
+    });
+    expect(seccionesNavDelClub(conVer)).toContain("lesiones");
+    const sinVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [entrenadorM17],
+    });
+    expect(seccionesNavDelClub(sinVer)).not.toContain("lesiones");
   });
 
   it("el Entrenador solo ve Inicio y Deportes (sin Sedes, Personas ni Roles)", () => {
