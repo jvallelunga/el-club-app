@@ -262,6 +262,44 @@ describe("acceso por email", () => {
     expect(personas.get(ana)?.usuarioId).toBeNull();
   });
 
+  it("si el email aún no tiene cuenta, deja el vínculo para el primer ingreso", async () => {
+    const { almacen, personas } = almacenVacio();
+    personas.set(ana, {
+      id: ana,
+      clubId,
+      email: null,
+      usuarioId: null,
+    });
+    await asignarRolPersona(
+      {
+        clubId,
+        personaId: ana,
+        rolId: "rol-coord",
+        divisionAnioId: null,
+        alta: "2026-01-01",
+        actorUsuarioId: actor,
+      },
+      almacen,
+    );
+    // Email nuevo: buscarUsuarioPorEmail no encuentra cuenta.
+    const original = almacen.buscarUsuarioPorEmail;
+    almacen.buscarUsuarioPorEmail = async () => null;
+
+    const ok = await habilitarAccesoPersona(
+      {
+        clubId,
+        personaId: ana,
+        email: "nueva@ejemplo.com",
+        actorUsuarioId: actor,
+      },
+      almacen,
+    );
+    expect(ok).toEqual({ ok: true, email: "nueva@ejemplo.com" });
+    expect(personas.get(ana)?.usuarioId).toBeNull();
+
+    almacen.buscarUsuarioPorEmail = original;
+  });
+
   it("no deja revocarse a sí mismo", async () => {
     const { almacen, personas } = almacenVacio();
     personas.get(ana)!.usuarioId = actor;

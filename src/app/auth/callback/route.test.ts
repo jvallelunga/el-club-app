@@ -83,11 +83,12 @@ describe("GET /auth/callback", () => {
     );
   });
 
-  it("aplica las invitaciones al entrar, antes de cargar la sesión", async () => {
+  it("aplica las invitaciones al entrar (y el vínculo Persona↔cuenta), antes de cargar la sesión", async () => {
     exchangeCodeForSession.mockResolvedValue({ error: null });
 
     await GET(pedido("https://preview.example/auth/callback?code=abc"));
 
+    // La RPC también vincula Personas por email (#143) cuando usuario_id es null.
     expect(rpc).toHaveBeenCalledWith("aplicar_invitaciones_al_entrar");
     expect(rpc.mock.invocationCallOrder[0]).toBeLessThan(
       cargarSesion.mock.invocationCallOrder[0],
