@@ -3,14 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { CONDICION_VACIA, validarCondicion, type Condicion } from "@/dominio/condicion";
 import { anioSoloLectura } from "@/dominio/division-anio";
-import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
 import { almacenHistorial } from "../almacen-historial-socio";
 import { borrarRastroDeJugador } from "../historial-socio";
 import { almacenExclusion } from "../almacen-exclusion";
-import { cargarSesion } from "../consultas/sesion";
 import {
   materializarDivisionAnio,
   quitarJugadorDelPlantel,
@@ -39,7 +38,7 @@ export async function abrirDivisionAnioDelClub(
   divisionId: string,
   anio: number,
 ): Promise<ResultadoAbrirConExclusiones> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_jugadores" });
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
@@ -97,7 +96,7 @@ async function contextoParaEditarPlantel(
   divisionId: string,
   anio: number,
 ): Promise<ContextoPlantel> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_jugadores" });
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
@@ -166,7 +165,7 @@ export async function agregarAlPlantelDeLaDivision(
   deporteId: string,
   divisionId: string,
   anio: number,
-  socioId: string,
+  personaId: string,
 ): Promise<ResultadoSimple> {
   const contexto = await contextoParaEditarPlantel(clubId, deporteId, divisionId, anio);
   if (!contexto.ok) return contexto;
@@ -179,7 +178,7 @@ export async function agregarAlPlantelDeLaDivision(
         clubId,
         anio,
         anioEnCurso: contexto.anioEnCurso,
-        socioId,
+        personaId,
       },
       almacenDivisionAnio(supabase),
       almacenExclusion(supabase),
@@ -197,7 +196,7 @@ export async function quitarDelPlantelDeLaDivision(
   deporteId: string,
   divisionId: string,
   anio: number,
-  socioId: string,
+  personaId: string,
 ): Promise<ResultadoSimple> {
   const contexto = await contextoParaEditarPlantel(clubId, deporteId, divisionId, anio);
   if (!contexto.ok) return contexto;
@@ -209,12 +208,12 @@ export async function quitarDelPlantelDeLaDivision(
         divisionAnioId: contexto.divisionAnioId,
         anio,
         anioEnCurso: contexto.anioEnCurso,
-        socioId,
+        personaId,
       },
       almacenDivisionAnio(supabase),
     );
     if (resultado.ok) {
-      await borrarRastroDeJugador(almacenHistorial(supabase), socioId, contexto.divisionAnioId);
+      await borrarRastroDeJugador(almacenHistorial(supabase), personaId, contexto.divisionAnioId);
       await revalidarDivision(clubId, deporteId, divisionId);
     }
     return resultado;

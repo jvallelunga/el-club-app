@@ -1,22 +1,21 @@
-import { notFound } from "next/navigation";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
 import { actualizarClub } from "@/datos/comandos/clubes";
-import {
-  adminDelClubRequerido,
-  sesionRequerida,
-} from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { puedeEditarRutasDelClub } from "@/dominio/permisos";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 import { FormularioContactoClub } from "@/ui/features/sedes/formulario-contacto-club";
 import { actualizarContactoClub } from "@/datos/comandos/sedes";
 import { contactoDelClub } from "@/datos/consultas/sedes";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -26,11 +25,11 @@ export default async function PaginaDatosDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sesion = await sesionRequerida(`/c/${slug}/club`);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, `/c/${slug}/club`);
-  const paneles = await panelesDeLaSesion(sesion);
+  const { club, sesion, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+    slug,
+    siguiente: `/c/${slug}/club`,
+    permiso: { codigo: "club.ver", seccion: "Datos del club" },
+  });
 
   const clubId = club.id;
   const contacto = await contactoDelClub(clubId);
@@ -47,13 +46,6 @@ export default async function PaginaDatosDelClub({
     return actualizarContactoClub(clubId, formData);
   }
 
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
-
   return (
     <ShellAdmin
       titulo="Datos del club"
@@ -61,8 +53,21 @@ export default async function PaginaDatosDelClub({
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="club"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

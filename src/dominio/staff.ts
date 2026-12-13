@@ -1,11 +1,12 @@
 /**
- * Staff de una división (#113): puestos fijos e integrantes (socio o ficha
- * propia). Los puestos viven en código (mismo criterio que ADR 0001). Sin
- * login ni permisos de app (#67).
+ * Staff de una división (#113 / #124 / #141): puestos fijos e integrantes
+ * (siempre una Persona). Los puestos viven en código (mismo criterio que
+ * ADR 0001). Sin login ni permisos de app (#67).
  */
 
 import type { Sexo } from "./condicion";
 import { emailValido, normalizarEmail } from "./email";
+import { MENSAJE_DOCUMENTO_EXISTENTE } from "./personas";
 import {
   FOTO_TIPOS_ACEPTADOS,
   validarArchivoFoto as validarArchivoFotoSocio,
@@ -13,8 +14,7 @@ import {
 
 export const BUCKET_FOTOS_STAFF = "fotos-staff";
 
-export const MENSAJE_DOCUMENTO_DE_SOCIO =
-  "Ya hay un socio con ese documento. Usalo como socio del club.";
+export const MENSAJE_DOCUMENTO_DE_SOCIO = MENSAJE_DOCUMENTO_EXISTENTE;
 
 export const MENSAJE_PUESTO_INVALIDO = "Elegí un puesto de la lista.";
 
@@ -89,8 +89,8 @@ export type FichaStaffParaGuardar = {
 };
 
 export type OpcionesValidarFichaStaff = {
-  documentosStaff: readonly string[];
-  documentosSocios: readonly string[];
+  /** Documentos de Personas del club. */
+  documentosPersonas: readonly string[];
   /** Al editar, el documento actual no cuenta como repetido. */
   documentoActual?: string;
 };
@@ -103,28 +103,24 @@ export type PersonaReferencia = {
 };
 
 /** Persona ya resuelta para una asignación. */
-export type PersonaStaffResuelta =
-  | { tipo: "socio"; socioId: string }
-  | { tipo: "staff_persona"; staffPersonaId: string };
+export type PersonaStaffResuelta = { tipo: "persona"; personaId: string };
 
 export type AsignacionExistente = {
   puesto: ClavePuestoStaff;
-  socioId: string | null;
-  staffPersonaId: string | null;
+  personaId: string;
 };
 
-/** Integrante del staff tal como lo muestra la lista de una división. */
+/** Integrante del staff tal como lo muestra la lista de una división-año. */
 export type IntegranteStaff = {
   id: string;
   divisionId: string;
-  puesto: ClavePuestoStaff;
+  puesto: ClavePuestoStaff | null;
+  nombreRol: string;
+  desde: string;
   nombre: string;
   apellido: string;
   documento: string;
-  /** Socio del club; null si es ficha propia. */
-  socioId: string | null;
-  /** Ficha propia editable; null si es socio. */
-  staffPersonaId: string | null;
+  personaId: string;
   nacimiento: string;
   sexo: Sexo;
   email: string | null;
@@ -134,12 +130,11 @@ export type IntegranteStaff = {
 };
 
 export type EntradaAsignacionStaff =
-  | { modo: "socio"; socioId: string; puesto: string }
+  | { modo: "persona"; personaId: string; puesto: string }
   | { modo: "ficha"; ficha: FichaStaffInput; puesto: string };
 
 export type ResolucionPersonaStaff =
-  | { tipo: "socio"; socioId: string }
-  | { tipo: "staff_existente"; staffPersonaId: string }
+  | { tipo: "persona"; personaId: string }
   | { tipo: "ficha_nueva"; ficha: FichaStaffParaGuardar }
   | { tipo: "error"; error: string };
 
@@ -162,7 +157,7 @@ function primerError(errores: ErroresFichaStaff): string | undefined {
   return Object.values(errores).find((valor): valor is string => Boolean(valor));
 }
 
-/** Errores de la ficha propia (alta o edición). */
+/** Errores de la ficha (alta). Si el documento ya es de una Persona, no crea otra. */
 export function validarFichaStaff(
   input: FichaStaffInput,
   opciones: OpcionesValidarFichaStaff,
@@ -179,18 +174,11 @@ export function validarFichaStaff(
     const esActual = actual && mismoDocumento(documento, actual);
     if (
       !esActual &&
-      opciones.documentosSocios.some((existente) =>
+      opciones.documentosPersonas.some((existente) =>
         mismoDocumento(existente, documento),
       )
     ) {
-      errores.documento = MENSAJE_DOCUMENTO_DE_SOCIO;
-    } else if (
-      !esActual &&
-      opciones.documentosStaff.some((existente) =>
-        mismoDocumento(existente, documento),
-      )
-    ) {
-      errores.documento = "Ya hay alguien del staff con ese documento.";
+      errores.documento = MENSAJE_DOCUMENTO_EXISTENTE;
     }
   }
 
@@ -228,44 +216,35 @@ export function fichaStaffParaGuardar(input: FichaStaffInput): FichaStaffParaGua
 }
 
 /**
- * Resuelve a quién asignar: socio del padrón, ficha staff existente o ficha nueva.
- * Si el documento es de un socio, se usa el socio (nunca ficha paralela).
+ * Resuelve a quién asignar: Persona existente o ficha nueva (Persona externa).
+ * Si el documento ya es de una Persona, se usa esa (nunca ficha paralela).
  */
 export function resolverPersonaStaff(
   entrada: EntradaAsignacionStaff,
   contexto: {
-    socios: readonly PersonaReferencia[];
-    fichasStaff: readonly PersonaReferencia[];
+    personas: readonly PersonaReferencia[];
   },
 ): ResolucionPersonaStaff {
   if (!esClavePuestoStaff(entrada.puesto)) {
     return { tipo: "error", error: MENSAJE_PUESTO_INVALIDO };
   }
 
-  if (entrada.modo === "socio") {
-    const socio = contexto.socios.find((item) => item.id === entrada.socioId);
-    if (!socio) return { tipo: "error", error: "Ese socio no está en el club." };
-    return { tipo: "socio", socioId: socio.id };
+  if (entrada.modo === "persona") {
+    const persona = contexto.personas.find((item) => item.id === entrada.personaId);
+    if (!persona) return { tipo: "error", error: "Esa persona no está en el club." };
+    return { tipo: "persona", personaId: persona.id };
   }
 
   const documento = entrada.ficha.documento.trim();
-  const socioPorDoc = contexto.socios.find((item) =>
+  const porDoc = contexto.personas.find((item) =>
     mismoDocumento(item.documento, documento),
   );
-  if (socioPorDoc) {
-    return { tipo: "socio", socioId: socioPorDoc.id };
-  }
-
-  const fichaPorDoc = contexto.fichasStaff.find((item) =>
-    mismoDocumento(item.documento, documento),
-  );
-  if (fichaPorDoc) {
-    return { tipo: "staff_existente", staffPersonaId: fichaPorDoc.id };
+  if (porDoc) {
+    return { tipo: "persona", personaId: porDoc.id };
   }
 
   const errores = validarFichaStaff(entrada.ficha, {
-    documentosStaff: contexto.fichasStaff.map((item) => item.documento),
-    documentosSocios: contexto.socios.map((item) => item.documento),
+    documentosPersonas: contexto.personas.map((item) => item.documento),
   });
   const mensaje = primerError(errores);
   if (mensaje) return { tipo: "error", error: mensaje };
@@ -281,13 +260,11 @@ export function validarAsignacionStaff(input: {
 }): string | null {
   if (!esClavePuestoStaff(input.puesto)) return MENSAJE_PUESTO_INVALIDO;
   const puesto = input.puesto;
-  const repetida = input.asignaciones.some((asignacion) => {
-    if (asignacion.puesto !== puesto) return false;
-    if (input.persona.tipo === "socio") {
-      return asignacion.socioId === input.persona.socioId;
-    }
-    return asignacion.staffPersonaId === input.persona.staffPersonaId;
-  });
+  const repetida = input.asignaciones.some(
+    (asignacion) =>
+      asignacion.puesto === puesto &&
+      asignacion.personaId === input.persona.personaId,
+  );
   if (repetida) return MENSAJE_ASIGNACION_REPETIDA;
   return null;
 }
@@ -305,12 +282,12 @@ export function validarArchivoFotoStaff(tipo: string, tamanio: number): string |
 /** Ruta en el bucket: <club_id>/<persona_id>.<ext>. */
 export function rutaFotoStaff(
   clubId: string,
-  staffPersonaId: string,
+  personaId: string,
   tipo: string,
 ): string {
   const ext = FOTO_EXTENSIONES[tipo];
   if (!ext || !FOTO_TIPOS_ACEPTADOS.includes(tipo as (typeof FOTO_TIPOS_ACEPTADOS)[number])) {
     throw new Error("Tipo de foto no aceptado.");
   }
-  return `${clubId}/${staffPersonaId}.${ext}`;
+  return `${clubId}/${personaId}.${ext}`;
 }

@@ -1,65 +1,125 @@
-import { notFound } from "next/navigation";
+import type { PersonaEnFicha } from "@/dominio/personas";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
-import { PlanillaSocios } from "@/ui/features/socios/planilla-socios";
-import { borrarSocio, cargarSocio, editarSocio } from "@/datos/comandos/socios";
-import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
-import { listarDeportes } from "@/datos/consultas/deportes";
-import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { PersonasMasterDetail } from "@/ui/features/personas/personas-master-detail";
+import {
+  asignarRol,
+  habilitarAcceso,
+  revocarAcceso,
+  revocarAsignacion,
+} from "@/datos/comandos/asignacion-roles";
+import {
+  cargarPersona,
+  editarPersona,
+  registrarAltaOReAltaSocio,
+  registrarBajaSocio,
+} from "@/datos/comandos/personas";
+import {
+  asignacionesDelClub,
+  divisionesAnioParaAsignar,
+  listarRolesAsignables,
+} from "@/datos/consultas/asignacion-roles";
 import { historialesDelClub } from "@/datos/consultas/historial";
-import { sociosDelClub } from "@/datos/consultas/socios";
-import { urlYClaveAnon } from "@/datos/env-supabase";
-import { nombresDeportesPorSocio } from "@/dominio/jugadores";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import { inicialesDesdeNombre } from "@/dominio/slug";
-
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
+import { personasDelClub } from "@/datos/consultas/personas";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 export const dynamic = "force-dynamic";
 
-export default async function PaginaSocios({
+/** Extrae yyyy-mm-dd de un texto de historial «dd/mm/yyyy · …» (es-AR). */
+function hoyDesdeTexto(texto: string): string {
+  const m = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) return new Date().toISOString().slice(0, 10);
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+export default async function PaginaPersonas({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
   const ruta = `/c/${slug}/socios`;
-  const sesion = await sesionRequerida(ruta);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, ruta);
-  const [socios, participaciones, catalogo, paneles, historialPorSocio] = await Promise.all([
-    sociosDelClub(club.id),
-    participacionesEnPlantelDelClub(club.id),
-    listarDeportes(),
-    panelesDeLaSesion(sesion),
-    historialesDelClub(club.id),
-  ]);
-  const deportesPorSocio = nombresDeportesPorSocio(participaciones, catalogo);
+  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+    slug,
+    siguiente: ruta,
+    permiso: { codigo: "personas.ver", seccion: "Personas" },
+  });
 
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
+  const [personas, historialPorPersona, asignaciones, roles, divisionesAnio] =
+    await Promise.all([
+      personasDelClub(club.id),
+      historialesDelClub(club.id),
+      asignacionesDelClub(club.id),
+      listarRolesAsignables(),
+      divisionesAnioParaAsignar(club.id),
+    ]);
+
+  const personasEnFicha: PersonaEnFicha[] = personas.map((p) => {
+    const bloque = historialPorPersona[p.id];
+    const comoJugador =
+      bloque?.gruposJugador.map((grupo) => ({
+        id: `${grupo.divisionAnioId}-jugador`,
+        etiqueta: grupo.titulo,
+        desde: `${grupo.titulo.slice(0, 4)}-01-01`,
+        hasta: null as string | null,
+      })) ?? [];
+    const comoStaff =
+      bloque?.ficha.staff.map((linea) => ({
+        id: linea.id,
+        etiqueta: linea.texto,
+        desde: hoyDesdeTexto(linea.texto),
+        hasta: null as string | null,
+      })) ?? [];
+    return {
+      ...p,
+      comoJugador,
+      comoStaff,
+      vinculoExterno: comoStaff[0]?.etiqueta ?? null,
+      asignaciones: asignaciones[p.id] ?? [],
+    };
+  });
 
   return (
     <ShellAdmin
-      titulo="Socios"
+      titulo="Personas"
       subtitulo={club.nombre}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="socios"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
-      <PlanillaSocios
-        socios={socios}
-        deportesPorSocio={deportesPorSocio}
-        cargar={cargarSocio.bind(null, club.id)}
-        editar={editarSocio.bind(null, club.id)}
-        borrar={borrarSocio.bind(null, club.id)}
-        historialPorSocio={historialPorSocio}
+      <PersonasMasterDetail
+        personas={personasEnFicha}
+        clubSlug={club.slug}
+        roles={roles}
+        divisionesAnio={divisionesAnio}
+        anioEnCurso={new Date().getFullYear()}
+        cargar={cargarPersona.bind(null, club.id)}
+        editar={editarPersona.bind(null, club.id)}
+        baja={registrarBajaSocio.bind(null, club.id)}
+        altaSocio={registrarAltaOReAltaSocio.bind(null, club.id)}
+        asignarRol={asignarRol.bind(null, club.id)}
+        revocarAsignacion={revocarAsignacion.bind(null, club.id)}
+        habilitarAcceso={habilitarAcceso.bind(null, club.id)}
+        revocarAcceso={revocarAcceso.bind(null, club.id)}
       />
     </ShellAdmin>
   );

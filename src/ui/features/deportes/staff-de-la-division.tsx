@@ -11,10 +11,10 @@ import {
   TEXTO_STAFF_VACIO,
   accionesStaffDelAnio,
 } from "@/dominio/staff-anio";
+import type { Rol } from "@/dominio/roles";
 import {
   PUESTOS_STAFF,
   textoCantidadStaff,
-  textoPuestoStaff,
   validarArchivoFotoStaff,
   validarFichaStaff,
   type FichaStaffInput,
@@ -87,11 +87,12 @@ export function StaffDeLaDivision({
   archivado = false,
   integrantes,
   socios,
-  documentosStaff,
+  documentosPersonas,
   asignar,
   quitar,
   editarFicha,
   traerStaff,
+  rolesDivisionAnio = [],
 }: {
   nombreDivision: string;
   /** Si viene, el staff es de esa división-año. */
@@ -101,15 +102,16 @@ export function StaffDeLaDivision({
   archivado?: boolean;
   integrantes: IntegranteStaff[];
   socios: PersonaReferencia[];
-  /** Documentos de fichas propias del club (para validar en cliente). */
-  documentosStaff: readonly string[];
+  /** Documentos de Personas del club (para validar en cliente). */
+  documentosPersonas: readonly string[];
   asignar: (formData: FormData) => Promise<ResultadoConId>;
   quitar: (asignacionId: string) => Promise<ResultadoSimple>;
   editarFicha: (
-    staffPersonaId: string,
+    personaId: string,
     formData: FormData,
   ) => Promise<ResultadoSimple>;
   traerStaff?: () => Promise<ResultadoSimple>;
+  rolesDivisionAnio?: Rol[];
 }) {
   const router = useRouter();
   const [asignando, setAsignando] = useState(false);
@@ -225,11 +227,11 @@ export function StaffDeLaDivision({
                   {integrante.apellido}, {integrante.nombre}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {textoPuestoStaff(integrante.puesto)}
-                  {integrante.socioId ? " · Socio" : " · Ficha"}
+                  {integrante.nombreRol}
+                  {integrante.desde ? ` · desde ${integrante.desde.slice(8, 10)}/${integrante.desde.slice(5, 7)}` : ""}
                 </p>
               </div>
-              {acciones.puedeQuitar && integrante.staffPersonaId ? (
+              {acciones.puedeQuitar && integrante.personaId ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -267,8 +269,8 @@ export function StaffDeLaDivision({
             <FormularioAsignarStaff
               nombreDivision={nombreDivision}
               socios={socios}
-              documentosStaff={documentosStaff}
-              documentosSocios={socios.map((s) => s.documento)}
+              documentosPersonas={socios.map((s) => s.documento)}
+              rolesDivisionAnio={rolesDivisionAnio}
               asignar={asignar}
               onListo={() => {
                 setAsignando(false);
@@ -285,13 +287,12 @@ export function StaffDeLaDivision({
         onOpenChange={(abierto) => !abierto && setEditando(null)}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-          {editando?.staffPersonaId ? (
+          {editando?.personaId ? (
             <FormularioEditarFicha
-              key={editando.staffPersonaId}
+              key={editando.personaId}
               integrante={editando}
-              documentosStaff={documentosStaff}
-              documentosSocios={socios.map((s) => s.documento)}
-              guardar={(formData) => editarFicha(editando.staffPersonaId!, formData)}
+              documentosPersonas={socios.map((s) => s.documento)}
+              guardar={(formData) => editarFicha(editando.personaId, formData)}
               onListo={() => {
                 setEditando(null);
                 router.refresh();
@@ -313,7 +314,7 @@ export function StaffDeLaDivision({
         onConfirmar={confirmarQuitar}
       >
         <p>
-          Se saca el puesto de {aQuitar ? textoPuestoStaff(aQuitar.puesto) : ""} en{" "}
+          Se saca el rol de {aQuitar ? aQuitar.nombreRol : ""} en{" "}
           {nombreDivision}. La persona no se borra del club.
         </p>
       </DialogoConfirmar>
@@ -324,23 +325,24 @@ export function StaffDeLaDivision({
 function FormularioAsignarStaff({
   nombreDivision,
   socios,
-  documentosStaff,
-  documentosSocios,
+  documentosPersonas,
+  rolesDivisionAnio,
   asignar,
   onListo,
   onCancelar,
 }: {
   nombreDivision: string;
   socios: PersonaReferencia[];
-  documentosStaff: readonly string[];
-  documentosSocios: readonly string[];
+  documentosPersonas: readonly string[];
+  rolesDivisionAnio: Rol[];
   asignar: (formData: FormData) => Promise<ResultadoConId>;
   onListo: () => void;
   onCancelar: () => void;
 }) {
-  const [modo, setModo] = useState<"socio" | "ficha">("socio");
+  const [modo, setModo] = useState<"persona" | "ficha">("persona");
   const [puesto, setPuesto] = useState(PUESTOS_STAFF[0].clave);
-  const [socioId, setSocioId] = useState(socios[0]?.id ?? "");
+  const [rolId, setRolId] = useState(rolesDivisionAnio[0]?.id ?? "");
+  const [personaId, setSocioId] = useState(socios[0]?.id ?? "");
   const [ficha, setFicha] = useState<FichaStaffInput>(FICHA_VACIA);
   const [foto, setFoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -357,7 +359,7 @@ function FormularioAsignarStaff({
   }, []);
 
   const erroresFicha = intento
-    ? validarFichaStaff(ficha, { documentosStaff, documentosSocios })
+    ? validarFichaStaff(ficha, { documentosPersonas })
     : {};
 
   function elegirFoto(archivo: File | undefined) {
@@ -390,12 +392,12 @@ function FormularioAsignarStaff({
     setError(null);
 
     if (modo === "ficha") {
-      const errores = validarFichaStaff(ficha, { documentosStaff, documentosSocios });
+      const errores = validarFichaStaff(ficha, { documentosPersonas });
       // Documento de socio: se ofrece usar socio; acá redirigimos al modo socio.
       if (errores.documento?.includes("socio")) {
         const socio = socios.find((s) => s.documento.trim() === ficha.documento.trim());
         if (socio) {
-          setModo("socio");
+          setModo("persona");
           setSocioId(socio.id);
           setError(
             `Hay un socio con el documento ${ficha.documento.trim()}. Elegilo en la lista.`,
@@ -404,7 +406,7 @@ function FormularioAsignarStaff({
         }
       }
       if (Object.values(errores).some(Boolean)) return;
-    } else if (!socioId) {
+    } else if (!personaId) {
       setError("Elegí un socio del club.");
       return;
     }
@@ -412,8 +414,9 @@ function FormularioAsignarStaff({
     const formData = new FormData();
     formData.set("modo", modo);
     formData.set("puesto", puesto);
-    if (modo === "socio") {
-      formData.set("socioId", socioId);
+    if (rolId) formData.set("rolId", rolId);
+    if (modo === "persona") {
+      formData.set("personaId", personaId);
     } else {
       formData.set("nombre", ficha.nombre);
       formData.set("apellido", ficha.apellido);
@@ -446,27 +449,42 @@ function FormularioAsignarStaff({
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="staff-puesto">Puesto</Label>
-          <select
-            id="staff-puesto"
-            value={puesto}
-            onChange={(e) => setPuesto(e.target.value as typeof puesto)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-          >
-            {PUESTOS_STAFF.map((p) => (
-              <option key={p.clave} value={p.clave}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
+          <Label htmlFor="staff-puesto">Rol</Label>
+          {rolesDivisionAnio.length > 0 ? (
+            <select
+              id="staff-puesto"
+              value={rolId}
+              onChange={(e) => setRolId(e.target.value)}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {rolesDivisionAnio.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.nombre}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <select
+              id="staff-puesto"
+              value={puesto}
+              onChange={(e) => setPuesto(e.target.value as typeof puesto)}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {PUESTOS_STAFF.map((p) => (
+                <option key={p.clave} value={p.clave}>
+                  {p.nombre}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="flex gap-2">
           <Button
             type="button"
-            variant={modo === "socio" ? "default" : "outline"}
+            variant={modo === "persona" ? "default" : "outline"}
             size="sm"
-            onClick={() => setModo("socio")}
+            onClick={() => setModo("persona")}
           >
             Socio del club
           </Button>
@@ -480,7 +498,7 @@ function FormularioAsignarStaff({
           </Button>
         </div>
 
-        {modo === "socio" ? (
+        {modo === "persona" ? (
           socios.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No hay socios cargados. Cargá el padrón o usá una ficha propia.
@@ -490,7 +508,7 @@ function FormularioAsignarStaff({
               <Label htmlFor="staff-socio">Socio</Label>
               <select
                 id="staff-socio"
-                value={socioId}
+                value={personaId}
                 onChange={(e) => setSocioId(e.target.value)}
                 className="h-10 rounded-md border border-input bg-background px-3 text-sm"
               >
@@ -528,7 +546,7 @@ function FormularioAsignarStaff({
           type="submit"
           disabled={
             pendiente ||
-            (modo === "socio" && (!socioId || socios.length === 0))
+            (modo === "persona" && (!personaId || socios.length === 0))
           }
         >
           {pendiente ? "Asignando…" : "Asignar"}
@@ -540,15 +558,13 @@ function FormularioAsignarStaff({
 
 function FormularioEditarFicha({
   integrante,
-  documentosStaff,
-  documentosSocios,
+  documentosPersonas,
   guardar,
   onListo,
   onCancelar,
 }: {
   integrante: IntegranteStaff;
-  documentosStaff: readonly string[];
-  documentosSocios: readonly string[];
+  documentosPersonas: readonly string[];
   guardar: (formData: FormData) => Promise<ResultadoSimple>;
   onListo: () => void;
   onCancelar: () => void;
@@ -579,8 +595,7 @@ function FormularioEditarFicha({
 
   const errores = intento
     ? validarFichaStaff(ficha, {
-        documentosStaff,
-        documentosSocios,
+        documentosPersonas,
         documentoActual: integrante.documento,
       })
     : {};
@@ -613,8 +628,7 @@ function FormularioEditarFicha({
     setIntento(true);
     setError(null);
     const errs = validarFichaStaff(ficha, {
-      documentosStaff,
-      documentosSocios,
+      documentosPersonas,
       documentoActual: integrante.documento,
     });
     if (Object.values(errs).some(Boolean)) return;

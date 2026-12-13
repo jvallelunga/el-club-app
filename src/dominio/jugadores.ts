@@ -35,7 +35,7 @@ export type SocioParaJugar = {
 
 /** Un socio ya anotado en el deporte, como lo muestra el listado. */
 export type JugadorDelDeporte = {
-  socioId: string;
+  personaId: string;
   nombre: string;
   sexo: Sexo;
   /** Edad que cumple en el año. */
@@ -47,7 +47,7 @@ export type JugadorDelDeporte = {
  * acá: no hay inscripción aparte.
  */
 export type ParticipacionEnPlantel = {
-  socioId: string;
+  personaId: string;
   nombre: string;
   apellido: string;
   sexo: Sexo;
@@ -61,7 +61,7 @@ export type ParticipacionEnPlantel = {
 
 /** Un socio jugador de un deporte en un año: la unión de sus planteles. */
 export type JugadorDelDeporteEnAnio = {
-  socioId: string;
+  personaId: string;
   nombre: string;
   sexo: Sexo;
   /** Edad que cumple en el año elegido. */
@@ -86,10 +86,10 @@ export function jugadoresDelDeporteEnElAnio(
   >();
   for (const participacion of participaciones) {
     if (participacion.deporteId !== deporteId || participacion.anio !== anio) continue;
-    let grupo = porSocio.get(participacion.socioId);
+    let grupo = porSocio.get(participacion.personaId);
     if (!grupo) {
       grupo = { socio: participacion, divisiones: new Set() };
-      porSocio.set(participacion.socioId, grupo);
+      porSocio.set(participacion.personaId, grupo);
     }
     grupo.divisiones.add(participacion.division);
   }
@@ -101,7 +101,7 @@ export function jugadoresDelDeporteEnElAnio(
       return porNombreEs(a.socio.nombre, b.socio.nombre);
     })
     .map(({ socio, divisiones }) => ({
-      socioId: socio.socioId,
+      personaId: socio.personaId,
       nombre: nombreCompleto(socio),
       sexo: socio.sexo,
       edad: edadEnElAnio(socio.nacimiento, anio),
@@ -124,7 +124,7 @@ export function textoJugadores(cantidad: number): string {
 
 /** Socio que está en algún plantel de ese deporte. */
 export type VinculoJugador = {
-  socioId: string;
+  personaId: string;
   deporteId: string;
 };
 
@@ -146,10 +146,10 @@ export function impactoAlQuitarDeporte(
 ): ImpactoQuitarDeporte {
   const deportesPorSocio = new Map<string, Set<string>>();
   for (const vinculo of vinculos) {
-    let deportes = deportesPorSocio.get(vinculo.socioId);
+    let deportes = deportesPorSocio.get(vinculo.personaId);
     if (!deportes) {
       deportes = new Set();
-      deportesPorSocio.set(vinculo.socioId, deportes);
+      deportesPorSocio.set(vinculo.personaId, deportes);
     }
     deportes.add(vinculo.deporteId);
   }
@@ -213,7 +213,7 @@ export function textoConfirmacionBorrarSocio(
  */
 export function vinculosDelPlantelEnElAnio(
   anios: readonly { id: string; deporteId: string; anio: number }[],
-  plantel: readonly { divisionAnioId: string; socioId: string }[],
+  plantel: readonly { divisionAnioId: string; personaId: string }[],
   anio: number,
 ): VinculoJugador[] {
   const deportePorAnio = new Map(
@@ -223,7 +223,7 @@ export function vinculosDelPlantelEnElAnio(
   for (const fila of plantel) {
     const deporteId = deportePorAnio.get(fila.divisionAnioId);
     if (!deporteId) continue;
-    vinculos.push({ socioId: fila.socioId, deporteId });
+    vinculos.push({ personaId: fila.personaId, deporteId });
   }
   return vinculos;
 }
@@ -239,7 +239,7 @@ export function cantidadJugadoresPorDeporte(
       socios = new Set();
       sociosPorDeporte.set(vinculo.deporteId, socios);
     }
-    socios.add(vinculo.socioId);
+    socios.add(vinculo.personaId);
   }
   const cantidades: JugadoresPorDeporte = {};
   for (const [deporteId, socios] of sociosPorDeporte) {
@@ -258,11 +258,11 @@ export function cantidadJugadoresPorDeporteEnElAnio(
   );
 }
 
-/** Nombres de deportes por socio_id. Sin entrada, el socio no es jugador. */
+/** Nombres de deportes por persona_id. Sin entrada, el socio no es jugador. */
 export type DeportesPorSocio = Record<string, string[]>;
 
 /**
- * Nombres de deportes por socio_id, ordenados. Sirve para la confirmación al
+ * Nombres de deportes por persona_id, ordenados. Sirve para la confirmación al
  * borrar un socio que es jugador.
  */
 export function nombresDeportesPorSocio(
@@ -274,13 +274,13 @@ export function nombresDeportesPorSocio(
   for (const vinculo of vinculos) {
     const nombre = nombrePorId.get(vinculo.deporteId);
     if (!nombre) continue;
-    const lista = porSocio.get(vinculo.socioId) ?? new Set<string>();
+    const lista = porSocio.get(vinculo.personaId) ?? new Set<string>();
     lista.add(nombre);
-    porSocio.set(vinculo.socioId, lista);
+    porSocio.set(vinculo.personaId, lista);
   }
   const resultado: DeportesPorSocio = {};
-  for (const [socioId, nombres] of porSocio) {
-    resultado[socioId] = [...nombres].sort((a, b) =>
+  for (const [personaId, nombres] of porSocio) {
+    resultado[personaId] = [...nombres].sort((a, b) =>
       a.localeCompare(b, "es", { sensitivity: "base" }),
     );
   }
@@ -336,7 +336,7 @@ export function jugadorDelDeporte(
   anioActual: number,
 ): JugadorDelDeporte {
   return {
-    socioId: socio.id,
+    personaId: socio.id,
     nombre: nombreCompleto(socio),
     sexo: socio.sexo,
     edad: edadEnElAnio(socio.nacimiento, anioActual),

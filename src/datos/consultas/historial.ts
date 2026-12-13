@@ -36,7 +36,7 @@ async function idsDeAnios(
 }
 
 async function contarEn(
-  tabla: "plantel_jugador" | "staff_division_anio" | "historial_socio",
+  tabla: "plantel_jugador" | "staff_division_anio" | "historial_persona",
   ids: readonly string[],
 ): Promise<number> {
   if (ids.length === 0) return 0;
@@ -66,7 +66,7 @@ async function conteosDe(ids: readonly string[]): Promise<ConteosDePlantel> {
   const [jugadores, staff, eventos, exclusiones] = await Promise.all([
     contarEn("plantel_jugador", ids),
     contarEn("staff_division_anio", ids),
-    contarEn("historial_socio", ids),
+    contarEn("historial_persona", ids),
     exclusionesDe(ids),
   ]);
   return { jugadores, staff, eventos: eventosQueArchivan(eventos, exclusiones) };
@@ -99,7 +99,7 @@ export async function plantelPorClub(clubId: string): Promise<{
     supabase.from("division_anio").select("id, division_id, deporte_id").eq("club_id", clubId),
     supabase.from("plantel_jugador").select("division_anio_id").eq("club_id", clubId),
     supabase.from("staff_division_anio").select("division_anio_id").eq("club_id", clubId),
-    supabase.from("historial_socio").select("division_anio_id").eq("club_id", clubId),
+    supabase.from("historial_persona").select("division_anio_id").eq("club_id", clubId),
     supabase
       .from("exclusion_jugador")
       .select("division_anio_id, reincorporado_en")

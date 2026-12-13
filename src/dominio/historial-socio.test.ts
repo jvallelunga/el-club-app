@@ -14,7 +14,7 @@ import {
 } from "./historial-socio";
 
 const PARTICIPACION = {
-  socioId: "s-tomi",
+  personaId: "s-tomi",
   divisionAnioId: "da-m18-2026",
   deporte: "Rugby masculino",
   division: "M18",
@@ -176,7 +176,7 @@ describe("historial del socio", () => {
     const alta = altaDePlantel([], { ...PARTICIPACION, ocurridoEn: ALTA_EN });
     const eventos = [conId(alta.ok ? alta.evento! : ({} as EventoHistorial), "e1")];
     const queda = quitarDelHistorial(eventos, {
-      socioId: PARTICIPACION.socioId,
+      personaId: PARTICIPACION.personaId,
       divisionAnioId: "da-primera-2026",
     });
     expect(queda).toEqual(eventos);
@@ -185,7 +185,7 @@ describe("historial del socio", () => {
   it("junto a cada división-año en la que jugó muestra su asistencia de ese año", () => {
     const m18 = { ...PARTICIPACION, ocurridoEn: ALTA_EN };
     const m17 = {
-      socioId: "s-tomi",
+      personaId: "s-tomi",
       divisionAnioId: "da-m17-2025",
       deporte: "Rugby masculino",
       division: "M17",
@@ -195,7 +195,7 @@ describe("historial del socio", () => {
     const altaM18 = altaDePlantel([], m18);
     const altaM17 = altaDePlantel([], m17);
     const puesto = altaDePuesto([], {
-      socioId: "s-tomi",
+      personaId: "s-tomi",
       divisionAnioId: "da-staff-2026",
       deporte: "Hockey",
       division: "Primera",
@@ -219,9 +219,9 @@ describe("historial del socio", () => {
         { id: "s-25", divisionAnioId: "da-m17-2025", fecha: "2025-05-06", suspendida: false },
       ],
       [
-        { sesionId: "s-a", socioId: "s-tomi", estado: "presente" },
-        { sesionId: "s-b", socioId: "s-tomi", estado: "ausente" },
-        { sesionId: "s-25", socioId: "s-tomi", estado: "justificado" },
+        { sesionId: "s-a", personaId: "s-tomi", estado: "presente" },
+        { sesionId: "s-b", personaId: "s-tomi", estado: "ausente" },
+        { sesionId: "s-25", personaId: "s-tomi", estado: "justificado" },
       ],
     );
 
@@ -253,8 +253,8 @@ describe("historial del socio", () => {
       division: "M18",
       anio: 2026,
     };
-    const ana = altaDePlantel([], { ...lugar, socioId: "s-ana", ocurridoEn: ALTA_EN });
-    const leo = altaDePlantel([], { ...lugar, socioId: "s-leo", ocurridoEn: ALTA_EN });
+    const ana = altaDePlantel([], { ...lugar, personaId: "s-ana", ocurridoEn: ALTA_EN });
+    const leo = altaDePlantel([], { ...lugar, personaId: "s-leo", ocurridoEn: ALTA_EN });
     const fichas = historialesConAsistencia(
       [
         conId(ana.ok ? ana.evento! : ({} as EventoHistorial), "e-ana"),
@@ -262,8 +262,8 @@ describe("historial del socio", () => {
       ],
       [{ id: "s-1", divisionAnioId: "da-m18-2026", fecha: "2026-03-03", suspendida: false }],
       [
-        { sesionId: "s-1", socioId: "s-ana", estado: "presente" },
-        { sesionId: "s-1", socioId: "s-leo", estado: "ausente" },
+        { sesionId: "s-1", personaId: "s-ana", estado: "presente" },
+        { sesionId: "s-1", personaId: "s-leo", estado: "ausente" },
       ],
     );
 

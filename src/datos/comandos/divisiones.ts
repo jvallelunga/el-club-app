@@ -13,11 +13,10 @@ import {
   type DivisionInput,
 } from "@/dominio/divisiones";
 import { CONDICION_VACIA, validarCondicion } from "@/dominio/condicion";
-import { errorSiNoPuedeAdministrarDivisiones } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { resolucionAlRetirar } from "@/dominio/archivado";
 import { conteosDeDivision } from "../consultas/historial";
-import { cargarSesion } from "../consultas/sesion";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -89,7 +88,7 @@ export async function crearDivision(
   deporteId: string,
   input: DivisionInput,
 ): Promise<ResultadoConId> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
@@ -133,7 +132,7 @@ export async function editarDivision(
   divisionId: string,
   input: DivisionInput,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {
@@ -183,7 +182,7 @@ export async function borrarDivision(
   deporteId: string,
   divisionId: string,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
@@ -239,7 +238,7 @@ export async function reordenarDivision(
   divisionId: string,
   delta: -1 | 1,
 ): Promise<ResultadoSimple> {
-  const permiso = errorSiNoPuedeAdministrarDivisiones(await cargarSesion(), clubId);
+  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {

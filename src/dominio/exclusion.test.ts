@@ -8,9 +8,9 @@ import {
 } from "./exclusion";
 import type { VistaDivisionAnio } from "./division-anio";
 
-const tomi = { socioId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M" as const, edad: 10 };
-const teo = { socioId: "s-teo", nombre: "Teo Gómez", sexo: "M" as const, edad: 11 };
-const mateo = { socioId: "s-mateo", nombre: "Mateo Ruiz", sexo: "M" as const, edad: 16 };
+const tomi = { personaId: "s-tomi", nombre: "Tomi Álvarez", sexo: "M" as const, edad: 10 };
+const teo = { personaId: "s-teo", nombre: "Teo Gómez", sexo: "M" as const, edad: 11 };
+const mateo = { personaId: "s-mateo", nombre: "Mateo Ruiz", sexo: "M" as const, edad: 16 };
 
 function vistaBase(): VistaDivisionAnio {
   const paraAgregar: VistaDivisionAnio["paraAgregar"] = [
@@ -61,8 +61,8 @@ describe("excluir del plantel", () => {
 describe("lista de la división-año con exclusiones", () => {
   it("saca al excluido de los candidatos y lo muestra en excluidos, cumplen y el buscador", () => {
     const vista = aplicarExclusiones(vistaBase(), {
-      exclusiones: [{ socioId: "s-tomi", motivo: "No quiere jugar este año" }],
-      socioIdsArrastre: [],
+      exclusiones: [{ personaId: "s-tomi", motivo: "No quiere jugar este año" }],
+      personaIdsArrastre: [],
     });
 
     expect(vista.candidatos).toEqual([teo]);
@@ -70,13 +70,13 @@ describe("lista de la división-año con exclusiones", () => {
     expect(vista.excluidos).toEqual([
       { ...tomi, motivo: "No quiere jugar este año" },
     ]);
-    expect(vista.paraAgregar.find((socio) => socio.socioId === "s-tomi")).toEqual({
+    expect(vista.paraAgregar.find((socio) => socio.personaId === "s-tomi")).toEqual({
       ...tomi,
       motivo: null,
       motivoExclusion: "No quiere jugar este año",
       arrastra: false,
     });
-    expect(vista.paraAgregar.find((socio) => socio.socioId === "s-mateo")).toMatchObject({
+    expect(vista.paraAgregar.find((socio) => socio.personaId === "s-mateo")).toMatchObject({
       motivoExclusion: null,
       arrastra: false,
     });
@@ -84,14 +84,14 @@ describe("lista de la división-año con exclusiones", () => {
 
   it("quien no cumple sigue fuera de cumplen y, si está excluido, en la lista y el buscador", () => {
     const vista = aplicarExclusiones(vistaBase(), {
-      exclusiones: [{ socioId: "s-mateo", motivo: "Se fue del club" }],
-      socioIdsArrastre: [],
+      exclusiones: [{ personaId: "s-mateo", motivo: "Se fue del club" }],
+      personaIdsArrastre: [],
     });
 
-    expect(vista.cumplen.map((socio) => socio.socioId)).toEqual(["s-tomi", "s-teo"]);
-    expect(vista.candidatos.map((socio) => socio.socioId)).toEqual(["s-tomi", "s-teo"]);
+    expect(vista.cumplen.map((socio) => socio.personaId)).toEqual(["s-tomi", "s-teo"]);
+    expect(vista.candidatos.map((socio) => socio.personaId)).toEqual(["s-tomi", "s-teo"]);
     expect(vista.excluidos).toEqual([{ ...mateo, motivo: "Se fue del club" }]);
-    const enBuscador = vista.paraAgregar.find((socio) => socio.socioId === "s-mateo");
+    const enBuscador = vista.paraAgregar.find((socio) => socio.personaId === "s-mateo");
     expect(enBuscador?.motivoExclusion).toBe("Se fue del club");
     expect(enBuscador?.motivo).toBe("No cumple «hasta 12 años»");
   });
@@ -99,13 +99,13 @@ describe("lista de la división-año con exclusiones", () => {
   it("el arrastre del año anterior no sugiere, y sí deja verlo en cumplen y el buscador", () => {
     const vista = aplicarExclusiones(vistaBase(), {
       exclusiones: [],
-      socioIdsArrastre: ["s-teo"],
+      personaIdsArrastre: ["s-teo"],
     });
 
     expect(vista.candidatos).toEqual([tomi]);
     expect(vista.cumplen).toEqual([tomi, teo]);
     expect(vista.excluidos).toEqual([]);
-    expect(vista.paraAgregar.find((socio) => socio.socioId === "s-teo")).toMatchObject({
+    expect(vista.paraAgregar.find((socio) => socio.personaId === "s-teo")).toMatchObject({
       motivoExclusion: null,
       arrastra: true,
     });
@@ -114,7 +114,7 @@ describe("lista de la división-año con exclusiones", () => {
   it("quitar no es excluir: sin exclusión sigue siendo candidato", () => {
     const vista = aplicarExclusiones(vistaBase(), {
       exclusiones: [],
-      socioIdsArrastre: [],
+      personaIdsArrastre: [],
     });
 
     expect(vista.candidatos).toEqual([tomi, teo]);
@@ -187,11 +187,11 @@ describe("agregar a un excluido", () => {
 describe("motivo de exclusión en el buscador", () => {
   it("guarda el motivo recortado junto al socio", () => {
     const vista = aplicarExclusiones(vistaBase(), {
-      exclusiones: [{ socioId: "s-tomi", motivo: "No quiere jugar este año" }],
-      socioIdsArrastre: ["s-tomi"],
+      exclusiones: [{ personaId: "s-tomi", motivo: "No quiere jugar este año" }],
+      personaIdsArrastre: ["s-tomi"],
     });
     const tomiEnBuscador = vista.paraAgregar.find(
-      (socio): socio is SocioParaBuscar => socio.socioId === "s-tomi",
+      (socio): socio is SocioParaBuscar => socio.personaId === "s-tomi",
     );
 
     expect(tomiEnBuscador).toMatchObject({

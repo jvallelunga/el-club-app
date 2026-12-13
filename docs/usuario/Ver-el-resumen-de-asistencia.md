@@ -33,7 +33,7 @@ Al lado ves el período en fechas (por ejemplo «01/01/2026 – 31/12/2026»). L
 
 Esa línea es el año entero de esa división-año. El filtro de la pestaña **Asistencia** no la cambia. **Como staff** no lleva asistencia.
 
-El paso a paso del historial está en [Cargar, editar y borrar socios](Cargar-y-borrar-socios).
+El paso a paso del historial está en [Gestionar personas](Gestionar-personas).
 
 ## Notas
 

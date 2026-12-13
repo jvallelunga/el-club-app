@@ -7,17 +7,18 @@ import {
   editarDivision,
   reordenarDivision,
 } from "@/datos/comandos/divisiones";
-import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
 import { plantelPorClub } from "@/datos/consultas/historial";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
-import { urlYClaveAnon } from "@/datos/env-supabase";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { deportesDelClub } from "@/dominio/deportes";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import { inicialesDesdeNombre } from "@/dominio/slug";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -28,16 +29,20 @@ export default async function PaginaDivisionesDelDeporte({
 }) {
   const { slug, deporteId } = await params;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones`;
-  const sesion = await sesionRequerida(ruta);
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(club.id, ruta);
+  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+    slug,
+    siguiente: ruta,
+    permiso: {
+      codigos: ["deportes.ver", "divisiones_anio.ver"],
+      enAlgunAlcance: true,
+      seccion: "Divisiones",
+    },
+  });
 
-  const [catalogo, elegidos, divisiones, paneles, plantel] = await Promise.all([
+  const [catalogo, elegidos, divisiones, plantel] = await Promise.all([
     listarDeportes(),
     deportesElegidosPorElClub(club.id),
     divisionesDelDeporte(club.id, deporteId),
-    panelesDeLaSesion(sesion),
     plantelPorClub(club.id),
   ]);
 
@@ -46,13 +51,6 @@ export default async function PaginaDivisionesDelDeporte({
   );
   if (!deporte) notFound();
 
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
-
   return (
     <ShellAdmin
       titulo={deporte.nombre}
@@ -60,8 +58,21 @@ export default async function PaginaDivisionesDelDeporte({
       atras={{ href: `/c/${club.slug}/deportes`, etiqueta: "Volver a Deportes" }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="deportes-club"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <DivisionesDelDeporte
         nombreDeporte={deporte.nombre}

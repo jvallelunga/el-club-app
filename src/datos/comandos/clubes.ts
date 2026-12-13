@@ -14,12 +14,11 @@ import {
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
   errorAlQuitarAdmin,
-  errorSiNoPuedeAdministrarAdmins,
-  errorSiNoPuedeEditarClub,
   errorSiNoPuedeEliminarClub,
   MENSAJE_NO_QUITARSE,
   puedeEditarRutasDelClub,
 } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import { cargarSesion } from "../consultas/sesion";
 import { enviarMagicLinkIngreso } from "../enviar-link-ingreso";
 import { origenDePeticion } from "../origen-peticion";
@@ -171,9 +170,15 @@ export async function actualizarClub(
     escudoCrudo instanceof File && escudoCrudo.size > 0 ? escudoCrudo : null;
 
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeEditarClub(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "club.editar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const supabase = await supabaseServidor();
@@ -339,9 +344,15 @@ export async function invitarAdminClub(
   }
 
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarAdmins(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.habilitar_acceso",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const supabase = await supabaseServidor();
@@ -401,9 +412,15 @@ export async function reenviarLinkInvitacionClub(
   invitacionId: string,
 ): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarAdmins(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.habilitar_acceso",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const supabase = await supabaseServidor();
@@ -442,9 +459,15 @@ export async function quitarAdminClub(
   usuarioId: string,
 ): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarAdmins(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.habilitar_acceso",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const supabase = await supabaseServidor();
@@ -494,9 +517,15 @@ export async function cancelarInvitacionClub(
   invitacionId: string,
 ): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarAdmins(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  if (!sesion) {
+    return { ok: false, error: "Tenés que ingresar de nuevo." };
+  }
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "roles.habilitar_acceso",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const supabase = await supabaseServidor();

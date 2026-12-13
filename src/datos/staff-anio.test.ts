@@ -66,8 +66,7 @@ describe("staff de una división-año", () => {
       divisionAnioId: anterior.id,
       clubId: division.clubId,
       puesto: "entrenador",
-      socioId: "socio-ana",
-      staffPersonaId: null,
+      personaId: "persona-ana",
     });
 
     const delAnio = await staffDelAnio(
@@ -90,7 +89,7 @@ describe("staff de una división-año", () => {
         anio: 2026,
         anioEnCurso: 2026,
         puesto: "entrenador",
-        persona: { tipo: "socio", socioId: "socio-ana" },
+        persona: { tipo: "persona", personaId: "persona-ana" },
       },
       almacen,
     );
@@ -103,8 +102,7 @@ describe("staff de una división-año", () => {
         divisionAnioId: actual.id,
         clubId: division.clubId,
         puesto: "entrenador",
-        socioId: "socio-ana",
-        staffPersonaId: null,
+        personaId: "persona-ana",
       },
     ]);
     expect(await staffDelAnio({ divisionId: division.id, anio: 2027 }, almacen)).toEqual([]);
@@ -129,8 +127,7 @@ describe("staff de una división-año", () => {
       divisionAnioId: pasado.id,
       clubId: division.clubId,
       puesto: "manager",
-      socioId: null,
-      staffPersonaId: "ficha-1",
+      personaId: "ficha-1",
     });
 
     const alta = await asignarStaffEnDivisionAnio(
@@ -140,7 +137,7 @@ describe("staff de una división-año", () => {
         anio: 2025,
         anioEnCurso: 2026,
         puesto: "entrenador",
-        persona: { tipo: "socio", socioId: "socio-ana" },
+        persona: { tipo: "persona", personaId: "persona-ana" },
       },
       almacen,
     );
@@ -169,22 +166,19 @@ describe("staff de una división-año", () => {
       divisionAnioId: anterior.id,
       clubId: division.clubId,
       puesto: "entrenador",
-      socioId: "socio-ana",
-      staffPersonaId: null,
+      personaId: "persona-ana",
     });
     await almacen.insertar({
       divisionAnioId: anterior.id,
       clubId: division.clubId,
       puesto: "manager",
-      socioId: null,
-      staffPersonaId: "ficha-juan",
+      personaId: "ficha-juan",
     });
     await almacen.insertar({
       divisionAnioId: otra.id,
       clubId: division.clubId,
       puesto: "director_tecnico",
-      socioId: "socio-otro",
-      staffPersonaId: null,
+      personaId: "socio-otro",
     });
 
     const traido = await traerStaffEnDivisionAnio(
@@ -215,8 +209,7 @@ describe("staff de una división-año", () => {
       divisionAnioId: anterior.id,
       clubId: division.clubId,
       puesto: "entrenador",
-      socioId: "socio-ana",
-      staffPersonaId: null,
+      personaId: "persona-ana",
     });
 
     await traerStaffEnDivisionAnio(

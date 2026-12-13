@@ -94,8 +94,8 @@ export function PlanillaSocios({
   /** Historial como jugador y como staff (#126), con asistencia por división-año (#133). */
   historialPorSocio?: Record<string, FichaConAsistencia>;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
-  editar: (socioId: string, formData: FormData) => Promise<ResultadoSimple>;
-  borrar: (socioId: string) => Promise<ResultadoSimple>;
+  editar: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
+  borrar: (personaId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const [confirmando, setConfirmando] = useState<string | null>(null);
@@ -103,11 +103,11 @@ export function PlanillaSocios({
   const [panel, setPanel] = useState<PanelSocio | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function confirmarBorrado(socioId: string) {
+  function confirmarBorrado(personaId: string) {
     setErrorBorrado(null);
     startTransition(async () => {
       try {
-        const resultado = await borrar(socioId);
+        const resultado = await borrar(personaId);
         if (!resultado.ok) {
           setErrorBorrado(resultado.error);
           return;

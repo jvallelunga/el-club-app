@@ -64,11 +64,11 @@ values
   ((select id from _t where clave = 'club'), (select id from _t where clave = 'rugby')),
   ((select id from _t where clave = 'club_otro'), (select id from _t where clave = 'rugby'));
 
-insert into public.socio (club_id, nombre, apellido, documento, nacimiento, sexo)
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
 values
   ((select id from _t where clave = 'club'), 'Ana', 'López', '30111222', '1994-03-12', 'F'),
   ((select id from _t where clave = 'club_otro'), 'Eva', 'Ruiz', '40111444', '1998-01-01', 'F');
-insert into _t select 'socio_ana', id from public.socio where documento = '30111222';
+insert into _t select 'socio_ana', id from public.persona where documento = '30111222';
 
 insert into public.division (club_id, deporte_id, nombre, orden)
 values
@@ -161,7 +161,7 @@ declare
   v_ficha uuid;
   v_asig uuid;
 begin
-  insert into public.staff_persona (
+  insert into public.persona (
     club_id, nombre, apellido, documento, nacimiento, sexo, email, telefono
   )
   values (
@@ -170,7 +170,7 @@ begin
   )
   returning id into v_ficha;
 
-  update public.staff_persona
+  update public.persona
   set telefono = '119999', email = 'juan2@club.test'
   where id = v_ficha and club_id = pg_temp.id('club');
   get diagnostics v_n = row_count;
@@ -178,24 +178,24 @@ begin
     raise exception 'El Admin debería poder editar una ficha de staff';
   end if;
 
-  insert into public.staff_division_anio (club_id, division_anio_id, puesto, socio_id)
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, persona_id)
   values (pg_temp.id('club'), pg_temp.id('anio'), 'entrenador', pg_temp.id('socio_ana'));
 
   -- El mismo puesto en otro año de la misma división: sí.
-  insert into public.staff_division_anio (club_id, division_anio_id, puesto, socio_id)
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, persona_id)
   values (pg_temp.id('club'), pg_temp.id('anio_pasado'), 'entrenador', pg_temp.id('socio_ana'));
 
-  insert into public.staff_division_anio (club_id, division_anio_id, puesto, staff_persona_id)
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, persona_id)
   values (pg_temp.id('club'), pg_temp.id('anio'), 'manager', v_ficha)
   returning id into v_asig;
 
   -- Misma persona, otro puesto: ok.
-  insert into public.staff_division_anio (club_id, division_anio_id, puesto, staff_persona_id)
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, persona_id)
   values (pg_temp.id('club'), pg_temp.id('anio'), 'preparador_fisico', v_ficha);
 
   -- Mismo puesto + misma persona en el mismo año: no.
   begin
-    insert into public.staff_division_anio (club_id, division_anio_id, puesto, staff_persona_id)
+    insert into public.staff_division_anio (club_id, division_anio_id, puesto, persona_id)
     values (pg_temp.id('club'), pg_temp.id('anio'), 'manager', v_ficha);
     raise exception 'No debería repetirse persona+puesto en la división-año';
   exception
@@ -216,7 +216,7 @@ begin
 
   -- No puede tocar otro club.
   begin
-    insert into public.staff_persona (
+    insert into public.persona (
       club_id, nombre, apellido, documento, nacimiento, sexo
     )
     values (pg_temp.id('club_otro'), 'X', 'Y', '60111222', '1990-01-01', 'M');
@@ -242,7 +242,7 @@ begin
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería ver staff de este club, vio %', v_n;
   end if;
-  select count(*) into v_n from public.staff_persona where club_id = pg_temp.id('club');
+  select count(*) into v_n from public.persona where club_id = pg_temp.id('club');
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería ver fichas de este club, vio %', v_n;
   end if;
@@ -257,8 +257,8 @@ begin
   if exists (select 1 from public.staff_division_anio) then
     raise exception 'Alguien sin rol no debería ver el staff de la división-año';
   end if;
-  if exists (select 1 from public.staff_persona) then
-    raise exception 'Alguien sin rol no debería ver staff_persona';
+  if exists (select 1 from public.persona) then
+    raise exception 'Alguien sin rol no debería ver persona';
   end if;
 end;
 $$;
@@ -270,7 +270,7 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.staff_division_anio (club_id, division_anio_id, puesto, socio_id)
+  insert into public.staff_division_anio (club_id, division_anio_id, puesto, persona_id)
   values (pg_temp.id('club'), pg_temp.id('anio'), 'director_tecnico', pg_temp.id('socio_ana'));
 
   select count(*) into v_n from public.staff_division_anio
@@ -300,7 +300,7 @@ begin
   end if;
 
   -- La ficha propia sigue (no se borra con la división).
-  select count(*) into v_fichas from public.staff_persona
+  select count(*) into v_fichas from public.persona
   where club_id = (select id from _t where clave = 'club')
     and documento = '50111222';
   if v_fichas <> 1 then

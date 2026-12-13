@@ -13,28 +13,28 @@ import {
 } from "./asistencia";
 
 const plantel: JugadorParaPase[] = [
-  { socioId: "s-ana", nombre: "Ana Pérez", enConflicto: false },
-  { socioId: "s-leo", nombre: "Leo Díaz", enConflicto: true },
-  { socioId: "s-noa", nombre: "Noa Ruiz", enConflicto: false },
-  { socioId: "s-teo", nombre: "Teo Gil", enConflicto: false },
+  { personaId: "s-ana", nombre: "Ana Pérez", enConflicto: false },
+  { personaId: "s-leo", nombre: "Leo Díaz", enConflicto: true },
+  { personaId: "s-noa", nombre: "Noa Ruiz", enConflicto: false },
+  { personaId: "s-teo", nombre: "Teo Gil", enConflicto: false },
 ];
 
 describe("pase de asistencia", () => {
   it("cuenta presentes, ausentes, justificados y sin cargar del plantel", () => {
     const filas = armarPase(plantel, [
-      { socioId: "s-ana", estado: "presente", nota: "hizo diferenciado" },
-      { socioId: "s-leo", estado: "ausente", nota: null },
-      { socioId: "s-noa", estado: "justificado", nota: "avisó por examen" },
-      { socioId: "s-ajeno", estado: "presente", nota: null },
+      { personaId: "s-ana", estado: "presente", nota: "hizo diferenciado" },
+      { personaId: "s-leo", estado: "ausente", nota: null },
+      { personaId: "s-noa", estado: "justificado", nota: "avisó por examen" },
+      { personaId: "s-ajeno", estado: "presente", nota: null },
     ]);
 
-    expect(filas.map((fila) => fila.socioId)).toEqual(["s-ana", "s-leo", "s-noa", "s-teo"]);
-    expect(filas.find((fila) => fila.socioId === "s-leo")?.enConflicto).toBe(true);
-    expect(filas.find((fila) => fila.socioId === "s-ana")).toMatchObject({
+    expect(filas.map((fila) => fila.personaId)).toEqual(["s-ana", "s-leo", "s-noa", "s-teo"]);
+    expect(filas.find((fila) => fila.personaId === "s-leo")?.enConflicto).toBe(true);
+    expect(filas.find((fila) => fila.personaId === "s-ana")).toMatchObject({
       estado: "presente",
       nota: "hizo diferenciado",
     });
-    expect(filas.find((fila) => fila.socioId === "s-teo")).toMatchObject({
+    expect(filas.find((fila) => fila.personaId === "s-teo")).toMatchObject({
       estado: null,
       nota: "",
     });
@@ -51,9 +51,9 @@ describe("pase de asistencia", () => {
 
   it("marcar todos presente deja a cada jugador presente y conserva la nota", () => {
     const filas: FilaDePase[] = [
-      { socioId: "s-ana", nombre: "Ana Pérez", enConflicto: false, estado: null, nota: "" },
+      { personaId: "s-ana", nombre: "Ana Pérez", enConflicto: false, estado: null, nota: "" },
       {
-        socioId: "s-leo",
+        personaId: "s-leo",
         nombre: "Leo Díaz",
         enConflicto: true,
         estado: "ausente",
@@ -62,9 +62,9 @@ describe("pase de asistencia", () => {
     ];
 
     expect(marcarTodosPresente(filas)).toEqual([
-      { socioId: "s-ana", nombre: "Ana Pérez", enConflicto: false, estado: "presente", nota: "" },
+      { personaId: "s-ana", nombre: "Ana Pérez", enConflicto: false, estado: "presente", nota: "" },
       {
-        socioId: "s-leo",
+        personaId: "s-leo",
         nombre: "Leo Díaz",
         enConflicto: true,
         estado: "presente",
@@ -79,22 +79,22 @@ describe("pase de asistencia", () => {
       validarMarcasDeAsistencia({
         plantelIds,
         marcas: [
-          { socioId: "s-ana", estado: "presente", nota: "  hizo diferenciado  " },
-          { socioId: "s-leo", estado: "justificado", nota: "   " },
+          { personaId: "s-ana", estado: "presente", nota: "  hizo diferenciado  " },
+          { personaId: "s-leo", estado: "justificado", nota: "   " },
         ],
       }),
     ).toEqual({
       ok: true,
       marcas: [
-        { socioId: "s-ana", estado: "presente", nota: "hizo diferenciado" },
-        { socioId: "s-leo", estado: "justificado", nota: null },
+        { personaId: "s-ana", estado: "presente", nota: "hizo diferenciado" },
+        { personaId: "s-leo", estado: "justificado", nota: null },
       ],
     });
 
     expect(
       validarMarcasDeAsistencia({
         plantelIds,
-        marcas: [{ socioId: "s-ana", estado: "lesionado", nota: "" }],
+        marcas: [{ personaId: "s-ana", estado: "lesionado", nota: "" }],
       }),
     ).toEqual({
       ok: false,
@@ -103,7 +103,7 @@ describe("pase de asistencia", () => {
     expect(
       validarMarcasDeAsistencia({
         plantelIds,
-        marcas: [{ socioId: "s-staff", estado: "presente", nota: "" }],
+        marcas: [{ personaId: "s-staff", estado: "presente", nota: "" }],
       }),
     ).toEqual({
       ok: false,
@@ -112,7 +112,7 @@ describe("pase de asistencia", () => {
     expect(
       validarMarcasDeAsistencia({
         plantelIds,
-        marcas: [{ socioId: "s-ana", estado: "ausente", nota: "a".repeat(201) }],
+        marcas: [{ personaId: "s-ana", estado: "ausente", nota: "a".repeat(201) }],
       }),
     ).toEqual({
       ok: false,

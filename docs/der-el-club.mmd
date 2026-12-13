@@ -2,10 +2,11 @@
 %% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
 %% sede, instalacion, predio, elemento_predio, deporte, club_deporte, division,
-%% division_anio, plantel_jugador, staff_persona, staff_division_anio,
-%% exclusion_jugador, historial_socio, esquema_semanal,
-%% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento y socio.
-%% No hay tabla jugador: se eliminó. Un socio es jugador de un deporte en un
+%% division_anio, plantel_jugador, membresia_socio, staff_division_anio,
+%% exclusion_jugador, historial_persona, esquema_semanal,
+%% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
+%% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso).
+%% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
 %% rol_club es un enum que por ahora solo tiene el valor admin.
@@ -92,17 +93,14 @@
 %% El año es único por división. No se reescribe: se crea o se borra.
 %% plantel_jugador es quien está confirmado en esa división-año. Reemplaza
 %% a la inscripción jugador (la tabla ya no existe).
-%% staff_persona (#113) es la ficha de alguien del staff que no es socio.
-%% staff_division_anio (#124) es un puesto en el año (entrenador, manager,
-%% director_tecnico, preparador_fisico): o un socio o una ficha, nunca los
-%% dos. El año arranca sin puestos. staff_division, sin año, ya no existe.
-%% exclusion_jugador (#122) saca a un socio del plantel con motivo. Sigue
-%% activa mientras reincorporado_en es null. Reincorporar fecha la fila y
-%% no la borra. No es lo mismo que quitar.
-%% historial_socio (#126) guarda eventos fechados: alta al plantel,
-%% exclusión, reincorporación, alta y baja de puesto. Quitar del plantel
-%% borra el rastro de jugador de esa división-año. La FK a division_anio
-%% es ON DELETE RESTRICT: borrar el año no se lleva el historial.
+%% persona (#141) unifica el padrón y las fichas de staff: datos personales
+%% más períodos de membresía de Socio (membresia_socio). Un externo no tiene
+%% períodos. Documento único en el club.
+%% staff_division_anio (#124/#141) es un puesto en el año colgado de Persona.
+%% El año arranca sin puestos. staff_division, sin año, ya no existe.
+%% exclusion_jugador (#122) saca a una Persona del plantel con motivo.
+%% historial_persona (#126/#141) guarda eventos fechados de la Persona.
+%% La FK a division_anio es ON DELETE RESTRICT.
 %% division_anio (#136) tiene inicio_actividades y fin_actividades
 %% opcionales; sin configurar, el período efectivo es 1/1–31/12 del año.
 %% esquema_semanal (#130, #136) es un bloque recurrente: días, horario y
@@ -120,11 +118,9 @@
 %% plantel, estado presente, ausente o justificado, y nota opcional. Sin
 %% fila, está sin cargar. No es el staff ni un lesionado. Borrar la sesión
 %% se lleva las marcas; salir del plantel no.
-%% socio (#55) es el padrón del club. Lo carga el Admin a mano: nombre,
-%% apellido, documento (único dentro del club), fecha de nacimiento y sexo.
-%% No se edita: se borra la fila. foto_ruta es la ruta en el bucket privado
-%% fotos-socios (<club_id>/<socio_id>.ext) o null; sin foto se ven las
-%% iniciales. Escriben el Admin del club y el Super Admin. Sin update.
+%% persona (#141) es la entidad base del club (ex socio + staff_persona).
+%% Membresía de Socio por períodos en membresia_socio. foto_ruta + foto_bucket
+%% (fotos-socios o fotos-staff). Escriben Admin y Super Admin.
 %% El email del Super Admin no se guarda en el repo: el alta se hace
 %% directo en la base (ver scripts/sembrar-super-admin.sql).
 erDiagram
@@ -235,21 +231,8 @@ erDiagram
     }
     PLANTEL_JUGADOR {
         uuid division_anio_id PK,FK
-        uuid socio_id PK,FK
+        uuid persona_id PK,FK
         uuid club_id FK
-        timestamptz creado_en
-    }
-    STAFF_PERSONA {
-        uuid id PK
-        uuid club_id FK
-        string nombre
-        string apellido
-        string documento
-        date nacimiento
-        string sexo
-        string foto_ruta
-        string email
-        string telefono
         timestamptz creado_en
     }
     STAFF_DIVISION_ANIO {
@@ -257,23 +240,22 @@ erDiagram
         uuid division_anio_id FK
         uuid club_id FK
         string puesto
-        uuid socio_id FK
-        uuid staff_persona_id FK
+        uuid persona_id FK
         timestamptz creado_en
     }
     EXCLUSION_JUGADOR {
         uuid id PK
         uuid division_anio_id FK
         uuid club_id FK
-        uuid socio_id FK
+        uuid persona_id FK
         string motivo
         timestamptz excluido_en
         timestamptz reincorporado_en
     }
-    HISTORIAL_SOCIO {
+    HISTORIAL_PERSONA {
         uuid id PK
         uuid club_id FK
-        uuid socio_id FK
+        uuid persona_id FK
         uuid division_anio_id FK
         string tipo
         string nombre_deporte
@@ -282,6 +264,15 @@ erDiagram
         string puesto
         string motivo
         timestamptz ocurrido_en
+    }
+    MEMBRESIA_SOCIO {
+        uuid id PK
+        uuid club_id FK
+        uuid persona_id FK
+        date alta
+        date baja
+        string motivo_baja
+        timestamptz creado_en
     }
     ESQUEMA_SEMANAL {
         uuid id PK
@@ -323,12 +314,12 @@ erDiagram
         uuid id PK
         uuid sesion_id FK
         uuid club_id FK
-        uuid socio_id FK
+        uuid persona_id FK
         string estado
         string nota
         timestamptz creado_en
     }
-    SOCIO {
+    PERSONA {
         uuid id PK
         uuid club_id FK
         string nombre
@@ -337,12 +328,36 @@ erDiagram
         date nacimiento
         string sexo
         string foto_ruta
+        string foto_bucket
+        string email
+        string telefono
+        uuid usuario_id FK
         timestamptz creado_en
     }
     USUARIO {
         uuid id PK
         string nombre
         string email UK
+        timestamptz creado_en
+    }
+    ROL {
+        uuid id PK
+        string nombre UK
+        string descripcion
+        string alcance
+        string[] permisos
+        boolean fijo
+        string clave UK
+        timestamptz creado_en
+    }
+    ASIGNACION_ROL {
+        uuid id PK
+        uuid rol_id FK
+        uuid club_id FK
+        uuid persona_id FK
+        uuid division_anio_id FK
+        date alta
+        date baja
         timestamptz creado_en
     }
     SUPER_ADMIN {
@@ -384,15 +399,13 @@ erDiagram
     CLUB_DEPORTE ||--o{ DIVISION : arma
     DIVISION ||--o{ DIVISION_ANIO : "se abre en"
     DIVISION_ANIO ||--o{ PLANTEL_JUGADOR : confirma
-    SOCIO ||--o{ PLANTEL_JUGADOR : juega
-    CLUB ||--o{ STAFF_PERSONA : tiene
+    PERSONA ||--o{ PLANTEL_JUGADOR : juega
     DIVISION_ANIO ||--o{ STAFF_DIVISION_ANIO : asigna
-    SOCIO |o--o{ STAFF_DIVISION_ANIO : "cubre un puesto"
-    STAFF_PERSONA |o--o{ STAFF_DIVISION_ANIO : "cubre un puesto"
+    PERSONA ||--o{ STAFF_DIVISION_ANIO : "cubre un puesto"
     DIVISION_ANIO ||--o{ EXCLUSION_JUGADOR : excluye
-    SOCIO ||--o{ EXCLUSION_JUGADOR : "queda fuera"
-    DIVISION_ANIO ||--o{ HISTORIAL_SOCIO : registra
-    SOCIO ||--o{ HISTORIAL_SOCIO : acumula
+    PERSONA ||--o{ EXCLUSION_JUGADOR : "queda fuera"
+    DIVISION_ANIO ||--o{ HISTORIAL_PERSONA : registra
+    PERSONA ||--o{ HISTORIAL_PERSONA : acumula
     DIVISION_ANIO ||--o{ ESQUEMA_SEMANAL : repite
     ESQUEMA_SEMANAL ||--o{ ESQUEMA_SEMANAL_DIA : "cae en"
     INSTALACION |o--o{ ESQUEMA_SEMANAL : aloja
@@ -400,5 +413,11 @@ erDiagram
     ESQUEMA_SEMANAL |o--o{ SESION_ENTRENAMIENTO : genera
     INSTALACION |o--o{ SESION_ENTRENAMIENTO : aloja
     SESION_ENTRENAMIENTO ||--o{ ASISTENCIA_ENTRENAMIENTO : registra
-    SOCIO ||--o{ ASISTENCIA_ENTRENAMIENTO : asiste
-    CLUB ||--o{ SOCIO : tiene
+    PERSONA ||--o{ ASISTENCIA_ENTRENAMIENTO : asiste
+    CLUB ||--o{ PERSONA : tiene
+    PERSONA ||--o{ MEMBRESIA_SOCIO : "períodos de Socio"
+    ROL ||--o{ ASIGNACION_ROL : "se asigna en"
+    PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
+    CLUB ||--o{ ASIGNACION_ROL : "en el club"
+    DIVISION_ANIO |o--o{ ASIGNACION_ROL : "si es división-año"
+    USUARIO |o--o{ PERSONA : "accede como"

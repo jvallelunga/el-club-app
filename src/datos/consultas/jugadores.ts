@@ -49,20 +49,20 @@ async function participacionesDe(
 
   const { data: plantel, error: errorPlantel } = await supabase
     .from("plantel_jugador")
-    .select("division_anio_id, socio_id")
+    .select("division_anio_id, persona_id")
     .eq("club_id", clubId)
     .in("division_anio_id", anioIds);
   if (errorPlantel) throw errorPlantel;
   if (!plantel?.length) return [];
 
-  const socioIds = [...new Set(plantel.map((fila) => fila.socio_id))];
+  const personaIds = [...new Set(plantel.map((fila) => fila.persona_id))];
   const [{ data: divisiones, error: errorDivisiones }, { data: socios, error: errorSocios }] =
     await Promise.all([
       supabase.from("division").select("id, nombre").in("id", divisionIds),
       supabase
-        .from("socio")
+        .from("persona")
         .select("id, nombre, apellido, nacimiento, sexo")
-        .in("id", socioIds),
+        .in("id", personaIds),
     ]);
   if (errorDivisiones) throw errorDivisiones;
   if (errorSocios) throw errorSocios;
@@ -74,11 +74,11 @@ async function participacionesDe(
   const participaciones: ParticipacionEnPlantel[] = [];
   for (const fila of plantel) {
     const anio = anioPorId.get(fila.division_anio_id);
-    const socio = socioPorId.get(fila.socio_id);
+    const socio = socioPorId.get(fila.persona_id);
     const division = anio ? divisionPorId.get(anio.division_id) : undefined;
     if (!anio || !socio || !division) continue;
     participaciones.push({
-      socioId: socio.id,
+      personaId: socio.id,
       nombre: socio.nombre,
       apellido: socio.apellido,
       nacimiento: socio.nacimiento,
@@ -103,7 +103,7 @@ export async function jugadoresPorDeporte(): Promise<JugadoresPorDeporte> {
   const [{ data: anios, error: errorAnios }, { data: plantel, error: errorPlantel }] =
     await Promise.all([
       supabase.from("division_anio").select("id, deporte_id, anio"),
-      supabase.from("plantel_jugador").select("division_anio_id, socio_id"),
+      supabase.from("plantel_jugador").select("division_anio_id, persona_id"),
     ]);
   if (errorAnios) throw errorAnios;
   if (errorPlantel) throw errorPlantel;
@@ -117,7 +117,7 @@ export async function jugadoresPorDeporte(): Promise<JugadoresPorDeporte> {
       })),
       (plantel ?? []).map((fila) => ({
         divisionAnioId: fila.division_anio_id,
-        socioId: fila.socio_id,
+        personaId: fila.persona_id,
       })),
       new Date().getFullYear(),
     ),

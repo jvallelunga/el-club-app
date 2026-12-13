@@ -20,19 +20,19 @@ export const MENSAJE_ASISTENCIA_GUARDADA = "Asistencia guardada.";
 const NOTA_MAX = 200;
 
 export type JugadorParaPase = {
-  socioId: string;
+  personaId: string;
   nombre: string;
   enConflicto: boolean;
 };
 
 export type MarcaAsistencia = {
-  socioId: string;
+  personaId: string;
   estado: EstadoAsistencia;
   nota: string | null;
 };
 
 export type FilaDePase = {
-  socioId: string;
+  personaId: string;
   nombre: string;
   enConflicto: boolean;
   /** Null es Sin cargar. */
@@ -64,11 +64,11 @@ export function armarPase(
   plantel: readonly JugadorParaPase[],
   marcas: readonly MarcaAsistencia[],
 ): FilaDePase[] {
-  const porSocio = new Map(marcas.map((marca) => [marca.socioId, marca]));
+  const porSocio = new Map(marcas.map((marca) => [marca.personaId, marca]));
   return plantel.map((jugador) => {
-    const marca = porSocio.get(jugador.socioId);
+    const marca = porSocio.get(jugador.personaId);
     return {
-      socioId: jugador.socioId,
+      personaId: jugador.personaId,
       nombre: jugador.nombre,
       enConflicto: jugador.enConflicto,
       estado: marca?.estado ?? null,
@@ -114,7 +114,7 @@ export function textoAvisoSesionSuspendida(motivo: string | null): string {
  */
 export function conteosPorSesion(
   plantelIds: readonly string[],
-  marcas: readonly { sesionId: string; socioId: string; estado: EstadoAsistencia }[],
+  marcas: readonly { sesionId: string; personaId: string; estado: EstadoAsistencia }[],
   sesionIds: readonly string[],
 ): Record<string, ConteosAsistencia> {
   const enPlantel = new Set(plantelIds);
@@ -127,14 +127,14 @@ export function conteosPorSesion(
   }
   const vistos = new Map<string, Set<string>>();
   for (const marca of marcas) {
-    if (!enPlantel.has(marca.socioId)) continue;
+    if (!enPlantel.has(marca.personaId)) continue;
     const filas = porSesion.get(marca.sesionId);
     if (!filas) continue;
     const ya = vistos.get(marca.sesionId) ?? new Set<string>();
-    if (ya.has(marca.socioId)) continue;
-    ya.add(marca.socioId);
+    if (ya.has(marca.personaId)) continue;
+    ya.add(marca.personaId);
     vistos.set(marca.sesionId, ya);
-    const indice = plantelIds.indexOf(marca.socioId);
+    const indice = plantelIds.indexOf(marca.personaId);
     if (indice >= 0) filas[indice] = { estado: marca.estado };
   }
   const resultado: Record<string, ConteosAsistencia> = {};
@@ -144,22 +144,22 @@ export function conteosPorSesion(
 
 export function validarMarcasDeAsistencia(input: {
   plantelIds: readonly string[];
-  marcas: readonly { socioId: string; estado: string; nota: string }[];
+  marcas: readonly { personaId: string; estado: string; nota: string }[];
 }): { ok: true; marcas: MarcaAsistencia[] } | { ok: false; error: string } {
   const enPlantel = new Set(input.plantelIds);
   const vistos = new Set<string>();
   const marcas: MarcaAsistencia[] = [];
   for (const marca of input.marcas) {
-    if (!enPlantel.has(marca.socioId)) return { ok: false, error: MENSAJE_SOLO_PLANTEL };
-    if (vistos.has(marca.socioId)) {
+    if (!enPlantel.has(marca.personaId)) return { ok: false, error: MENSAJE_SOLO_PLANTEL };
+    if (vistos.has(marca.personaId)) {
       return { ok: false, error: "Cada jugador se marca una sola vez." };
     }
-    vistos.add(marca.socioId);
+    vistos.add(marca.personaId);
     if (!esEstadoAsistencia(marca.estado)) return { ok: false, error: MENSAJE_ESTADO_INVALIDO };
     const nota = marca.nota.trim();
     if (nota.length > NOTA_MAX) return { ok: false, error: MENSAJE_NOTA_LARGA };
     marcas.push({
-      socioId: marca.socioId,
+      personaId: marca.personaId,
       estado: marca.estado,
       nota: nota.length > 0 ? nota : null,
     });

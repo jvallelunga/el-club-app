@@ -6,12 +6,14 @@ import { EscudoClub, type ClubConEscudo } from "./escudo-club";
 import { BotonSalir, EnlaceSalir } from "./boton-salir";
 import { LogoElClub } from "@/ui/marca/logo-el-club";
 import type { ClubDelSelector, PanelesSesion } from "@/dominio/permisos";
+import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
 import { MenuMovil } from "./menu-movil";
 import { SelectorPanel } from "./selector-panel";
 
 export type ActivoShell =
   | "clubes"
   | "deportes"
+  | "roles"
   | "inicio"
   | "club"
   | "sedes"
@@ -24,6 +26,7 @@ export type RutasShell = {
   superAdmin: string;
   clubes: string;
   deportes: string;
+  roles: string;
   club: (slug: string) => string;
   sedes: (slug: string) => string;
   deportesClub: (slug: string) => string;
@@ -36,6 +39,7 @@ export const RUTAS_SHELL_APP: RutasShell = {
   superAdmin: "/super-admin",
   clubes: "/super-admin/clubes",
   deportes: "/super-admin/deportes",
+  roles: "/super-admin/roles",
   club: (slug) => `/c/${slug}/club`,
   sedes: (slug) => `/c/${slug}/sedes`,
   deportesClub: (slug) => `/c/${slug}/deportes`,
@@ -59,15 +63,18 @@ export type ItemNav = {
 /**
  * El menú del panel en el que se está: con club, el Panel del club (igual
  * para su Admin y para el Super Admin); sin club, el Panel del Super Admin.
+ * `secciones` acota el menú del club a lo que permiten los permisos efectivos.
  */
 export function itemsNav({
   club,
   activo,
   rutas,
+  secciones,
 }: {
   club?: { slug: string };
   activo?: ActivoShell;
   rutas: RutasShell;
+  secciones?: readonly SeccionNavClub[];
 }): ItemNav[] {
   const item = (etiqueta: string, href: string, clave: ActivoShell): ItemNav => ({
     etiqueta,
@@ -80,17 +87,26 @@ export function itemsNav({
       item("Inicio", rutas.superAdmin, "inicio"),
       item("Clubes", rutas.clubes, "clubes"),
       item("Deportes", rutas.deportes, "deportes"),
+      item("Roles y permisos", rutas.roles, "roles"),
     ];
   }
 
-  return [
-    item("Inicio", rutas.inicioClub(club.slug), "inicio"),
-    item("Club", rutas.club(club.slug), "club"),
-    item("Sedes", rutas.sedes(club.slug), "sedes"),
-    item("Deportes", rutas.deportesClub(club.slug), "deportes-club"),
-    item("Socios", rutas.socios(club.slug), "socios"),
-    item("Admins", rutas.admins(club.slug), "admins"),
+  const todos: { etiqueta: string; href: string; clave: SeccionNavClub }[] = [
+    { etiqueta: "Inicio", href: rutas.inicioClub(club.slug), clave: "inicio" },
+    { etiqueta: "Club", href: rutas.club(club.slug), clave: "club" },
+    { etiqueta: "Sedes", href: rutas.sedes(club.slug), clave: "sedes" },
+    {
+      etiqueta: "Deportes",
+      href: rutas.deportesClub(club.slug),
+      clave: "deportes-club",
+    },
+    { etiqueta: "Personas", href: rutas.socios(club.slug), clave: "socios" },
+    { etiqueta: "Admins", href: rutas.admins(club.slug), clave: "admins" },
   ];
+  const permitidas = secciones ? new Set<SeccionNavClub>(secciones) : null;
+  return todos
+    .filter((entrada) => !permitidas || permitidas.has(entrada.clave))
+    .map((entrada) => item(entrada.etiqueta, entrada.href, entrada.clave));
 }
 
 export type OpcionesSelector = {
@@ -232,7 +248,9 @@ export function ShellAdmin({
   accion,
   salirEnMobile = true,
   rutas = RUTAS_SHELL_APP,
+  secciones,
   pie,
+  barraSuperior,
 }: {
   children: React.ReactNode;
   titulo: string;
@@ -247,58 +265,83 @@ export function ShellAdmin({
   accion?: React.ReactNode;
   salirEnMobile?: boolean;
   rutas?: RutasShell;
+  /** Secciones del menú del club según permisos efectivos (#144). */
+  secciones?: readonly SeccionNavClub[];
   pie?: React.ReactNode;
+  /** Barra fija encima del shell (p. ej. simulación Super Admin, #145). */
+  barraSuperior?: React.ReactNode;
 }) {
-  const items = itemsNav({ club, activo, rutas });
+  const items = itemsNav({ club, activo, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
   const descripcionMenu = textoRol(paneles);
   const propsBarra = { club, paneles, rutas, items };
 
+  const stickyDebajoSim = barraSuperior ? "lg:top-14" : "lg:top-0";
+
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden">
-        <div className="flex items-center gap-2 px-3 py-2">
-          <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
-            <ContenidoBarra {...propsBarra} enMovil />
-          </MenuMovil>
-          {atras ? (
-            <Button
-              asChild
-              variant="ghost"
-              size="icon-lg"
-              className="size-11 shrink-0"
-            >
-              <Link href={atras.href} aria-label={atras.etiqueta ?? "Volver"}>
-                <ChevronLeft className="size-5" />
-              </Link>
-            </Button>
-          ) : null}
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-medium tracking-tight">
-              {tituloMobile ?? titulo}
-            </h1>
-            {(subtituloMobile ?? subtitulo) ? (
-              <p className="truncate text-xs text-muted-foreground">
-                {subtituloMobile ?? subtitulo}
-              </p>
+      <div className="sticky top-0 z-30">
+        {barraSuperior}
+        <header
+          className={cn(
+            "border-b border-border bg-background/90 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden",
+            !barraSuperior && "pt-[env(safe-area-inset-top)]",
+          )}
+        >
+          <div className="flex items-center gap-2 px-3 py-2">
+            <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
+              <ContenidoBarra {...propsBarra} enMovil />
+            </MenuMovil>
+            {atras ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="icon-lg"
+                className="size-11 shrink-0"
+              >
+                <Link href={atras.href} aria-label={atras.etiqueta ?? "Volver"}>
+                  <ChevronLeft className="size-5" />
+                </Link>
+              </Button>
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-base font-medium tracking-tight">
+                {tituloMobile ?? titulo}
+              </h1>
+              {(subtituloMobile ?? subtitulo) ? (
+                <p className="truncate text-xs text-muted-foreground">
+                  {subtituloMobile ?? subtitulo}
+                </p>
+              ) : null}
+            </div>
+            {accion ? <div className="hidden md:block">{accion}</div> : null}
+            {salirEnMobile ? (
+              <BotonSalir className="h-11 px-3 text-sm">
+                Salir
+              </BotonSalir>
             ) : null}
           </div>
-          {accion ? <div className="hidden md:block">{accion}</div> : null}
-          {salirEnMobile ? (
-            <BotonSalir className="h-11 px-3 text-sm">
-              Salir
-            </BotonSalir>
-          ) : null}
-        </div>
-      </header>
+        </header>
+      </div>
 
       <div className="flex flex-1 flex-col lg:flex-row">
-        <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-border bg-background lg:flex">
+        <aside
+          className={cn(
+            "sticky hidden h-svh w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
+            stickyDebajoSim,
+          )}
+        >
           <ContenidoBarra {...propsBarra} />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className={cn(CABECERA_ESCRITORIO, "sticky top-0 z-10 hidden bg-background/90 px-8 backdrop-blur lg:flex")}>
+          <header
+            className={cn(
+              CABECERA_ESCRITORIO,
+              "sticky z-10 hidden bg-background/90 px-8 backdrop-blur lg:flex",
+              stickyDebajoSim,
+            )}
+          >
             <div className="flex w-full items-center gap-3">
               <div className="min-w-0 flex-1">
                 <h1 className="truncate text-base font-medium tracking-tight">

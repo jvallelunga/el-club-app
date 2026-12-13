@@ -2,11 +2,13 @@ import { rutaFallbackClub, type SuperficieApp } from "./host";
 
 export type RolClub = "admin";
 
+export type RolEnClub = "admin" | "acceso";
+
 export type MembresiaClub = {
   clubId: string;
   slug: string;
   nombre: string;
-  rol: RolClub;
+  rol: RolEnClub;
 };
 
 export type SesionApp = {
@@ -16,6 +18,13 @@ export type SesionApp = {
   esSuperAdmin: boolean;
   membresias: MembresiaClub[];
 };
+
+export type { PermisosEfectivos } from "./permisos-efectivos";
+export {
+  errorSiNoTienePermiso,
+  mensajeAccesoRestringido,
+  tienePermiso,
+} from "./permisos-efectivos";
 
 /** Un club al que se puede ir con el selector de panel. */
 export type ClubDelSelector = {
@@ -166,6 +175,27 @@ export function errorSiNoPuedeEditarPredio(sesion: SesionApp | null): string | n
 export function errorSiNoPuedeAdministrarDeportes(sesion: SesionApp | null): string | null {
   if (!sesion) return "Tenés que ingresar de nuevo.";
   if (!sesion.esSuperAdmin) return "Solo el Super Admin puede administrar el catálogo de deportes.";
+  return null;
+}
+
+/** Mensaje si no puede administrar roles y permisos: solo el Super Admin. */
+export function errorSiNoPuedeAdministrarRoles(sesion: SesionApp | null): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!sesion.esSuperAdmin) {
+    return "Solo el Super Admin puede administrar los roles y permisos.";
+  }
+  return null;
+}
+
+/** Mensaje si no puede asignar roles o accesos de un club: su Admin o Super Admin. */
+export function errorSiNoPuedeAsignarRoles(
+  sesion: SesionApp | null,
+  clubId: string,
+): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!puedeAdministrarClub(sesion, clubId)) {
+    return "No tenés permiso para gestionar roles y accesos de este club.";
+  }
   return null;
 }
 

@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import {
+  CATALOGO_PERMISOS,
+  MODULOS_PERMISOS,
+  codigoPerteneceAlCatalogo,
+  permisosDelModulo,
+  permisoEsSoloClub,
+} from "./catalogo-permisos";
+
+describe("catálogo de permisos", () => {
+  it("tiene códigos únicos y cada permiso pertenece a un módulo del catálogo", () => {
+    const codigos = CATALOGO_PERMISOS.map((p) => p.codigo);
+    expect(new Set(codigos).size).toBe(codigos.length);
+
+    const clavesModulo = new Set(MODULOS_PERMISOS.map((m) => m.clave));
+    for (const permiso of CATALOGO_PERMISOS) {
+      expect(clavesModulo.has(permiso.modulo)).toBe(true);
+      expect(permiso.codigo.startsWith(`${permiso.modulo}.`)).toBe(true);
+      expect(permiso.nombre.trim().length).toBeGreaterThan(0);
+      expect(permiso.descripcion.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("cubre los módulos y acciones definidos para el club", () => {
+    expect(MODULOS_PERMISOS.map((m) => m.clave)).toEqual([
+      "club",
+      "deportes",
+      "personas",
+      "divisiones_anio",
+      "entrenamientos",
+      "roles",
+    ]);
+
+    expect(CATALOGO_PERMISOS.map((p) => p.codigo)).toEqual([
+      "club.ver",
+      "club.editar",
+      "deportes.ver",
+      "deportes.crear_editar",
+      "deportes.archivar",
+      "personas.ver",
+      "personas.crear_editar",
+      "personas.gestionar_membresia",
+      "divisiones_anio.ver",
+      "divisiones_anio.gestionar_jugadores",
+      "divisiones_anio.gestionar_staff",
+      "entrenamientos.ver",
+      "entrenamientos.gestionar_cronograma",
+      "entrenamientos.tomar_asistencia",
+      "roles.ver",
+      "roles.asignar_revocar",
+      "roles.habilitar_acceso",
+    ]);
+  });
+
+  it("marca como solo-club los permisos que no caben en un rol division_anio", () => {
+    expect(permisoEsSoloClub("club.editar")).toBe(true);
+    expect(permisoEsSoloClub("roles.asignar_revocar")).toBe(true);
+    expect(permisoEsSoloClub("roles.habilitar_acceso")).toBe(true);
+    expect(permisoEsSoloClub("entrenamientos.tomar_asistencia")).toBe(false);
+    expect(permisoEsSoloClub("divisiones_anio.gestionar_jugadores")).toBe(false);
+  });
+
+  it("agrupa por módulo y reconoce códigos del catálogo", () => {
+    expect(permisosDelModulo("entrenamientos").map((p) => p.codigo)).toEqual([
+      "entrenamientos.ver",
+      "entrenamientos.gestionar_cronograma",
+      "entrenamientos.tomar_asistencia",
+    ]);
+    expect(codigoPerteneceAlCatalogo("entrenamientos.tomar_asistencia")).toBe(true);
+    expect(codigoPerteneceAlCatalogo("entrenamientos.volar")).toBe(false);
+  });
+});

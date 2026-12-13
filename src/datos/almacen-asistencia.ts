@@ -147,24 +147,24 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
       const [{ data: plantel, error: errorPlantel }, condiciones] = await Promise.all([
         supabase
           .from("plantel_jugador")
-          .select("socio_id")
+          .select("persona_id")
           .eq("division_anio_id", divisionAnioId),
         condicionesDelAnio(supabase, anio),
       ]);
       if (errorPlantel) throw errorPlantel;
-      const ids = (plantel ?? []).map((fila) => fila.socio_id);
+      const ids = (plantel ?? []).map((fila) => fila.persona_id);
       if (ids.length === 0) return [];
 
       const { data: socios, error: errorSocios } = await supabase
-        .from("socio")
+        .from("persona")
         .select("id, nombre, apellido, nacimiento, sexo")
         .in("id", ids);
       if (errorSocios) throw errorSocios;
 
       const porId = new Map((socios ?? []).map((fila) => [fila.id, fila]));
       const jugadores: (JugadorParaPase & { apellido: string; nombrePila: string })[] = [];
-      for (const socioId of ids) {
-        const socio = porId.get(socioId);
+      for (const personaId of ids) {
+        const socio = porId.get(personaId);
         if (!socio) continue;
         jugadores.push(jugadorDe(socio, anio.anio, condiciones));
       }
@@ -172,10 +172,10 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
         (a, b) =>
           a.apellido.localeCompare(b.apellido, "es") ||
           a.nombrePila.localeCompare(b.nombrePila, "es") ||
-          a.socioId.localeCompare(b.socioId),
+          a.personaId.localeCompare(b.personaId),
       );
-      return jugadores.map(({ socioId, nombre, enConflicto }) => ({
-        socioId,
+      return jugadores.map(({ personaId, nombre, enConflicto }) => ({
+        personaId,
         nombre,
         enConflicto,
       }));
@@ -183,7 +183,7 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
     async marcasDeSesion(sesionId) {
       const { data, error } = await supabase
         .from("asistencia_entrenamiento")
-        .select("socio_id, estado, nota")
+        .select("persona_id, estado, nota")
         .eq("sesion_id", sesionId);
       if (error) throw error;
       return (data ?? []).flatMap((fila) => marcaDe(fila) ?? []);
@@ -210,12 +210,12 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
       if (ids.length === 0) return [];
       const { data, error } = await supabase
         .from("asistencia_entrenamiento")
-        .select("sesion_id, socio_id, estado")
+        .select("sesion_id, persona_id, estado")
         .in("sesion_id", ids);
       if (error) throw error;
       return (data ?? []).flatMap((fila) => {
         if (!esEstadoAsistencia(fila.estado)) return [];
-        return [{ sesionId: fila.sesion_id, socioId: fila.socio_id, estado: fila.estado }];
+        return [{ sesionId: fila.sesion_id, personaId: fila.persona_id, estado: fila.estado }];
       });
     },
     async reemplazarMarcasDelPlantel(input) {
@@ -224,22 +224,22 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
           input.marcas.map((marca) => ({
             club_id: input.clubId,
             sesion_id: input.sesionId,
-            socio_id: marca.socioId,
+            persona_id: marca.personaId,
             estado: marca.estado,
             nota: marca.nota,
           })),
-          { onConflict: "sesion_id,socio_id" },
+          { onConflict: "sesion_id,persona_id" },
         );
         if (error) throw error;
       }
-      const quedaron = new Set(input.marcas.map((marca) => marca.socioId));
-      const omitidos = input.plantelIds.filter((socioId) => !quedaron.has(socioId));
+      const quedaron = new Set(input.marcas.map((marca) => marca.personaId));
+      const omitidos = input.plantelIds.filter((personaId) => !quedaron.has(personaId));
       if (omitidos.length === 0) return;
       const { error } = await supabase
         .from("asistencia_entrenamiento")
         .delete()
         .eq("sesion_id", input.sesionId)
-        .in("socio_id", omitidos);
+        .in("persona_id", omitidos);
       if (error) throw error;
     },
   };
@@ -260,7 +260,7 @@ export async function asistenciaDelClub(
       .eq("club_id", clubId),
     supabase
       .from("asistencia_entrenamiento")
-      .select("sesion_id, socio_id, estado")
+      .select("sesion_id, persona_id, estado")
       .eq("club_id", clubId),
   ]);
   if (sesiones.error) throw sesiones.error;
@@ -274,18 +274,18 @@ export async function asistenciaDelClub(
     })),
     marcas: (marcas.data ?? []).flatMap((fila) => {
       if (!esEstadoAsistencia(fila.estado)) return [];
-      return [{ sesionId: fila.sesion_id, socioId: fila.socio_id, estado: fila.estado }];
+      return [{ sesionId: fila.sesion_id, personaId: fila.persona_id, estado: fila.estado }];
     }),
   };
 }
 
 function marcaDe(fila: {
-  socio_id: string;
+  persona_id: string;
   estado: string;
   nota: string | null;
 }): MarcaAsistencia[] {
   if (!esEstadoAsistencia(fila.estado)) return [];
-  return [{ socioId: fila.socio_id, estado: fila.estado, nota: fila.nota }];
+  return [{ personaId: fila.persona_id, estado: fila.estado, nota: fila.nota }];
 }
 
 async function condicionesDelAnio(
@@ -330,7 +330,7 @@ function jugadorDe(
     anio,
   );
   return {
-    socioId: socio.id,
+    personaId: socio.id,
     nombre: nombreCompleto(ficha),
     apellido: socio.apellido,
     nombrePila: socio.nombre,

@@ -16,7 +16,7 @@ export function sexoGuardado(valor: string): Sexo {
 export async function sociosDelClub(clubId: string): Promise<Socio[]> {
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
-    .from("socio")
+    .from("persona")
     .select("id, nombre, apellido, documento, nacimiento, sexo, foto_ruta")
     .eq("club_id", clubId)
     .order("apellido")

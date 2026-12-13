@@ -4,16 +4,14 @@ import {
 } from "@/ui/compartidos/shell-admin";
 import { FormularioInstalacion } from "@/ui/features/sedes/formulario-instalacion";
 import { actualizarInstalacion } from "@/datos/comandos/sedes";
-import {
-  adminDelClubRequerido,
-  sesionRequerida,
-} from "@/datos/consultas/acceso";
-import { clubPorSlug } from "@/datos/consultas/clubes";
-import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { instalacionPorId, sedePorId } from "@/datos/consultas/sedes";
-import { urlYClaveAnon } from "@/datos/env-supabase";
-import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import { inicialesDesdeNombre } from "@/dominio/slug";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import {
+  simularCombinacionDeRoles,
+  simularPersonaDelClub,
+  salirDeSimulacionDelClub,
+} from "@/datos/comandos/simulacion";
 
 export const dynamic = "force-dynamic";
 
@@ -23,16 +21,11 @@ export default async function PaginaEditarInstalacion({
   params: Promise<{ slug: string; sedeId: string; instalacionId: string }>;
 }) {
   const { slug, sedeId, instalacionId } = await params;
-  const sesion = await sesionRequerida(
-    `/c/${slug}/sedes/${sedeId}/instalaciones/${instalacionId}`,
-  );
-  const club = await clubPorSlug(slug);
-  if (!club) notFound();
-  await adminDelClubRequerido(
-    club.id,
-    `/c/${slug}/sedes/${sedeId}/instalaciones/${instalacionId}`,
-  );
-  const paneles = await panelesDeLaSesion(sesion);
+  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+    slug,
+    siguiente: `/c/${slug}/sedes/${sedeId}/instalaciones/${instalacionId}`,
+    permiso: { codigo: "club.editar", seccion: "Sedes e instalaciones" },
+  });
   const sede = await sedePorId(club.id, sedeId);
   const instalacion = await instalacionPorId(club.id, sedeId, instalacionId);
   if (!sede || !instalacion) notFound();
@@ -42,13 +35,6 @@ export default async function PaginaEditarInstalacion({
     "use server";
     return actualizarInstalacion(clubId, sedeId, instalacionId, formData);
   }
-
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-  };
 
   return (
     <ShellAdmin
@@ -60,8 +46,21 @@ export default async function PaginaEditarInstalacion({
       }}
       club={clubShell}
       paneles={paneles}
+      secciones={secciones}
       activo="sedes"
       salirEnMobile={false}
+      barraSuperior={
+        simulacion ? (
+          <BarraSimulacion
+            datos={simulacion}
+            acciones={{
+              simularPersona: simularPersonaDelClub,
+              simularRoles: simularCombinacionDeRoles,
+              salir: salirDeSimulacionDelClub,
+            }}
+          />
+        ) : null
+      }
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

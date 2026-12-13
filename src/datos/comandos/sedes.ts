@@ -7,14 +7,13 @@ import {
   type RedSocialInput,
 } from "@/dominio/contacto";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
-import { errorSiNoPuedeAdministrarSedes, errorSiNoPuedeEditarClub } from "@/dominio/permisos";
+import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import {
   instalacionParaGuardar,
   sedeParaGuardar,
   validarInstalacion,
   validarSede,
 } from "@/dominio/sedes";
-import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 function primerMensaje(
@@ -76,10 +75,12 @@ export async function actualizarContactoClub(
   clubId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeEditarClub(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "club.editar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const redes = redesDesdeForm(formData);
@@ -125,10 +126,12 @@ export async function crearSede(
   clubId: string,
   formData: FormData,
 ): Promise<ResultadoConId> {
-  const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarSedes(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "club.editar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const input = {
@@ -168,10 +171,12 @@ export async function actualizarSede(
   sedeId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarSedes(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "club.editar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const input = {
@@ -215,10 +220,12 @@ export async function crearInstalacion(
   sedeId: string,
   formData: FormData,
 ): Promise<ResultadoConId> {
-  const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarSedes(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "club.editar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const input = {
@@ -267,10 +274,12 @@ export async function actualizarInstalacion(
   instalacionId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarSedes(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "club.editar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const input = {
@@ -320,10 +329,12 @@ export async function eliminarInstalacion(
   sedeId: string,
   instalacionId: string,
 ): Promise<ResultadoSimple> {
-  const sesion = await cargarSesion();
-  const permiso = errorSiNoPuedeAdministrarSedes(sesion, clubId);
-  if (permiso || !sesion) {
-    return { ok: false, error: permiso ?? "Tenés que ingresar de nuevo." };
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "club.editar",
+  });
+  if (permiso) {
+    return { ok: false, error: permiso };
   }
 
   const supabase = await supabaseServidor();

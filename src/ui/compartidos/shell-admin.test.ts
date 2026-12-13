@@ -8,7 +8,7 @@ const CLUB = {
 };
 
 describe("itemsNav", () => {
-  it("sin club muestra el Panel del Super Admin: Inicio, Clubes y Deportes", () => {
+  it("sin club muestra el Panel del Super Admin: Inicio, Clubes, Deportes y Roles y permisos", () => {
     expect(
       itemsNav({
         activo: "clubes",
@@ -18,6 +18,11 @@ describe("itemsNav", () => {
       { etiqueta: "Inicio", href: "/super-admin", activo: false },
       { etiqueta: "Clubes", href: "/super-admin/clubes", activo: true },
       { etiqueta: "Deportes", href: "/super-admin/deportes", activo: false },
+      {
+        etiqueta: "Roles y permisos",
+        href: "/super-admin/roles",
+        activo: false,
+      },
     ]);
   });
 
@@ -38,10 +43,10 @@ describe("itemsNav", () => {
         activo: "inicio",
         rutas: RUTAS_SHELL_APP,
       }).map((item) => item.etiqueta),
-    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Socios", "Admins"]);
+    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Personas", "Admins"]);
   });
 
-  it("en Admin de un solo club muestra Inicio, Club, Sedes, Deportes, Socios y Admins, sin Clubes", () => {
+  it("en Admin de un solo club muestra Inicio, Club, Sedes, Deportes, Personas y Admins, sin Clubes", () => {
     expect(
       itemsNav({
         club: CLUB,
@@ -70,7 +75,7 @@ describe("itemsNav", () => {
         activo: false,
       },
       {
-        etiqueta: "Socios",
+        etiqueta: "Personas",
         href: "/c/club-de-ejemplo-del-norte/socios",
         activo: false,
       },
@@ -101,7 +106,7 @@ describe("itemsNav", () => {
       "Club",
       "Sedes",
       "Deportes",
-      "Socios",
+      "Personas",
       "Admins",
     ]);
     expect(items[2]).toEqual({
@@ -111,7 +116,7 @@ describe("itemsNav", () => {
     });
   });
 
-  it("marca Socios como activo, entre Deportes y Admins", () => {
+  it("marca Personas como activo, entre Deportes y Admins", () => {
     const items = itemsNav({
       club: CLUB,
       activo: "socios",
@@ -122,12 +127,12 @@ describe("itemsNav", () => {
       "Club",
       "Sedes",
       "Deportes",
-      "Socios",
+      "Personas",
       "Admins",
     ]);
     expect(items.filter((item) => item.activo)).toEqual([
       {
-        etiqueta: "Socios",
+        etiqueta: "Personas",
         href: "/c/club-de-ejemplo-del-norte/socios",
         activo: true,
       },
@@ -147,6 +152,17 @@ describe("itemsNav", () => {
         activo: true,
       },
     ]);
+  });
+
+  it("con secciones filtradas solo lista lo permitido (p. ej. Entrenador)", () => {
+    expect(
+      itemsNav({
+        club: CLUB,
+        activo: "deportes-club",
+        rutas: RUTAS_SHELL_APP,
+        secciones: ["inicio", "deportes-club"],
+      }).map((item) => item.etiqueta),
+    ).toEqual(["Inicio", "Deportes"]);
   });
 });
 
