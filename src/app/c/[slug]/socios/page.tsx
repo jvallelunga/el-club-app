@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { PersonasPrototypeHost } from "@/ui/features/personas/prototype/host";
 import { PlanillaSocios } from "@/ui/features/socios/planilla-socios";
 import { borrarSocio, cargarSocio, editarSocio } from "@/datos/comandos/socios";
 import { adminDelClubRequerido, sesionRequerida } from "@/datos/consultas/acceso";
@@ -18,10 +19,13 @@ export const dynamic = "force-dynamic";
 
 export default async function PaginaSocios({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variant?: string; prototype?: string }>;
 }) {
   const { slug } = await params;
+  const sp = await searchParams;
   const ruta = `/c/${slug}/socios`;
   const sesion = await sesionRequerida(ruta);
   const club = await clubPorSlug(slug);
@@ -43,9 +47,13 @@ export default async function PaginaSocios({
     escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
   };
 
+  // Prototipo #141: por defecto en esta rama. `?prototype=0` vuelve a la planilla actual.
+  const prototipoActivo = sp.prototype !== "0";
+  const variant = sp.variant ?? "B";
+
   return (
     <ShellAdmin
-      titulo="Socios"
+      titulo={prototipoActivo ? "Personas (prototipo)" : "Socios"}
       subtitulo={club.nombre}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
@@ -53,14 +61,18 @@ export default async function PaginaSocios({
       activo="socios"
       salirEnMobile={false}
     >
-      <PlanillaSocios
-        socios={socios}
-        deportesPorSocio={deportesPorSocio}
-        cargar={cargarSocio.bind(null, club.id)}
-        editar={editarSocio.bind(null, club.id)}
-        borrar={borrarSocio.bind(null, club.id)}
-        historialPorSocio={historialPorSocio}
-      />
+      {prototipoActivo ? (
+        <PersonasPrototypeHost socios={socios} variant={variant} />
+      ) : (
+        <PlanillaSocios
+          socios={socios}
+          deportesPorSocio={deportesPorSocio}
+          cargar={cargarSocio.bind(null, club.id)}
+          editar={editarSocio.bind(null, club.id)}
+          borrar={borrarSocio.bind(null, club.id)}
+          historialPorSocio={historialPorSocio}
+        />
+      )}
     </ShellAdmin>
   );
 }
