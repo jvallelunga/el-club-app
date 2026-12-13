@@ -45,21 +45,33 @@ comment on column public.division_anio.fin_actividades is
   'Fin propio de actividades. Null con inicio_actividades null = año calendario completo.';
 
 -- Datos: min/max de los esquemas de cada división-año.
-update public.division_anio da
-set
-  inicio_actividades = x.inicio,
-  fin_actividades = x.fin
-from (
-  select
-    division_anio_id,
-    min(inicio) as inicio,
-    max(fin) as fin
-  from public.esquema_semanal
-  group by division_anio_id
-) x
-where da.id = x.division_anio_id
-  and da.inicio_actividades is null
-  and da.fin_actividades is null;
+-- Solo si las columnas viejas todavía existen (reaplicar la migración no falla).
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'esquema_semanal'
+      and column_name = 'inicio'
+  ) then
+    update public.division_anio da
+    set
+      inicio_actividades = x.inicio,
+      fin_actividades = x.fin
+    from (
+      select
+        division_anio_id,
+        min(inicio) as inicio,
+        max(fin) as fin
+      from public.esquema_semanal
+      group by division_anio_id
+    ) x
+    where da.id = x.division_anio_id
+      and da.inicio_actividades is null
+      and da.fin_actividades is null;
+  end if;
+end $$;
 
 -- ---------------------------------------------------------------------------
 -- 2. Maps URL en esquema y sesión
