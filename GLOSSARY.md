@@ -157,7 +157,7 @@ Un entrenamiento de una división-año en una fecha, con horario y lugar. Sale d
 _Avoid_: clase, turno, práctica
 
 **Pase de asistencia**:
-El registro de una sesión sobre los jugadores del plantel, también los que están en conflicto. Cada jugador queda **Presente**, **Ausente**, **Justificado** o, si nadie lo marcó, **Sin cargar**. La nota es opcional (por ejemplo «avisó por examen» o «hizo diferenciado»). No incluye al staff y no tiene estado Lesionado: quien está lesionado y va al entrenamiento se anota Presente. En una sesión suspendida no se pasa. En un año pasado se ve y no se edita. Con al menos una marca, regenerar el esquema no borra ni pisa esa sesión.
+El registro de una sesión sobre los jugadores del plantel, también los que están en conflicto. Cada jugador tiene **presencia** (Presente o Ausente). Si está Presente, una **participación**: Normal, Diferenciado o No entrenó. Si está Ausente, queda **Justificado** o **Sin justificar**. La nota es opcional en ambos casos. Si nadie lo marcó, queda **Sin cargar**. No incluye al staff y no tiene estado Lesionado: la lesión se muestra aparte (badge operativo). En una sesión suspendida no se pasa. En un año pasado se ve y no se edita. Con al menos una marca, regenerar el esquema no borra ni pisa esa sesión.
 _Avoid_: lesionado (como estado del pase), asistencia del staff, falta
 
 **Sesión computada**:
@@ -165,7 +165,7 @@ Sesión de una división-año que cuenta para el resumen de asistencia: no está
 _Avoid_: sesión jugada, sesión válida
 
 **Resumen de asistencia**:
-La lectura, por jugador del plantel y por período, de Presentes, Ausentes, Justificados, sesiones computadas y el porcentaje de presentes. En la ficha del socio acompaña cada división-año en la que jugó.
+La lectura, por jugador del plantel y por período, de Presentes (con desglose Normal / Diferenciado / No entrenó), Ausentes (justificados / sin justificar), sesiones computadas y el porcentaje de presentes (todos los Presente sobre computadas). En la ficha del socio acompaña cada división-año en la que jugó.
 _Avoid_: estadística, reporte
 
 **Entrenamiento extra**:

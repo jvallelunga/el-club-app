@@ -219,9 +219,27 @@ describe("historial del socio", () => {
         { id: "s-25", divisionAnioId: "da-m17-2025", fecha: "2025-05-06", suspendida: false },
       ],
       [
-        { sesionId: "s-a", personaId: "s-tomi", estado: "presente" },
-        { sesionId: "s-b", personaId: "s-tomi", estado: "ausente" },
-        { sesionId: "s-25", personaId: "s-tomi", estado: "justificado" },
+        {
+          sesionId: "s-a",
+          personaId: "s-tomi",
+          presencia: "presente",
+          participacion: "normal",
+          justificada: false,
+        },
+        {
+          sesionId: "s-b",
+          personaId: "s-tomi",
+          presencia: "ausente",
+          participacion: null,
+          justificada: false,
+        },
+        {
+          sesionId: "s-25",
+          personaId: "s-tomi",
+          presencia: "ausente",
+          participacion: null,
+          justificada: true,
+        },
       ],
     );
 
@@ -231,7 +249,8 @@ describe("historial del socio", () => {
     ]);
     expect(grupos[0]).toMatchObject({
       divisionAnioId: "da-m18-2026",
-      asistencia: "1 P · 1 A · 0 J · 50 %",
+      asistencia:
+        "50 % (1 de 2) · Presentes 1 (N 1 · D 0 · No 0) · Ausentes 1 (J 0 · S 1)",
       eventos: [
         {
           id: "e-m18",
@@ -241,7 +260,8 @@ describe("historial del socio", () => {
     });
     expect(grupos[1]).toMatchObject({
       divisionAnioId: "da-m17-2025",
-      asistencia: "0 P · 0 A · 1 J · 0 %",
+      asistencia:
+        "0 % (0 de 1) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 1 (J 1 · S 0)",
     });
     expect(grupos.map((grupo) => grupo.divisionAnioId)).not.toContain("da-staff-2026");
   });
@@ -262,13 +282,29 @@ describe("historial del socio", () => {
       ],
       [{ id: "s-1", divisionAnioId: "da-m18-2026", fecha: "2026-03-03", suspendida: false }],
       [
-        { sesionId: "s-1", personaId: "s-ana", estado: "presente" },
-        { sesionId: "s-1", personaId: "s-leo", estado: "ausente" },
+        {
+          sesionId: "s-1",
+          personaId: "s-ana",
+          presencia: "presente",
+          participacion: "normal",
+          justificada: false,
+        },
+        {
+          sesionId: "s-1",
+          personaId: "s-leo",
+          presencia: "ausente",
+          participacion: null,
+          justificada: false,
+        },
       ],
     );
 
-    expect(fichas["s-ana"]?.gruposJugador[0]?.asistencia).toBe("1 P · 0 A · 0 J · 100 %");
-    expect(fichas["s-leo"]?.gruposJugador[0]?.asistencia).toBe("0 P · 1 A · 0 J · 0 %");
+    expect(fichas["s-ana"]?.gruposJugador[0]?.asistencia).toBe(
+      "100 % (1 de 1) · Presentes 1 (N 1 · D 0 · No 0) · Ausentes 0 (J 0 · S 0)",
+    );
+    expect(fichas["s-leo"]?.gruposJugador[0]?.asistencia).toBe(
+      "0 % (0 de 1) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 1 (J 0 · S 1)",
+    );
     expect(fichas["s-ana"]?.ficha.jugador).toHaveLength(1);
   });
 });

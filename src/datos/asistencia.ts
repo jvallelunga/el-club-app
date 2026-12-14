@@ -1,8 +1,8 @@
 /**
- * Pase de asistencia de una sesión (#132). La lista es el plantel de
- * jugadores de esa división-año, también en conflicto. El staff no entra.
- * Una sesión suspendida no se edita. Un año pasado o archivado se ve y
- * no se guarda. `tieneAsistencia` es true si quedó al menos una marca:
+ * Pase de asistencia de una sesión (#150 / #151 / #132). La lista es el
+ * plantel de jugadores de esa división-año, también en conflicto. El staff
+ * no entra. Una sesión suspendida no se edita. Un año pasado o archivado se
+ * ve y no se guarda. `tieneAsistencia` es true si quedó al menos una marca:
  * el plan de regeneración no borra ni pisa esa sesión.
  */
 
@@ -16,10 +16,12 @@ import {
   textoAvisoSesionSuspendida,
   validarMarcasDeAsistencia,
   type ConteosAsistencia,
-  type EstadoAsistencia,
   type FilaDePase,
   type JugadorParaPase,
   type MarcaAsistencia,
+  type MarcaParaGuardar,
+  type Participacion,
+  type Presencia,
 } from "@/dominio/asistencia";
 import type {
   JugadorDelResumen,
@@ -27,7 +29,7 @@ import type {
   SesionParaResumen,
 } from "@/dominio/resumen-asistencia";
 
-export type { ConteosAsistencia, FilaDePase, MarcaAsistencia };
+export type { ConteosAsistencia, FilaDePase, MarcaAsistencia, MarcaParaGuardar };
 
 export const MENSAJE_SESION_AUSENTE = "Esa sesión ya no está en este año.";
 
@@ -51,6 +53,14 @@ export type MarcaPersistida = MarcaAsistencia & {
   clubId: string;
 };
 
+export type MarcaDeDivision = {
+  sesionId: string;
+  personaId: string;
+  presencia: Presencia;
+  participacion: Participacion | null;
+  justificada: boolean | null;
+};
+
 export type AlmacenAsistencia = {
   buscarSesion(
     clubId: string,
@@ -61,9 +71,7 @@ export type AlmacenAsistencia = {
   /** Jugadores del plantel, en el orden del listado. Nunca staff. */
   jugadoresDelPlantel(divisionAnioId: string): Promise<JugadorParaPase[]>;
   marcasDeSesion(sesionId: string): Promise<MarcaAsistencia[]>;
-  marcasDeLaDivisionAnio(
-    divisionAnioId: string,
-  ): Promise<{ sesionId: string; personaId: string; estado: EstadoAsistencia }[]>;
+  marcasDeLaDivisionAnio(divisionAnioId: string): Promise<MarcaDeDivision[]>;
   /** Todas las sesiones del año, también suspendidas y sin marcas. */
   sesionesDeLaDivisionAnio(divisionAnioId: string): Promise<SesionParaResumen[]>;
   /**
@@ -126,6 +134,7 @@ export async function abrirPaseDeAsistencia(
   };
 }
 
+/** Guarda el pase (presencia / participación / justificada). */
 export async function guardarAsistenciaDeSesion(
   input: {
     clubId: string;
@@ -134,7 +143,7 @@ export async function guardarAsistenciaDeSesion(
     anioEnCurso: number;
     archivado: boolean;
     sesionId: string;
-    marcas: readonly { personaId: string; estado: string; nota: string }[];
+    marcas: readonly MarcaParaGuardar[];
   },
   almacen: AlmacenAsistencia,
 ): Promise<ResultadoSimple> {

@@ -6,6 +6,7 @@ import {
   resumenDeAsistencia,
   textoPorcentaje,
   textoResumenAsistencia,
+  type MarcaParaResumen,
 } from "./resumen-asistencia";
 
 const plantel = [
@@ -14,8 +15,32 @@ const plantel = [
   { personaId: "s-noa", nombre: "Noa Ruiz" },
 ];
 
+function marca(
+  sesionId: string,
+  personaId: string,
+  presencia: MarcaParaResumen["presencia"],
+  extras: Partial<Pick<MarcaParaResumen, "participacion" | "justificada">> = {},
+): MarcaParaResumen {
+  if (presencia === "presente") {
+    return {
+      sesionId,
+      personaId,
+      presencia,
+      participacion: extras.participacion ?? "normal",
+      justificada: extras.justificada ?? false,
+    };
+  }
+  return {
+    sesionId,
+    personaId,
+    presencia,
+    participacion: null,
+    justificada: extras.justificada ?? false,
+  };
+}
+
 describe("resumen de asistencia de la división-año", () => {
-  it("cuenta presentes, ausentes y justificados solo en sesiones computadas del plantel", () => {
+  it("el % cuenta todos los Presente, también no entrenó, sobre sesiones computadas", () => {
     const filas = resumenDeAsistencia({
       plantel,
       sesiones: [
@@ -27,27 +52,32 @@ describe("resumen de asistencia de la división-año", () => {
         { id: "s6", fecha: "2026-01-05", suspendida: false },
       ],
       marcas: [
-        { sesionId: "s1", personaId: "s-ana", estado: "presente" },
-        { sesionId: "s1", personaId: "s-leo", estado: "ausente" },
-        { sesionId: "s1", personaId: "s-noa", estado: "justificado" },
-        { sesionId: "s2", personaId: "s-ana", estado: "presente" },
-        { sesionId: "s2", personaId: "s-leo", estado: "presente" },
-        { sesionId: "s2", personaId: "s-noa", estado: "ausente" },
-        { sesionId: "s5", personaId: "s-ana", estado: "presente" },
-        { sesionId: "s5", personaId: "s-leo", estado: "ausente" },
-        { sesionId: "s5", personaId: "s-baja", estado: "presente" },
-        { sesionId: "s6", personaId: "s-ana", estado: "ausente" },
+        marca("s1", "s-ana", "presente"),
+        marca("s1", "s-leo", "ausente"),
+        marca("s1", "s-noa", "ausente", { justificada: true }),
+        marca("s2", "s-ana", "presente", { participacion: "diferenciado" }),
+        marca("s2", "s-leo", "presente"),
+        marca("s2", "s-noa", "ausente"),
+        marca("s5", "s-ana", "presente", { participacion: "no_entreno" }),
+        marca("s5", "s-leo", "ausente"),
+        marca("s5", "s-baja", "presente"),
+        marca("s6", "s-ana", "ausente"),
       ],
       rango: rangoDelAnio(2026),
     });
 
+    // s1, s2, s5, s6 computadas (s3 suspendida, s4 sin marcas). Ana: 3 presentes / 4.
     expect(filas).toEqual([
       {
         personaId: "s-ana",
         nombre: "Ana Pérez",
         presentes: 3,
+        normales: 1,
+        diferenciados: 1,
+        noEntreno: 1,
         ausentes: 1,
         justificados: 0,
+        sinJustificar: 1,
         computadas: 4,
         porcentaje: 75,
       },
@@ -55,8 +85,12 @@ describe("resumen de asistencia de la división-año", () => {
         personaId: "s-leo",
         nombre: "Leo Díaz",
         presentes: 1,
+        normales: 1,
+        diferenciados: 0,
+        noEntreno: 0,
         ausentes: 2,
         justificados: 0,
+        sinJustificar: 2,
         computadas: 4,
         porcentaje: 25,
       },
@@ -64,8 +98,12 @@ describe("resumen de asistencia de la división-año", () => {
         personaId: "s-noa",
         nombre: "Noa Ruiz",
         presentes: 0,
+        normales: 0,
+        diferenciados: 0,
+        noEntreno: 0,
         ausentes: 1,
         justificados: 1,
+        sinJustificar: 1,
         computadas: 4,
         porcentaje: 0,
       },
@@ -83,16 +121,16 @@ describe("resumen de asistencia de la división-año", () => {
       { id: "s5", fecha: "2026-04-07", suspendida: false },
       { id: "s6", fecha: "2026-01-05", suspendida: false },
     ];
-    const marcas = [
-      { sesionId: "s1", personaId: "s-ana", estado: "presente" as const },
-      { sesionId: "s1", personaId: "s-leo", estado: "ausente" as const },
-      { sesionId: "s1", personaId: "s-noa", estado: "justificado" as const },
-      { sesionId: "s2", personaId: "s-ana", estado: "presente" as const },
-      { sesionId: "s2", personaId: "s-leo", estado: "presente" as const },
-      { sesionId: "s2", personaId: "s-noa", estado: "ausente" as const },
-      { sesionId: "s5", personaId: "s-ana", estado: "presente" as const },
-      { sesionId: "s5", personaId: "s-leo", estado: "ausente" as const },
-      { sesionId: "s6", personaId: "s-ana", estado: "ausente" as const },
+    const marcas: MarcaParaResumen[] = [
+      marca("s1", "s-ana", "presente"),
+      marca("s1", "s-leo", "ausente"),
+      marca("s1", "s-noa", "ausente", { justificada: true }),
+      marca("s2", "s-ana", "presente"),
+      marca("s2", "s-leo", "presente"),
+      marca("s2", "s-noa", "ausente"),
+      marca("s5", "s-ana", "presente"),
+      marca("s5", "s-leo", "ausente"),
+      marca("s6", "s-ana", "ausente"),
     ];
 
     const marzo = rangoDelFiltro(2026, { tipo: "mes", mes: 3 });
@@ -168,6 +206,26 @@ describe("resumen de asistencia de la división-año", () => {
       porcentaje: null,
     });
     expect(textoPorcentaje(null)).toBe("—");
-    expect(textoResumenAsistencia(febrero[0]!)).toBe("0 P · 0 A · 0 J · —");
+    expect(textoResumenAsistencia(febrero[0]!)).toBe(
+      "— (0 de 0) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 0 (J 0 · S 0)",
+    );
+  });
+
+  it("el texto del resumen de Persona incluye % y desglose completo (#151)", () => {
+    expect(
+      textoResumenAsistencia({
+        presentes: 42,
+        normales: 30,
+        diferenciados: 9,
+        noEntreno: 3,
+        ausentes: 3,
+        justificados: 5,
+        sinJustificar: 3,
+        computadas: 50,
+        porcentaje: 84,
+      }),
+    ).toBe(
+      "84 % (42 de 50) · Presentes 42 (N 30 · D 9 · No 3) · Ausentes 8 (J 5 · S 3)",
+    );
   });
 });

@@ -1,11 +1,12 @@
 /**
- * Resumen de asistencia de una división-año (#133). Una fila por jugador
- * del plantel actual. Sesión computada: no suspendida, dentro del período,
- * y con al menos una marca (aunque sea de quien ya dejó el plantel).
- * El porcentaje es Presentes / computadas. Sin computadas, queda vacío.
+ * Resumen de asistencia de una división-año (#150 / #133). Una fila por
+ * jugador del plantel actual. Sesión computada: no suspendida, dentro del
+ * período, y con al menos una marca (aunque sea de quien ya dejó el plantel).
+ * El porcentaje es todos los Presente (normal + diferenciado + no entrenó) /
+ * computadas. Sin computadas, queda vacío.
  */
 
-import type { EstadoAsistencia } from "./asistencia";
+import type { Participacion, Presencia } from "./asistencia";
 
 export type JugadorDelResumen = {
   personaId: string;
@@ -21,7 +22,9 @@ export type SesionParaResumen = {
 export type MarcaParaResumen = {
   sesionId: string;
   personaId: string;
-  estado: EstadoAsistencia;
+  presencia: Presencia;
+  participacion: Participacion | null;
+  justificada: boolean | null;
 };
 
 export type RangoFechas = {
@@ -32,9 +35,15 @@ export type RangoFechas = {
 export type FilaResumenAsistencia = {
   personaId: string;
   nombre: string;
+  /** Todos los Presente: normal + diferenciado + no entrenó. */
   presentes: number;
+  normales: number;
+  diferenciados: number;
+  noEntreno: number;
+  /** Ausentes sin justificar (compat UI #128). */
   ausentes: number;
   justificados: number;
+  sinJustificar: number;
   computadas: number;
   /** Null cuando no hay sesiones computadas. */
   porcentaje: number | null;
@@ -112,24 +121,42 @@ export function resumenDeAsistencia(input: {
 
   return input.plantel.map((jugador) => {
     let presentes = 0;
+    let normales = 0;
+    let diferenciados = 0;
+    let noEntreno = 0;
     let ausentes = 0;
     let justificados = 0;
+    let sinJustificar = 0;
     const contadas = new Set<string>();
     for (const marca of input.marcas) {
       if (marca.personaId !== jugador.personaId || !ids.has(marca.sesionId)) continue;
       if (contadas.has(marca.sesionId)) continue;
       contadas.add(marca.sesionId);
-      if (marca.estado === "presente") presentes += 1;
-      else if (marca.estado === "ausente") ausentes += 1;
-      else justificados += 1;
+      if (marca.presencia === "presente") {
+        presentes += 1;
+        if (marca.participacion === "normal") normales += 1;
+        else if (marca.participacion === "diferenciado") diferenciados += 1;
+        else if (marca.participacion === "no_entreno") noEntreno += 1;
+      } else if (marca.presencia === "ausente") {
+        if (marca.justificada) {
+          justificados += 1;
+        } else {
+          ausentes += 1;
+          sinJustificar += 1;
+        }
+      }
     }
     const total = computadas.length;
     return {
       personaId: jugador.personaId,
       nombre: jugador.nombre,
       presentes,
+      normales,
+      diferenciados,
+      noEntreno,
       ausentes,
       justificados,
+      sinJustificar,
       computadas: total,
       porcentaje: total === 0 ? null : Math.round((presentes / total) * 100),
     };
@@ -141,8 +168,25 @@ export function textoPorcentaje(porcentaje: number | null): string {
   return `${porcentaje} %`;
 }
 
+/** Línea de ficha / historial: % (P de computadas) y desglose Presentes / Ausentes. */
 export function textoResumenAsistencia(
-  fila: Pick<FilaResumenAsistencia, "presentes" | "ausentes" | "justificados" | "porcentaje">,
+  fila: Pick<
+    FilaResumenAsistencia,
+    | "presentes"
+    | "normales"
+    | "diferenciados"
+    | "noEntreno"
+    | "ausentes"
+    | "justificados"
+    | "sinJustificar"
+    | "computadas"
+    | "porcentaje"
+  >,
 ): string {
-  return `${fila.presentes} P · ${fila.ausentes} A · ${fila.justificados} J · ${textoPorcentaje(fila.porcentaje)}`;
+  const ausentes = fila.justificados + fila.sinJustificar;
+  return [
+    `${textoPorcentaje(fila.porcentaje)} (${fila.presentes} de ${fila.computadas})`,
+    `Presentes ${fila.presentes} (N ${fila.normales} · D ${fila.diferenciados} · No ${fila.noEntreno})`,
+    `Ausentes ${ausentes} (J ${fila.justificados} · S ${fila.sinJustificar})`,
+  ].join(" · ");
 }
