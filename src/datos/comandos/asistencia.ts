@@ -6,17 +6,35 @@ import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
 import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { almacenAsistencia } from "../almacen-asistencia";
-import { guardarAsistenciaLegacyDeSesion } from "../asistencia";
+import { guardarAsistenciaDeSesion } from "../asistencia";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { supabaseServidor } from "../supabase-servidor";
 
-function marcasSeguras(
-  marcas: readonly { personaId?: string; estado?: string; nota?: string }[] | null,
-): { personaId: string; estado: string; nota: string }[] {
+type MarcaEntrada = {
+  personaId?: string;
+  presencia?: string;
+  participacion?: string | null;
+  justificada?: boolean | null;
+  nota?: string;
+};
+
+function marcasSeguras(marcas: readonly MarcaEntrada[] | null): {
+  personaId: string;
+  presencia: string;
+  participacion: string | null;
+  justificada: boolean | null;
+  nota: string;
+}[] {
   if (!Array.isArray(marcas)) return [];
   return marcas.map((marca) => ({
     personaId: String(marca?.personaId ?? ""),
-    estado: String(marca?.estado ?? ""),
+    presencia: String(marca?.presencia ?? ""),
+    participacion:
+      marca?.participacion === null || marca?.participacion === undefined
+        ? null
+        : String(marca.participacion),
+    justificada:
+      marca?.justificada === true ? true : marca?.justificada === false ? false : null,
     nota: String(marca?.nota ?? ""),
   }));
 }
@@ -42,7 +60,13 @@ export async function guardarAsistenciaDeLaSesion(
   divisionId: string,
   anio: number,
   sesionId: string,
-  marcas: readonly { personaId: string; estado: string; nota: string }[],
+  marcas: readonly {
+    personaId: string;
+    presencia: string;
+    participacion: string | null;
+    justificada: boolean | null;
+    nota: string;
+  }[],
 ): Promise<ResultadoSimple> {
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {
     clubId,
@@ -82,7 +106,7 @@ export async function guardarAsistenciaDeLaSesion(
     });
     if (permiso) return { ok: false, error: permiso };
 
-    const resultado = await guardarAsistenciaLegacyDeSesion(
+    const resultado = await guardarAsistenciaDeSesion(
       {
         clubId,
         divisionId,

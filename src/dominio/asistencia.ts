@@ -232,7 +232,13 @@ function conCamposLegacy(fila: FilaDePase): FilaDePase {
   if (fila.presencia === null) {
     return { ...fila, estado: null };
   }
-  return { ...fila, estado: aEstadoLegacy(fila) };
+  return {
+    ...fila,
+    estado: aEstadoLegacy({
+      presencia: fila.presencia,
+      justificada: fila.justificada,
+    }),
+  };
 }
 
 /**
