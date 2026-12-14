@@ -168,8 +168,25 @@ export function textoPorcentaje(porcentaje: number | null): string {
   return `${porcentaje} %`;
 }
 
+/** Línea de ficha / historial: % (P de computadas) y desglose Presentes / Ausentes. */
 export function textoResumenAsistencia(
-  fila: Pick<FilaResumenAsistencia, "presentes" | "ausentes" | "justificados" | "porcentaje">,
+  fila: Pick<
+    FilaResumenAsistencia,
+    | "presentes"
+    | "normales"
+    | "diferenciados"
+    | "noEntreno"
+    | "ausentes"
+    | "justificados"
+    | "sinJustificar"
+    | "computadas"
+    | "porcentaje"
+  >,
 ): string {
-  return `${fila.presentes} P · ${fila.ausentes} A · ${fila.justificados} J · ${textoPorcentaje(fila.porcentaje)}`;
+  const ausentes = fila.justificados + fila.sinJustificar;
+  return [
+    `${textoPorcentaje(fila.porcentaje)} (${fila.presentes} de ${fila.computadas})`,
+    `Presentes ${fila.presentes} (N ${fila.normales} · D ${fila.diferenciados} · No ${fila.noEntreno})`,
+    `Ausentes ${ausentes} (J ${fila.justificados} · S ${fila.sinJustificar})`,
+  ].join(" · ");
 }

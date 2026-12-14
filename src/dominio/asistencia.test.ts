@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 import { planAlCambiarEsquema, type SesionParaPlan } from "./sesion-entrenamiento";
 import {
   aEstadoLegacy,
+  aplicarPresencia,
   armarPase,
+  cambiarJustificada,
+  cambiarParticipacion,
   conteosDe,
   desdeEstadoLegacy,
   marcarTodosPresente,
+  participacionSugeridaPorLesion,
+  porcentajeDeSesion,
   sesionTieneAsistencia,
   textoAvisoSesionSuspendida,
   textoConteos,
@@ -102,7 +107,7 @@ describe("pase de asistencia", () => {
       sinCargar: 1,
     });
     expect(textoConteos(conteosDe(filas))).toBe(
-      "Presentes 1 · Ausentes 1 · Justificados 1 · Sin cargar 1",
+      "33 % · Presentes 1 (N 0 · D 1 · No 0) · Ausentes 2 (J 1 · S 1) · Sin cargar 1",
     );
   });
 
@@ -352,6 +357,139 @@ describe("pase de asistencia", () => {
       ok: false,
       error: "La nota puede tener hasta 200 caracteres.",
     });
+  });
+
+  it("sugiere participación según la lesión activa en la fecha (#151)", () => {
+    expect(participacionSugeridaPorLesion(null)).toBe("normal");
+    expect(participacionSugeridaPorLesion(undefined)).toBe("normal");
+    expect(participacionSugeridaPorLesion("diferenciado")).toBe("diferenciado");
+    expect(participacionSugeridaPorLesion("reposo_total")).toBe("no_entreno");
+  });
+
+  it("marcar Presente en un toque deja Normal o preselecciona por lesión", () => {
+    const vacia: FilaDePase = {
+      personaId: "s-ana",
+      nombre: "Ana Pérez",
+      enConflicto: false,
+      estado: null,
+      presencia: null,
+      participacion: null,
+      justificada: null,
+      nota: "vino temprano",
+    };
+    expect(aplicarPresencia(vacia, "presente")).toMatchObject({
+      presencia: "presente",
+      participacion: "normal",
+      justificada: false,
+      estado: "presente",
+      nota: "vino temprano",
+    });
+    expect(aplicarPresencia(vacia, "presente", "reposo_total")).toMatchObject({
+      presencia: "presente",
+      participacion: "no_entreno",
+      justificada: false,
+    });
+    expect(aplicarPresencia(vacia, "presente", "diferenciado")).toMatchObject({
+      presencia: "presente",
+      participacion: "diferenciado",
+    });
+  });
+
+  it("marcar Ausente default Sin justificar y cambiar de lado limpia lo que deja de aplicar", () => {
+    const presente: FilaDePase = {
+      personaId: "s-ana",
+      nombre: "Ana Pérez",
+      enConflicto: false,
+      estado: "presente",
+      presencia: "presente",
+      participacion: "diferenciado",
+      justificada: false,
+      nota: "nota",
+    };
+    const ausente = aplicarPresencia(presente, "ausente");
+    expect(ausente).toMatchObject({
+      presencia: "ausente",
+      participacion: null,
+      justificada: false,
+      estado: "ausente",
+      nota: "nota",
+    });
+    expect(aplicarPresencia(ausente, "presente", "reposo_total")).toMatchObject({
+      presencia: "presente",
+      participacion: "no_entreno",
+      justificada: false,
+    });
+    expect(aplicarPresencia(ausente, "ausente")).toMatchObject({
+      presencia: null,
+      participacion: null,
+      justificada: null,
+      estado: null,
+    });
+  });
+
+  it("cambia participación o justificación con un toque sin tocar la nota", () => {
+    const presente: FilaDePase = {
+      personaId: "s-ana",
+      nombre: "Ana Pérez",
+      enConflicto: false,
+      estado: "presente",
+      presencia: "presente",
+      participacion: "normal",
+      justificada: false,
+      nota: "ok",
+    };
+    expect(cambiarParticipacion(presente, "no_entreno")).toMatchObject({
+      participacion: "no_entreno",
+      presencia: "presente",
+      nota: "ok",
+    });
+    const ausente = aplicarPresencia(presente, "ausente");
+    expect(cambiarJustificada(ausente, true)).toMatchObject({
+      justificada: true,
+      presencia: "ausente",
+      participacion: null,
+      estado: "justificado",
+      nota: "ok",
+    });
+  });
+
+  it("el % de la sesión es presentes sobre cargados; el texto lleva desglose", () => {
+    expect(
+      porcentajeDeSesion({
+        presentes: 25,
+        normales: 21,
+        diferenciados: 3,
+        noEntreno: 1,
+        ausentes: 4,
+        justificados: 3,
+        sinJustificar: 4,
+        sinCargar: 0,
+      }),
+    ).toBe(78);
+    expect(
+      textoConteos({
+        presentes: 25,
+        normales: 21,
+        diferenciados: 3,
+        noEntreno: 1,
+        ausentes: 4,
+        justificados: 3,
+        sinJustificar: 4,
+        sinCargar: 0,
+      }),
+    ).toBe("78 % · Presentes 25 (N 21 · D 3 · No 1) · Ausentes 7 (J 3 · S 4)");
+    expect(
+      porcentajeDeSesion({
+        presentes: 0,
+        normales: 0,
+        diferenciados: 0,
+        noEntreno: 0,
+        ausentes: 0,
+        justificados: 0,
+        sinJustificar: 0,
+        sinCargar: 5,
+      }),
+    ).toBe(null);
   });
 
   it("avisa que una sesión suspendida no se pasa, con el motivo si lo hay", () => {

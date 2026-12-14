@@ -277,7 +277,9 @@ export function gruposDeJugadorConAsistencia(
       divisionAnioId,
       titulo: `${muestra.anio} · ${muestra.deporte} · ${muestra.division}`,
       eventos: ordenados.map((evento) => ({ id: evento.id, texto: textoDe(evento) })),
-      asistencia: fila ? textoResumenAsistencia(fila) : "0 P · 0 A · 0 J · —",
+      asistencia: fila
+        ? textoResumenAsistencia(fila)
+        : "— (0 de 0) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 0 (J 0 · S 0)",
       anio: muestra.anio,
       deporte: muestra.deporte,
       division: muestra.division,

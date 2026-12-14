@@ -1,15 +1,23 @@
 /**
- * Pase de asistencia de una sesión (#150 / #132). Presencia, participación y
- * justificación van separados. Sin marca queda Sin cargar. No hay estado
- * Lesionado. El staff no entra. Hasta #151 la UI sigue en Presente / Ausente /
- * Justificado vía el mapeo legacy.
+ * Pase de asistencia de una sesión (#150 / #151 / #132). Presencia,
+ * participación y justificación van separados. Sin marca queda Sin cargar.
+ * No hay estado Lesionado: el badge operativo sugiere la participación.
+ * El staff no entra.
  */
+
+import type { EstadoOperativo } from "./lesiones";
 
 export const PRESENCIAS = ["presente", "ausente"] as const;
 export type Presencia = (typeof PRESENCIAS)[number];
 
 export const PARTICIPACIONES = ["normal", "diferenciado", "no_entreno"] as const;
 export type Participacion = (typeof PARTICIPACIONES)[number];
+
+export const ETIQUETAS_PARTICIPACION: Record<Participacion, string> = {
+  normal: "Normal",
+  diferenciado: "Diferenciado",
+  no_entreno: "No entrenó",
+};
 
 /** Vista de la UI de #128 hasta que #151 traiga la nueva. */
 export const ESTADOS_ASISTENCIA = ["presente", "ausente", "justificado"] as const;
@@ -188,19 +196,107 @@ export function conteosDe(
   return conteos;
 }
 
-export function textoConteos(conteos: ConteosAsistencia): string {
-  return `Presentes ${conteos.presentes} · Ausentes ${conteos.ausentes} · Justificados ${conteos.justificados} · Sin cargar ${conteos.sinCargar}`;
+/** Presentes / (Presentes + Ausentes cargados). Null si nadie está cargado. */
+export function porcentajeDeSesion(conteos: ConteosAsistencia): number | null {
+  const cargados = conteos.presentes + conteos.justificados + conteos.sinJustificar;
+  if (cargados === 0) return null;
+  return Math.round((conteos.presentes / cargados) * 100);
 }
 
-/** Pone Presente (Normal) a todos. La nota de cada uno queda. */
-export function marcarTodosPresente(filas: readonly FilaDePase[]): FilaDePase[] {
-  return filas.map((fila) => ({
+/**
+ * Cabecera de sesión / listado: % · Presentes con desglose · Ausentes con
+ * desglose. Sin cargar solo si queda alguno.
+ */
+export function textoConteos(conteos: ConteosAsistencia): string {
+  const pct = porcentajeDeSesion(conteos);
+  const ausentes = conteos.justificados + conteos.sinJustificar;
+  const partes = [
+    pct === null ? "—" : `${pct} %`,
+    `Presentes ${conteos.presentes} (N ${conteos.normales} · D ${conteos.diferenciados} · No ${conteos.noEntreno})`,
+    `Ausentes ${ausentes} (J ${conteos.justificados} · S ${conteos.sinJustificar})`,
+  ];
+  if (conteos.sinCargar > 0) partes.push(`Sin cargar ${conteos.sinCargar}`);
+  return partes.join(" · ");
+}
+
+/** Reposo → No entrenó; Diferenciado → Diferenciado; sin lesión → Normal. */
+export function participacionSugeridaPorLesion(
+  estado: EstadoOperativo | null | undefined,
+): Participacion {
+  if (estado === "reposo_total") return "no_entreno";
+  if (estado === "diferenciado") return "diferenciado";
+  return "normal";
+}
+
+function conCamposLegacy(fila: FilaDePase): FilaDePase {
+  if (fila.presencia === null) {
+    return { ...fila, estado: null };
+  }
+  return { ...fila, estado: aEstadoLegacy(fila) };
+}
+
+/**
+ * Toque Presente / Ausente. Si ya estaba en esa presencia, vuelve a Sin cargar.
+ * Al pasar a Presente, preselecciona participación por lesión. Al pasar a
+ * Ausente, default Sin justificar. La nota queda.
+ */
+export function aplicarPresencia(
+  fila: FilaDePase,
+  presencia: Presencia,
+  lesion?: EstadoOperativo | null,
+): FilaDePase {
+  if (fila.presencia === presencia) {
+    return conCamposLegacy({
+      ...fila,
+      presencia: null,
+      participacion: null,
+      justificada: null,
+    });
+  }
+  if (presencia === "presente") {
+    return conCamposLegacy({
+      ...fila,
+      presencia: "presente",
+      participacion: participacionSugeridaPorLesion(lesion),
+      justificada: false,
+    });
+  }
+  return conCamposLegacy({
     ...fila,
-    estado: "presente",
-    presencia: "presente",
-    participacion: "normal",
+    presencia: "ausente",
+    participacion: null,
     justificada: false,
-  }));
+  });
+}
+
+export function cambiarParticipacion(
+  fila: FilaDePase,
+  participacion: Participacion,
+): FilaDePase {
+  if (fila.presencia !== "presente") return fila;
+  return conCamposLegacy({ ...fila, participacion, justificada: false });
+}
+
+export function cambiarJustificada(fila: FilaDePase, justificada: boolean): FilaDePase {
+  if (fila.presencia !== "ausente") return fila;
+  return conCamposLegacy({ ...fila, participacion: null, justificada });
+}
+
+/**
+ * Pone Presente a todos. Sin mapa de lesiones → Normal; con lesión activa
+ * preselecciona como el toque individual. La nota de cada uno queda.
+ */
+export function marcarTodosPresente(
+  filas: readonly FilaDePase[],
+  lesiones?: Readonly<Record<string, EstadoOperativo | null | undefined>>,
+): FilaDePase[] {
+  return filas.map((fila) =>
+    aplicarPresencia(
+      { ...fila, presencia: null, participacion: null, justificada: null },
+      "presente",
+      lesiones?.[fila.personaId],
+    ),
+  );
 }
 
 export function textoAvisoSesionSuspendida(motivo: string | null): string {
