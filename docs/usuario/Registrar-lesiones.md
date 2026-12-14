@@ -39,5 +39,5 @@ Debajo de las activas está **Historial de lesiones cerradas**: inicio, fecha re
 ## Notas
 
 - Sin permiso para gestionar lesiones ves el historial, pero no los botones de carga ni de evolución.
-- Quien está lesionado y va al entrenamiento se anota **Presente** en el [pase](Pasar-la-asistencia); el detalle médico está acá, no en la asistencia.
+- En el [pase](Pasar-la-asistencia), el badge **Reposo** o **Diferenciado** preselecciona la participación (**No entrenó** o **Diferenciado**); el detalle médico está acá, no en la asistencia.
 - En el [plantel](Armar-el-plantel-de-una-division) y en el pase aparece un badge **Reposo** o **Diferenciado** cuando hay lesión activa.
