@@ -57,7 +57,16 @@ type Borrador = {
 type Formulario = { tipo: "extra" } | { tipo: "reprogramar"; sesion: SesionEnLista };
 
 function conteosVacios(): ConteosAsistencia {
-  return { presentes: 0, ausentes: 0, justificados: 0, sinCargar: 0 };
+  return {
+    presentes: 0,
+    normales: 0,
+    diferenciados: 0,
+    noEntreno: 0,
+    ausentes: 0,
+    justificados: 0,
+    sinJustificar: 0,
+    sinCargar: 0,
+  };
 }
 
 function sedeInicial(sedes: readonly SedeParaEsquema[]): SedeParaEsquema | undefined {

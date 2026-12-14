@@ -6,14 +6,17 @@ import {
   nombreCompleto,
   personaDelSocio,
 } from "@/dominio/jugadores";
-import { esEstadoAsistencia, type JugadorParaPase } from "@/dominio/asistencia";
+import {
+  esParticipacion,
+  esPresencia,
+  type JugadorParaPase,
+  type MarcaAsistencia,
+  type Participacion,
+  type Presencia,
+} from "@/dominio/asistencia";
 import type { MarcaParaResumen, SesionParaResumen } from "@/dominio/resumen-asistencia";
 import { sexoGuardado } from "./consultas/socios";
-import type {
-  AlmacenAsistencia,
-  MarcaAsistencia,
-  SesionDePase,
-} from "./asistencia";
+import type { AlmacenAsistencia, SesionDePase } from "./asistencia";
 import type { Database, Json } from "./tipos";
 
 type Cliente = SupabaseClient<Database>;
@@ -119,6 +122,62 @@ type FilaSocio = {
   sexo: string;
 };
 
+type FilaMarca = {
+  persona_id: string;
+  presencia: string;
+  participacion: string | null;
+  justificada: boolean | null;
+  nota: string | null;
+};
+
+function marcaDe(fila: FilaMarca): MarcaAsistencia | null {
+  if (!esPresencia(fila.presencia)) return null;
+  if (fila.presencia === "presente") {
+    if (fila.participacion === null || !esParticipacion(fila.participacion)) return null;
+    if (fila.justificada === true) return null;
+    return {
+      personaId: fila.persona_id,
+      presencia: "presente",
+      participacion: fila.participacion,
+      justificada: fila.justificada,
+      nota: fila.nota,
+    };
+  }
+  if (fila.participacion !== null) return null;
+  if (fila.justificada !== true && fila.justificada !== false) return null;
+  return {
+    personaId: fila.persona_id,
+    presencia: "ausente",
+    participacion: null,
+    justificada: fila.justificada,
+    nota: fila.nota,
+  };
+}
+
+function filaDeMarca(
+  clubId: string,
+  sesionId: string,
+  marca: MarcaAsistencia,
+): {
+  club_id: string;
+  sesion_id: string;
+  persona_id: string;
+  presencia: Presencia;
+  participacion: Participacion | null;
+  justificada: boolean | null;
+  nota: string | null;
+} {
+  return {
+    club_id: clubId,
+    sesion_id: sesionId,
+    persona_id: marca.personaId,
+    presencia: marca.presencia,
+    participacion: marca.participacion,
+    justificada: marca.justificada,
+    nota: marca.nota,
+  };
+}
+
 /** Borde con Supabase para el pase de asistencia. Solo lee el plantel de jugadores. */
 export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
   return {
@@ -183,10 +242,13 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
     async marcasDeSesion(sesionId) {
       const { data, error } = await supabase
         .from("asistencia_entrenamiento")
-        .select("persona_id, estado, nota")
+        .select("persona_id, presencia, participacion, justificada, nota")
         .eq("sesion_id", sesionId);
       if (error) throw error;
-      return (data ?? []).flatMap((fila) => marcaDe(fila) ?? []);
+      return (data ?? []).flatMap((fila) => {
+        const marca = marcaDe(fila as FilaMarca);
+        return marca ? [marca] : [];
+      });
     },
     async sesionesDeLaDivisionAnio(divisionAnioId) {
       const { data, error } = await supabase
@@ -210,24 +272,33 @@ export function almacenAsistencia(supabase: Cliente): AlmacenAsistencia {
       if (ids.length === 0) return [];
       const { data, error } = await supabase
         .from("asistencia_entrenamiento")
-        .select("sesion_id, persona_id, estado")
+        .select("sesion_id, persona_id, presencia, participacion, justificada")
         .in("sesion_id", ids);
       if (error) throw error;
       return (data ?? []).flatMap((fila) => {
-        if (!esEstadoAsistencia(fila.estado)) return [];
-        return [{ sesionId: fila.sesion_id, personaId: fila.persona_id, estado: fila.estado }];
+        const marca = marcaDe({
+          persona_id: fila.persona_id,
+          presencia: fila.presencia,
+          participacion: fila.participacion,
+          justificada: fila.justificada,
+          nota: null,
+        });
+        if (!marca) return [];
+        return [
+          {
+            sesionId: fila.sesion_id,
+            personaId: marca.personaId,
+            presencia: marca.presencia,
+            participacion: marca.participacion,
+            justificada: marca.justificada,
+          },
+        ];
       });
     },
     async reemplazarMarcasDelPlantel(input) {
       if (input.marcas.length > 0) {
         const { error } = await supabase.from("asistencia_entrenamiento").upsert(
-          input.marcas.map((marca) => ({
-            club_id: input.clubId,
-            sesion_id: input.sesionId,
-            persona_id: marca.personaId,
-            estado: marca.estado,
-            nota: marca.nota,
-          })),
+          input.marcas.map((marca) => filaDeMarca(input.clubId, input.sesionId, marca)),
           { onConflict: "sesion_id,persona_id" },
         );
         if (error) throw error;
@@ -260,7 +331,7 @@ export async function asistenciaDelClub(
       .eq("club_id", clubId),
     supabase
       .from("asistencia_entrenamiento")
-      .select("sesion_id, persona_id, estado")
+      .select("sesion_id, persona_id, presencia, participacion, justificada")
       .eq("club_id", clubId),
   ]);
   if (sesiones.error) throw sesiones.error;
@@ -273,19 +344,25 @@ export async function asistenciaDelClub(
       suspendida: fila.suspendida,
     })),
     marcas: (marcas.data ?? []).flatMap((fila) => {
-      if (!esEstadoAsistencia(fila.estado)) return [];
-      return [{ sesionId: fila.sesion_id, personaId: fila.persona_id, estado: fila.estado }];
+      const marca = marcaDe({
+        persona_id: fila.persona_id,
+        presencia: fila.presencia,
+        participacion: fila.participacion,
+        justificada: fila.justificada,
+        nota: null,
+      });
+      if (!marca) return [];
+      return [
+        {
+          sesionId: fila.sesion_id,
+          personaId: marca.personaId,
+          presencia: marca.presencia,
+          participacion: marca.participacion,
+          justificada: marca.justificada,
+        },
+      ];
     }),
   };
-}
-
-function marcaDe(fila: {
-  persona_id: string;
-  estado: string;
-  nota: string | null;
-}): MarcaAsistencia[] {
-  if (!esEstadoAsistencia(fila.estado)) return [];
-  return [{ personaId: fila.persona_id, estado: fila.estado, nota: fila.nota }];
 }
 
 async function condicionesDelAnio(

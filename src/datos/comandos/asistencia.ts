@@ -6,7 +6,7 @@ import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
 import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { almacenAsistencia } from "../almacen-asistencia";
-import { guardarAsistenciaDeSesion } from "../asistencia";
+import { guardarAsistenciaLegacyDeSesion } from "../asistencia";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -82,7 +82,7 @@ export async function guardarAsistenciaDeLaSesion(
     });
     if (permiso) return { ok: false, error: permiso };
 
-    const resultado = await guardarAsistenciaDeSesion(
+    const resultado = await guardarAsistenciaLegacyDeSesion(
       {
         clubId,
         divisionId,
