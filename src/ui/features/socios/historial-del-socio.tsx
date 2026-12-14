@@ -43,7 +43,10 @@ function Grupos({ grupos }: { grupos: readonly GrupoJugadorEnFicha[] }) {
               </li>
             ))}
           </ul>
-          <p className="text-sm text-muted-foreground">Asistencia: {grupo.asistencia}</p>
+          <p className="text-sm text-muted-foreground">
+            Asistencia:{" "}
+            <span className="inline-block max-w-full break-words">{grupo.asistencia}</span>
+          </p>
         </li>
       ))}
     </ul>

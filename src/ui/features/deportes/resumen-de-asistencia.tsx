@@ -36,8 +36,8 @@ function fechaVisible(iso: string): string {
 }
 
 /**
- * Resumen de asistencia de la división-año (#133). El período arranca en
- * todo el año y se puede achicar a un mes o a un rango. Un año pasado se ve.
+ * Resumen de asistencia de la división-año (#151 / #133). % de todos los
+ * Presente y desglose de participación / justificación. Un año pasado se ve.
  */
 export function ResumenDeAsistencia({
   anio,
@@ -153,27 +153,54 @@ export function ResumenDeAsistencia({
               <tr>
                 <th className="px-3 py-2 font-medium">Jugador</th>
                 <th className="px-3 py-2 text-right font-medium">Presentes</th>
+                <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">N</th>
+                <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">D</th>
+                <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">No</th>
                 <th className="px-3 py-2 text-right font-medium">Ausentes</th>
-                <th className="px-3 py-2 text-right font-medium">Justificados</th>
+                <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">J</th>
+                <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">S</th>
                 <th className="px-3 py-2 text-right font-medium">Computadas</th>
                 <th className="px-3 py-2 text-right font-medium">%</th>
               </tr>
             </thead>
             <tbody>
-              {filas.map((fila) => (
-                <tr key={fila.personaId} className="border-b border-border last:border-0">
-                  <th scope="row" className="px-3 py-2 text-left font-normal">
-                    {fila.nombre}
-                  </th>
-                  <td className="px-3 py-2 text-right tabular-nums">{fila.presentes}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fila.ausentes}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fila.justificados}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fila.computadas}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {textoPorcentaje(fila.porcentaje)}
-                  </td>
-                </tr>
-              ))}
+              {filas.map((fila) => {
+                const ausentes = fila.justificados + fila.sinJustificar;
+                return (
+                  <tr key={fila.personaId} className="border-b border-border last:border-0">
+                    <th scope="row" className="px-3 py-2 text-left font-normal">
+                      <div className="flex flex-col gap-0.5">
+                        <span>{fila.nombre}</span>
+                        <span className="text-xs text-muted-foreground sm:hidden">
+                          N {fila.normales} · D {fila.diferenciados} · No {fila.noEntreno} · J{" "}
+                          {fila.justificados} · S {fila.sinJustificar}
+                        </span>
+                      </div>
+                    </th>
+                    <td className="px-3 py-2 text-right tabular-nums">{fila.presentes}</td>
+                    <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">
+                      {fila.normales}
+                    </td>
+                    <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">
+                      {fila.diferenciados}
+                    </td>
+                    <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">
+                      {fila.noEntreno}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{ausentes}</td>
+                    <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">
+                      {fila.justificados}
+                    </td>
+                    <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">
+                      {fila.sinJustificar}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{fila.computadas}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {textoPorcentaje(fila.porcentaje)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -1,10 +1,9 @@
 /**
- * Pase de asistencia de una sesión (#150 / #132). La lista es el plantel de
- * jugadores de esa división-año, también en conflicto. El staff no entra.
- * Una sesión suspendida no se edita. Un año pasado o archivado se ve y
- * no se guarda. `tieneAsistencia` es true si quedó al menos una marca:
- * el plan de regeneración no borra ni pisa esa sesión. Hasta #151 la UI
- * sigue mandando estado Presente/Ausente/Justificado.
+ * Pase de asistencia de una sesión (#150 / #151 / #132). La lista es el
+ * plantel de jugadores de esa división-año, también en conflicto. El staff
+ * no entra. Una sesión suspendida no se edita. Un año pasado o archivado se
+ * ve y no se guarda. `tieneAsistencia` es true si quedó al menos una marca:
+ * el plan de regeneración no borra ni pisa esa sesión.
  */
 
 import { errorSiNoSePuedeEditar } from "@/dominio/esquema-semanal";
@@ -160,8 +159,8 @@ export async function guardarAsistenciaDeSesion(
 }
 
 /**
- * Guarda desde la UI de #128 (estado Presente / Ausente / Justificado).
- * Sigue funcionando hasta que #151 traiga la UI nueva.
+ * Guarda desde el mapeo legacy Presente / Ausente / Justificado (#128).
+ * Queda para pruebas y compat; la UI de #151 usa `guardarAsistenciaDeSesion`.
  */
 export async function guardarAsistenciaLegacyDeSesion(
   input: {

@@ -206,6 +206,26 @@ describe("resumen de asistencia de la división-año", () => {
       porcentaje: null,
     });
     expect(textoPorcentaje(null)).toBe("—");
-    expect(textoResumenAsistencia(febrero[0]!)).toBe("0 P · 0 A · 0 J · —");
+    expect(textoResumenAsistencia(febrero[0]!)).toBe(
+      "— (0 de 0) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 0 (J 0 · S 0)",
+    );
+  });
+
+  it("el texto del resumen de Persona incluye % y desglose completo (#151)", () => {
+    expect(
+      textoResumenAsistencia({
+        presentes: 42,
+        normales: 30,
+        diferenciados: 9,
+        noEntreno: 3,
+        ausentes: 3,
+        justificados: 5,
+        sinJustificar: 3,
+        computadas: 50,
+        porcentaje: 84,
+      }),
+    ).toBe(
+      "84 % (42 de 50) · Presentes 42 (N 30 · D 9 · No 3) · Ausentes 8 (J 5 · S 3)",
+    );
   });
 });

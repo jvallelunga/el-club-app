@@ -6,14 +6,19 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ETIQUETAS_PARTICIPACION,
   MENSAJE_ASISTENCIA_GUARDADA,
+  PARTICIPACIONES,
+  aplicarPresencia,
+  cambiarJustificada,
+  cambiarParticipacion,
   conteosDe,
-  desdeEstadoLegacy,
   marcarTodosPresente,
   textoAvisoSesionSuspendida,
   textoConteos,
-  type EstadoAsistencia,
   type FilaDePase,
+  type Participacion,
+  type Presencia,
 } from "@/dominio/asistencia";
 import { textoHorario } from "@/dominio/esquema-semanal";
 import type { ResultadoSimple } from "@/dominio/resultado";
@@ -22,22 +27,56 @@ import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 
-const ESTADOS: { estado: EstadoAsistencia; corto: string; etiqueta: string }[] = [
-  { estado: "presente", corto: "P", etiqueta: "Presente" },
-  { estado: "ausente", corto: "A", etiqueta: "Ausente" },
-  { estado: "justificado", corto: "J", etiqueta: "Justificado" },
-];
-
-function etiquetaEstado(estado: EstadoAsistencia | null): string {
-  return ESTADOS.find((item) => item.estado === estado)?.etiqueta ?? "Sin cargar";
-}
+const BOTON_BASE = "h-10 rounded-md px-3 text-sm";
+const BOTON_ACTIVO = `${BOTON_BASE} bg-foreground font-medium text-background`;
+const BOTON_INACTIVO = `${BOTON_BASE} border border-border`;
 
 function firmaDe(filas: readonly FilaDePase[]): string {
-  return filas.map((fila) => `${fila.personaId}:${fila.estado ?? ""}:${fila.nota}`).join("\n");
+  return filas
+    .map(
+      (fila) =>
+        `${fila.personaId}:${fila.presencia ?? ""}:${fila.participacion ?? ""}:${fila.justificada ?? ""}:${fila.nota}`,
+    )
+    .join("\n");
+}
+
+function etiquetaPresencia(fila: FilaDePase): string {
+  if (fila.presencia === "presente") {
+    return `Presente · ${ETIQUETAS_PARTICIPACION[fila.participacion ?? "normal"]}`;
+  }
+  if (fila.presencia === "ausente") {
+    return fila.justificada ? "Ausente · Justificado" : "Ausente · Sin justificar";
+  }
+  return "Sin cargar";
+}
+
+function Chip({
+  activo,
+  label,
+  onClick,
+  ariaLabel,
+}: {
+  activo: boolean;
+  label: string;
+  onClick: () => void;
+  ariaLabel: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={activo}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className={activo ? BOTON_ACTIVO : BOTON_INACTIVO}
+    >
+      {label}
+    </button>
+  );
 }
 
 /**
- * Pase de asistencia de una sesión (#132). Los jugadores son el plantel.
+ * Pase de asistencia de una sesión (#151 / #132). Presente / Ausente con
+ * participación o justificación. Badge de lesión a la fecha de la sesión.
  * Una suspendida no se edita. Un año pasado se ve y no se guarda.
  */
 export function PaseDeAsistencia({
@@ -70,13 +109,20 @@ export function PaseDeAsistencia({
   suspendida: boolean;
   motivoSuspension: string | null;
   guardar: (
-    marcas: readonly { personaId: string; estado: EstadoAsistencia; nota: string }[],
+    marcas: readonly {
+      personaId: string;
+      presencia: Presencia;
+      participacion: Participacion | null;
+      justificada: boolean | null;
+      nota: string;
+    }[],
   ) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const firmaServidor = firmaDe(filas);
   const [firmaVista, setFirmaVista] = useState(firmaServidor);
   const [borrador, setBorrador] = useState<FilaDePase[]>(() => filas.map((fila) => ({ ...fila })));
+  const [notaAbierta, setNotaAbierta] = useState<Record<string, boolean>>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guardando, startGuardar] = useTransition();
@@ -90,22 +136,37 @@ export function PaseDeAsistencia({
   const editable = !soloLectura && !aviso;
   const conteos = textoConteos(conteosDe(borrador));
 
-  function elegir(personaId: string, estado: EstadoAsistencia) {
+  function lesionDe(personaId: string) {
+    return insignias[personaId]?.estado ?? null;
+  }
+
+  function elegirPresencia(personaId: string, presencia: Presencia) {
     setBorrador((actual) =>
-      actual.map((fila) => {
-        if (fila.personaId !== personaId) return fila;
-        if (fila.estado === estado) {
-          return {
-            ...fila,
-            estado: null,
-            presencia: null,
-            participacion: null,
-            justificada: null,
-          };
-        }
-        const campos = desdeEstadoLegacy(estado);
-        return { ...fila, estado, ...campos };
-      }),
+      actual.map((fila) =>
+        fila.personaId === personaId
+          ? aplicarPresencia(fila, presencia, lesionDe(personaId))
+          : fila,
+      ),
+    );
+    setMensaje(null);
+    setError(null);
+  }
+
+  function elegirParticipacion(personaId: string, participacion: Participacion) {
+    setBorrador((actual) =>
+      actual.map((fila) =>
+        fila.personaId === personaId ? cambiarParticipacion(fila, participacion) : fila,
+      ),
+    );
+    setMensaje(null);
+    setError(null);
+  }
+
+  function elegirJustificada(personaId: string, justificada: boolean) {
+    setBorrador((actual) =>
+      actual.map((fila) =>
+        fila.personaId === personaId ? cambiarJustificada(fila, justificada) : fila,
+      ),
     );
     setMensaje(null);
     setError(null);
@@ -122,7 +183,17 @@ export function PaseDeAsistencia({
   function guardarBorrador() {
     if (!editable || guardando) return;
     const marcas = borrador.flatMap((fila) =>
-      fila.estado ? [{ personaId: fila.personaId, estado: fila.estado, nota: fila.nota }] : [],
+      fila.presencia
+        ? [
+            {
+              personaId: fila.personaId,
+              presencia: fila.presencia,
+              participacion: fila.participacion,
+              justificada: fila.justificada,
+              nota: fila.nota,
+            },
+          ]
+        : [],
     );
     startGuardar(async () => {
       const resultado = await guardar(marcas);
@@ -145,9 +216,11 @@ export function PaseDeAsistencia({
       <div className="rounded-xl border border-border bg-card">
         <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
           <h2 className="text-sm font-medium">
-            {textoFechaSesion(fecha)} · {textoHorario(horaInicio, horaFin)} · {lugarTexto}
+            Asistencia · {divisionNombre} {anio} · {textoFechaSesion(fecha)} ·{" "}
+            {textoHorario(horaInicio, horaFin)}
+            {lugarTexto ? ` · ${lugarTexto}` : ""}
           </h2>
-          <p>{conteos}</p>
+          <p className="text-sm">{conteos}</p>
           {editable && borrador.length > 0 ? (
             <div>
               <Button
@@ -155,7 +228,9 @@ export function PaseDeAsistencia({
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setBorrador((actual) => marcarTodosPresente(actual));
+                  const lesiones: Record<string, ReturnType<typeof lesionDe>> = {};
+                  for (const fila of borrador) lesiones[fila.personaId] = lesionDe(fila.personaId);
+                  setBorrador((actual) => marcarTodosPresente(actual, lesiones));
                   setMensaje(null);
                   setError(null);
                 }}
@@ -176,72 +251,128 @@ export function PaseDeAsistencia({
           </p>
         ) : (
           <ul className="flex flex-col px-4">
-            {borrador.map((fila) => (
-              <li
-                key={fila.personaId}
-                className="grid gap-2 border-b border-border py-3 last:border-b-0 sm:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1fr)] sm:items-center"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+            {borrador.map((fila) => {
+              const insignia = insignias[fila.personaId];
+              const notaVisible = notaAbierta[fila.personaId] || fila.nota.length > 0;
+              return (
+                <li
+                  key={fila.personaId}
+                  className="flex flex-col gap-2 border-b border-border py-3 last:border-b-0"
+                >
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <p className="text-sm font-medium">{fila.nombre}</p>
-                    {insignias[fila.personaId] ? (
+                    {insignia ? (
                       <InsigniaDeLesion
-                        insignia={insignias[fila.personaId]}
+                        insignia={insignia}
                         personaId={fila.personaId}
                         clubSlug={clubSlug}
                         nombre={fila.nombre}
                       />
                     ) : null}
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {fila.estado === null ? (
+                    {fila.enConflicto ? <Badge variant="outline">En conflicto</Badge> : null}
+                    {fila.presencia === null ? (
                       <span className="text-xs text-muted-foreground">Sin cargar</span>
                     ) : null}
-                    {fila.enConflicto ? <Badge variant="outline">En conflicto</Badge> : null}
+                    {editable ? (
+                      <button
+                        type="button"
+                        aria-label={`Nota de ${fila.nombre}`}
+                        aria-expanded={notaVisible}
+                        onClick={() =>
+                          setNotaAbierta((actual) => ({
+                            ...actual,
+                            [fila.personaId]: !notaVisible,
+                          }))
+                        }
+                        className={
+                          fila.nota
+                            ? "ml-auto text-sm text-foreground"
+                            : "ml-auto text-sm text-muted-foreground"
+                        }
+                      >
+                        📝
+                      </button>
+                    ) : null}
                   </div>
-                </div>
-                {editable ? (
-                  <div
-                    role="group"
-                    aria-label={`Asistencia de ${fila.nombre}`}
-                    className="grid grid-cols-3 gap-2 sm:w-44"
-                  >
-                    {ESTADOS.map((item) => {
-                      const activo = fila.estado === item.estado;
-                      return (
-                        <button
-                          key={item.estado}
-                          type="button"
-                          aria-pressed={activo}
-                          aria-label={`${item.etiqueta}, ${fila.nombre}`}
-                          onClick={() => elegir(fila.personaId, item.estado)}
-                          className={
-                            activo
-                              ? "h-11 rounded-md bg-foreground text-sm font-medium text-background"
-                              : "h-11 rounded-md border border-border text-sm"
-                          }
+
+                  {editable ? (
+                    <>
+                      <div
+                        role="group"
+                        aria-label={`Presencia de ${fila.nombre}`}
+                        className="flex flex-wrap gap-2"
+                      >
+                        <Chip
+                          activo={fila.presencia === "presente"}
+                          label="Presente"
+                          ariaLabel={`Presente, ${fila.nombre}`}
+                          onClick={() => elegirPresencia(fila.personaId, "presente")}
+                        />
+                        <Chip
+                          activo={fila.presencia === "ausente"}
+                          label="Ausente"
+                          ariaLabel={`Ausente, ${fila.nombre}`}
+                          onClick={() => elegirPresencia(fila.personaId, "ausente")}
+                        />
+                      </div>
+                      {fila.presencia === "presente" ? (
+                        <div
+                          role="group"
+                          aria-label={`Participación de ${fila.nombre}`}
+                          className="flex flex-wrap gap-2"
                         >
-                          {item.corto}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-sm">{etiquetaEstado(fila.estado)}</p>
-                )}
-                {editable ? (
-                  <Input
-                    aria-label={`Nota de ${fila.nombre}`}
-                    value={fila.nota}
-                    maxLength={200}
-                    placeholder="Nota opcional"
-                    onChange={(evento) => anotar(fila.personaId, evento.target.value)}
-                  />
-                ) : (
-                  <p className="text-sm text-muted-foreground">{fila.nota}</p>
-                )}
-              </li>
-            ))}
+                          {PARTICIPACIONES.map((participacion) => (
+                            <Chip
+                              key={participacion}
+                              activo={fila.participacion === participacion}
+                              label={ETIQUETAS_PARTICIPACION[participacion]}
+                              ariaLabel={`${ETIQUETAS_PARTICIPACION[participacion]}, ${fila.nombre}`}
+                              onClick={() => elegirParticipacion(fila.personaId, participacion)}
+                            />
+                          ))}
+                        </div>
+                      ) : null}
+                      {fila.presencia === "ausente" ? (
+                        <div
+                          role="group"
+                          aria-label={`Justificación de ${fila.nombre}`}
+                          className="flex flex-wrap gap-2"
+                        >
+                          <Chip
+                            activo={fila.justificada === true}
+                            label="Justificado"
+                            ariaLabel={`Justificado, ${fila.nombre}`}
+                            onClick={() => elegirJustificada(fila.personaId, true)}
+                          />
+                          <Chip
+                            activo={fila.justificada === false}
+                            label="Sin justificar"
+                            ariaLabel={`Sin justificar, ${fila.nombre}`}
+                            onClick={() => elegirJustificada(fila.personaId, false)}
+                          />
+                        </div>
+                      ) : null}
+                      {notaVisible ? (
+                        <Input
+                          aria-label={`Nota de ${fila.nombre}`}
+                          value={fila.nota}
+                          maxLength={200}
+                          placeholder="Nota opcional"
+                          onChange={(evento) => anotar(fila.personaId, evento.target.value)}
+                        />
+                      ) : null}
+                    </>
+                  ) : (
+                    <div className="flex flex-col gap-1 text-sm">
+                      <p>{etiquetaPresencia(fila)}</p>
+                      {fila.nota ? (
+                        <p className="text-muted-foreground">📝 {fila.nota}</p>
+                      ) : null}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
 
@@ -263,9 +394,6 @@ export function PaseDeAsistencia({
           </div>
         ) : null}
       </div>
-      {editable && borrador.length > 0 ? (
-        <p className="text-xs text-muted-foreground">P Presente · A Ausente · J Justificado</p>
-      ) : null}
     </section>
   );
 }

@@ -249,7 +249,8 @@ describe("historial del socio", () => {
     ]);
     expect(grupos[0]).toMatchObject({
       divisionAnioId: "da-m18-2026",
-      asistencia: "1 P · 1 A · 0 J · 50 %",
+      asistencia:
+        "50 % (1 de 2) · Presentes 1 (N 1 · D 0 · No 0) · Ausentes 1 (J 0 · S 1)",
       eventos: [
         {
           id: "e-m18",
@@ -259,7 +260,8 @@ describe("historial del socio", () => {
     });
     expect(grupos[1]).toMatchObject({
       divisionAnioId: "da-m17-2025",
-      asistencia: "0 P · 0 A · 1 J · 0 %",
+      asistencia:
+        "0 % (0 de 1) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 1 (J 1 · S 0)",
     });
     expect(grupos.map((grupo) => grupo.divisionAnioId)).not.toContain("da-staff-2026");
   });
@@ -297,8 +299,12 @@ describe("historial del socio", () => {
       ],
     );
 
-    expect(fichas["s-ana"]?.gruposJugador[0]?.asistencia).toBe("1 P · 0 A · 0 J · 100 %");
-    expect(fichas["s-leo"]?.gruposJugador[0]?.asistencia).toBe("0 P · 1 A · 0 J · 0 %");
+    expect(fichas["s-ana"]?.gruposJugador[0]?.asistencia).toBe(
+      "100 % (1 de 1) · Presentes 1 (N 1 · D 0 · No 0) · Ausentes 0 (J 0 · S 0)",
+    );
+    expect(fichas["s-leo"]?.gruposJugador[0]?.asistencia).toBe(
+      "0 % (0 de 1) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 1 (J 0 · S 1)",
+    );
     expect(fichas["s-ana"]?.ficha.jugador).toHaveLength(1);
   });
 });
