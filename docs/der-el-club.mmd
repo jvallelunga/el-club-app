@@ -115,10 +115,12 @@
 %% un cambio puntual. Borrar el esquema pone esquema_id en null y no borra
 %% la fila: la app solo saca las futuras que seguían iguales. Si la sesión
 %% tiene al menos una marca de asistencia, tampoco se pisa.
-%% asistencia_entrenamiento (#132) es el pase de esa sesión: un jugador del
-%% plantel, estado presente, ausente o justificado, y nota opcional. Sin
-%% fila, está sin cargar. No es el staff ni un lesionado. Borrar la sesión
-%% se lleva las marcas; salir del plantel no.
+%% asistencia_entrenamiento (#150 / #132) es el pase de esa sesión: un
+%% jugador del plantel con presencia (presente|ausente), participacion
+%% (normal|diferenciado|no_entreno si presente; null si ausente),
+%% justificada (bool si ausente; false/null si presente) y nota opcional.
+%% Sin fila, está sin cargar. No es el staff ni un lesionado. Borrar la
+%% sesión se lleva las marcas; salir del plantel no.
 %% persona (#141) es la entidad base del club (ex socio + staff_persona).
 %% Membresía de Socio por períodos en membresia_socio. foto_ruta + foto_bucket
 %% (fotos-socios o fotos-staff). Escriben Admin y Super Admin.
@@ -316,7 +318,9 @@ erDiagram
         uuid sesion_id FK
         uuid club_id FK
         uuid persona_id FK
-        string estado
+        string presencia
+        string participacion
+        boolean justificada
         string nota
         timestamptz creado_en
     }

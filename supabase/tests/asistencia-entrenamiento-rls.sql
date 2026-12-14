@@ -1,9 +1,9 @@
--- Pruebas de RLS del pase de asistencia (#132).
+-- Pruebas de RLS y coherencia del pase de asistencia (#150 / #132).
 -- El Admin marca jugadores del plantel de su club. El de otro club y
 -- alguien sin rol no. El Super Admin sí.
--- No hay estado lesionado, ni staff: quien no está en el plantel no entra.
+-- Presencia + participación + justificada; no hay lesionado ni staff.
 -- Una sesión suspendida no acepta marcas. Salir del plantel no borra la
--- marca. Borrar la sesión sí.
+-- marca. Borrar la sesión sí. Permisos #144 intactos.
 -- Corre dentro de una transacción que hace rollback. No deja datos atrás.
 
 begin;
@@ -161,14 +161,25 @@ select pg_temp.entrar('admin');
 do $$
 declare
   v_n int;
+  v_presencia text;
+  v_participacion text;
+  v_justificada boolean;
 begin
-  insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado, nota)
+  insert into public.asistencia_entrenamiento (
+    club_id, sesion_id, persona_id, presencia, participacion, justificada, nota
+  )
   values
-    (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('ana'), 'presente', 'hizo diferenciado'),
-    (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('leo'), 'justificado', 'avisó por examen');
+    (
+      pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('ana'),
+      'presente', 'diferenciado', false, 'hizo diferenciado'
+    ),
+    (
+      pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('leo'),
+      'ausente', null, true, 'avisó por examen'
+    );
 
   update public.asistencia_entrenamiento
-  set estado = 'ausente', nota = null
+  set presencia = 'ausente', participacion = null, justificada = false, nota = null
   where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('leo');
   get diagnostics v_n = row_count;
   if v_n <> 1 then
@@ -181,12 +192,50 @@ begin
     raise exception 'El Admin debería leer sus marcas, vio %', v_n;
   end if;
 
-  -- Lesionado no existe.
+  select presencia, participacion, justificada
+    into v_presencia, v_participacion, v_justificada
+  from public.asistencia_entrenamiento
+  where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('ana');
+  if v_presencia <> 'presente' or v_participacion <> 'diferenciado' or v_justificada is distinct from false then
+    raise exception 'La marca de Ana debería quedar presente/diferenciado';
+  end if;
+
+  -- Presente sin participación.
   begin
     update public.asistencia_entrenamiento
-    set estado = 'lesionado'
+    set participacion = null
     where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('ana');
-    raise exception 'No debería aceptar el estado lesionado';
+    raise exception 'No debería aceptar Presente sin participación';
+  exception
+    when check_violation then null;
+  end;
+
+  -- Presente justificado.
+  begin
+    update public.asistencia_entrenamiento
+    set justificada = true
+    where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('ana');
+    raise exception 'No debería aceptar Presente justificado';
+  exception
+    when check_violation then null;
+  end;
+
+  -- Ausente con participación.
+  begin
+    update public.asistencia_entrenamiento
+    set presencia = 'ausente', participacion = 'normal', justificada = false
+    where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('ana');
+    raise exception 'No debería aceptar Ausente con participación';
+  exception
+    when check_violation then null;
+  end;
+
+  -- Lesionado / presencia inválida.
+  begin
+    update public.asistencia_entrenamiento
+    set presencia = 'lesionado'
+    where sesion_id = pg_temp.id('sesion') and persona_id = pg_temp.id('ana');
+    raise exception 'No debería aceptar presencia lesionado';
   exception
     when check_violation then null;
   end;
@@ -194,8 +243,13 @@ begin
   -- Quien no está en el plantel (aunque sea socio) no entra. El staff tampoco:
   -- la fila es de un socio del plantel.
   begin
-    insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
-    values (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('nico'), 'presente');
+    insert into public.asistencia_entrenamiento (
+      club_id, sesion_id, persona_id, presencia, participacion, justificada
+    )
+    values (
+      pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('nico'),
+      'presente', 'normal', false
+    );
     raise exception 'No debería anotar a quien no está en el plantel';
   exception
     when others then
@@ -206,8 +260,13 @@ begin
 
   -- Sesión suspendida: no se pasa.
   begin
-    insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
-    values (pg_temp.id('club'), pg_temp.id('suspendida'), pg_temp.id('ana'), 'presente');
+    insert into public.asistencia_entrenamiento (
+      club_id, sesion_id, persona_id, presencia, participacion, justificada
+    )
+    values (
+      pg_temp.id('club'), pg_temp.id('suspendida'), pg_temp.id('ana'),
+      'presente', 'normal', false
+    );
     raise exception 'No debería pasar asistencia de una sesión suspendida';
   exception
     when others then
@@ -239,8 +298,13 @@ begin
   end if;
 
   begin
-    insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
-    values (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('ana'), 'ausente');
+    insert into public.asistencia_entrenamiento (
+      club_id, sesion_id, persona_id, presencia, participacion, justificada
+    )
+    values (
+      pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('ana'),
+      'ausente', null, false
+    );
     raise exception 'El Admin de otro club no debería marcar';
   exception
     when insufficient_privilege then null;
@@ -270,8 +334,13 @@ do $$
 declare
   v_n int;
 begin
-  insert into public.asistencia_entrenamiento (club_id, sesion_id, persona_id, estado)
-  values (pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('leo'), 'presente');
+  insert into public.asistencia_entrenamiento (
+    club_id, sesion_id, persona_id, presencia, participacion, justificada
+  )
+  values (
+    pg_temp.id('club'), pg_temp.id('sesion'), pg_temp.id('leo'),
+    'presente', 'normal', false
+  );
   select count(*) into v_n from public.asistencia_entrenamiento
   where sesion_id = pg_temp.id('sesion');
   if v_n < 2 then
