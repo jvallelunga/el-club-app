@@ -16,7 +16,7 @@ Si todavía no hay jugadores, dice «Todavía no hay jugadores en el plantel.»
 1. En la fila del jugador, tocá **Presente** o **Ausente**. Tocá de nuevo el mismo botón para volver a dejarlo **Sin cargar**.
 2. Si marcaste **Presente**, elegí la participación: **Normal**, **Diferenciado** o **No entrenó**.
 3. Si marcaste **Ausente**, elegí **Justificado** o **Sin justificar** (por defecto queda Sin justificar).
-4. Con el ícono de nota podés abrir **Nota opcional** y anotar un texto corto, por ejemplo «avisó por examen».
+4. Con Presente o Ausente aparece el cuadro **Nota opcional**: podés dejar un comentario corto, por ejemplo «avisó por examen» o «vino a acompañar».
 5. Tocá **Guardar asistencia**. La app dice «Asistencia guardada.»
 
 **Marcar todos presente** pone Presente a todos los de la lista (con la participación sugerida por lesión si aplica). Las notas que ya tenían quedan. Después podés cambiar las excepciones y guardar.

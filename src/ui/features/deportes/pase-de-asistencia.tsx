@@ -115,7 +115,6 @@ export function PaseDeAsistencia({
   const firmaServidor = firmaDe(filas);
   const [firmaVista, setFirmaVista] = useState(firmaServidor);
   const [borrador, setBorrador] = useState<FilaDePase[]>(() => filas.map((fila) => ({ ...fila })));
-  const [notaAbierta, setNotaAbierta] = useState<Record<string, boolean>>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guardando, startGuardar] = useTransition();
@@ -246,7 +245,6 @@ export function PaseDeAsistencia({
           <ul className="flex flex-col px-4">
             {borrador.map((fila) => {
               const insignia = insignias[fila.personaId];
-              const notaVisible = notaAbierta[fila.personaId] || fila.nota.length > 0;
               return (
                 <li
                   key={fila.personaId}
@@ -265,26 +263,6 @@ export function PaseDeAsistencia({
                     {fila.enConflicto ? <Badge variant="outline">En conflicto</Badge> : null}
                     {fila.presencia === null ? (
                       <span className="text-xs text-muted-foreground">Sin cargar</span>
-                    ) : null}
-                    {editable ? (
-                      <button
-                        type="button"
-                        aria-label={`Nota de ${fila.nombre}`}
-                        aria-expanded={notaVisible}
-                        onClick={() =>
-                          setNotaAbierta((actual) => ({
-                            ...actual,
-                            [fila.personaId]: !notaVisible,
-                          }))
-                        }
-                        className={
-                          fila.nota
-                            ? "ml-auto text-sm text-foreground"
-                            : "ml-auto text-sm text-muted-foreground"
-                        }
-                      >
-                        📝
-                      </button>
                     ) : null}
                   </div>
 
@@ -345,7 +323,7 @@ export function PaseDeAsistencia({
                           />
                         </div>
                       ) : null}
-                      {notaVisible ? (
+                      {fila.presencia !== null ? (
                         <Input
                           aria-label={`Nota de ${fila.nombre}`}
                           value={fila.nota}
@@ -359,7 +337,7 @@ export function PaseDeAsistencia({
                     <div className="flex flex-col gap-1 text-sm">
                       <p>{etiquetaPresencia(fila)}</p>
                       {fila.nota ? (
-                        <p className="text-muted-foreground">📝 {fila.nota}</p>
+                        <p className="text-muted-foreground">Nota: {fila.nota}</p>
                       ) : null}
                     </div>
                   )}
