@@ -1,9 +1,10 @@
 /**
- * Pase de asistencia de una sesión (#132). La lista es el plantel de
+ * Pase de asistencia de una sesión (#150 / #132). La lista es el plantel de
  * jugadores de esa división-año, también en conflicto. El staff no entra.
  * Una sesión suspendida no se edita. Un año pasado o archivado se ve y
  * no se guarda. `tieneAsistencia` es true si quedó al menos una marca:
- * el plan de regeneración no borra ni pisa esa sesión.
+ * el plan de regeneración no borra ni pisa esa sesión. Hasta #151 la UI
+ * sigue mandando estado Presente/Ausente/Justificado.
  */
 
 import { errorSiNoSePuedeEditar } from "@/dominio/esquema-semanal";
@@ -15,11 +16,13 @@ import {
   sesionTieneAsistencia,
   textoAvisoSesionSuspendida,
   validarMarcasDeAsistencia,
+  validarMarcasLegacyDeAsistencia,
   type ConteosAsistencia,
-  type EstadoAsistencia,
   type FilaDePase,
   type JugadorParaPase,
   type MarcaAsistencia,
+  type Participacion,
+  type Presencia,
 } from "@/dominio/asistencia";
 import type {
   JugadorDelResumen,
@@ -51,6 +54,14 @@ export type MarcaPersistida = MarcaAsistencia & {
   clubId: string;
 };
 
+export type MarcaDeDivision = {
+  sesionId: string;
+  personaId: string;
+  presencia: Presencia;
+  participacion: Participacion | null;
+  justificada: boolean | null;
+};
+
 export type AlmacenAsistencia = {
   buscarSesion(
     clubId: string,
@@ -61,9 +72,7 @@ export type AlmacenAsistencia = {
   /** Jugadores del plantel, en el orden del listado. Nunca staff. */
   jugadoresDelPlantel(divisionAnioId: string): Promise<JugadorParaPase[]>;
   marcasDeSesion(sesionId: string): Promise<MarcaAsistencia[]>;
-  marcasDeLaDivisionAnio(
-    divisionAnioId: string,
-  ): Promise<{ sesionId: string; personaId: string; estado: EstadoAsistencia }[]>;
+  marcasDeLaDivisionAnio(divisionAnioId: string): Promise<MarcaDeDivision[]>;
   /** Todas las sesiones del año, también suspendidas y sin marcas. */
   sesionesDeLaDivisionAnio(divisionAnioId: string): Promise<SesionParaResumen[]>;
   /**
@@ -126,7 +135,35 @@ export async function abrirPaseDeAsistencia(
   };
 }
 
+/** Guarda desde el modelo nuevo (presencia / participación / justificada). */
 export async function guardarAsistenciaDeSesion(
+  input: {
+    clubId: string;
+    divisionId: string;
+    anio: number;
+    anioEnCurso: number;
+    archivado: boolean;
+    sesionId: string;
+    marcas: readonly {
+      personaId: string;
+      presencia: string;
+      participacion: string | null;
+      justificada: boolean | null;
+      nota: string;
+    }[];
+  },
+  almacen: AlmacenAsistencia,
+): Promise<ResultadoSimple> {
+  return persistirMarcas(input, almacen, (plantelIds) =>
+    validarMarcasDeAsistencia({ plantelIds, marcas: input.marcas }),
+  );
+}
+
+/**
+ * Guarda desde la UI de #128 (estado Presente / Ausente / Justificado).
+ * Sigue funcionando hasta que #151 traiga la UI nueva.
+ */
+export async function guardarAsistenciaLegacyDeSesion(
   input: {
     clubId: string;
     divisionId: string;
@@ -137,6 +174,25 @@ export async function guardarAsistenciaDeSesion(
     marcas: readonly { personaId: string; estado: string; nota: string }[];
   },
   almacen: AlmacenAsistencia,
+): Promise<ResultadoSimple> {
+  return persistirMarcas(input, almacen, (plantelIds) =>
+    validarMarcasLegacyDeAsistencia({ plantelIds, marcas: input.marcas }),
+  );
+}
+
+async function persistirMarcas(
+  input: {
+    clubId: string;
+    divisionId: string;
+    anio: number;
+    anioEnCurso: number;
+    archivado: boolean;
+    sesionId: string;
+  },
+  almacen: AlmacenAsistencia,
+  validar: (
+    plantelIds: string[],
+  ) => { ok: true; marcas: MarcaAsistencia[] } | { ok: false; error: string },
 ): Promise<ResultadoSimple> {
   const bloqueo = errorSiNoSePuedeEditar(input);
   if (bloqueo) return { ok: false, error: bloqueo };
@@ -153,10 +209,7 @@ export async function guardarAsistenciaDeSesion(
   }
 
   const plantel = await almacen.jugadoresDelPlantel(sesion.divisionAnioId);
-  const validas = validarMarcasDeAsistencia({
-    plantelIds: plantel.map((jugador) => jugador.personaId),
-    marcas: input.marcas,
-  });
+  const validas = validar(plantel.map((jugador) => jugador.personaId));
   if (!validas.ok) return validas;
 
   await almacen.reemplazarMarcasDelPlantel({

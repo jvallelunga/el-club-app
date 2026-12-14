@@ -1120,7 +1120,9 @@ export type Database = {
           club_id: string;
           sesion_id: string;
           persona_id: string;
-          estado: string;
+          presencia: string;
+          participacion: string | null;
+          justificada: boolean | null;
           nota: string | null;
           creado_en: string;
         };
@@ -1129,7 +1131,9 @@ export type Database = {
           club_id: string;
           sesion_id: string;
           persona_id: string;
-          estado: string;
+          presencia: string;
+          participacion?: string | null;
+          justificada?: boolean | null;
           nota?: string | null;
           creado_en?: string;
         };
@@ -1138,7 +1142,9 @@ export type Database = {
           club_id?: string;
           sesion_id?: string;
           persona_id?: string;
-          estado?: string;
+          presencia?: string;
+          participacion?: string | null;
+          justificada?: boolean | null;
           nota?: string | null;
           creado_en?: string;
         };

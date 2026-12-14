@@ -219,9 +219,27 @@ describe("historial del socio", () => {
         { id: "s-25", divisionAnioId: "da-m17-2025", fecha: "2025-05-06", suspendida: false },
       ],
       [
-        { sesionId: "s-a", personaId: "s-tomi", estado: "presente" },
-        { sesionId: "s-b", personaId: "s-tomi", estado: "ausente" },
-        { sesionId: "s-25", personaId: "s-tomi", estado: "justificado" },
+        {
+          sesionId: "s-a",
+          personaId: "s-tomi",
+          presencia: "presente",
+          participacion: "normal",
+          justificada: false,
+        },
+        {
+          sesionId: "s-b",
+          personaId: "s-tomi",
+          presencia: "ausente",
+          participacion: null,
+          justificada: false,
+        },
+        {
+          sesionId: "s-25",
+          personaId: "s-tomi",
+          presencia: "ausente",
+          participacion: null,
+          justificada: true,
+        },
       ],
     );
 
@@ -262,8 +280,20 @@ describe("historial del socio", () => {
       ],
       [{ id: "s-1", divisionAnioId: "da-m18-2026", fecha: "2026-03-03", suspendida: false }],
       [
-        { sesionId: "s-1", personaId: "s-ana", estado: "presente" },
-        { sesionId: "s-1", personaId: "s-leo", estado: "ausente" },
+        {
+          sesionId: "s-1",
+          personaId: "s-ana",
+          presencia: "presente",
+          participacion: "normal",
+          justificada: false,
+        },
+        {
+          sesionId: "s-1",
+          personaId: "s-leo",
+          presencia: "ausente",
+          participacion: null,
+          justificada: false,
+        },
       ],
     );
 

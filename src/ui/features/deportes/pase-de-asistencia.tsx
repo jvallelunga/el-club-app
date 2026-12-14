@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import {
   MENSAJE_ASISTENCIA_GUARDADA,
   conteosDe,
+  desdeEstadoLegacy,
   marcarTodosPresente,
   textoAvisoSesionSuspendida,
   textoConteos,
@@ -91,11 +92,20 @@ export function PaseDeAsistencia({
 
   function elegir(personaId: string, estado: EstadoAsistencia) {
     setBorrador((actual) =>
-      actual.map((fila) =>
-        fila.personaId === personaId
-          ? { ...fila, estado: fila.estado === estado ? null : estado }
-          : fila,
-      ),
+      actual.map((fila) => {
+        if (fila.personaId !== personaId) return fila;
+        if (fila.estado === estado) {
+          return {
+            ...fila,
+            estado: null,
+            presencia: null,
+            participacion: null,
+            justificada: null,
+          };
+        }
+        const campos = desdeEstadoLegacy(estado);
+        return { ...fila, estado, ...campos };
+      }),
     );
     setMensaje(null);
     setError(null);

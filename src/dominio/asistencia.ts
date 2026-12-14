@@ -1,12 +1,34 @@
 /**
- * Pase de asistencia de una sesión (#132). Solo jugadores del plantel:
- * Presente, Ausente o Justificado, con nota opcional. Sin estado queda
- * Sin cargar. No hay estado Lesionado. El staff no entra en este pase.
+ * Pase de asistencia de una sesión (#150 / #132). Presencia, participación y
+ * justificación van separados. Sin marca queda Sin cargar. No hay estado
+ * Lesionado. El staff no entra. Hasta #151 la UI sigue en Presente / Ausente /
+ * Justificado vía el mapeo legacy.
  */
 
-export const ESTADOS_ASISTENCIA = ["presente", "ausente", "justificado"] as const;
+export const PRESENCIAS = ["presente", "ausente"] as const;
+export type Presencia = (typeof PRESENCIAS)[number];
 
+export const PARTICIPACIONES = ["normal", "diferenciado", "no_entreno"] as const;
+export type Participacion = (typeof PARTICIPACIONES)[number];
+
+/** Vista de la UI de #128 hasta que #151 traiga la nueva. */
+export const ESTADOS_ASISTENCIA = ["presente", "ausente", "justificado"] as const;
 export type EstadoAsistencia = (typeof ESTADOS_ASISTENCIA)[number];
+
+export const MENSAJE_PRESENCIA_INVALIDA =
+  "La presencia tiene que ser Presente o Ausente.";
+
+export const MENSAJE_PARTICIPACION_INVALIDA =
+  "Si está Presente, la participación tiene que ser Normal, Diferenciado o No entrenó.";
+
+export const MENSAJE_PARTICIPACION_EN_AUSENTE =
+  "Si está Ausente, no puede tener participación.";
+
+export const MENSAJE_JUSTIFICADA_EN_PRESENTE =
+  "Si está Presente, no puede quedar Justificado.";
+
+export const MENSAJE_JUSTIFICADA_EN_AUSENTE =
+  "Si está Ausente, hay que indicar si está Justificado o Sin justificar.";
 
 export const MENSAJE_ESTADO_INVALIDO =
   "El estado tiene que ser Presente, Ausente o Justificado.";
@@ -27,7 +49,9 @@ export type JugadorParaPase = {
 
 export type MarcaAsistencia = {
   personaId: string;
-  estado: EstadoAsistencia;
+  presencia: Presencia;
+  participacion: Participacion | null;
+  justificada: boolean | null;
   nota: string | null;
 };
 
@@ -35,20 +59,59 @@ export type FilaDePase = {
   personaId: string;
   nombre: string;
   enConflicto: boolean;
-  /** Null es Sin cargar. */
+  /** Null es Sin cargar. Vista legacy para la UI de #128. */
   estado: EstadoAsistencia | null;
+  presencia: Presencia | null;
+  participacion: Participacion | null;
+  justificada: boolean | null;
   nota: string;
 };
 
 export type ConteosAsistencia = {
   presentes: number;
+  normales: number;
+  diferenciados: number;
+  noEntreno: number;
+  /** Ausentes sin justificar (compat con la UI de #128). */
   ausentes: number;
   justificados: number;
+  sinJustificar: number;
   sinCargar: number;
 };
 
+export function esPresencia(valor: string): valor is Presencia {
+  return (PRESENCIAS as readonly string[]).includes(valor);
+}
+
+export function esParticipacion(valor: string): valor is Participacion {
+  return (PARTICIPACIONES as readonly string[]).includes(valor);
+}
+
 export function esEstadoAsistencia(valor: string): valor is EstadoAsistencia {
   return (ESTADOS_ASISTENCIA as readonly string[]).includes(valor);
+}
+
+/** Presente → normal; Ausente → sin justificar; Justificado → ausente justificado. */
+export function desdeEstadoLegacy(estado: EstadoAsistencia): {
+  presencia: Presencia;
+  participacion: Participacion | null;
+  justificada: boolean | null;
+} {
+  if (estado === "presente") {
+    return { presencia: "presente", participacion: "normal", justificada: false };
+  }
+  if (estado === "justificado") {
+    return { presencia: "ausente", participacion: null, justificada: true };
+  }
+  return { presencia: "ausente", participacion: null, justificada: false };
+}
+
+/** Compat UI #128: cualquier Presente se ve Presente; Ausente justificado → Justificado. */
+export function aEstadoLegacy(
+  marca: Pick<MarcaAsistencia, "presencia" | "justificada">,
+): EstadoAsistencia {
+  if (marca.presencia === "presente") return "presente";
+  return marca.justificada ? "justificado" : "ausente";
 }
 
 /** Al menos una marca: el esquema no borra ni pisa esa sesión. */
@@ -64,31 +127,63 @@ export function armarPase(
   plantel: readonly JugadorParaPase[],
   marcas: readonly MarcaAsistencia[],
 ): FilaDePase[] {
-  const porSocio = new Map(marcas.map((marca) => [marca.personaId, marca]));
+  const porPersona = new Map(marcas.map((marca) => [marca.personaId, marca]));
   return plantel.map((jugador) => {
-    const marca = porSocio.get(jugador.personaId);
+    const marca = porPersona.get(jugador.personaId);
+    if (!marca) {
+      return {
+        personaId: jugador.personaId,
+        nombre: jugador.nombre,
+        enConflicto: jugador.enConflicto,
+        estado: null,
+        presencia: null,
+        participacion: null,
+        justificada: null,
+        nota: "",
+      };
+    }
     return {
       personaId: jugador.personaId,
       nombre: jugador.nombre,
       enConflicto: jugador.enConflicto,
-      estado: marca?.estado ?? null,
-      nota: marca?.nota ?? "",
+      estado: aEstadoLegacy(marca),
+      presencia: marca.presencia,
+      participacion: marca.participacion,
+      justificada: marca.justificada,
+      nota: marca.nota ?? "",
     };
   });
 }
 
-export function conteosDe(filas: readonly Pick<FilaDePase, "estado">[]): ConteosAsistencia {
+export function conteosDe(
+  filas: readonly Pick<FilaDePase, "presencia" | "participacion" | "justificada">[],
+): ConteosAsistencia {
   const conteos: ConteosAsistencia = {
     presentes: 0,
+    normales: 0,
+    diferenciados: 0,
+    noEntreno: 0,
     ausentes: 0,
     justificados: 0,
+    sinJustificar: 0,
     sinCargar: 0,
   };
   for (const fila of filas) {
-    if (fila.estado === "presente") conteos.presentes += 1;
-    else if (fila.estado === "ausente") conteos.ausentes += 1;
-    else if (fila.estado === "justificado") conteos.justificados += 1;
-    else conteos.sinCargar += 1;
+    if (fila.presencia === "presente") {
+      conteos.presentes += 1;
+      if (fila.participacion === "normal") conteos.normales += 1;
+      else if (fila.participacion === "diferenciado") conteos.diferenciados += 1;
+      else if (fila.participacion === "no_entreno") conteos.noEntreno += 1;
+    } else if (fila.presencia === "ausente") {
+      if (fila.justificada) {
+        conteos.justificados += 1;
+      } else {
+        conteos.ausentes += 1;
+        conteos.sinJustificar += 1;
+      }
+    } else {
+      conteos.sinCargar += 1;
+    }
   }
   return conteos;
 }
@@ -97,9 +192,15 @@ export function textoConteos(conteos: ConteosAsistencia): string {
   return `Presentes ${conteos.presentes} · Ausentes ${conteos.ausentes} · Justificados ${conteos.justificados} · Sin cargar ${conteos.sinCargar}`;
 }
 
-/** Pone Presente a todos. La nota de cada uno queda. */
+/** Pone Presente (Normal) a todos. La nota de cada uno queda. */
 export function marcarTodosPresente(filas: readonly FilaDePase[]): FilaDePase[] {
-  return filas.map((fila) => ({ ...fila, estado: "presente" }));
+  return filas.map((fila) => ({
+    ...fila,
+    estado: "presente",
+    presencia: "presente",
+    participacion: "normal",
+    justificada: false,
+  }));
 }
 
 export function textoAvisoSesionSuspendida(motivo: string | null): string {
@@ -114,15 +215,28 @@ export function textoAvisoSesionSuspendida(motivo: string | null): string {
  */
 export function conteosPorSesion(
   plantelIds: readonly string[],
-  marcas: readonly { sesionId: string; personaId: string; estado: EstadoAsistencia }[],
+  marcas: readonly {
+    sesionId: string;
+    personaId: string;
+    presencia: Presencia;
+    participacion: Participacion | null;
+    justificada: boolean | null;
+  }[],
   sesionIds: readonly string[],
 ): Record<string, ConteosAsistencia> {
   const enPlantel = new Set(plantelIds);
-  const porSesion = new Map<string, { estado: EstadoAsistencia | null }[]>();
+  const porSesion = new Map<
+    string,
+    Pick<FilaDePase, "presencia" | "participacion" | "justificada">[]
+  >();
   for (const sesionId of sesionIds) {
     porSesion.set(
       sesionId,
-      plantelIds.map(() => ({ estado: null })),
+      plantelIds.map(() => ({
+        presencia: null,
+        participacion: null,
+        justificada: null,
+      })),
     );
   }
   const vistos = new Map<string, Set<string>>();
@@ -135,16 +249,54 @@ export function conteosPorSesion(
     ya.add(marca.personaId);
     vistos.set(marca.sesionId, ya);
     const indice = plantelIds.indexOf(marca.personaId);
-    if (indice >= 0) filas[indice] = { estado: marca.estado };
+    if (indice >= 0) {
+      filas[indice] = {
+        presencia: marca.presencia,
+        participacion: marca.participacion,
+        justificada: marca.justificada,
+      };
+    }
   }
   const resultado: Record<string, ConteosAsistencia> = {};
   for (const [sesionId, filas] of porSesion) resultado[sesionId] = conteosDe(filas);
   return resultado;
 }
 
+export function validarCoherenciaDeMarca(input: {
+  presencia: string;
+  participacion: string | null;
+  justificada: boolean | null;
+}): { ok: true } | { ok: false; error: string } {
+  if (!esPresencia(input.presencia)) {
+    return { ok: false, error: MENSAJE_PRESENCIA_INVALIDA };
+  }
+  if (input.presencia === "presente") {
+    if (input.participacion === null || !esParticipacion(input.participacion)) {
+      return { ok: false, error: MENSAJE_PARTICIPACION_INVALIDA };
+    }
+    if (input.justificada === true) {
+      return { ok: false, error: MENSAJE_JUSTIFICADA_EN_PRESENTE };
+    }
+    return { ok: true };
+  }
+  if (input.participacion !== null) {
+    return { ok: false, error: MENSAJE_PARTICIPACION_EN_AUSENTE };
+  }
+  if (input.justificada !== true && input.justificada !== false) {
+    return { ok: false, error: MENSAJE_JUSTIFICADA_EN_AUSENTE };
+  }
+  return { ok: true };
+}
+
 export function validarMarcasDeAsistencia(input: {
   plantelIds: readonly string[];
-  marcas: readonly { personaId: string; estado: string; nota: string }[];
+  marcas: readonly {
+    personaId: string;
+    presencia: string;
+    participacion: string | null;
+    justificada: boolean | null;
+    nota: string;
+  }[];
 }): { ok: true; marcas: MarcaAsistencia[] } | { ok: false; error: string } {
   const enPlantel = new Set(input.plantelIds);
   const vistos = new Set<string>();
@@ -155,14 +307,45 @@ export function validarMarcasDeAsistencia(input: {
       return { ok: false, error: "Cada jugador se marca una sola vez." };
     }
     vistos.add(marca.personaId);
-    if (!esEstadoAsistencia(marca.estado)) return { ok: false, error: MENSAJE_ESTADO_INVALIDO };
+    const coherencia = validarCoherenciaDeMarca(marca);
+    if (!coherencia.ok) return coherencia;
     const nota = marca.nota.trim();
     if (nota.length > NOTA_MAX) return { ok: false, error: MENSAJE_NOTA_LARGA };
     marcas.push({
       personaId: marca.personaId,
-      estado: marca.estado,
+      presencia: marca.presencia as Presencia,
+      participacion: marca.participacion as Participacion | null,
+      justificada: marca.justificada,
       nota: nota.length > 0 ? nota : null,
     });
   }
   return { ok: true, marcas };
+}
+
+/** Entrada de la UI #128: estado Presente / Ausente / Justificado + nota. */
+export function validarMarcasLegacyDeAsistencia(input: {
+  plantelIds: readonly string[];
+  marcas: readonly { personaId: string; estado: string; nota: string }[];
+}): { ok: true; marcas: MarcaAsistencia[] } | { ok: false; error: string } {
+  const convertidas: {
+    personaId: string;
+    presencia: string;
+    participacion: string | null;
+    justificada: boolean | null;
+    nota: string;
+  }[] = [];
+  for (const marca of input.marcas) {
+    if (!esEstadoAsistencia(marca.estado)) {
+      return { ok: false, error: MENSAJE_ESTADO_INVALIDO };
+    }
+    const campos = desdeEstadoLegacy(marca.estado);
+    convertidas.push({
+      personaId: marca.personaId,
+      presencia: campos.presencia,
+      participacion: campos.participacion,
+      justificada: campos.justificada,
+      nota: marca.nota,
+    });
+  }
+  return validarMarcasDeAsistencia({ plantelIds: input.plantelIds, marcas: convertidas });
 }
