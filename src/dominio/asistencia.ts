@@ -19,10 +19,6 @@ export const ETIQUETAS_PARTICIPACION: Record<Participacion, string> = {
   no_entreno: "No entrenó",
 };
 
-/** Vista de la UI de #128 hasta que #151 traiga la nueva. */
-export const ESTADOS_ASISTENCIA = ["presente", "ausente", "justificado"] as const;
-export type EstadoAsistencia = (typeof ESTADOS_ASISTENCIA)[number];
-
 export const MENSAJE_PRESENCIA_INVALIDA =
   "La presencia tiene que ser Presente o Ausente.";
 
@@ -38,9 +34,6 @@ export const MENSAJE_JUSTIFICADA_EN_PRESENTE =
 export const MENSAJE_JUSTIFICADA_EN_AUSENTE =
   "Si está Ausente, hay que indicar si está Justificado o Sin justificar.";
 
-export const MENSAJE_ESTADO_INVALIDO =
-  "El estado tiene que ser Presente, Ausente o Justificado.";
-
 export const MENSAJE_SOLO_PLANTEL = "La asistencia es solo de jugadores del plantel.";
 
 export const MENSAJE_NOTA_LARGA = "La nota puede tener hasta 200 caracteres.";
@@ -55,6 +48,7 @@ export type JugadorParaPase = {
   enConflicto: boolean;
 };
 
+/** Marca validada / persistida. Nota null = sin nota. */
 export type MarcaAsistencia = {
   personaId: string;
   presencia: Presencia;
@@ -63,12 +57,23 @@ export type MarcaAsistencia = {
   nota: string | null;
 };
 
+/**
+ * Payload de marca al guardar el pase (UI → comando → datos). Una sola
+ * forma en las capas; la validación normaliza la nota a null si viene vacía.
+ */
+export type MarcaParaGuardar = {
+  personaId: string;
+  presencia: Presencia;
+  participacion: Participacion | null;
+  justificada: boolean | null;
+  nota: string;
+};
+
 export type FilaDePase = {
   personaId: string;
   nombre: string;
   enConflicto: boolean;
-  /** Null es Sin cargar. Vista legacy para la UI de #128. */
-  estado: EstadoAsistencia | null;
+  /** Null es Sin cargar. */
   presencia: Presencia | null;
   participacion: Participacion | null;
   justificada: boolean | null;
@@ -80,7 +85,7 @@ export type ConteosAsistencia = {
   normales: number;
   diferenciados: number;
   noEntreno: number;
-  /** Ausentes sin justificar (compat con la UI de #128). */
+  /** Ausentes sin justificar. */
   ausentes: number;
   justificados: number;
   sinJustificar: number;
@@ -93,33 +98,6 @@ export function esPresencia(valor: string): valor is Presencia {
 
 export function esParticipacion(valor: string): valor is Participacion {
   return (PARTICIPACIONES as readonly string[]).includes(valor);
-}
-
-export function esEstadoAsistencia(valor: string): valor is EstadoAsistencia {
-  return (ESTADOS_ASISTENCIA as readonly string[]).includes(valor);
-}
-
-/** Presente → normal; Ausente → sin justificar; Justificado → ausente justificado. */
-export function desdeEstadoLegacy(estado: EstadoAsistencia): {
-  presencia: Presencia;
-  participacion: Participacion | null;
-  justificada: boolean | null;
-} {
-  if (estado === "presente") {
-    return { presencia: "presente", participacion: "normal", justificada: false };
-  }
-  if (estado === "justificado") {
-    return { presencia: "ausente", participacion: null, justificada: true };
-  }
-  return { presencia: "ausente", participacion: null, justificada: false };
-}
-
-/** Compat UI #128: cualquier Presente se ve Presente; Ausente justificado → Justificado. */
-export function aEstadoLegacy(
-  marca: Pick<MarcaAsistencia, "presencia" | "justificada">,
-): EstadoAsistencia {
-  if (marca.presencia === "presente") return "presente";
-  return marca.justificada ? "justificado" : "ausente";
 }
 
 /** Al menos una marca: el esquema no borra ni pisa esa sesión. */
@@ -143,7 +121,6 @@ export function armarPase(
         personaId: jugador.personaId,
         nombre: jugador.nombre,
         enConflicto: jugador.enConflicto,
-        estado: null,
         presencia: null,
         participacion: null,
         justificada: null,
@@ -154,7 +131,6 @@ export function armarPase(
       personaId: jugador.personaId,
       nombre: jugador.nombre,
       enConflicto: jugador.enConflicto,
-      estado: aEstadoLegacy(marca),
       presencia: marca.presencia,
       participacion: marca.participacion,
       justificada: marca.justificada,
@@ -228,19 +204,6 @@ export function participacionSugeridaPorLesion(
   return "normal";
 }
 
-function conCamposLegacy(fila: FilaDePase): FilaDePase {
-  if (fila.presencia === null) {
-    return { ...fila, estado: null };
-  }
-  return {
-    ...fila,
-    estado: aEstadoLegacy({
-      presencia: fila.presencia,
-      justificada: fila.justificada,
-    }),
-  };
-}
-
 /**
  * Toque Presente / Ausente. Si ya estaba en esa presencia, vuelve a Sin cargar.
  * Al pasar a Presente, preselecciona participación por lesión. Al pasar a
@@ -252,27 +215,27 @@ export function aplicarPresencia(
   lesion?: EstadoOperativo | null,
 ): FilaDePase {
   if (fila.presencia === presencia) {
-    return conCamposLegacy({
+    return {
       ...fila,
       presencia: null,
       participacion: null,
       justificada: null,
-    });
+    };
   }
   if (presencia === "presente") {
-    return conCamposLegacy({
+    return {
       ...fila,
       presencia: "presente",
       participacion: participacionSugeridaPorLesion(lesion),
       justificada: false,
-    });
+    };
   }
-  return conCamposLegacy({
+  return {
     ...fila,
     presencia: "ausente",
     participacion: null,
     justificada: false,
-  });
+  };
 }
 
 export function cambiarParticipacion(
@@ -280,12 +243,12 @@ export function cambiarParticipacion(
   participacion: Participacion,
 ): FilaDePase {
   if (fila.presencia !== "presente") return fila;
-  return conCamposLegacy({ ...fila, participacion, justificada: false });
+  return { ...fila, participacion, justificada: false };
 }
 
 export function cambiarJustificada(fila: FilaDePase, justificada: boolean): FilaDePase {
   if (fila.presencia !== "ausente") return fila;
-  return conCamposLegacy({ ...fila, participacion: null, justificada });
+  return { ...fila, participacion: null, justificada };
 }
 
 /**
@@ -392,13 +355,7 @@ export function validarCoherenciaDeMarca(input: {
 
 export function validarMarcasDeAsistencia(input: {
   plantelIds: readonly string[];
-  marcas: readonly {
-    personaId: string;
-    presencia: string;
-    participacion: string | null;
-    justificada: boolean | null;
-    nota: string;
-  }[];
+  marcas: readonly MarcaParaGuardar[];
 }): { ok: true; marcas: MarcaAsistencia[] } | { ok: false; error: string } {
   const enPlantel = new Set(input.plantelIds);
   const vistos = new Set<string>();
@@ -415,39 +372,11 @@ export function validarMarcasDeAsistencia(input: {
     if (nota.length > NOTA_MAX) return { ok: false, error: MENSAJE_NOTA_LARGA };
     marcas.push({
       personaId: marca.personaId,
-      presencia: marca.presencia as Presencia,
-      participacion: marca.participacion as Participacion | null,
+      presencia: marca.presencia,
+      participacion: marca.participacion,
       justificada: marca.justificada,
       nota: nota.length > 0 ? nota : null,
     });
   }
   return { ok: true, marcas };
-}
-
-/** Entrada de la UI #128: estado Presente / Ausente / Justificado + nota. */
-export function validarMarcasLegacyDeAsistencia(input: {
-  plantelIds: readonly string[];
-  marcas: readonly { personaId: string; estado: string; nota: string }[];
-}): { ok: true; marcas: MarcaAsistencia[] } | { ok: false; error: string } {
-  const convertidas: {
-    personaId: string;
-    presencia: string;
-    participacion: string | null;
-    justificada: boolean | null;
-    nota: string;
-  }[] = [];
-  for (const marca of input.marcas) {
-    if (!esEstadoAsistencia(marca.estado)) {
-      return { ok: false, error: MENSAJE_ESTADO_INVALIDO };
-    }
-    const campos = desdeEstadoLegacy(marca.estado);
-    convertidas.push({
-      personaId: marca.personaId,
-      presencia: campos.presencia,
-      participacion: campos.participacion,
-      justificada: campos.justificada,
-      nota: marca.nota,
-    });
-  }
-  return validarMarcasDeAsistencia({ plantelIds: input.plantelIds, marcas: convertidas });
 }

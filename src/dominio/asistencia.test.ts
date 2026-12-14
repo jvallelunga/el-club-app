@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { planAlCambiarEsquema, type SesionParaPlan } from "./sesion-entrenamiento";
 import {
-  aEstadoLegacy,
   aplicarPresencia,
   armarPase,
   cambiarJustificada,
   cambiarParticipacion,
   conteosDe,
-  desdeEstadoLegacy,
   marcarTodosPresente,
   participacionSugeridaPorLesion,
   porcentajeDeSesion,
@@ -16,7 +14,6 @@ import {
   textoConteos,
   validarCoherenciaDeMarca,
   validarMarcasDeAsistencia,
-  validarMarcasLegacyDeAsistencia,
   type FilaDePase,
   type JugadorParaPase,
 } from "./asistencia";
@@ -29,28 +26,6 @@ const plantel: JugadorParaPase[] = [
 ];
 
 describe("pase de asistencia", () => {
-  it("mapea el estado legacy de #128 al modelo de presencia y participación", () => {
-    expect(desdeEstadoLegacy("presente")).toEqual({
-      presencia: "presente",
-      participacion: "normal",
-      justificada: false,
-    });
-    expect(desdeEstadoLegacy("ausente")).toEqual({
-      presencia: "ausente",
-      participacion: null,
-      justificada: false,
-    });
-    expect(desdeEstadoLegacy("justificado")).toEqual({
-      presencia: "ausente",
-      participacion: null,
-      justificada: true,
-    });
-    expect(aEstadoLegacy({ presencia: "presente", justificada: false })).toBe("presente");
-    expect(aEstadoLegacy({ presencia: "presente", justificada: null })).toBe("presente");
-    expect(aEstadoLegacy({ presencia: "ausente", justificada: false })).toBe("ausente");
-    expect(aEstadoLegacy({ presencia: "ausente", justificada: true })).toBe("justificado");
-  });
-
   it("cuenta presentes con desglose de participación y ausentes justificados o no", () => {
     const filas = armarPase(plantel, [
       {
@@ -86,13 +61,11 @@ describe("pase de asistencia", () => {
     expect(filas.map((fila) => fila.personaId)).toEqual(["s-ana", "s-leo", "s-noa", "s-teo"]);
     expect(filas.find((fila) => fila.personaId === "s-leo")?.enConflicto).toBe(true);
     expect(filas.find((fila) => fila.personaId === "s-ana")).toMatchObject({
-      estado: "presente",
       presencia: "presente",
       participacion: "diferenciado",
       nota: "hizo diferenciado",
     });
     expect(filas.find((fila) => fila.personaId === "s-teo")).toMatchObject({
-      estado: null,
       presencia: null,
       nota: "",
     });
@@ -138,7 +111,6 @@ describe("pase de asistencia", () => {
         personaId: "s-ana",
         nombre: "Ana Pérez",
         enConflicto: false,
-        estado: null,
         presencia: null,
         participacion: null,
         justificada: null,
@@ -148,7 +120,6 @@ describe("pase de asistencia", () => {
         personaId: "s-leo",
         nombre: "Leo Díaz",
         enConflicto: true,
-        estado: "ausente",
         presencia: "ausente",
         participacion: null,
         justificada: false,
@@ -161,7 +132,6 @@ describe("pase de asistencia", () => {
         personaId: "s-ana",
         nombre: "Ana Pérez",
         enConflicto: false,
-        estado: "presente",
         presencia: "presente",
         participacion: "normal",
         justificada: false,
@@ -171,7 +141,6 @@ describe("pase de asistencia", () => {
         personaId: "s-leo",
         nombre: "Leo Díaz",
         enConflicto: true,
-        estado: "presente",
         presencia: "presente",
         participacion: "normal",
         justificada: false,
@@ -300,62 +269,58 @@ describe("pase de asistencia", () => {
     });
   });
 
-  it("la carga legacy de #128 sigue validando Presente, Ausente o Justificado", () => {
+  it("rechaza staff, nota larga y presencia inválida al guardar", () => {
     const plantelIds = ["s-ana", "s-leo"];
     expect(
-      validarMarcasLegacyDeAsistencia({
+      validarMarcasDeAsistencia({
         plantelIds,
         marcas: [
-          { personaId: "s-ana", estado: "presente", nota: "  hizo diferenciado  " },
-          { personaId: "s-leo", estado: "justificado", nota: "   " },
+          {
+            personaId: "s-staff",
+            presencia: "presente",
+            participacion: "normal",
+            justificada: false,
+            nota: "",
+          },
         ],
-      }),
-    ).toEqual({
-      ok: true,
-      marcas: [
-        {
-          personaId: "s-ana",
-          presencia: "presente",
-          participacion: "normal",
-          justificada: false,
-          nota: "hizo diferenciado",
-        },
-        {
-          personaId: "s-leo",
-          presencia: "ausente",
-          participacion: null,
-          justificada: true,
-          nota: null,
-        },
-      ],
-    });
-
-    expect(
-      validarMarcasLegacyDeAsistencia({
-        plantelIds,
-        marcas: [{ personaId: "s-ana", estado: "lesionado", nota: "" }],
-      }),
-    ).toEqual({
-      ok: false,
-      error: "El estado tiene que ser Presente, Ausente o Justificado.",
-    });
-    expect(
-      validarMarcasLegacyDeAsistencia({
-        plantelIds,
-        marcas: [{ personaId: "s-staff", estado: "presente", nota: "" }],
       }),
     ).toEqual({
       ok: false,
       error: "La asistencia es solo de jugadores del plantel.",
     });
     expect(
-      validarMarcasLegacyDeAsistencia({
+      validarMarcasDeAsistencia({
         plantelIds,
-        marcas: [{ personaId: "s-ana", estado: "ausente", nota: "a".repeat(201) }],
+        marcas: [
+          {
+            personaId: "s-ana",
+            presencia: "ausente",
+            participacion: null,
+            justificada: false,
+            nota: "a".repeat(201),
+          },
+        ],
       }),
     ).toEqual({
       ok: false,
       error: "La nota puede tener hasta 200 caracteres.",
+    });
+    expect(
+      validarMarcasDeAsistencia({
+        plantelIds,
+        marcas: [
+          {
+            personaId: "s-ana",
+            presencia: "lesionado" as "presente",
+            participacion: null,
+            justificada: false,
+            nota: "",
+          },
+        ],
+      }),
+    ).toEqual({
+      ok: false,
+      error: "La presencia tiene que ser Presente o Ausente.",
     });
   });
 
@@ -371,7 +336,6 @@ describe("pase de asistencia", () => {
       personaId: "s-ana",
       nombre: "Ana Pérez",
       enConflicto: false,
-      estado: null,
       presencia: null,
       participacion: null,
       justificada: null,
@@ -381,7 +345,6 @@ describe("pase de asistencia", () => {
       presencia: "presente",
       participacion: "normal",
       justificada: false,
-      estado: "presente",
       nota: "vino temprano",
     });
     expect(aplicarPresencia(vacia, "presente", "reposo_total")).toMatchObject({
@@ -400,7 +363,6 @@ describe("pase de asistencia", () => {
       personaId: "s-ana",
       nombre: "Ana Pérez",
       enConflicto: false,
-      estado: "presente",
       presencia: "presente",
       participacion: "diferenciado",
       justificada: false,
@@ -411,7 +373,6 @@ describe("pase de asistencia", () => {
       presencia: "ausente",
       participacion: null,
       justificada: false,
-      estado: "ausente",
       nota: "nota",
     });
     expect(aplicarPresencia(ausente, "presente", "reposo_total")).toMatchObject({
@@ -423,7 +384,6 @@ describe("pase de asistencia", () => {
       presencia: null,
       participacion: null,
       justificada: null,
-      estado: null,
     });
   });
 
@@ -432,7 +392,6 @@ describe("pase de asistencia", () => {
       personaId: "s-ana",
       nombre: "Ana Pérez",
       enConflicto: false,
-      estado: "presente",
       presencia: "presente",
       participacion: "normal",
       justificada: false,
@@ -448,7 +407,6 @@ describe("pase de asistencia", () => {
       justificada: true,
       presencia: "ausente",
       participacion: null,
-      estado: "justificado",
       nota: "ok",
     });
   });

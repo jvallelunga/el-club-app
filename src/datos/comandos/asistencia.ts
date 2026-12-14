@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { sePuedeArmarElAnio } from "@/dominio/archivado";
+import type { MarcaParaGuardar, Participacion, Presencia } from "@/dominio/asistencia";
 import { MENSAJE_ESQUEMA_SOLO_LECTURA } from "@/dominio/esquema-semanal";
 import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import type { ResultadoSimple } from "@/dominio/resultado";
@@ -10,29 +11,16 @@ import { guardarAsistenciaDeSesion } from "../asistencia";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { supabaseServidor } from "../supabase-servidor";
 
-type MarcaEntrada = {
-  personaId?: string;
-  presencia?: string;
-  participacion?: string | null;
-  justificada?: boolean | null;
-  nota?: string;
-};
-
-function marcasSeguras(marcas: readonly MarcaEntrada[] | null): {
-  personaId: string;
-  presencia: string;
-  participacion: string | null;
-  justificada: boolean | null;
-  nota: string;
-}[] {
+/** Coerce del wire; la coherencia la valida el dominio. */
+function marcasSeguras(marcas: readonly MarcaParaGuardar[] | null): MarcaParaGuardar[] {
   if (!Array.isArray(marcas)) return [];
   return marcas.map((marca) => ({
     personaId: String(marca?.personaId ?? ""),
-    presencia: String(marca?.presencia ?? ""),
+    presencia: String(marca?.presencia ?? "") as Presencia,
     participacion:
       marca?.participacion === null || marca?.participacion === undefined
         ? null
-        : String(marca.participacion),
+        : (String(marca.participacion) as Participacion),
     justificada:
       marca?.justificada === true ? true : marca?.justificada === false ? false : null,
     nota: String(marca?.nota ?? ""),
@@ -60,13 +48,7 @@ export async function guardarAsistenciaDeLaSesion(
   divisionId: string,
   anio: number,
   sesionId: string,
-  marcas: readonly {
-    personaId: string;
-    presencia: string;
-    participacion: string | null;
-    justificada: boolean | null;
-    nota: string;
-  }[],
+  marcas: readonly MarcaParaGuardar[],
 ): Promise<ResultadoSimple> {
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {
     clubId,

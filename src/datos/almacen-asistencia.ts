@@ -7,8 +7,7 @@ import {
   personaDelSocio,
 } from "@/dominio/jugadores";
 import {
-  esParticipacion,
-  esPresencia,
+  validarCoherenciaDeMarca,
   type JugadorParaPase,
   type MarcaAsistencia,
   type Participacion,
@@ -131,24 +130,16 @@ type FilaMarca = {
 };
 
 function marcaDe(fila: FilaMarca): MarcaAsistencia | null {
-  if (!esPresencia(fila.presencia)) return null;
-  if (fila.presencia === "presente") {
-    if (fila.participacion === null || !esParticipacion(fila.participacion)) return null;
-    if (fila.justificada === true) return null;
-    return {
-      personaId: fila.persona_id,
-      presencia: "presente",
-      participacion: fila.participacion,
-      justificada: fila.justificada,
-      nota: fila.nota,
-    };
-  }
-  if (fila.participacion !== null) return null;
-  if (fila.justificada !== true && fila.justificada !== false) return null;
+  const coherencia = validarCoherenciaDeMarca({
+    presencia: fila.presencia,
+    participacion: fila.participacion,
+    justificada: fila.justificada,
+  });
+  if (!coherencia.ok) return null;
   return {
     personaId: fila.persona_id,
-    presencia: "ausente",
-    participacion: null,
+    presencia: fila.presencia as Presencia,
+    participacion: fila.participacion as Participacion | null,
     justificada: fila.justificada,
     nota: fila.nota,
   };

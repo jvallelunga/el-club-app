@@ -17,6 +17,7 @@ import {
   textoAvisoSesionSuspendida,
   textoConteos,
   type FilaDePase,
+  type MarcaParaGuardar,
   type Participacion,
   type Presencia,
 } from "@/dominio/asistencia";
@@ -108,15 +109,7 @@ export function PaseDeAsistencia({
   soloLectura: boolean;
   suspendida: boolean;
   motivoSuspension: string | null;
-  guardar: (
-    marcas: readonly {
-      personaId: string;
-      presencia: Presencia;
-      participacion: Participacion | null;
-      justificada: boolean | null;
-      nota: string;
-    }[],
-  ) => Promise<ResultadoSimple>;
+  guardar: (marcas: readonly MarcaParaGuardar[]) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const firmaServidor = firmaDe(filas);

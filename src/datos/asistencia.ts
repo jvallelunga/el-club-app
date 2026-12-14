@@ -15,11 +15,11 @@ import {
   sesionTieneAsistencia,
   textoAvisoSesionSuspendida,
   validarMarcasDeAsistencia,
-  validarMarcasLegacyDeAsistencia,
   type ConteosAsistencia,
   type FilaDePase,
   type JugadorParaPase,
   type MarcaAsistencia,
+  type MarcaParaGuardar,
   type Participacion,
   type Presencia,
 } from "@/dominio/asistencia";
@@ -29,7 +29,7 @@ import type {
   SesionParaResumen,
 } from "@/dominio/resumen-asistencia";
 
-export type { ConteosAsistencia, FilaDePase, MarcaAsistencia };
+export type { ConteosAsistencia, FilaDePase, MarcaAsistencia, MarcaParaGuardar };
 
 export const MENSAJE_SESION_AUSENTE = "Esa sesión ya no está en este año.";
 
@@ -134,7 +134,7 @@ export async function abrirPaseDeAsistencia(
   };
 }
 
-/** Guarda desde el modelo nuevo (presencia / participación / justificada). */
+/** Guarda el pase (presencia / participación / justificada). */
 export async function guardarAsistenciaDeSesion(
   input: {
     clubId: string;
@@ -143,55 +143,9 @@ export async function guardarAsistenciaDeSesion(
     anioEnCurso: number;
     archivado: boolean;
     sesionId: string;
-    marcas: readonly {
-      personaId: string;
-      presencia: string;
-      participacion: string | null;
-      justificada: boolean | null;
-      nota: string;
-    }[];
+    marcas: readonly MarcaParaGuardar[];
   },
   almacen: AlmacenAsistencia,
-): Promise<ResultadoSimple> {
-  return persistirMarcas(input, almacen, (plantelIds) =>
-    validarMarcasDeAsistencia({ plantelIds, marcas: input.marcas }),
-  );
-}
-
-/**
- * Guarda desde el mapeo legacy Presente / Ausente / Justificado (#128).
- * Queda para pruebas y compat; la UI de #151 usa `guardarAsistenciaDeSesion`.
- */
-export async function guardarAsistenciaLegacyDeSesion(
-  input: {
-    clubId: string;
-    divisionId: string;
-    anio: number;
-    anioEnCurso: number;
-    archivado: boolean;
-    sesionId: string;
-    marcas: readonly { personaId: string; estado: string; nota: string }[];
-  },
-  almacen: AlmacenAsistencia,
-): Promise<ResultadoSimple> {
-  return persistirMarcas(input, almacen, (plantelIds) =>
-    validarMarcasLegacyDeAsistencia({ plantelIds, marcas: input.marcas }),
-  );
-}
-
-async function persistirMarcas(
-  input: {
-    clubId: string;
-    divisionId: string;
-    anio: number;
-    anioEnCurso: number;
-    archivado: boolean;
-    sesionId: string;
-  },
-  almacen: AlmacenAsistencia,
-  validar: (
-    plantelIds: string[],
-  ) => { ok: true; marcas: MarcaAsistencia[] } | { ok: false; error: string },
 ): Promise<ResultadoSimple> {
   const bloqueo = errorSiNoSePuedeEditar(input);
   if (bloqueo) return { ok: false, error: bloqueo };
@@ -208,7 +162,10 @@ async function persistirMarcas(
   }
 
   const plantel = await almacen.jugadoresDelPlantel(sesion.divisionAnioId);
-  const validas = validar(plantel.map((jugador) => jugador.personaId));
+  const validas = validarMarcasDeAsistencia({
+    plantelIds: plantel.map((jugador) => jugador.personaId),
+    marcas: input.marcas,
+  });
   if (!validas.ok) return validas;
 
   await almacen.reemplazarMarcasDelPlantel({

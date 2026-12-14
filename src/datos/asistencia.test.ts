@@ -8,7 +8,6 @@ import {
   cargarResumenDeAsistencia,
   conteosGuardadosDeSesiones,
   guardarAsistenciaDeSesion,
-  guardarAsistenciaLegacyDeSesion,
   type AlmacenAsistencia,
   type MarcaPersistida,
   type SesionDePase,
@@ -138,7 +137,7 @@ describe("pase de asistencia de la sesión", () => {
       "Noa Ruiz",
     ]);
     expect(abierto.pase.filas.find((fila) => fila.personaId === "s-leo")?.enConflicto).toBe(true);
-    expect(abierto.pase.filas.every((fila) => fila.estado === null)).toBe(true);
+    expect(abierto.pase.filas.every((fila) => fila.presencia === null)).toBe(true);
     expect(abierto.pase.conteos).toEqual({
       presentes: 0,
       normales: 0,
@@ -153,14 +152,26 @@ describe("pase de asistencia de la sesión", () => {
     expect(abierto.pase.avisoSuspension).toBeNull();
   });
 
-  it("la carga legacy de #128 guarda y reabre con el modelo nuevo", async () => {
+  it("guarda y reabre con presencia, participación y justificación", async () => {
     const { almacen } = mundo();
-    const guardado = await guardarAsistenciaLegacyDeSesion(
+    const guardado = await guardarAsistenciaDeSesion(
       {
         ...pedido,
         marcas: [
-          { personaId: "s-ana", estado: "presente", nota: "  hizo diferenciado " },
-          { personaId: "s-leo", estado: "ausente", nota: "" },
+          {
+            personaId: "s-ana",
+            presencia: "presente",
+            participacion: "normal",
+            justificada: false,
+            nota: "  hizo diferenciado ",
+          },
+          {
+            personaId: "s-leo",
+            presencia: "ausente",
+            participacion: null,
+            justificada: false,
+            nota: "",
+          },
         ],
       },
       almacen,
@@ -172,7 +183,6 @@ describe("pase de asistencia de la sesión", () => {
     expect(
       abierto.pase.filas.map((fila) => ({
         id: fila.personaId,
-        estado: fila.estado,
         presencia: fila.presencia,
         participacion: fila.participacion,
         justificada: fila.justificada,
@@ -181,7 +191,6 @@ describe("pase de asistencia de la sesión", () => {
     ).toEqual([
       {
         id: "s-ana",
-        estado: "presente",
         presencia: "presente",
         participacion: "normal",
         justificada: false,
@@ -189,7 +198,6 @@ describe("pase de asistencia de la sesión", () => {
       },
       {
         id: "s-leo",
-        estado: "ausente",
         presencia: "ausente",
         participacion: null,
         justificada: false,
@@ -197,7 +205,6 @@ describe("pase de asistencia de la sesión", () => {
       },
       {
         id: "s-noa",
-        estado: null,
         presencia: null,
         participacion: null,
         justificada: null,
@@ -212,12 +219,24 @@ describe("pase de asistencia de la sesión", () => {
     });
     expect(abierto.pase.tieneAsistencia).toBe(true);
 
-    const corregido = await guardarAsistenciaLegacyDeSesion(
+    const corregido = await guardarAsistenciaDeSesion(
       {
         ...pedido,
         marcas: [
-          { personaId: "s-ana", estado: "justificado", nota: "avisó por examen" },
-          { personaId: "s-noa", estado: "presente", nota: "" },
+          {
+            personaId: "s-ana",
+            presencia: "ausente",
+            participacion: null,
+            justificada: true,
+            nota: "avisó por examen",
+          },
+          {
+            personaId: "s-noa",
+            presencia: "presente",
+            participacion: "normal",
+            justificada: false,
+            nota: "",
+          },
         ],
       },
       almacen,
@@ -226,11 +245,16 @@ describe("pase de asistencia de la sesión", () => {
     const deNuevo = await abrirPaseDeAsistencia(pedido, almacen);
     if (!deNuevo.ok) throw new Error(deNuevo.error);
     expect(
-      deNuevo.pase.filas.map((fila) => ({ id: fila.personaId, estado: fila.estado, nota: fila.nota })),
+      deNuevo.pase.filas.map((fila) => ({
+        id: fila.personaId,
+        presencia: fila.presencia,
+        justificada: fila.justificada,
+        nota: fila.nota,
+      })),
     ).toEqual([
-      { id: "s-ana", estado: "justificado", nota: "avisó por examen" },
-      { id: "s-leo", estado: null, nota: "" },
-      { id: "s-noa", estado: "presente", nota: "" },
+      { id: "s-ana", presencia: "ausente", justificada: true, nota: "avisó por examen" },
+      { id: "s-leo", presencia: null, justificada: null, nota: "" },
+      { id: "s-noa", presencia: "presente", justificada: false, nota: "" },
     ]);
   });
 
@@ -354,8 +378,19 @@ describe("pase de asistencia de la sesión", () => {
     const { sesiones, almacen } = mundo();
     sesiones[0] = { ...sesionBase, suspendida: true, motivoSuspension: "lluvia" };
     expect(
-      await guardarAsistenciaLegacyDeSesion(
-        { ...pedido, marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }] },
+      await guardarAsistenciaDeSesion(
+        {
+          ...pedido,
+          marcas: [
+            {
+              personaId: "s-ana",
+              presencia: "presente",
+              participacion: "normal",
+              justificada: false,
+              nota: "",
+            },
+          ],
+        },
         almacen,
       ),
     ).toEqual({
@@ -366,7 +401,7 @@ describe("pase de asistencia de la sesión", () => {
     const abierto = await abrirPaseDeAsistencia(pedido, almacen);
     if (!abierto.ok) throw new Error(abierto.error);
     expect(abierto.pase.avisoSuspension).toBe("Sesión suspendida (lluvia). No se pasa asistencia.");
-    expect(abierto.pase.filas.every((fila) => fila.estado === null)).toBe(true);
+    expect(abierto.pase.filas.every((fila) => fila.presencia === null)).toBe(true);
   });
 
   it("en un año pasado se ve y no se edita", async () => {
@@ -388,14 +423,26 @@ describe("pase de asistencia de la sesión", () => {
     );
     if (!abierto.ok) throw new Error(abierto.error);
     expect(abierto.pase.soloLectura).toBe(true);
-    expect(abierto.pase.filas[0]).toMatchObject({ personaId: "s-ana", estado: "presente" });
+    expect(abierto.pase.filas[0]).toMatchObject({
+      personaId: "s-ana",
+      presencia: "presente",
+      participacion: "normal",
+    });
 
-    const intento = await guardarAsistenciaLegacyDeSesion(
+    const intento = await guardarAsistenciaDeSesion(
       {
         ...pedido,
         anio: 2025,
         anioEnCurso: 2026,
-        marcas: [{ personaId: "s-ana", estado: "ausente", nota: "" }],
+        marcas: [
+          {
+            personaId: "s-ana",
+            presencia: "ausente",
+            participacion: null,
+            justificada: false,
+            nota: "",
+          },
+        ],
       },
       almacen,
     );
@@ -404,40 +451,78 @@ describe("pase de asistencia de la sesión", () => {
 
   it("un año archivado tampoco se edita", async () => {
     const { almacen } = mundo();
-    const intento = await guardarAsistenciaLegacyDeSesion(
+    const intento = await guardarAsistenciaDeSesion(
       {
         ...pedido,
         archivado: true,
-        marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }],
+        marcas: [
+          {
+            personaId: "s-ana",
+            presencia: "presente",
+            participacion: "normal",
+            justificada: false,
+            nota: "",
+          },
+        ],
       },
       almacen,
     );
     expect(intento).toEqual({ ok: false, error: MENSAJE_ARCHIVADO_SOLO_LECTURA });
   });
 
-  it("rechaza staff, lesionado y una sesión de otra división", async () => {
+  it("rechaza staff, presencia inválida y una sesión de otra división", async () => {
     const { almacen } = mundo();
     expect(
-      await guardarAsistenciaLegacyDeSesion(
-        { ...pedido, marcas: [{ personaId: "s-staff", estado: "presente", nota: "" }] },
+      await guardarAsistenciaDeSesion(
+        {
+          ...pedido,
+          marcas: [
+            {
+              personaId: "s-staff",
+              presencia: "presente",
+              participacion: "normal",
+              justificada: false,
+              nota: "",
+            },
+          ],
+        },
         almacen,
       ),
     ).toEqual({ ok: false, error: "La asistencia es solo de jugadores del plantel." });
     expect(
-      await guardarAsistenciaLegacyDeSesion(
-        { ...pedido, marcas: [{ personaId: "s-ana", estado: "lesionado", nota: "" }] },
+      await guardarAsistenciaDeSesion(
+        {
+          ...pedido,
+          marcas: [
+            {
+              personaId: "s-ana",
+              presencia: "lesionado" as "presente",
+              participacion: null,
+              justificada: false,
+              nota: "",
+            },
+          ],
+        },
         almacen,
       ),
     ).toEqual({
       ok: false,
-      error: "El estado tiene que ser Presente, Ausente o Justificado.",
+      error: "La presencia tiene que ser Presente o Ausente.",
     });
     expect(
-      await guardarAsistenciaLegacyDeSesion(
+      await guardarAsistenciaDeSesion(
         {
           ...pedido,
           divisionId: "div-m16",
-          marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }],
+          marcas: [
+            {
+              personaId: "s-ana",
+              presencia: "presente",
+              participacion: "normal",
+              justificada: false,
+              nota: "",
+            },
+          ],
         },
         almacen,
       ),
@@ -509,8 +594,19 @@ describe("pase de asistencia de la sesión", () => {
 
   it("con al menos una marca la regeneración no pisa la sesión", async () => {
     const { almacen } = mundo();
-    await guardarAsistenciaLegacyDeSesion(
-      { ...pedido, marcas: [{ personaId: "s-ana", estado: "presente", nota: "" }] },
+    await guardarAsistenciaDeSesion(
+      {
+        ...pedido,
+        marcas: [
+          {
+            personaId: "s-ana",
+            presencia: "presente",
+            participacion: "normal",
+            justificada: false,
+            nota: "",
+          },
+        ],
+      },
       almacen,
     );
     const abierto = await abrirPaseDeAsistencia(pedido, almacen);
