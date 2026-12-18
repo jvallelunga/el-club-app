@@ -164,7 +164,7 @@ describe("cumpleCondicion", () => {
 });
 
 describe("describirCondicion", () => {
-  it("sin chequeos dice que puede anotarse cualquier socio", () => {
+  it("sin chequeos dice que puede anotarse cualquier persona", () => {
     expect(describirCondicion(CONDICION_VACIA)).toBe(TEXTO_SIN_CONDICION);
   });
 
@@ -225,7 +225,7 @@ describe("condición efectiva", () => {
     expect(describirCondicionEfectiva(efectiva)).toBe("6 años o más");
   });
 
-  it("sin ninguna, puede anotarse cualquier socio", () => {
+  it("sin ninguna, puede anotarse cualquier persona", () => {
     const efectiva = condicionEfectiva(CONDICION_VACIA, CONDICION_VACIA);
     expect(efectiva).toEqual([]);
     expect(cumpleCondicionEfectiva(efectiva, persona("F", "1950-01-01"), 2026)).toBe(true);

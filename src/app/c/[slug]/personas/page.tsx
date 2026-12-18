@@ -7,7 +7,7 @@ import {
   revocarAcceso,
   revocarAsignacion,
 } from "@/datos/comandos/asignacion-roles";
-import { cargarPersona, editarPersona } from "@/datos/comandos/personas";
+import { borrarPersona, cargarPersona, editarPersona } from "@/datos/comandos/personas";
 import {
   asignacionesDelClub,
   divisionesAnioParaAsignar,
@@ -94,6 +94,13 @@ export default async function PaginaPersonas({
         planteles: hechos.planteles,
         asignaciones: hechos.asignaciones,
       }),
+      nombresDeportes: [
+        ...new Set(
+          (bloque?.gruposJugador ?? [])
+            .map((grupo) => grupo.titulo.split(" · ")[1])
+            .filter((nombre): nombre is string => Boolean(nombre)),
+        ),
+      ].sort((a, b) => a.localeCompare(b, "es")),
     };
   });
 
@@ -128,6 +135,7 @@ export default async function PaginaPersonas({
         anioEnCurso={anioEnCurso}
         cargar={cargarPersona.bind(null, club.id)}
         editar={editarPersona.bind(null, club.id)}
+        borrar={borrarPersona.bind(null, club.id)}
         asignarRol={asignarRol.bind(null, club.id)}
         revocarAsignacion={revocarAsignacion.bind(null, club.id)}
         habilitarAcceso={habilitarAcceso.bind(null, club.id)}

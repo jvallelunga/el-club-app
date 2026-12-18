@@ -67,7 +67,7 @@ export function EditorCondicion({
 
         {condicion.items.length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            Sin chequeos: puede anotarse cualquier socio.
+            Sin chequeos: puede anotarse cualquier persona.
           </p>
         ) : null}
 

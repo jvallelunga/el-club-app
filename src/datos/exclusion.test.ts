@@ -358,7 +358,7 @@ describe("excluir y reincorporar", () => {
 
     expect(alta).toEqual({
       ok: false,
-      error: "Ese socio está excluido. Reincorporalo para volver al plantel.",
+      error: "Esa persona está excluida. Reincorporalá para volver al plantel.",
     });
     const despues = await abrir(mundo, 2026);
     expect(despues.vista.plantel).toEqual([]);

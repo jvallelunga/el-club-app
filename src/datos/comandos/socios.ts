@@ -64,7 +64,7 @@ export async function cargarSocio(
     .from("persona")
     .select("documento")
     .eq("club_id", clubId);
-  if (errorLista) return { ok: false, error: "No se pudieron leer los socios. Probá de nuevo." };
+  if (errorLista) return { ok: false, error: "No se pudieron leer las personas. Probá de nuevo." };
 
   const errores = validarAltaSocio(
     alta,
@@ -99,9 +99,9 @@ export async function cargarSocio(
   if (error) {
     if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_SOCIOS).remove([fotoRuta]);
     if (error.code === YA_ESTABA) {
-      return { ok: false, error: "Ya hay un socio con ese documento." };
+      return { ok: false, error: "Ya hay una persona con ese documento." };
     }
-    return { ok: false, error: "No se pudo cargar el socio. Probá de nuevo." };
+    return { ok: false, error: "No se pudo cargar la persona. Probá de nuevo." };
   }
 
   await revalidar(clubId);
@@ -128,10 +128,10 @@ export async function editarSocio(
     .eq("club_id", clubId)
     .maybeSingle();
   if (errorActual) {
-    return { ok: false, error: "No se pudo guardar el socio. Probá de nuevo." };
+    return { ok: false, error: "No se pudo guardar la persona. Probá de nuevo." };
   }
   if (!actual) {
-    return { ok: false, error: "Ese socio ya no está en el club." };
+    return { ok: false, error: "Esa persona ya no está en el club." };
   }
 
   const { data: existentes, error: errorLista } = await supabase
@@ -139,7 +139,7 @@ export async function editarSocio(
     .select("documento")
     .eq("club_id", clubId);
   if (errorLista) {
-    return { ok: false, error: "No se pudieron leer los socios. Probá de nuevo." };
+    return { ok: false, error: "No se pudieron leer las personas. Probá de nuevo." };
   }
 
   const errores = validarAltaSocio(
@@ -188,12 +188,12 @@ export async function editarSocio(
   if (error) {
     if (rutaNueva) await supabase.storage.from(BUCKET_FOTOS_SOCIOS).remove([rutaNueva]);
     if (error.code === YA_ESTABA) {
-      return { ok: false, error: "Ya hay un socio con ese documento." };
+      return { ok: false, error: "Ya hay una persona con ese documento." };
     }
-    return { ok: false, error: "No se pudo guardar el socio. Probá de nuevo." };
+    return { ok: false, error: "No se pudo guardar la persona. Probá de nuevo." };
   }
   if (!data?.length) {
-    return { ok: false, error: "Ese socio ya no está en el club." };
+    return { ok: false, error: "Esa persona ya no está en el club." };
   }
 
   if (
@@ -219,8 +219,8 @@ export async function borrarSocio(clubId: string, personaId: string): Promise<Re
     .eq("id", personaId)
     .eq("club_id", clubId)
     .select("foto_ruta");
-  if (error) return { ok: false, error: "No se pudo borrar el socio. Probá de nuevo." };
-  if (!data?.length) return { ok: false, error: "Ese socio ya no está en el club." };
+  if (error) return { ok: false, error: "No se pudo borrar la persona. Probá de nuevo." };
+  if (!data?.length) return { ok: false, error: "Esa persona ya no está en el club." };
 
   const fotoRuta = data[0]?.foto_ruta;
   if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_SOCIOS).remove([fotoRuta]);

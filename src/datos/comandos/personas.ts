@@ -196,3 +196,30 @@ export async function editarPersona(
   await revalidar(clubId);
   return { ok: true };
 }
+
+export async function borrarPersona(
+  clubId: string,
+  personaId: string,
+): Promise<ResultadoSimple> {
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "personas.crear_editar",
+  });
+  if (permiso) return { ok: false, error: permiso };
+
+  const supabase = await supabaseServidor();
+  const { data, error } = await supabase
+    .from("persona")
+    .delete()
+    .eq("id", personaId)
+    .eq("club_id", clubId)
+    .select("foto_ruta");
+  if (error) return { ok: false, error: "No se pudo borrar la persona. Probá de nuevo." };
+  if (!data?.length) return { ok: false, error: "Esa persona ya no está en el club." };
+
+  const fotoRuta = data[0]?.foto_ruta;
+  if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_PERSONAS).remove([fotoRuta]);
+
+  await revalidar(clubId);
+  return { ok: true };
+}

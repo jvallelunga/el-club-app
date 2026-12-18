@@ -52,7 +52,7 @@ export type Deporte = {
   nombre: string;
   icono: ClaveIconoDeporte;
   descripcion: string;
-  /** Para anotarse en el deporte (#74). Sin chequeos, puede anotarse cualquier socio. */
+  /** Para anotarse en el deporte (#74). Sin chequeos, puede anotarse cualquier persona. */
   condicion: Condicion;
   borradoEn: string | null;
 };
@@ -205,7 +205,7 @@ export function deportesDelClub(
 }
 
 /** Cómo empieza la línea de la lista si el deporte no pide nada pero el club sí. */
-const SIN_CONDICION_DEL_DEPORTE = "Cualquier socio";
+const SIN_CONDICION_DEL_DEPORTE = "Cualquier persona";
 
 /**
  * La línea de la lista: «Hasta 12 años · Club: 6 años o más». Si el club no

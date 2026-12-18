@@ -48,7 +48,7 @@ describe("validarAltaSocio", () => {
 
   it("rechaza un documento que el club ya tiene", () => {
     expect(validarAltaSocio(valida, ["30111222"]).documento).toBe(
-      "Ya hay un socio con ese documento.",
+      "Ya hay una persona con ese documento.",
     );
   });
 
@@ -65,7 +65,7 @@ describe("validarAltaSocio", () => {
   it("al editar, rechaza el documento de otro socio", () => {
     expect(
       validarAltaSocio(valida, ["30111222", "99999999"], "99999999").documento,
-    ).toBe("Ya hay un socio con ese documento.");
+    ).toBe("Ya hay una persona con ese documento.");
   });
 });
 

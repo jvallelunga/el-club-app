@@ -102,7 +102,7 @@ export async function excluirJugador(
     await exclusion.registrar(input.divisionAnioId, input.clubId, input.personaId, motivo.motivo);
   } catch (causa) {
     if (causa instanceof Error && causa.message === YA_EXCLUIDO) {
-      return { ok: false, error: "Ese socio ya está excluido de esta división-año." };
+      return { ok: false, error: "Esa persona ya está excluida de esta división-año." };
     }
     throw causa;
   }
@@ -110,7 +110,7 @@ export async function excluirJugador(
   const quitado = await plantel.quitarDelPlantel(input.divisionAnioId, input.personaId);
   if (!quitado) {
     await exclusion.anular(input.divisionAnioId, input.personaId);
-    return { ok: false, error: "Ese socio no está en el plantel de esta división-año." };
+    return { ok: false, error: "Esa persona no está en el plantel de esta división-año." };
   }
   return { ok: true };
 }
@@ -161,7 +161,7 @@ export async function reincorporarJugador(
   const marcado = await exclusion.reincorporar(input.divisionAnioId, input.personaId);
   if (!marcado) {
     if (!yaEnPlantel) await plantel.quitarDelPlantel(input.divisionAnioId, input.personaId);
-    return { ok: false, error: "Ese socio no está excluido de esta división-año." };
+    return { ok: false, error: "Esa persona no está excluida de esta división-año." };
   }
   return { ok: true };
 }

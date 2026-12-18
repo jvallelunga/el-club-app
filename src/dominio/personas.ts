@@ -151,10 +151,20 @@ export function rutaFotoPersona(
   return `${clubId}/${personaId}.${ext}`;
 }
 
+export const SECCIONES_FICHA = [
+  "Datos",
+  "Divisiones",
+  "Staff",
+  "Roles",
+  "Lesiones",
+] as const;
+
+export type SeccionFicha = (typeof SECCIONES_FICHA)[number];
+
 export type EventoTimeline = {
   id: string;
   fecha: string;
-  tipo: "jugador" | "staff";
+  tipo: "jugador" | "staff" | "rol";
   titulo: string;
   detalle: string | null;
 };
@@ -174,6 +184,7 @@ export type PersonaEnFicha = Persona & {
   vinculoExterno?: string | null;
   asignaciones: AsignacionParaFicha[];
   vinculos: VinculoLista[];
+  nombresDeportes: string[];
 };
 
 export function fechaCorta(iso: string): string {
@@ -190,10 +201,11 @@ export function resumenListadoPersona(
   return persona.vinculoExterno ?? `DNI ${persona.documento}`;
 }
 
-/** Timeline unificado: jugador + staff, cronológico. */
+/** Timeline unificado: jugador, staff y roles, cronológico. */
 export function eventosTimelineUnificados(params: {
   comoJugador: readonly VinculoHistorial[];
   comoStaff: readonly VinculoHistorial[];
+  roles?: readonly VinculoHistorial[];
 }): EventoTimeline[] {
   const out: EventoTimeline[] = [];
 
@@ -204,6 +216,16 @@ export function eventosTimelineUnificados(params: {
       tipo: "jugador",
       titulo: `Jugador · ${j.etiqueta}`,
       detalle: j.hasta ? `Hasta ${fechaCorta(j.hasta)}` : "En plantel",
+    });
+  }
+
+  for (const r of params.roles ?? []) {
+    out.push({
+      id: `${r.id}-rol`,
+      fecha: r.desde,
+      tipo: "rol",
+      titulo: `Rol · ${r.etiqueta}`,
+      detalle: r.hasta ? `Hasta ${fechaCorta(r.hasta)}` : "Activo",
     });
   }
 
@@ -220,4 +242,23 @@ export function eventosTimelineUnificados(params: {
   return out.sort(
     (a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id),
   );
+}
+
+export function rolesParaTimeline(
+  asignaciones: readonly {
+    id: string;
+    nombreRol: string;
+    etiquetaDivisionAnio: string | null;
+    alta: string;
+    baja: string | null;
+  }[],
+): VinculoHistorial[] {
+  return asignaciones.map((asignacion) => ({
+    id: asignacion.id,
+    etiqueta: asignacion.etiquetaDivisionAnio
+      ? `${asignacion.nombreRol} · ${asignacion.etiquetaDivisionAnio}`
+      : asignacion.nombreRol,
+    desde: asignacion.alta,
+    hasta: asignacion.baja,
+  }));
 }

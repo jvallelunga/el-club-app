@@ -343,7 +343,7 @@ export function DivisionAnio({
 
       {soloLectura ? null : (
         <section className="rounded-xl border border-border bg-card">
-          <h2 className="border-b border-border px-4 py-3 text-sm font-medium">Buscar socio</h2>
+          <h2 className="border-b border-border px-4 py-3 text-sm font-medium">Buscar persona</h2>
           <div className="flex flex-col gap-3 px-4 py-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="buscar-plantel">Nombre o apellido</Label>
@@ -396,7 +396,7 @@ export function DivisionAnio({
         {candidatos.length === 0 ? (
           <p className="px-4 py-3 text-sm text-muted-foreground">
             {cumplen.length === 0
-              ? "Ningún socio cumple la condición efectiva de este año."
+              ? "Ninguna persona cumple la condición efectiva de este año."
               : "Nadie para sugerir. Quien está excluido, o arrastra la exclusión del año anterior, no aparece acá."}
           </p>
         ) : (
@@ -424,7 +424,7 @@ export function DivisionAnio({
         </p>
         {cumplen.length === 0 ? (
           <p className="px-4 py-3 text-sm text-muted-foreground">
-            Ningún socio cumple la condición efectiva de este año.
+            Ninguna persona cumple la condición efectiva de este año.
           </p>
         ) : (
           <ul className="divide-y divide-border">

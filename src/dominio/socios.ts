@@ -79,7 +79,7 @@ export function validarAltaSocio(
     !(actual && documento === actual) &&
     documentos.some((existente) => existente.trim() === documento)
   ) {
-    errores.documento = "Ya hay un socio con ese documento.";
+    errores.documento = "Ya hay una persona con ese documento.";
   }
   if (!alta.nacimiento) errores.nacimiento = "Poné la fecha de nacimiento.";
   else if (alta.nacimiento > hoyIso()) errores.nacimiento = "La fecha no puede ser futura.";
