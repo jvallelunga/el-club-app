@@ -186,8 +186,13 @@ begin
 
   select id into v_lesion from public.lesion
   where persona_id = pg_temp.id('ana') and zona_cuerpo = 'rodilla';
-  insert into public.lesion_evolucion (club_id, lesion_id, persona_id, autor_id, estado_nuevo)
-  values (pg_temp.id('club'), v_lesion, pg_temp.id('ana'), auth.uid(), 'reposo_total');
+  insert into public.lesion_evolucion (
+    club_id, lesion_id, persona_id, autor_id, fecha_hora, estado_nuevo
+  )
+  values (
+    pg_temp.id('club'), v_lesion, pg_temp.id('ana'), auth.uid(),
+    '2026-11-01T12:00:00Z', 'reposo_total'
+  );
 
   select count(*) into v_n from public.lesion
   where persona_id = pg_temp.id('ana') and estado <> 'alta';
@@ -198,9 +203,12 @@ begin
   -- Cambio de estado + entrada.
   update public.lesion set estado = 'diferenciado' where id = v_lesion;
   insert into public.lesion_evolucion (
-    club_id, lesion_id, persona_id, autor_id, estado_anterior, estado_nuevo, nota
+    club_id, lesion_id, persona_id, autor_id, fecha_hora, estado_anterior, estado_nuevo, nota
   )
-  values (pg_temp.id('club'), v_lesion, pg_temp.id('ana'), auth.uid(), 'reposo_total', 'diferenciado', 'ya trota');
+  values (
+    pg_temp.id('club'), v_lesion, pg_temp.id('ana'), auth.uid(),
+    '2026-11-06T12:00:00Z', 'reposo_total', 'diferenciado', 'ya trota'
+  );
 
   -- Con alta: fecha_alta_real obligatoria y no anterior al inicio.
   begin
