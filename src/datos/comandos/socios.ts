@@ -38,6 +38,7 @@ async function revalidar(clubId: string) {
   const supabase = await supabaseServidor();
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
   if (data?.slug) {
+    revalidatePath(`/c/${data.slug}/personas`);
     revalidatePath(`/c/${data.slug}/socios`);
     // Al borrar un socio, la cascada corta sus vínculos: «Jugadores (N)» baja.
     revalidatePath(`/c/${data.slug}/deportes`, "layout");
