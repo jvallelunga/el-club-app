@@ -20,8 +20,11 @@ import {
 } from "@/datos/comandos/lesiones";
 import { tienePermisoEnAlgunAlcance } from "@/dominio/permisos-efectivos";
 import { historialesDelClub } from "@/datos/consultas/historial";
+import { hechosVinculosDelAnio } from "@/datos/consultas/lista-personas";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { personasDelClub } from "@/datos/consultas/personas";
+import { fechaHoyIso } from "@/dominio/asignacion-roles";
+import { vinculosDelAnioEnCurso } from "@/dominio/lista-personas";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
   simularCombinacionDeRoles,
@@ -50,13 +53,16 @@ export default async function PaginaPersonas({
     permiso: { codigo: "personas.ver", seccion: "Personas" },
   });
 
-  const [personas, historialPorPersona, asignaciones, roles, divisionesAnio] =
+  const anioEnCurso = new Date().getFullYear();
+  const hoy = fechaHoyIso();
+  const [personas, historialPorPersona, asignaciones, roles, divisionesAnio, hechos] =
     await Promise.all([
       personasDelClub(club.id),
       historialesDelClub(club.id),
       asignacionesDelClub(club.id),
       listarRolesAsignables(),
       divisionesAnioParaAsignar(club.id),
+      hechosVinculosDelAnio(club.id, anioEnCurso),
     ]);
 
   const personasEnFicha: PersonaEnFicha[] = personas.map((p) => {
@@ -81,6 +87,13 @@ export default async function PaginaPersonas({
       comoStaff,
       vinculoExterno: comoStaff[0]?.etiqueta ?? null,
       asignaciones: asignaciones[p.id] ?? [],
+      vinculos: vinculosDelAnioEnCurso({
+        personaId: p.id,
+        anio: anioEnCurso,
+        hoy,
+        planteles: hechos.planteles,
+        asignaciones: hechos.asignaciones,
+      }),
     };
   });
 
@@ -112,7 +125,7 @@ export default async function PaginaPersonas({
         clubSlug={club.slug}
         roles={roles}
         divisionesAnio={divisionesAnio}
-        anioEnCurso={new Date().getFullYear()}
+        anioEnCurso={anioEnCurso}
         cargar={cargarPersona.bind(null, club.id)}
         editar={editarPersona.bind(null, club.id)}
         asignarRol={asignarRol.bind(null, club.id)}
