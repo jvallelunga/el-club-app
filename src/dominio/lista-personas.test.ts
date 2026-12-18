@@ -364,6 +364,42 @@ describe("opcionesFiltroLista", () => {
       { nombre: "Jugador", cantidad: 2 },
     ]);
   });
+
+  it("con Rugby elegido, el conteo de Jugador es el de quienes quedarían con Rugby y Jugador, no el del club", () => {
+    const opciones = opcionesFiltroLista(padron, { deporteId: "dep-rugby" });
+    expect(opciones.roles.find((r) => r.nombre === "Jugador")).toEqual({
+      nombre: "Jugador",
+      cantidad: 2,
+    });
+    expect(opciones.deportes).toEqual([
+      { id: "dep-hockey", nombre: "Hockey", cantidad: 1 },
+      { id: "dep-rugby", nombre: "Rugby", cantidad: 2 },
+    ]);
+  });
+
+  it("con Hockey elegido, el conteo de Jugador deja afuera al jugador que solo es de rugby", () => {
+    const opciones = opcionesFiltroLista(padron, { deporteId: "dep-hockey" });
+    expect(opciones.roles.find((r) => r.nombre === "Jugador")).toEqual({
+      nombre: "Jugador",
+      cantidad: 1,
+    });
+    expect(
+      filtrarListaPersonas(padron, { deporteId: "dep-hockey" }).map((p) => p.id),
+    ).toEqual(["p-ana"]);
+  });
+
+  it("combina deporte y división al contar cada rol", () => {
+    const opciones = opcionesFiltroLista(padron, {
+      deporteId: "dep-rugby",
+      divisionId: "div-m18",
+    });
+    expect(opciones.roles).toEqual([{ nombre: "Jugador", cantidad: 1 }]);
+    expect(opciones.divisiones).toEqual([
+      { id: "div-sub16", nombre: "Hockey Sub-16", deporteId: "dep-hockey", cantidad: 1 },
+      { id: "div-m15", nombre: "Rugby M15", deporteId: "dep-rugby", cantidad: 1 },
+      { id: "div-m18", nombre: "Rugby M18", deporteId: "dep-rugby", cantidad: 1 },
+    ]);
+  });
 });
 
 

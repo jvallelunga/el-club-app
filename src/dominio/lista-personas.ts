@@ -189,60 +189,54 @@ export function opcionesFiltroLista(
   }[];
   roles: { nombre: string; cantidad: number }[];
 } {
-  const base = filtrarListaPersonas(personas, {
-    ...filtro,
-    deporteId: null,
-    divisionId: null,
-    rol: null,
+  const padronVisible = filtrarListaPersonas(personas, {
+    busqueda: filtro.busqueda,
+    vinculo: filtro.vinculo,
   });
 
-  const deportes = new Map<string, { nombre: string; personas: Set<string> }>();
-  const divisiones = new Map<
-    string,
-    { nombre: string; deporteId: string; personas: Set<string> }
-  >();
-  const roles = new Map<string, Set<string>>();
+  const deportes = new Map<string, string>();
+  const divisiones = new Map<string, { nombre: string; deporteId: string }>();
+  const roles = new Set<string>();
 
-  for (const persona of base) {
+  for (const persona of padronVisible) {
     for (const vinculo of persona.vinculos) {
-      if (filtro.deporteId && vinculo.deporteId !== filtro.deporteId) continue;
       if (vinculo.deporteId && vinculo.deporte) {
-        const actual = deportes.get(vinculo.deporteId) ?? {
-          nombre: vinculo.deporte,
-          personas: new Set<string>(),
-        };
-        actual.personas.add(persona.id);
-        deportes.set(vinculo.deporteId, actual);
+        deportes.set(vinculo.deporteId, vinculo.deporte);
       }
       if (vinculo.divisionId && vinculo.division && vinculo.deporteId && vinculo.deporte) {
-        const actual = divisiones.get(vinculo.divisionId) ?? {
+        divisiones.set(vinculo.divisionId, {
           nombre: `${vinculo.deporte} ${vinculo.division}`,
           deporteId: vinculo.deporteId,
-          personas: new Set<string>(),
-        };
-        actual.personas.add(persona.id);
-        divisiones.set(vinculo.divisionId, actual);
+        });
       }
-      const deRol = roles.get(vinculo.rol) ?? new Set<string>();
-      deRol.add(persona.id);
-      roles.set(vinculo.rol, deRol);
+      roles.add(vinculo.rol);
     }
   }
 
   return {
     deportes: [...deportes.entries()]
-      .map(([id, dato]) => ({ id, nombre: dato.nombre, cantidad: dato.personas.size }))
+      .map(([id, nombre]) => ({
+        id,
+        nombre,
+        cantidad: filtrarListaPersonas(personas, { ...filtro, deporteId: id }).length,
+      }))
+      .filter((opcion) => opcion.cantidad > 0 || opcion.id === filtro.deporteId)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
     divisiones: [...divisiones.entries()]
       .map(([id, dato]) => ({
         id,
         nombre: dato.nombre,
         deporteId: dato.deporteId,
-        cantidad: dato.personas.size,
+        cantidad: filtrarListaPersonas(personas, { ...filtro, divisionId: id }).length,
       }))
+      .filter((opcion) => opcion.cantidad > 0 || opcion.id === filtro.divisionId)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
-    roles: [...roles.entries()]
-      .map(([nombre, ids]) => ({ nombre, cantidad: ids.size }))
+    roles: [...roles]
+      .map((nombre) => ({
+        nombre,
+        cantidad: filtrarListaPersonas(personas, { ...filtro, rol: nombre }).length,
+      }))
+      .filter((opcion) => opcion.cantidad > 0 || opcion.nombre === filtro.rol)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
   };
 }

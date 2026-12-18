@@ -5,6 +5,7 @@ import {
   eventosTimelineUnificados,
   periodosSeSolapan,
   resumenListadoPersona,
+  staffDeAsignacionesParaFicha,
   validarAltaPersona,
 } from "./personas";
 
@@ -95,6 +96,60 @@ describe("secciones de la ficha", () => {
       "Staff",
       "Roles",
       "Lesiones",
+    ]);
+  });
+});
+
+describe("staffDeAsignacionesParaFicha", () => {
+  it("arma el staff de la ficha con un rol propio de división-año, no solo los puestos seed", () => {
+    expect(
+      staffDeAsignacionesParaFicha([
+        {
+          id: "as-coord-div",
+          nombreRol: "Coordinador de división",
+          alcance: "division_anio",
+          etiquetaDivisionAnio: "Rugby · M18 · 2026",
+          alta: "2026-03-01",
+          baja: null,
+        },
+      ]),
+    ).toEqual([
+      {
+        id: "as-coord-div",
+        etiqueta: "Coordinador de división · Rugby · M18 · 2026 · 01/03/2026 → hoy",
+        desde: "2026-03-01",
+        hasta: null,
+      },
+    ]);
+  });
+
+  it("incluye asignaciones pasadas y deja afuera los roles de club", () => {
+    expect(
+      staffDeAsignacionesParaFicha([
+        {
+          id: "as-club",
+          nombreRol: "Coordinador de inferiores",
+          alcance: "club",
+          etiquetaDivisionAnio: null,
+          alta: "2025-02-01",
+          baja: null,
+        },
+        {
+          id: "as-pasado",
+          nombreRol: "Entrenador",
+          alcance: "division_anio",
+          etiquetaDivisionAnio: "Rugby · M15 · 2025",
+          alta: "2025-03-01",
+          baja: "2025-11-30",
+        },
+      ]),
+    ).toEqual([
+      {
+        id: "as-pasado",
+        etiqueta: "Entrenador · Rugby · M15 · 2025 · 01/03/2025 → 30/11/2025",
+        desde: "2025-03-01",
+        hasta: "2025-11-30",
+      },
     ]);
   });
 });

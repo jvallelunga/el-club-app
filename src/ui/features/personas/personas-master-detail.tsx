@@ -16,6 +16,7 @@ import {
   eventosTimelineUnificados,
   fechaCorta,
   rolesParaTimeline,
+  staffDeAsignacionesParaFicha,
   type EventoTimeline,
   type Persona,
   type PersonaEnFicha,
@@ -113,12 +114,8 @@ export function PersonasMasterDetail({
   );
 
   const opciones = useMemo(
-    () =>
-      opcionesFiltroLista(personas, {
-        busqueda: q,
-        vinculo,
-      }),
-    [personas, q, vinculo],
+    () => opcionesFiltroLista(personas, filtro),
+    [personas, filtro],
   );
 
   const conteos = useMemo(
@@ -413,7 +410,7 @@ export function PersonasMasterDetail({
               {seccion === "Staff" ? (
                 <ListaVinculos
                   vacio="Todavía no integró el staff de una división-año."
-                  items={sel.comoStaff}
+                  items={staffDeAsignacionesParaFicha(sel.asignaciones)}
                 />
               ) : null}
 

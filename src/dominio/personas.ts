@@ -262,3 +262,28 @@ export function rolesParaTimeline(
     hasta: asignacion.baja,
   }));
 }
+
+/** Staff de la ficha: roles de alcance división-año, vigentes y pasados. */
+export function staffDeAsignacionesParaFicha(
+  asignaciones: readonly Pick<
+    AsignacionParaFicha,
+    "id" | "nombreRol" | "alcance" | "etiquetaDivisionAnio" | "alta" | "baja"
+  >[],
+): VinculoHistorial[] {
+  return asignaciones
+    .filter((asignacion) => asignacion.alcance === "division_anio")
+    .map((asignacion) => {
+      const periodo = `${fechaCorta(asignacion.alta)} → ${
+        asignacion.baja ? fechaCorta(asignacion.baja) : "hoy"
+      }`;
+      const lugar = asignacion.etiquetaDivisionAnio
+        ? `${asignacion.nombreRol} · ${asignacion.etiquetaDivisionAnio}`
+        : asignacion.nombreRol;
+      return {
+        id: asignacion.id,
+        etiqueta: `${lugar} · ${periodo}`,
+        desde: asignacion.alta,
+        hasta: asignacion.baja,
+      };
+    });
+}
