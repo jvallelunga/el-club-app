@@ -9,7 +9,7 @@ Una Persona puede tener **varias lesiones activas** a la vez. El estado es **Rep
 Desde [Personas](Gestionar-personas):
 
 1. Elegí la Persona en el listado.
-2. En la ficha, bajá a la sección **Lesiones**.
+2. En la ficha, tocá la pestaña **Lesiones**.
 
 Si no tenés permiso para ver lesiones, esa sección no aparece. También podés abrir la ficha desde [Lesionados activos](Ver-lesionados-activos).
 

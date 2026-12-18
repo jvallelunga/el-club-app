@@ -4,16 +4,23 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { DivisionAnioParaRol } from "@/dominio/asignacion-roles";
 import {
-  clasificarPersona,
-  conteosPorPestana,
-  etiquetaEstadoPersona,
+  conteosFiltroLista,
+  etiquetasDeFila,
+  filtrarListaPersonas,
+  opcionesFiltroLista,
+  type FiltroListaPersonas,
+} from "@/dominio/lista-personas";
+import { textoConfirmacionBorrarPersona } from "@/dominio/jugadores";
+import {
+  SECCIONES_FICHA,
   eventosTimelineUnificados,
   fechaCorta,
-  resumenListadoPersona,
+  rolesParaTimeline,
+  staffDeAsignacionesParaFicha,
   type EventoTimeline,
   type Persona,
   type PersonaEnFicha,
-  type PestanaPersonas,
+  type SeccionFicha,
 } from "@/dominio/personas";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { Rol } from "@/dominio/roles";
@@ -22,11 +29,15 @@ import {
   LesionesDeLaPersona,
   type FichaCargada,
 } from "@/ui/features/lesiones/lesiones-de-la-persona";
+import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 
 export type { PersonaEnFicha, VinculoHistorial } from "@/dominio/personas";
+
+const SELECT =
+  "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
 
 type Props = {
   personas: PersonaEnFicha[];
@@ -36,8 +47,7 @@ type Props = {
   anioEnCurso: number;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   editar: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
-  baja: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
-  altaSocio: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
+  borrar: (personaId: string) => Promise<ResultadoSimple>;
   asignarRol: (personaId: string, formData: FormData) => Promise<ResultadoConId>;
   revocarAsignacion: (
     personaId: string,
@@ -58,13 +68,6 @@ type Props = {
   };
 };
 
-function hoyIso(): string {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
-}
-
 export function PersonasMasterDetail({
   personas,
   clubSlug,
@@ -73,8 +76,7 @@ export function PersonasMasterDetail({
   anioEnCurso,
   cargar,
   editar,
-  baja,
-  altaSocio,
+  borrar,
   asignarRol,
   revocarAsignacion,
   habilitarAcceso,
@@ -82,25 +84,52 @@ export function PersonasMasterDetail({
   lesiones,
 }: Props) {
   const router = useRouter();
-  const [filtro, setFiltro] = useState<PestanaPersonas | "todas">("todas");
   const [q, setQ] = useState("");
+  const [deporteId, setDeporteId] = useState("");
+  const [divisionId, setDivisionId] = useState("");
+  const [rol, setRol] = useState("");
+  const [vinculo, setVinculo] = useState<NonNullable<FiltroListaPersonas["vinculo"]>>("todas");
   const [selId, setSelId] = useState<string | null>(personas[0]?.id ?? null);
   const [alta, setAlta] = useState(false);
   const [editando, setEditando] = useState(false);
-  const conteos = useMemo(() => conteosPorPestana(personas), [personas]);
+  const [seccion, setSeccion] = useState<SeccionFicha>("Datos");
+  const [aBorrar, setABorrar] = useState<PersonaEnFicha | null>(null);
+  const [errorBorrar, setErrorBorrar] = useState<string | null>(null);
+  const [borrando, startBorrar] = useTransition();
 
-  const lista = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return personas.filter((p) => {
-      if (filtro !== "todas" && clasificarPersona(p.periodos) !== filtro) return false;
-      if (!needle) return true;
-      return (
-        p.apellido.toLowerCase().includes(needle) ||
-        p.nombre.toLowerCase().includes(needle) ||
-        p.documento.includes(needle)
-      );
-    });
-  }, [personas, filtro, q]);
+  const filtro = useMemo<FiltroListaPersonas>(
+    () => ({
+      busqueda: q,
+      deporteId: deporteId || null,
+      divisionId: divisionId || null,
+      rol: rol || null,
+      vinculo,
+    }),
+    [q, deporteId, divisionId, rol, vinculo],
+  );
+
+  const lista = useMemo(
+    () => filtrarListaPersonas(personas, filtro),
+    [personas, filtro],
+  );
+
+  const opciones = useMemo(
+    () => opcionesFiltroLista(personas, filtro),
+    [personas, filtro],
+  );
+
+  const conteos = useMemo(
+    () => conteosFiltroLista(personas, filtro),
+    [personas, filtro],
+  );
+
+  const divisionesVisibles = useMemo(
+    () =>
+      deporteId
+        ? opciones.divisiones.filter((d) => d.deporteId === deporteId)
+        : opciones.divisiones,
+    [opciones.divisiones, deporteId],
+  );
 
   const sel: PersonaEnFicha | null =
     (selId && personas.find((p) => p.id === selId)) || lista[0] || null;
@@ -109,12 +138,16 @@ export function PersonasMasterDetail({
     () =>
       sel
         ? eventosTimelineUnificados({
-            periodos: sel.periodos,
             comoJugador: sel.comoJugador,
             comoStaff: sel.comoStaff,
+            roles: rolesParaTimeline(sel.asignaciones),
           })
         : [],
     [sel],
+  );
+
+  const seccionesVisibles = SECCIONES_FICHA.filter(
+    (nombre) => nombre !== "Lesiones" || Boolean(lesiones),
   );
 
   return (
@@ -123,8 +156,8 @@ export function PersonasMasterDetail({
         <div>
           <h1 className="text-lg font-semibold tracking-tight">Personas</h1>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            Socios activos, ex-socios y externos. Una sola línea temporal de
-            historial; las acciones están en el menú de la ficha.
+            Una sola lista de Personas del club. Cada fila muestra los vínculos
+            deportivos del año en curso.
           </p>
         </div>
         <Button
@@ -154,36 +187,80 @@ export function PersonasMasterDetail({
         </div>
       ) : null}
 
+      <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Buscar por nombre, apellido o documento…"
+        />
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            Deporte
+            <select
+              className={SELECT}
+              value={deporteId}
+              onChange={(e) => {
+                setDeporteId(e.target.value);
+                setDivisionId("");
+              }}
+            >
+              <option value="">Todos</option>
+              {opciones.deportes.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nombre} ({d.cantidad})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            División
+            <select
+              className={SELECT}
+              value={divisionId}
+              onChange={(e) => setDivisionId(e.target.value)}
+            >
+              <option value="">Todas</option>
+              {divisionesVisibles.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nombre} ({d.cantidad})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            Rol
+            <select
+              className={SELECT}
+              value={rol}
+              onChange={(e) => setRol(e.target.value)}
+            >
+              <option value="">Todos</option>
+              {opciones.roles.map((r) => (
+                <option key={r.nombre} value={r.nombre}>
+                  {r.nombre} ({r.cantidad})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            Vínculo
+            <select
+              className={SELECT}
+              value={vinculo}
+              onChange={(e) =>
+                setVinculo(e.target.value as NonNullable<FiltroListaPersonas["vinculo"]>)
+              }
+            >
+              <option value="todas">Todas ({conteos.todas})</option>
+              <option value="con">Con vínculo ({conteos.conVinculo})</option>
+              <option value="sin">Sin vínculo ({conteos.sinVinculo})</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
       <div className="grid gap-3 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
         <aside className="flex max-h-[70vh] flex-col gap-2 rounded-xl border border-border bg-card p-3">
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por nombre, apellido o documento…"
-          />
-          <div className="flex flex-wrap gap-1">
-            {(
-              [
-                ["todas", "Todas"],
-                ["activos", `Socios activos (${conteos.activos})`],
-                ["ex", `Ex-socios (${conteos.ex})`],
-                ["externos", `Externos (${conteos.externos})`],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setFiltro(id)}
-                className={
-                  filtro === id
-                    ? "rounded-full bg-foreground px-2.5 py-0.5 text-xs text-background"
-                    : "rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground"
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {lista.map((p) => (
               <li key={p.id}>
@@ -192,6 +269,7 @@ export function PersonasMasterDetail({
                   onClick={() => {
                     setSelId(p.id);
                     setEditando(false);
+                    setSeccion("Datos");
                   }}
                   className={
                     sel?.id === p.id
@@ -202,15 +280,25 @@ export function PersonasMasterDetail({
                   <span className="block text-sm font-medium">
                     {p.apellido}, {p.nombre}
                   </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {resumenListadoPersona(p)}
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    DNI {p.documento}
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {etiquetasDeFila(p.vinculos, anioEnCurso).map((etiqueta) => (
+                      <span
+                        key={etiqueta}
+                        className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
+                      >
+                        {etiqueta}
+                      </span>
+                    ))}
                   </span>
                 </button>
               </li>
             ))}
             {lista.length === 0 ? (
               <li className="px-2 py-6 text-center text-sm text-muted-foreground">
-                No hay personas en este filtro.
+                No hay personas para mostrar.
               </li>
             ) : null}
           </ul>
@@ -236,9 +324,6 @@ export function PersonasMasterDetail({
             <div className="flex flex-col gap-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                    {etiquetaEstadoPersona(sel.periodos)}
-                  </p>
                   <h2 className="text-xl font-semibold tracking-tight">
                     {sel.apellido}, {sel.nombre}
                   </h2>
@@ -257,28 +342,105 @@ export function PersonasMasterDetail({
                   >
                     Editar
                   </Button>
-                  <MenuAcciones
-                    key={sel.id}
-                    persona={sel}
-                    clubSlug={clubSlug}
-                    onBaja={async (motivo) => {
-                      const fd = new FormData();
-                      fd.set("fechaBaja", hoyIso());
-                      fd.set("motivo", motivo);
-                      const r = await baja(sel.id, fd);
-                      if (r.ok) router.refresh();
-                      return r;
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="text-destructive"
+                    onClick={() => {
+                      setErrorBorrar(null);
+                      setABorrar(sel);
                     }}
-                    onAltaSocio={async () => {
-                      const fd = new FormData();
-                      fd.set("fechaAlta", hoyIso());
-                      const r = await altaSocio(sel.id, fd);
-                      if (r.ok) router.refresh();
-                      return r;
-                    }}
-                  />
+                  >
+                    Borrar
+                  </Button>
+                  <MenuAcciones key={sel.id} clubSlug={clubSlug} />
                 </div>
               </div>
+
+              <div className="flex flex-wrap gap-1 border-b border-border pb-2">
+                {seccionesVisibles.map((nombre) => (
+                  <button
+                    key={nombre}
+                    type="button"
+                    onClick={() => setSeccion(nombre)}
+                    className={
+                      seccion === nombre
+                        ? "rounded-md bg-muted px-2.5 py-1 text-sm font-medium"
+                        : "rounded-md px-2.5 py-1 text-sm text-muted-foreground hover:bg-muted/50"
+                    }
+                  >
+                    {nombre}
+                  </button>
+                ))}
+              </div>
+
+              {seccion === "Datos" ? (
+                <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Documento</dt>
+                    <dd>{sel.documento}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Nacimiento</dt>
+                    <dd>{fechaCorta(sel.nacimiento)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Sexo</dt>
+                    <dd>{sel.sexo === "M" ? "Masculino" : "Femenino"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Email</dt>
+                    <dd>{sel.email ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Teléfono</dt>
+                    <dd>{sel.telefono ?? "—"}</dd>
+                  </div>
+                </dl>
+              ) : null}
+
+              {seccion === "Divisiones" ? (
+                <ListaVinculos
+                  vacio="Todavía no jugó en ninguna división-año."
+                  items={sel.comoJugador}
+                />
+              ) : null}
+
+              {seccion === "Staff" ? (
+                <ListaVinculos
+                  vacio="Todavía no integró el staff de una división-año."
+                  items={staffDeAsignacionesParaFicha(sel.asignaciones)}
+                />
+              ) : null}
+
+              {seccion === "Roles" ? (
+                <SeccionRoles
+                  emailPersona={sel.email}
+                  usuarioId={sel.usuarioId ?? null}
+                  asignaciones={sel.asignaciones}
+                  roles={roles}
+                  divisionesAnio={divisionesAnio}
+                  anioEnCurso={anioEnCurso}
+                  asignar={(fd) => asignarRol(sel.id, fd)}
+                  revocar={(id, fd) => revocarAsignacion(sel.id, id, fd)}
+                  habilitar={(fd) => habilitarAcceso(sel.id, fd)}
+                  revocarAcceso={() => revocarAcceso(sel.id)}
+                />
+              ) : null}
+
+              {seccion === "Lesiones" && lesiones ? (
+                <LesionesDeLaPersona
+                  key={sel.id}
+                  personaId={sel.id}
+                  nombrePersona={`${sel.apellido}, ${sel.nombre}`}
+                  cargarFicha={lesiones.cargarFicha}
+                  acciones={{
+                    cargar: (fd) => lesiones.cargar(sel.id, fd),
+                    evolucionar: (lesionId, fd) => lesiones.evolucionar(sel.id, lesionId, fd),
+                  }}
+                />
+              ) : null}
 
               <div>
                 <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -312,74 +474,82 @@ export function PersonasMasterDetail({
                   </ol>
                 )}
               </div>
-
-              {lesiones ? (
-                <div>
-                  <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Lesiones
-                  </h3>
-                  <LesionesDeLaPersona
-                    key={sel.id}
-                    personaId={sel.id}
-                    nombrePersona={`${sel.apellido}, ${sel.nombre}`}
-                    cargarFicha={lesiones.cargarFicha}
-                    acciones={{
-                      cargar: (fd) => lesiones.cargar(sel.id, fd),
-                      evolucionar: (lesionId, fd) => lesiones.evolucionar(sel.id, lesionId, fd),
-                    }}
-                  />
-                </div>
-              ) : null}
-
-              <SeccionRoles
-                emailPersona={sel.email}
-                usuarioId={sel.usuarioId ?? null}
-                asignaciones={sel.asignaciones}
-                roles={roles}
-                divisionesAnio={divisionesAnio}
-                anioEnCurso={anioEnCurso}
-                asignar={(fd) => asignarRol(sel.id, fd)}
-                revocar={(id, fd) => revocarAsignacion(sel.id, id, fd)}
-                habilitar={(fd) => habilitarAcceso(sel.id, fd)}
-                revocarAcceso={() => revocarAcceso(sel.id)}
-              />
             </div>
           )}
         </section>
       </div>
+
+      <DialogoConfirmar
+        abierto={Boolean(aBorrar)}
+        onCerrar={() => {
+          if (!borrando) setABorrar(null);
+        }}
+        titulo={
+          aBorrar
+            ? `¿Borrar a ${aBorrar.apellido}, ${aBorrar.nombre}?`
+            : "¿Borrar a esta persona?"
+        }
+        accion="Borrar persona"
+        accionPendiente="Borrando…"
+        pendiente={borrando}
+        error={errorBorrar}
+        onConfirmar={() => {
+          if (!aBorrar) return;
+          startBorrar(async () => {
+            setErrorBorrar(null);
+            const r = await borrar(aBorrar.id);
+            if (!r.ok) {
+              setErrorBorrar(r.error);
+              return;
+            }
+            setABorrar(null);
+            setSelId(null);
+            router.refresh();
+          });
+        }}
+      >
+        <p>Esta acción no se puede deshacer.</p>
+        {aBorrar && textoConfirmacionBorrarPersona(aBorrar.nombresDeportes) ? (
+          <p>{textoConfirmacionBorrarPersona(aBorrar.nombresDeportes)}</p>
+        ) : null}
+      </DialogoConfirmar>
     </div>
   );
 }
 
 function puntoTipo(tipo: EventoTimeline["tipo"]): string {
-  if (tipo === "membresia") return "bg-foreground";
   if (tipo === "jugador") return "bg-sky-600";
+  if (tipo === "rol") return "bg-violet-700";
   return "bg-emerald-700";
 }
 
 function etiquetaTipo(tipo: EventoTimeline["tipo"]): string {
-  if (tipo === "membresia") return "Membresía";
   if (tipo === "jugador") return "Jugador";
+  if (tipo === "rol") return "Rol";
   return "Staff";
 }
 
-function MenuAcciones({
-  persona,
-  clubSlug,
-  onBaja,
-  onAltaSocio,
+function ListaVinculos({
+  vacio,
+  items,
 }: {
-  persona: PersonaEnFicha;
-  clubSlug: string;
-  onBaja: (motivo: string) => Promise<ResultadoSimple>;
-  onAltaSocio: () => Promise<ResultadoSimple>;
+  vacio: string;
+  items: PersonaEnFicha["comoJugador"];
 }) {
-  const estado = clasificarPersona(persona.periodos);
+  if (items.length === 0) {
+    return <p className="text-sm text-muted-foreground">{vacio}</p>;
+  }
+  return (
+    <ul className="flex flex-col gap-2 text-sm">
+      {items.map((item) => (
+        <li key={item.id}>{item.etiqueta}</li>
+      ))}
+    </ul>
+  );
+}
+
+function MenuAcciones({ clubSlug }: { clubSlug: string }) {
   const [abierto, setAbierto] = useState(false);
-  const [confirmandoBaja, setConfirmandoBaja] = useState(false);
-  const [motivo, setMotivo] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pendiente, startTransition] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -400,12 +570,7 @@ function MenuAcciones({
         size="sm"
         aria-expanded={abierto}
         aria-haspopup="menu"
-        onClick={() => {
-          setAbierto((v) => !v);
-          setConfirmandoBaja(false);
-          setMotivo("");
-          setError(null);
-        }}
+        onClick={() => setAbierto((v) => !v)}
       >
         Acciones ▾
       </Button>
@@ -415,98 +580,22 @@ function MenuAcciones({
           role="menu"
           className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-border bg-card p-1 shadow-lg"
         >
-          {confirmandoBaja ? (
-            <div className="flex flex-col gap-2 p-2">
-              <p className="text-sm font-medium">¿Registrar la baja?</p>
-              <p className="text-xs text-muted-foreground">
-                Cierra el período de socio hoy. El historial se conserva.
-              </p>
-              <Input
-                value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
-                placeholder="Motivo (opcional)"
-                autoFocus
-              />
-              {error ? <p className="text-xs text-destructive">{error}</p> : null}
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setConfirmandoBaja(false);
-                    setMotivo("");
-                  }}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  disabled={pendiente}
-                  onClick={() => {
-                    startTransition(async () => {
-                      const r = await onBaja(motivo);
-                      if (!r.ok) {
-                        setError(r.error);
-                        return;
-                      }
-                      setConfirmandoBaja(false);
-                      setMotivo("");
-                      setAbierto(false);
-                    });
-                  }}
-                >
-                  Confirmar baja
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <ul className="flex flex-col text-sm">
-              <ItemMenu
-                onClick={() => {
-                  window.location.href = `/c/${clubSlug}/deportes`;
-                }}
-              >
-                Anotar como jugador de una división-año
-              </ItemMenu>
-              <ItemMenu
-                onClick={() => {
-                  window.location.href = `/c/${clubSlug}/deportes`;
-                }}
-              >
-                Anotar como parte del staff
-              </ItemMenu>
-              <li className="my-1 border-t border-border" />
-              {estado === "activos" ? (
-                <ItemMenu peligro onClick={() => setConfirmandoBaja(true)}>
-                  Registrar baja de socio
-                </ItemMenu>
-              ) : null}
-              {estado === "ex" || estado === "externos" ? (
-                <ItemMenu
-                  onClick={() => {
-                    startTransition(async () => {
-                      const r = await onAltaSocio();
-                      if (!r.ok) {
-                        setError(r.error);
-                        return;
-                      }
-                      setAbierto(false);
-                    });
-                  }}
-                >
-                  {estado === "ex"
-                    ? "Dar de alta nuevamente (re-alta)"
-                    : "Dar de alta como socio"}
-                </ItemMenu>
-              ) : null}
-              {error ? (
-                <li className="px-3 py-2 text-xs text-destructive">{error}</li>
-              ) : null}
-            </ul>
-          )}
+          <ul className="flex flex-col text-sm">
+            <ItemMenu
+              onClick={() => {
+                window.location.href = `/c/${clubSlug}/deportes`;
+              }}
+            >
+              Anotar como jugador de una división-año
+            </ItemMenu>
+            <ItemMenu
+              onClick={() => {
+                window.location.href = `/c/${clubSlug}/deportes`;
+              }}
+            >
+              Anotar como parte del staff
+            </ItemMenu>
+          </ul>
         </div>
       ) : null}
     </div>
@@ -516,11 +605,9 @@ function MenuAcciones({
 function ItemMenu({
   children,
   onClick,
-  peligro = false,
 }: {
   children: React.ReactNode;
   onClick: () => void;
-  peligro?: boolean;
 }) {
   return (
     <li>
@@ -528,11 +615,7 @@ function ItemMenu({
         type="button"
         role="menuitem"
         onClick={onClick}
-        className={
-          peligro
-            ? "w-full rounded-lg px-3 py-2 text-left text-destructive hover:bg-destructive/10"
-            : "w-full rounded-lg px-3 py-2 text-left hover:bg-muted"
-        }
+        className="w-full rounded-lg px-3 py-2 text-left hover:bg-muted"
       >
         {children}
       </button>
@@ -547,7 +630,6 @@ function FormularioAlta({
   onGuardar: (formData: FormData) => Promise<ResultadoSimple>;
   onCancelar: () => void;
 }) {
-  const [comoSocio, setComoSocio] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
 
@@ -557,8 +639,6 @@ function FormularioAlta({
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        fd.set("comoSocio", comoSocio ? "1" : "0");
-        if (comoSocio && !fd.get("fechaAlta")) fd.set("fechaAlta", hoyIso());
         startTransition(async () => {
           setError(null);
           const r = await onGuardar(fd);
@@ -566,6 +646,7 @@ function FormularioAlta({
         });
       }}
     >
+      <p className="text-sm font-medium sm:col-span-2">Nueva persona</p>
       <Campo name="nombre" label="Nombre" required />
       <Campo name="apellido" label="Apellido" required />
       <Campo name="documento" label="Documento" required />
@@ -576,7 +657,7 @@ function FormularioAlta({
           id="sexo"
           name="sexo"
           required
-          className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+          className={SELECT}
           defaultValue=""
         >
           <option value="" disabled>
@@ -588,28 +669,6 @@ function FormularioAlta({
       </div>
       <Campo name="email" label="Email (opcional)" type="email" />
       <Campo name="telefono" label="Teléfono (opcional)" />
-      <div className="flex flex-col gap-2 sm:col-span-2">
-        <p className="text-sm font-medium">Tipo</p>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="radio"
-            checked={comoSocio}
-            onChange={() => setComoSocio(true)}
-          />
-          Socio
-        </label>
-        {comoSocio ? (
-          <Campo name="fechaAlta" label="Fecha de alta" type="date" defaultValue={hoyIso()} />
-        ) : null}
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="radio"
-            checked={!comoSocio}
-            onChange={() => setComoSocio(false)}
-          />
-          Externo (no es socio)
-        </label>
-      </div>
       {error ? <p className="text-sm text-destructive sm:col-span-2">{error}</p> : null}
       <div className="flex justify-end gap-2 sm:col-span-2">
         <Button type="button" variant="ghost" onClick={onCancelar}>

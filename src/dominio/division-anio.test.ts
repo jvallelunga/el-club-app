@@ -273,7 +273,7 @@ describe("alta y quita del plantel", () => {
         socioEnElClub: false,
         yaEnPlantel: false,
       }),
-    ).toBe("Ese socio no está en el club.");
+    ).toBe("Esa persona no está en el club.");
     expect(
       errorAlAgregarAlPlantel({
         anio: 2026,
@@ -281,7 +281,7 @@ describe("alta y quita del plantel", () => {
         socioEnElClub: true,
         yaEnPlantel: true,
       }),
-    ).toBe("Ese socio ya está en el plantel de esta división-año.");
+    ).toBe("Esa persona ya está en el plantel de esta división-año.");
   });
 
   it("quitar exige un año editable y que esa persona esté en el plantel", () => {
@@ -293,7 +293,7 @@ describe("alta y quita del plantel", () => {
     ).toBe("Ese año es solo lectura.");
     expect(
       errorAlQuitarDelPlantel({ anio: 2026, anioEnCurso: 2026, yaEnPlantel: false }),
-    ).toBe("Ese socio no está en el plantel de esta división-año.");
+    ).toBe("Esa persona no está en el plantel de esta división-año.");
   });
 });
 

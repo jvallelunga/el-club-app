@@ -26,7 +26,7 @@ Los archivados quedan abajo, en **Archivados**, con la marca **Archivado**. Desd
 
 ## Cómo se lee una condición
 
-Una condición está hecha de **chequeos** sobre los datos del socio:
+Una condición está hecha de **chequeos** sobre los datos de la persona:
 
 - **Sexo**: masculino o femenino.
 - **Edad que cumple en el año**: el año de la división-año menos el año de nacimiento. A los 18 en un año no es lo mismo que a los 18 en el siguiente.
@@ -34,7 +34,7 @@ Una condición está hecha de **chequeos** sobre los datos del socio:
 
 Los chequeos se unen con **y** (hay que cumplir todos) o con **o** (alcanza con uno). Lo que está entre paréntesis se cumple como un bloque. Por ejemplo, «25 años o más o (femenino y 20 años o más)» la cumple cualquiera de 25 o más y las mujeres de 20 o más.
 
-«Sin condición: puede anotarse cualquier socio» quiere decir que el deporte no pide nada. Cumplirla sugiere candidatos: el plantel se confirma a mano.
+«Sin condición: puede anotarse cualquier persona» quiere decir que el deporte no pide nada. Cumplirla sugiere candidatos: el plantel se confirma a mano.
 
 ## Notas
 

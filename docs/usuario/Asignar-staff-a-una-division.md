@@ -1,6 +1,6 @@
 # Asignar staff a una división
 
-Un **integrante del staff** es alguien con un **rol de división-año** en una división de tu club (entrenador, manager, etc., según el catálogo). Puede ser socia o externa. Lo asigna quien tiene permiso para gestionar ese staff. El rol en la división no alcanza para entrar a la app: el acceso se habilita aparte en la [ficha de la Persona](Asignar-roles-y-habilitar-acceso).
+Un **integrante del staff** es alguien con un **rol de división-año** en una división de tu club (entrenador, manager, etc., según el catálogo). Puede ser una Persona del club o alguien con ficha propia. Lo asigna quien tiene permiso para gestionar ese staff. El rol en la división no alcanza para entrar a la app: el acceso se habilita aparte en la [ficha de la Persona](Asignar-roles-y-habilitar-acceso).
 
 El staff es de un año. Al abrir el año, arranca vacío hasta que asignás o traés el del año anterior.
 
@@ -11,7 +11,7 @@ El staff es de un año. Al abrir el año, arranca vacío hasta que asignás o tr
 3. En **Año**, elegí el año. Arranca en el año en curso.
 4. Tocá la pestaña **Staff**. El título dice el año y cuántos hay (por ejemplo «Staff 2026 · 1 del staff»).
 
-Cada fila dice el rol y si es **Socio** o ficha externa. Si no hay nadie, dice «Todavía no hay staff en este año.»
+Cada fila dice el nombre y el rol. Si no hay nadie, dice «Todavía no hay staff en este año.»
 
 Un año pasado dice «Año pasado: el staff es solo lectura.» El año en curso y los siguientes se pueden editar.
 
@@ -19,7 +19,7 @@ Un año pasado dice «Año pasado: el staff es solo lectura.» El año en curso 
 
 1. Tocá **Asignar**.
 2. Elegí el **Rol** (roles de alcance división-año del catálogo).
-3. Dejá **Socio del club** (o la persona del padrón) y elegí a quién.
+3. Dejá **Persona del club** y elegí a quién.
 4. Tocá **Asignar**.
 
 No hace falta que esa persona sea jugadora de ese deporte.
@@ -27,7 +27,7 @@ No hace falta que esa persona sea jugadora de ese deporte.
 ## Asignar a quien todavía no está en el padrón
 
 1. Tocá **Asignar** y elegí el **Rol**.
-2. Tocá **No es socio** (o el equivalente para ficha nueva).
+2. Tocá **Ficha nueva**.
 3. Completá **Nombre**, **Apellido**, **Documento**, **Nacimiento** y **Sexo**. **Email (opcional)**, **Teléfono (opcional)** y **Foto (opcional)** pueden quedar vacíos.
 4. Tocá **Asignar**.
 

@@ -51,7 +51,7 @@ export function DivisionesDelDeporte({
   deporteArchivado = false,
   anioPasado,
   staffPorDivision = {},
-  sociosParaStaff = [],
+  personasParaStaff = [],
   documentosPersonas = [],
   asignarStaff,
   quitarStaff,
@@ -76,7 +76,7 @@ export function DivisionesDelDeporte({
   anioPasado?: number;
   /** Staff por división (#113). Opcional para no pelear el merge con #112. */
   staffPorDivision?: Record<string, IntegranteStaff[]>;
-  sociosParaStaff?: PersonaReferencia[];
+  personasParaStaff?: PersonaReferencia[];
   documentosPersonas?: readonly string[];
   asignarStaff?: (
     divisionId: string,
@@ -242,7 +242,7 @@ export function DivisionesDelDeporte({
                     <StaffDeLaDivision
                       nombreDivision={division.nombre}
                       integrantes={staffPorDivision[division.id] ?? []}
-                      socios={sociosParaStaff}
+                      personas={personasParaStaff}
                       documentosPersonas={documentosPersonas}
                       asignar={(formData) => asignarStaff(division.id, formData)}
                       quitar={(asignacionId) => quitarStaff(division.id, asignacionId)}

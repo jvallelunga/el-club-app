@@ -185,7 +185,7 @@ export type SeccionNavClub =
   | "club"
   | "sedes"
   | "deportes-club"
-  | "socios"
+  | "personas"
   | "lesiones"
   | "admins";
 
@@ -209,7 +209,7 @@ export function seccionesNavDelClub(
     secciones.push("deportes-club");
   }
   if (permisoEsClubWide(efectivos, "personas.ver")) {
-    secciones.push("socios");
+    secciones.push("personas");
   }
   if (tienePermisoEnAlgunAlcance(efectivos, "lesiones.ver")) {
     secciones.push("lesiones");

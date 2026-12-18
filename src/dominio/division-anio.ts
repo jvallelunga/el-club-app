@@ -289,8 +289,8 @@ export function errorAlAgregarAlPlantel(input: {
   yaEnPlantel: boolean;
 }): string | null {
   if (anioSoloLectura(input.anio, input.anioEnCurso)) return "Ese año es solo lectura.";
-  if (!input.socioEnElClub) return "Ese socio no está en el club.";
-  if (input.yaEnPlantel) return "Ese socio ya está en el plantel de esta división-año.";
+  if (!input.socioEnElClub) return "Esa persona no está en el club.";
+  if (input.yaEnPlantel) return "Esa persona ya está en el plantel de esta división-año.";
   return null;
 }
 
@@ -345,7 +345,7 @@ export function errorAlQuitarDelPlantel(input: {
   yaEnPlantel: boolean;
 }): string | null {
   if (anioSoloLectura(input.anio, input.anioEnCurso)) return "Ese año es solo lectura.";
-  if (!input.yaEnPlantel) return "Ese socio no está en el plantel de esta división-año.";
+  if (!input.yaEnPlantel) return "Esa persona no está en el plantel de esta división-año.";
   return null;
 }
 

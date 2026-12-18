@@ -13,7 +13,7 @@ import {
   motivoNoPuedeAnotar,
   nombresDeportesPorSocio,
   personaDelSocio,
-  textoConfirmacionBorrarSocio,
+  textoConfirmacionBorrarPersona,
   textoConfirmacionQuitarDeporte,
   textoJugadores,
   type ParticipacionEnPlantel,
@@ -206,7 +206,7 @@ describe("textoConfirmacionQuitarDeporte", () => {
     expect(
       textoConfirmacionQuitarDeporte({ pierdenVinculo: 22, dejanDeSerJugadores: 3 }),
     ).toBe(
-      "Se cortan los vínculos de 22 jugadores con este deporte. 3 dejan de ser jugadores porque no tienen otro deporte. Todos siguen siendo socios.",
+      "Se cortan los vínculos de 22 jugadores con este deporte. 3 dejan de ser jugadores porque no tienen otro deporte. Todas siguen siendo personas del club.",
     );
   });
 
@@ -214,7 +214,7 @@ describe("textoConfirmacionQuitarDeporte", () => {
     expect(
       textoConfirmacionQuitarDeporte({ pierdenVinculo: 1, dejanDeSerJugadores: 1 }),
     ).toBe(
-      "Se corta el vínculo de 1 jugador con este deporte. Deja de ser jugador porque no tiene otro deporte. Sigue siendo socio.",
+      "Se corta el vínculo de 1 jugador con este deporte. Deja de ser jugador porque no tiene otro deporte. Sigue siendo persona del club.",
     );
   });
 
@@ -222,32 +222,32 @@ describe("textoConfirmacionQuitarDeporte", () => {
     expect(
       textoConfirmacionQuitarDeporte({ pierdenVinculo: 3, dejanDeSerJugadores: 0 }),
     ).toBe(
-      "Se cortan los vínculos de 3 jugadores con este deporte. 0 dejan de ser jugadores porque no tienen otro deporte. Todos siguen siendo socios.",
+      "Se cortan los vínculos de 3 jugadores con este deporte. 0 dejan de ser jugadores porque no tienen otro deporte. Todas siguen siendo personas del club.",
     );
     expect(
       textoConfirmacionQuitarDeporte({ pierdenVinculo: 1, dejanDeSerJugadores: 0 }),
     ).toBe(
-      "Se corta el vínculo de 1 jugador con este deporte. 0 dejan de ser jugadores porque no tienen otro deporte. Todos siguen siendo socios.",
+      "Se corta el vínculo de 1 jugador con este deporte. 0 dejan de ser jugadores porque no tienen otro deporte. Todas siguen siendo personas del club.",
     );
   });
 });
 
-describe("textoConfirmacionBorrarSocio", () => {
-  it("es null si el socio no tiene vínculos con deportes", () => {
-    expect(textoConfirmacionBorrarSocio([])).toBeNull();
+describe("textoConfirmacionBorrarPersona", () => {
+  it("es null si la persona no tiene vínculos con deportes", () => {
+    expect(textoConfirmacionBorrarPersona([])).toBeNull();
   });
 
   it("menciona el deporte cuando tiene un solo vínculo", () => {
-    expect(textoConfirmacionBorrarSocio(["Rugby"])).toBe(
+    expect(textoConfirmacionBorrarPersona(["Rugby"])).toBe(
       "También deja de contar en Rugby.",
     );
   });
 
   it("enumera los deportes cuando tiene varios vínculos", () => {
-    expect(textoConfirmacionBorrarSocio(["Hockey", "Rugby", "Tenis"])).toBe(
+    expect(textoConfirmacionBorrarPersona(["Hockey", "Rugby", "Tenis"])).toBe(
       "También deja de contar en Hockey, Rugby y Tenis.",
     );
-    expect(textoConfirmacionBorrarSocio(["Hockey", "Rugby"])).toBe(
+    expect(textoConfirmacionBorrarPersona(["Hockey", "Rugby"])).toBe(
       "También deja de contar en Hockey y Rugby.",
     );
   });

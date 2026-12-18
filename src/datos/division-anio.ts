@@ -171,7 +171,7 @@ export async function agregarJugadorAlPlantel(
     await almacen.anotarEnPlantel(input.divisionAnioId, input.clubId, input.personaId);
   } catch (causa) {
     if (causa instanceof Error && causa.message === YA_ESTABA) {
-      return { ok: false, error: "Ese socio ya está en el plantel de esta división-año." };
+      return { ok: false, error: "Esa persona ya está en el plantel de esta división-año." };
     }
     throw causa;
   }
@@ -201,7 +201,7 @@ export async function quitarJugadorDelPlantel(
 
   const borrado = await almacen.quitarDelPlantel(input.divisionAnioId, input.personaId);
   if (!borrado) {
-    return { ok: false, error: "Ese socio no está en el plantel de esta división-año." };
+    return { ok: false, error: "Esa persona no está en el plantel de esta división-año." };
   }
   return { ok: true };
 }

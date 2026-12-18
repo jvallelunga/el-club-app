@@ -5,7 +5,6 @@ import {
   BUCKET_FOTOS_PERSONAS,
   fotoParaMostrar,
   fotosFirmadas,
-  type PeriodoMembresia,
   type Persona,
 } from "@/dominio/personas";
 import { supabaseServidor } from "../supabase-servidor";
@@ -17,39 +16,18 @@ export function sexoGuardado(valor: string): Sexo {
   throw new Error("Sexo de persona desconocido.");
 }
 
-/** Personas del club con períodos de membresía, por apellido y nombre. */
+/** Personas del club, por apellido y nombre. */
 export async function personasDelClub(clubId: string): Promise<Persona[]> {
   const supabase = await supabaseServidor();
-  const [{ data, error }, { data: periodos, error: errorPeriodos }] =
-    await Promise.all([
-      supabase
-        .from("persona")
-        .select(
-          "id, nombre, apellido, documento, nacimiento, sexo, email, telefono, usuario_id, foto_ruta, foto_bucket",
-        )
-        .eq("club_id", clubId)
-        .order("apellido")
-        .order("nombre"),
-      supabase
-        .from("membresia_socio")
-        .select("id, persona_id, alta, baja, motivo_baja")
-        .eq("club_id", clubId)
-        .order("alta"),
-    ]);
+  const { data, error } = await supabase
+    .from("persona")
+    .select(
+      "id, nombre, apellido, documento, nacimiento, sexo, email, telefono, usuario_id, foto_ruta, foto_bucket",
+    )
+    .eq("club_id", clubId)
+    .order("apellido")
+    .order("nombre");
   if (error) throw error;
-  if (errorPeriodos) throw errorPeriodos;
-
-  const porPersona = new Map<string, PeriodoMembresia[]>();
-  for (const fila of periodos ?? []) {
-    const lista = porPersona.get(fila.persona_id) ?? [];
-    lista.push({
-      id: fila.id,
-      alta: fila.alta,
-      baja: fila.baja,
-      motivoBaja: fila.motivo_baja,
-    });
-    porPersona.set(fila.persona_id, lista);
-  }
 
   const filas = data ?? [];
   const porBucket = new Map<string, string[]>();
@@ -83,7 +61,6 @@ export async function personasDelClub(clubId: string): Promise<Persona[]> {
     email: fila.email,
     telefono: fila.telefono,
     usuarioId: fila.usuario_id,
-    periodos: porPersona.get(fila.id) ?? [],
     ...fotoParaMostrar(fila.foto_ruta, firmas),
   }));
 }

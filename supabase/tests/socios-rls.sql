@@ -343,36 +343,35 @@ $$;
 select pg_temp.salir();
 
 
--- Membresía de Socio (#141): el Admin da de alta un período y lo cierra.
-select pg_temp.entrar('admin');
+-- #165: la membresía de Socio ya no forma parte del modelo.
 do $$
-declare
-  v_persona uuid;
-  v_periodo uuid;
-  v_n int;
 begin
-  select id into v_persona from public.persona
-  where club_id = pg_temp.id('club') limit 1;
-  if v_persona is null then
-    insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
-    values (pg_temp.id('club'), 'Luis', 'Membresía', '60888999', '1990-01-01', 'M')
-    returning id into v_persona;
+  if to_regclass('public.membresia_socio') is not null then
+    raise exception 'La tabla membresia_socio debería haber sido eliminada';
   end if;
-
-  insert into public.membresia_socio (club_id, persona_id, alta)
-  values (pg_temp.id('club'), v_persona, '2020-01-01')
-  returning id into v_periodo;
-
-  update public.membresia_socio
-  set baja = '2024-06-01', motivo_baja = 'prueba'
-  where id = v_periodo;
-  get diagnostics v_n = row_count;
-  if v_n <> 1 then
-    raise exception 'El Admin debería poder registrar la baja de membresía';
+  if to_regclass('public.persona') is null then
+    raise exception 'La tabla persona debe seguir existiendo';
+  end if;
+  if to_regclass('public.historial_persona') is null then
+    raise exception 'La tabla historial_persona debe seguir existiendo';
+  end if;
+  if to_regclass('public.plantel_jugador') is null then
+    raise exception 'La tabla plantel_jugador debe seguir existiendo';
+  end if;
+  if to_regclass('public.staff_division_anio') is null then
+    raise exception 'La tabla staff_division_anio debe seguir existiendo';
+  end if;
+  if to_regclass('public.asignacion_rol') is null then
+    raise exception 'La tabla asignacion_rol debe seguir existiendo';
+  end if;
+  if to_regclass('public.lesion') is null then
+    raise exception 'La tabla lesion debe seguir existiendo';
+  end if;
+  if to_regclass('public.asistencia_entrenamiento') is null then
+    raise exception 'La tabla asistencia_entrenamiento debe seguir existiendo';
   end if;
 end;
 $$;
-select pg_temp.salir();
 
 select 'Pruebas de RLS de los socios: ok' as resultado;
 

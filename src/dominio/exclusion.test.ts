@@ -162,7 +162,7 @@ describe("reincorporar", () => {
         arrastra: false,
         yaEnPlantel: false,
       }),
-    ).toBe("Ese socio no está excluido de esta división-año.");
+    ).toBe("Esa persona no está excluida de esta división-año.");
     expect(
       errorAlReincorporar({
         anio: 2027,
@@ -171,14 +171,14 @@ describe("reincorporar", () => {
         arrastra: true,
         yaEnPlantel: true,
       }),
-    ).toBe("Ese socio ya está en el plantel de esta división-año.");
+    ).toBe("Esa persona ya está en el plantel de esta división-año.");
   });
 });
 
 describe("agregar a un excluido", () => {
   it("no lo anota de nuevo: hay que reincorporarlo", () => {
     expect(errorSiExcluidoAlAgregar(true)).toBe(
-      "Ese socio está excluido. Reincorporalo para volver al plantel.",
+      "Esa persona está excluida. Reincorporalá para volver al plantel.",
     );
     expect(errorSiExcluidoAlAgregar(false)).toBeNull();
   });

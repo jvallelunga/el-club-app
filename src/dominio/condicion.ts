@@ -39,7 +39,7 @@ export type Ubicacion = [number] | [number, number];
 
 export const CONDICION_VACIA: Condicion = { conector: "Y", items: [] };
 
-export const TEXTO_SIN_CONDICION = "Sin condición: puede anotarse cualquier socio";
+export const TEXTO_SIN_CONDICION = "Sin condición: puede anotarse cualquier persona";
 
 export const CAMPOS: { campo: Campo; etiqueta: string }[] = [
   { campo: "sexo", etiqueta: "Sexo" },
@@ -67,7 +67,7 @@ export function esSubgrupo(item: Chequeo | Subgrupo): item is Subgrupo {
   return "items" in item;
 }
 
-/** Sin chequeos: puede anotarse cualquier socio. */
+/** Sin chequeos: puede anotarse cualquier persona. */
 export function esCondicionVacia(condicion: Condicion): boolean {
   return condicion.items.length === 0;
 }

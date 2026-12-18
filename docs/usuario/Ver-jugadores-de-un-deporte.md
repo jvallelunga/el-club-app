@@ -1,6 +1,6 @@
 # Ver jugadores de un deporte
 
-Un **jugador** de un deporte de tu club, en un año, es un socio que está en el plantel de al menos una división-año de ese deporte en ese año. La lista la ve un Admin del club. Entran y salen desde la [división-año](Armar-el-plantel-de-una-division).
+Un **jugador** de un deporte de tu club, en un año, es una Persona que está en el plantel de al menos una división-año de ese deporte en ese año. La lista la ve un Admin del club. Entran y salen desde la [división-año](Armar-el-plantel-de-una-division).
 
 ## Abrir la lista
 
@@ -20,7 +20,7 @@ Si no hay nadie, dice «Nadie está en un plantel de este deporte en» ese año.
 ## Notas
 
 - Para sumarlo o sacarlo, abrí el [plantel de la división](Armar-el-plantel-de-una-division).
-- Un socio en más de una división del mismo deporte, en ese año, aparece una sola vez, con las divisiones juntas.
+- Una Persona en más de una división del mismo deporte, en ese año, aparece una sola vez, con las divisiones juntas.
 - Puede ser jugador de varios deportes a la vez.
-- Dejar todos los planteles de ese deporte en ese año no lo saca del padrón: sigue siendo socio. El historial de otros años no lo cuenta como jugador del año en curso.
+- Dejar todos los planteles de ese deporte en ese año no lo saca del padrón: sigue siendo Persona del club. El historial de otros años no lo cuenta como jugador del año en curso.
 - Solo un Admin del club ve esta lista.

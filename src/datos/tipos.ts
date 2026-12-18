@@ -281,44 +281,6 @@ export type Database = {
           },
         ];
       };
-      membresia_socio: {
-        Row: {
-          id: string;
-          club_id: string;
-          persona_id: string;
-          alta: string;
-          baja: string | null;
-          motivo_baja: string | null;
-          creado_en: string;
-        };
-        Insert: {
-          id?: string;
-          club_id: string;
-          persona_id: string;
-          alta: string;
-          baja?: string | null;
-          motivo_baja?: string | null;
-          creado_en?: string;
-        };
-        Update: {
-          id?: string;
-          club_id?: string;
-          persona_id?: string;
-          alta?: string;
-          baja?: string | null;
-          motivo_baja?: string | null;
-          creado_en?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "membresia_socio_persona_club_fkey";
-            columns: ["persona_id", "club_id"];
-            isOneToOne: false;
-            referencedRelation: "persona";
-            referencedColumns: ["id", "club_id"];
-          },
-        ];
-      };
       persona: {
         Row: {
           id: string;

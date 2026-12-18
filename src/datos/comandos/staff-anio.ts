@@ -69,6 +69,8 @@ async function revalidar(clubId: string, deporteId: string, divisionId: string) 
   if (data?.slug) {
     revalidatePath(`/c/${data.slug}/deportes/${deporteId}/divisiones`);
     revalidatePath(`/c/${data.slug}/deportes/${deporteId}/divisiones/${divisionId}`);
+    revalidatePath(`/c/${data.slug}/personas`);
+    revalidatePath(`/c/${data.slug}/socios`);
   }
 }
 

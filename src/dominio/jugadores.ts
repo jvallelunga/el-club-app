@@ -181,21 +181,21 @@ export function textoConfirmacionQuitarDeporte(
       : `Se cortan los vínculos de ${pierdenVinculo} jugadores con este deporte.`;
 
   if (pierdenVinculo === 1 && dejanDeSerJugadores === 1) {
-    return `${corte} Deja de ser jugador porque no tiene otro deporte. Sigue siendo socio.`;
+    return `${corte} Deja de ser jugador porque no tiene otro deporte. Sigue siendo persona del club.`;
   }
 
   const dejan =
     dejanDeSerJugadores === 1
       ? "1 deja de ser jugador porque no tiene otro deporte."
       : `${dejanDeSerJugadores} dejan de ser jugadores porque no tienen otro deporte.`;
-  return `${corte} ${dejan} Todos siguen siendo socios.`;
+  return `${corte} ${dejan} Todas siguen siendo personas del club.`;
 }
 
 /**
- * Texto extra al borrar un socio que es jugador. Null si no tiene vínculos.
+ * Texto extra al borrar una persona que es jugadora. Null si no tiene vínculos.
  * Los nombres ya vienen ordenados como los muestra el listado.
  */
-export function textoConfirmacionBorrarSocio(
+export function textoConfirmacionBorrarPersona(
   nombresDeportes: readonly string[],
 ): string | null {
   if (nombresDeportes.length === 0) return null;

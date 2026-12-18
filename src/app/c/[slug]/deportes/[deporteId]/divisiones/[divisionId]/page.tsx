@@ -270,7 +270,7 @@ export default async function PaginaDivisionAnio({
                 anioEnCurso={anioEnCurso}
                 archivado={archivado}
                 integrantes={staff}
-                socios={personas}
+                personas={personas}
                 documentosPersonas={personas.map((p) => p.documento)}
                 rolesDivisionAnio={rolesCatalogo.filter((r) => r.alcance === "division_anio")}
                 asignar={asignarStaffADivisionAnio.bind(

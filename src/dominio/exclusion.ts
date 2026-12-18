@@ -68,17 +68,17 @@ export function errorAlReincorporar(input: {
 }): string | null {
   if (anioSoloLectura(input.anio, input.anioEnCurso)) return "Ese año es solo lectura.";
   if (!input.excluido && !input.arrastra) {
-    return "Ese socio no está excluido de esta división-año.";
+    return "Esa persona no está excluida de esta división-año.";
   }
   if (input.yaEnPlantel && !input.excluido) {
-    return "Ese socio ya está en el plantel de esta división-año.";
+    return "Esa persona ya está en el plantel de esta división-año.";
   }
   return null;
 }
 
 /** Null si el alta común puede seguir. Un excluido de este año se reincorpora. */
 export function errorSiExcluidoAlAgregar(excluido: boolean): string | null {
-  if (excluido) return "Ese socio está excluido. Reincorporalo para volver al plantel.";
+  if (excluido) return "Esa persona está excluida. Reincorporalá para volver al plantel.";
   return null;
 }
 

@@ -2,7 +2,7 @@
 %% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
 %% sede, instalacion, predio, elemento_predio, deporte, club_deporte, division,
-%% division_anio, plantel_jugador, membresia_socio, staff_division_anio,
+%% division_anio, plantel_jugador, staff_division_anio,
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
 %% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso),
@@ -94,9 +94,8 @@
 %% El año es único por división. No se reescribe: se crea o se borra.
 %% plantel_jugador es quien está confirmado en esa división-año. Reemplaza
 %% a la inscripción jugador (la tabla ya no existe).
-%% persona (#141) unifica el padrón y las fichas de staff: datos personales
-%% más períodos de membresía de Socio (membresia_socio). Un externo no tiene
-%% períodos. Documento único en el club.
+%% persona (#141) unifica el padrón y las fichas de staff: datos personales.
+%% Documento único en el club. Desde #165 no hay membresía de Socio.
 %% staff_division_anio (#124/#141) es un puesto en el año colgado de Persona.
 %% El año arranca sin puestos. staff_division, sin año, ya no existe.
 %% exclusion_jugador (#122) saca a una Persona del plantel con motivo.
@@ -122,8 +121,8 @@
 %% Sin fila, está sin cargar. No es el staff ni un lesionado. Borrar la
 %% sesión se lleva las marcas; salir del plantel no.
 %% persona (#141) es la entidad base del club (ex socio + staff_persona).
-%% Membresía de Socio por períodos en membresia_socio. foto_ruta + foto_bucket
-%% (fotos-socios o fotos-staff). Escriben Admin y Super Admin.
+%% foto_ruta + foto_bucket (fotos-socios o fotos-staff).
+%% Escriben Admin y Super Admin. La membresía de Socio (#165) ya no existe.
 %% El email del Super Admin no se guarda en el repo: el alta se hace
 %% directo en la base (ver scripts/sembrar-super-admin.sql).
 erDiagram
@@ -267,15 +266,6 @@ erDiagram
         string puesto
         string motivo
         timestamptz ocurrido_en
-    }
-    MEMBRESIA_SOCIO {
-        uuid id PK
-        uuid club_id FK
-        uuid persona_id FK
-        date alta
-        date baja
-        string motivo_baja
-        timestamptz creado_en
     }
     ESQUEMA_SEMANAL {
         uuid id PK
@@ -447,7 +437,6 @@ erDiagram
     SESION_ENTRENAMIENTO ||--o{ ASISTENCIA_ENTRENAMIENTO : registra
     PERSONA ||--o{ ASISTENCIA_ENTRENAMIENTO : asiste
     CLUB ||--o{ PERSONA : tiene
-    PERSONA ||--o{ MEMBRESIA_SOCIO : "períodos de Socio"
     PERSONA ||--o{ LESION : "se lesiona"
     LESION ||--o{ LESION_EVOLUCION : "se registra en"
     USUARIO |o--o{ LESION_EVOLUCION : "autor"
