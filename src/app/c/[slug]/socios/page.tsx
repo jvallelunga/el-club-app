@@ -7,12 +7,7 @@ import {
   revocarAcceso,
   revocarAsignacion,
 } from "@/datos/comandos/asignacion-roles";
-import {
-  cargarPersona,
-  editarPersona,
-  registrarAltaOReAltaSocio,
-  registrarBajaSocio,
-} from "@/datos/comandos/personas";
+import { cargarPersona, editarPersona } from "@/datos/comandos/personas";
 import {
   asignacionesDelClub,
   divisionesAnioParaAsignar,
@@ -120,8 +115,6 @@ export default async function PaginaPersonas({
         anioEnCurso={new Date().getFullYear()}
         cargar={cargarPersona.bind(null, club.id)}
         editar={editarPersona.bind(null, club.id)}
-        baja={registrarBajaSocio.bind(null, club.id)}
-        altaSocio={registrarAltaOReAltaSocio.bind(null, club.id)}
         asignarRol={asignarRol.bind(null, club.id)}
         revocarAsignacion={revocarAsignacion.bind(null, club.id)}
         habilitarAcceso={habilitarAcceso.bind(null, club.id)}

@@ -9,10 +9,7 @@ import {
   rutaFotoPersona,
   validarAltaPersona,
   validarArchivoFoto,
-  validarBajaMembresia,
-  validarReAltaMembresia,
   type AltaPersona,
-  type PeriodoMembresia,
 } from "@/dominio/personas";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { supabaseServidor } from "../supabase-servidor";
@@ -28,16 +25,7 @@ function archivoFoto(valor: FormDataEntryValue | null): File | null {
   return valor;
 }
 
-function hoyIso(): string {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
-}
-
 function altaDesdeFormData(formData: FormData): AltaPersona {
-  const comoSocioRaw = String(formData.get("comoSocio") ?? "1");
-  const comoSocio = comoSocioRaw === "1" || comoSocioRaw === "true" || comoSocioRaw === "socio";
   return {
     nombre: String(formData.get("nombre") ?? ""),
     apellido: String(formData.get("apellido") ?? ""),
@@ -46,8 +34,6 @@ function altaDesdeFormData(formData: FormData): AltaPersona {
     sexo: sexoDe(formData.get("sexo")),
     email: String(formData.get("email") ?? ""),
     telefono: String(formData.get("telefono") ?? ""),
-    comoSocio,
-    fechaAlta: String(formData.get("fechaAlta") ?? (comoSocio ? hoyIso() : "")),
   };
 }
 
@@ -59,26 +45,6 @@ async function revalidar(clubId: string) {
     revalidatePath(`/c/${data.slug}/personas`);
     revalidatePath(`/c/${data.slug}/deportes`, "layout");
   }
-}
-
-async function periodosDePersona(
-  clubId: string,
-  personaId: string,
-): Promise<PeriodoMembresia[]> {
-  const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("membresia_socio")
-    .select("id, alta, baja, motivo_baja")
-    .eq("club_id", clubId)
-    .eq("persona_id", personaId)
-    .order("alta");
-  if (error) throw error;
-  return (data ?? []).map((fila) => ({
-    id: fila.id,
-    alta: fila.alta,
-    baja: fila.baja,
-    motivoBaja: fila.motivo_baja,
-  }));
 }
 
 export async function cargarPersona(
@@ -148,19 +114,6 @@ export async function cargarPersona(
     return { ok: false, error: "No se pudo cargar la persona. Probá de nuevo." };
   }
 
-  if (alta.comoSocio) {
-    const { error: errorPeriodo } = await supabase.from("membresia_socio").insert({
-      club_id: clubId,
-      persona_id: id,
-      alta: alta.fechaAlta || hoyIso(),
-    });
-    if (errorPeriodo) {
-      await supabase.from("persona").delete().eq("id", id);
-      if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_PERSONAS).remove([fotoRuta]);
-      return { ok: false, error: "No se pudo registrar la membresía. Probá de nuevo." };
-    }
-  }
-
   await revalidar(clubId);
   return { ok: true };
 }
@@ -173,11 +126,7 @@ export async function editarPersona(
   const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "personas.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
-  const alta = {
-    ...altaDesdeFormData(formData),
-    comoSocio: false,
-    fechaAlta: "",
-  };
+  const alta = altaDesdeFormData(formData);
   const archivo = archivoFoto(formData.get("foto"));
   if (archivo) {
     const errorFoto = validarArchivoFoto(archivo.type, archivo.size);
@@ -246,79 +195,4 @@ export async function editarPersona(
 
   await revalidar(clubId);
   return { ok: true };
-}
-
-export async function registrarBajaSocio(
-  clubId: string,
-  personaId: string,
-  formData: FormData,
-): Promise<ResultadoSimple> {
-  const { error: permiso } = await errorSiFaltaPermiso({
-    clubId,
-    codigo: "personas.gestionar_membresia",
-  });
-  if (permiso) return { ok: false, error: permiso };
-
-  const fechaBaja = String(formData.get("fechaBaja") ?? hoyIso());
-  const motivo = String(formData.get("motivo") ?? "").trim() || null;
-
-  try {
-    const periodos = await periodosDePersona(clubId, personaId);
-    const error = validarBajaMembresia(periodos, fechaBaja);
-    if (error) return { ok: false, error };
-
-    const activo = periodos.find((p) => p.baja === null);
-    if (!activo) return { ok: false, error: "No hay un período de socio activo para dar de baja." };
-
-    const supabase = await supabaseServidor();
-    const { error: errorUpdate } = await supabase
-      .from("membresia_socio")
-      .update({ baja: fechaBaja, motivo_baja: motivo })
-      .eq("id", activo.id)
-      .eq("club_id", clubId);
-    if (errorUpdate) {
-      return { ok: false, error: "No se pudo registrar la baja. Probá de nuevo." };
-    }
-    await revalidar(clubId);
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "No se pudo registrar la baja. Probá de nuevo." };
-  }
-}
-
-export async function registrarAltaOReAltaSocio(
-  clubId: string,
-  personaId: string,
-  formData: FormData,
-): Promise<ResultadoSimple> {
-  const { error: permiso } = await errorSiFaltaPermiso({
-    clubId,
-    codigo: "personas.gestionar_membresia",
-  });
-  if (permiso) return { ok: false, error: permiso };
-
-  const fechaAlta = String(formData.get("fechaAlta") ?? hoyIso());
-
-  try {
-    const periodos = await periodosDePersona(clubId, personaId);
-    const error = validarReAltaMembresia(periodos, fechaAlta);
-    if (error) return { ok: false, error };
-
-    const supabase = await supabaseServidor();
-    const { error: errorInsert } = await supabase.from("membresia_socio").insert({
-      club_id: clubId,
-      persona_id: personaId,
-      alta: fechaAlta,
-    });
-    if (errorInsert) {
-      if (errorInsert.code === YA_ESTABA) {
-        return { ok: false, error: "Los períodos de socio de una misma persona no se pueden solapar." };
-      }
-      return { ok: false, error: "No se pudo registrar el alta. Probá de nuevo." };
-    }
-    await revalidar(clubId);
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "No se pudo registrar el alta. Probá de nuevo." };
-  }
 }

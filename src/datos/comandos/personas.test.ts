@@ -16,12 +16,9 @@ vi.mock("../supabase-servidor", () => ({
   }),
 }));
 
-import {
-  registrarAltaOReAltaSocio,
-  registrarBajaSocio,
-} from "./personas";
+import { cargarPersona, editarPersona } from "./personas";
 
-describe("permiso de membresía de socio", () => {
+describe("permisos de Personas", () => {
   beforeEach(() => {
     errorSiFaltaPermiso.mockReset();
     errorSiFaltaPermiso.mockResolvedValue({
@@ -30,16 +27,19 @@ describe("permiso de membresía de socio", () => {
     });
   });
 
-  it("registrarBajaSocio exige personas.gestionar_membresia", async () => {
+  it("cargarPersona exige personas.crear_editar y no escribe sin permiso", async () => {
     const form = new FormData();
-    form.set("fechaBaja", "2026-06-01");
-    form.set("motivo", "prueba");
+    form.set("nombre", "Ana");
+    form.set("apellido", "Ejemplo");
+    form.set("documento", "30111222");
+    form.set("nacimiento", "1995-04-02");
+    form.set("sexo", "F");
 
-    const r = await registrarBajaSocio("club-1", "persona-1", form);
+    const r = await cargarPersona("club-1", form);
 
     expect(errorSiFaltaPermiso).toHaveBeenCalledWith({
       clubId: "club-1",
-      codigo: "personas.gestionar_membresia",
+      codigo: "personas.crear_editar",
     });
     expect(r).toEqual({
       ok: false,
@@ -47,15 +47,19 @@ describe("permiso de membresía de socio", () => {
     });
   });
 
-  it("registrarAltaOReAltaSocio exige personas.gestionar_membresia", async () => {
+  it("editarPersona exige personas.crear_editar y no escribe sin permiso", async () => {
     const form = new FormData();
-    form.set("fechaAlta", "2026-07-01");
+    form.set("nombre", "Ana");
+    form.set("apellido", "Ejemplo");
+    form.set("documento", "30111222");
+    form.set("nacimiento", "1995-04-02");
+    form.set("sexo", "F");
 
-    const r = await registrarAltaOReAltaSocio("club-1", "persona-1", form);
+    const r = await editarPersona("club-1", "persona-1", form);
 
     expect(errorSiFaltaPermiso).toHaveBeenCalledWith({
       clubId: "club-1",
-      codigo: "personas.gestionar_membresia",
+      codigo: "personas.crear_editar",
     });
     expect(r).toEqual({
       ok: false,
