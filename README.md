@@ -73,9 +73,11 @@ bash scripts/der-png.sh
 
 Agrupadas por feature. El detalle y la fecha están en el issue.
 
-### Personas y membresía de Socio
+### Personas
 
-La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y las fichas de staff (#113/#124). El historial cuelga de la Persona. La membresía de Socio es por períodos (alta, baja nullable, motivo); permite activos, ex-socios con re-alta y externos sin período (#141 / #67, 13/12/2026). La UI es master–detail con timeline unificado y menú Acciones (prototipo B aprobado). Roles/permisos/email quedan para 2/5–5/5.
+La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y las fichas de staff (#113/#124). El historial cuelga de la Persona. Hasta #141 la membresía de Socio era por períodos (alta, baja nullable, motivo); permitía activos, ex-socios con re-alta y externos sin período (#141 / #67, 13/12/2026). La UI es master–detail con timeline unificado y menú Acciones (prototipo B aprobado).
+
+Desde #165 se elimina esa membresía: se borra la tabla `membresia_socio` con sus datos, índices, constraints, RLS y grants. No hay alta como socio, baja, re-alta ni estados Socio activo / Ex-socio / Externo. `historial_persona` sigue guardando solo eventos deportivos (alta al plantel, exclusión, reincorporación, alta y baja de puesto); los eventos de membresía desaparecen con la tabla. Datos personales, planteles, staff, roles, asignaciones, lesiones y asistencia no se tocan. Los permisos de Personas (#67 / #144) no cambian. La lista y la ficha se adaptan lo mínimo para seguir cargando; la UI nueva llega en #166 y #167 (18/12/2026).
 
 ### Roles y permisos
 
