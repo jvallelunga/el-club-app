@@ -45,10 +45,10 @@ insert into _t select 'dt', id from public.usuario where email = 'les-dt@ejemplo
 insert into _t select 'pf', id from public.usuario where email = 'les-pf@ejemplo.test';
 insert into _t select 'nadie', id from public.usuario where email = 'les-nadie@ejemplo.test';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
+insert into public.club (slug, nombre, color_principal)
 values
-  ('les-uno', 'Club Atlético Ejemplo', '#1c1917', '#ffffff'),
-  ('les-otro', 'Club Deportivo Otro', '#1c1917', '#ffffff');
+  ('les-uno', 'Club Atlético Ejemplo', '#1c1917'),
+  ('les-otro', 'Club Deportivo Otro', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'les-uno';
 insert into _t select 'club_otro', id from public.club where slug = 'les-otro';
 

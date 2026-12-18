@@ -30,11 +30,7 @@ export default async function PaginaClubCreado({
   const club = await clubPorSlug(slug);
   if (!club) redirect("/super-admin/clubes");
 
-  const paleta = derivarPaleta(
-    club.color_principal,
-    club.color_claro,
-    [club.color_2 ?? "", club.color_3 ?? ""],
-  );
+  const paleta = derivarPaleta(club.color_principal, club.color_2);
   const escudo = urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta);
 
   return (

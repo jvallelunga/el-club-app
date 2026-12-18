@@ -1,5 +1,5 @@
 import { validarDominioBase } from "./host";
-import { esHexValido, normalizarHex, COLOR_CLARO_DEFAULT } from "./paleta";
+import { esHexValido, normalizarHex } from "./paleta";
 import { slugDesdeNombre } from "./slug";
 
 export const SLUG_FORMATO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -28,8 +28,7 @@ export type ErroresNuevoClub = {
   nombre?: string;
   slug?: string;
   marca?: string;
-  claro?: string;
-  extras?: string;
+  secundario?: string;
   dominioBase?: string;
   escudo?: string;
 };
@@ -39,16 +38,13 @@ export type DatosNuevoClub = {
   slug: string;
   slugManual?: boolean;
   marca: string;
-  claro: string;
-  extras: string[];
+  secundario: string;
   dominioBase: string;
 };
 
 export type ColoresClub = {
   colorPrincipal: string;
-  colorClaro: string;
   color2: string | null;
-  color3: string | null;
 };
 
 /** Devuelve el mensaje de error, o null si el identificador está bien. */
@@ -76,15 +72,9 @@ export function validarDatosNuevoClub(valores: DatosNuevoClub): ErroresNuevoClub
   if (!esHexValido(valores.marca)) {
     errores.marca = "Usá un color hexadecimal, por ejemplo #1f4b3a.";
   }
-  if (!esHexValido(valores.claro)) {
-    errores.claro = "Usá un color hexadecimal, por ejemplo #ffffff.";
-  }
-  const extraInvalido = valores.extras.some(
-    (extra) => extra.trim() !== "" && !esHexValido(extra),
-  );
-  if (extraInvalido) {
-    errores.extras =
-      "Los colores opcionales van en hexadecimal, por ejemplo #c47a2c. Si los dejás vacíos, se derivan del principal.";
+  if (valores.secundario.trim() !== "" && !esHexValido(valores.secundario)) {
+    errores.secundario =
+      "El color secundario va en hexadecimal, por ejemplo #c47a2c. Si lo dejás vacío, los detalles usan un gris.";
   }
   const errorDominio = validarDominioBase(valores.dominioBase);
   if (errorDominio) errores.dominioBase = errorDominio;
@@ -96,8 +86,7 @@ export function primerError(errores: ErroresNuevoClub): string | undefined {
     errores.nombre ??
     errores.slug ??
     errores.marca ??
-    errores.claro ??
-    errores.extras ??
+    errores.secundario ??
     errores.dominioBase ??
     errores.escudo
   );
@@ -105,14 +94,11 @@ export function primerError(errores: ErroresNuevoClub): string | undefined {
 
 export function coloresParaGuardar(
   marca: string,
-  claro: string,
-  extras: string[],
+  secundario: string,
 ): ColoresClub {
   return {
     colorPrincipal: normalizarHex(marca) ?? "",
-    colorClaro: normalizarHex(claro) ?? COLOR_CLARO_DEFAULT,
-    color2: normalizarHex(extras[0] ?? ""),
-    color3: normalizarHex(extras[1] ?? ""),
+    color2: normalizarHex(secundario),
   };
 }
 

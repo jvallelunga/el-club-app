@@ -22,9 +22,7 @@ export type Database = {
           dominio_base: string | null;
           escudo_ruta: string | null;
           color_principal: string;
-          color_claro: string;
           color_2: string | null;
-          color_3: string | null;
           telefono: string | null;
           email: string | null;
           direccion: string | null;
@@ -39,9 +37,7 @@ export type Database = {
           dominio_base?: string | null;
           escudo_ruta?: string | null;
           color_principal: string;
-          color_claro?: string;
           color_2?: string | null;
-          color_3?: string | null;
           telefono?: string | null;
           email?: string | null;
           direccion?: string | null;
@@ -56,9 +52,7 @@ export type Database = {
           dominio_base?: string | null;
           escudo_ruta?: string | null;
           color_principal?: string;
-          color_claro?: string;
           color_2?: string | null;
-          color_3?: string | null;
           telefono?: string | null;
           email?: string | null;
           direccion?: string | null;
@@ -1303,9 +1297,7 @@ export type Database = {
           nombre: string;
           escudo_ruta: string | null;
           color_principal: string;
-          color_claro: string;
           color_2: string | null;
-          color_3: string | null;
         }[];
       };
     };

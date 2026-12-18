@@ -15,6 +15,7 @@ function codigoRedireccion(request: NextRequest): 303 | 307 {
 
 function esRutaPublica(pathname: string): boolean {
   if (pathname === "/" || pathname === "/ingreso") return true;
+  if (pathname === "/design-system") return true;
   if (pathname.startsWith("/auth/")) return true;
   // Worker de MapLibre (archivo estático de la librería).
   if (pathname.startsWith("/maplibre/")) return true;
@@ -22,6 +23,7 @@ function esRutaPublica(pathname: string): boolean {
 }
 
 export async function proxy(request: NextRequest) {
+  request.headers.set("x-pathname", request.nextUrl.pathname);
   const { pathname, search } = request.nextUrl;
   const publica = esRutaPublica(pathname);
 

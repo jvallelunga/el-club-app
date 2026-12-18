@@ -107,7 +107,7 @@ export function Cabecera({
 }) {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-background/90 px-3 py-2 backdrop-blur md:px-8">
-      <div className="mx-auto flex w-full max-w-5xl items-center gap-2">
+      <div className="mx-auto flex w-full max-w-5xl items-center gap-2 pr-48">
         {atras ? (
           <Button
             asChild

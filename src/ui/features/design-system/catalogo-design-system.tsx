@@ -1,0 +1,205 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { derivarPaleta } from "@/dominio/paleta";
+import { Button } from "@/ui/nativos/button";
+import { Input } from "@/ui/nativos/input";
+import { Label } from "@/ui/nativos/label";
+import { Badge } from "@/ui/nativos/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/ui/nativos/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/ui/nativos/dialog";
+import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
+import { SelectorTema } from "@/ui/fundamentos/selector-tema";
+import { paletaProducto } from "@/ui/fundamentos/tema";
+import { CLASE_FOTO_COLOR, CLASE_FOTO_DECORATIVA } from "@/ui/fundamentos/imagenes";
+import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
+
+const PALETAS = {
+  producto: { etiqueta: "Producto", paleta: paletaProducto },
+  clubA: {
+    etiqueta: "Club Atlético Ejemplo",
+    paleta: derivarPaleta("#1f4b3a", "#c4a035"),
+  },
+  clubB: {
+    etiqueta: "Club Social Ejemplo",
+    paleta: derivarPaleta("#7a1f2b"),
+  },
+} as const;
+
+type ClavePaleta = keyof typeof PALETAS;
+
+export function CatalogoDesignSystem() {
+  const [clave, setClave] = useState<ClavePaleta>("producto");
+  const paleta = useMemo(() => PALETAS[clave].paleta, [clave]);
+
+  return (
+    <ProveedorPaleta paleta={paleta} className="min-h-svh bg-background px-6 py-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+        <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-2">
+            <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
+              Design system
+            </p>
+            <h1 className="font-display text-4xl tracking-tight uppercase">
+              Catálogo
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <SelectorTema />
+            <label className="flex items-center gap-2 text-sm">
+              Paleta
+              <select
+                className="h-8 rounded-md border border-border bg-background px-2"
+                value={clave}
+                onChange={(evento) =>
+                  setClave(evento.target.value as ClavePaleta)
+                }
+              >
+                {Object.entries(PALETAS).map(([id, item]) => (
+                  <option key={id} value={id}>
+                    {item.etiqueta}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </header>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Tokens</h2>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <Muestra nombre="Fondo" clase="bg-background text-foreground border" />
+            <Muestra nombre="Texto" clase="bg-foreground text-background" />
+            <Muestra nombre="Acento" clase="bg-primary text-primary-foreground" />
+            <Muestra
+              nombre="Secundario"
+              clase="bg-secundario text-foreground border border-border"
+            />
+            <Muestra
+              nombre="Gris"
+              clase="bg-muted text-muted-foreground border border-border"
+            />
+            <Muestra nombre="Borde" clase="border border-border bg-card" />
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Tipografía</h2>
+          <p className="font-display text-5xl uppercase">Oswald titular</p>
+          <p className="text-base">
+            Barlow en texto, formularios y tablas. Club Atlético Ejemplo.
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Componentes</h2>
+          <div className="flex flex-wrap gap-2">
+            <Button>Principal</Button>
+            <Button variant="outline">Secundario</Button>
+            <Button variant="ghost">Fantasma</Button>
+            <Badge>Badge</Badge>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="catalogo-input">Campo</Label>
+              <Input id="catalogo-input" placeholder="Club Atlético Ejemplo" />
+            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Tarjeta</CardTitle>
+                <CardDescription>Superficie con borde fino.</CardDescription>
+              </CardHeader>
+              <CardContent>Contenido de ejemplo.</CardContent>
+            </Card>
+          </div>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">Abrir diálogo</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Diálogo</DialogTitle>
+                <DialogDescription>
+                  Componente nativo del catálogo.
+                </DialogDescription>
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
+          <div className="overflow-hidden rounded-md border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted text-left">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Persona</th>
+                  <th className="px-3 py-2 font-medium">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-border">
+                  <td className="px-3 py-2">Ana Ejemplo</td>
+                  <td className="px-3 py-2">Activa</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Todavía no hay elementos para mostrar.
+          </p>
+          <VistaPreviaClub
+            nombre="Club Atlético Ejemplo"
+            slug="club-atletico-ejemplo"
+            escudo={null}
+            paleta={paleta}
+            dominioBase="clubejemplo.com.ar"
+          />
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Imágenes</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            <figure className="flex flex-col gap-2">
+              <div
+                className={`flex h-28 items-center justify-center bg-primary text-primary-foreground ${CLASE_FOTO_DECORATIVA}`}
+              >
+                Foto decorativa
+              </div>
+              <figcaption className="text-xs text-muted-foreground">
+                Decorativa: escala de grises
+              </figcaption>
+            </figure>
+            <figure className="flex flex-col gap-2">
+              <div
+                className={`flex h-28 items-center justify-center bg-primary text-primary-foreground ${CLASE_FOTO_COLOR}`}
+              >
+                Escudo / perfil
+              </div>
+              <figcaption className="text-xs text-muted-foreground">
+                Escudo y perfil: siempre en color
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </ProveedorPaleta>
+  );
+}
+
+function Muestra({ nombre, clase }: { nombre: string; clase: string }) {
+  return (
+    <div className={`flex h-16 items-end rounded-md p-2 text-xs ${clase}`}>
+      {nombre}
+    </div>
+  );
+}

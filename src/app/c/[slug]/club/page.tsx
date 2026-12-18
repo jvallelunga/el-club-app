@@ -74,14 +74,14 @@ export default async function PaginaDatosDelClub({
           {editaRutas ? (
             <>
               Podés cambiar el nombre, el escudo, la paleta (el principal es
-              obligatorio; 2 y 3 son opcionales) y el dominio del sitio web. El
+              obligatorio; el secundario es opcional) y el dominio del sitio web. El
               identificador no se modifica. Si no cargás un escudo nuevo, se
               mantiene el actual.
             </>
           ) : (
             <>
               Podés cambiar el nombre, el escudo y la paleta (el principal es
-              obligatorio; 2 y 3 son opcionales) de tu club. El identificador y
+              obligatorio; el secundario es opcional) de tu club. El identificador y
               el dominio no se modifican acá: solo el Super Admin puede
               cambiarlos. Si no cargás un escudo nuevo, se mantiene el actual.
             </>
@@ -97,9 +97,7 @@ export default async function PaginaDatosDelClub({
             slug: club.slug,
             escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
             colorPrincipal: club.color_principal,
-            colorClaro: club.color_claro,
             color2: club.color_2,
-            color3: club.color_3,
             dominioBase: club.dominio_base,
           }}
         />

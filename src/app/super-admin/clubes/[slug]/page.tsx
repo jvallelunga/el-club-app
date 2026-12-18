@@ -42,7 +42,7 @@ export default async function PaginaEditarClub({
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Podés cambiar el nombre, el escudo, la paleta (el principal es
-          obligatorio; 2 y 3 son opcionales) y el dominio del sitio web. El
+          obligatorio; el secundario es opcional) y el dominio del sitio web. El
           identificador no se modifica. Si no cargás un escudo nuevo, se
           mantiene el actual.
         </p>
@@ -54,9 +54,7 @@ export default async function PaginaEditarClub({
             slug: club.slug,
             escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
             colorPrincipal: club.color_principal,
-            colorClaro: club.color_claro,
             color2: club.color_2,
-            color3: club.color_3,
             dominioBase: club.dominio_base,
           }}
           despuesDeGuardar="/super-admin/clubes"

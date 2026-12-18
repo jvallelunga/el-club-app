@@ -2,6 +2,8 @@
 
 export const COLOR_MARCA_VACIO = "#1c1917";
 export const COLOR_CLARO_DEFAULT = "#ffffff";
+/** Gris para detalles cuando el club no carga color secundario. */
+export const GRIS_SECUNDARIO = "#737373";
 
 export const ESTADOS_SISTEMA = {
   ok: { etiqueta: "Ok", claro: "#1f4e5a", oscuro: "#8ec8c4" },
@@ -95,17 +97,6 @@ export function colorPressed(marca: string): string {
     : mezclarHex(origen, "#000000", 0.28);
 }
 
-/** Fondo oscuro derivado del color de marca, con un toque de la marca. */
-export function fondoOscuro(marca: string): string {
-  const origen = normalizarHex(marca) ?? COLOR_MARCA_VACIO;
-  // Siempre se oscurece, aunque la marca ya sea oscura, para diferenciar el header del fondo.
-  let actual = mezclarHex(origen, "#000000", 0.65);
-  for (let i = 0; i < 6 && luminanciaRelativa(actual) > 0.06; i += 1) {
-    actual = mezclarHex(actual, "#000000", 0.25);
-  }
-  return actual;
-}
-
 export function hexAHsl(hex: string): { h: number; s: number; l: number } | null {
   const rgb = hexARgb(hex);
   if (!rgb) return null;
@@ -150,24 +141,9 @@ export function hslAHex(h: number, s: number, l: number): string {
   return rgbAHex(r, g, b);
 }
 
-/** Alternativas 2 y 3 cuando el usuario no las carga: se derivan del color principal. */
-export function colorAlternativoDesdeMarca(
-  marca: string,
-  indice: 2 | 3,
-): string {
-  const origen = normalizarHex(marca) ?? COLOR_MARCA_VACIO;
-  const hsl = hexAHsl(origen) ?? { h: 150, s: 0.25, l: 0.18 };
-  const giro = indice === 2 ? 38 : 210;
-  const s = Math.min(0.85, Math.max(0.35, hsl.s * 1.12 + 0.08));
-  const l =
-    indice === 2
-      ? hsl.l < 0.4
-        ? Math.min(0.55, hsl.l + 0.22)
-        : Math.max(0.32, hsl.l - 0.08)
-      : hsl.l < 0.45
-        ? Math.min(0.5, hsl.l + 0.16)
-        : Math.max(0.3, hsl.l - 0.12);
-  return hslAHex(hsl.h + giro, s, l);
+/** Secundario del club, o gris si no está cargado. */
+export function secundarioVisible(secundario: string | null | undefined): string {
+  return normalizarHex(secundario ?? "") ?? GRIS_SECUNDARIO;
 }
 
 /** Ajusta un acento para que se lea sobre un fondo (objetivo ~3:1, piezas de UI). */
@@ -184,43 +160,26 @@ export function acentoVisible(color: string, fondo: string): string {
 
 export type PaletaDerivada = {
   marca: string;
-  claro: string;
-  colores: [string, string, string];
-  explicitos: [boolean, boolean, boolean];
+  secundario: string;
+  secundarioExplicito: boolean;
   hover: string;
   pressed: string;
-  oscuro: string;
   textoSobreMarca: "#ffffff" | "#000000";
-  textoSobreClaro: "#ffffff" | "#000000";
-  textoSobreOscuro: "#ffffff" | "#000000";
 };
 
 export function derivarPaleta(
   marca: string,
-  claro: string,
-  extras: Array<string | undefined> = [],
+  secundario?: string | null,
 ): PaletaDerivada {
   const marcaOk = normalizarHex(marca) ?? COLOR_MARCA_VACIO;
-  const claroOk = normalizarHex(claro) ?? COLOR_CLARO_DEFAULT;
-  const oscuro = fondoOscuro(marcaOk);
-  const extra2 = normalizarHex(extras[0] ?? "");
-  const extra3 = normalizarHex(extras[1] ?? "");
-  const colores: [string, string, string] = [
-    marcaOk,
-    extra2 ?? colorAlternativoDesdeMarca(marcaOk, 2),
-    extra3 ?? colorAlternativoDesdeMarca(marcaOk, 3),
-  ];
+  const secundarioOk = normalizarHex(secundario ?? "");
   return {
     marca: marcaOk,
-    claro: claroOk,
-    colores,
-    explicitos: [true, Boolean(extra2), Boolean(extra3)],
+    secundario: secundarioOk ?? GRIS_SECUNDARIO,
+    secundarioExplicito: Boolean(secundarioOk),
     hover: colorHover(marcaOk),
     pressed: colorPressed(marcaOk),
-    oscuro,
     textoSobreMarca: textoConContrasteAA(marcaOk),
-    textoSobreClaro: textoConContrasteAA(claroOk),
-    textoSobreOscuro: textoConContrasteAA(oscuro),
   };
 }
 

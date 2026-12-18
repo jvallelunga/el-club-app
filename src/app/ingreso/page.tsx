@@ -14,13 +14,11 @@ import { emailValido, normalizarEmail } from "@/dominio/email";
 import { MarcaElClub } from "@/ui/marca/logo-el-club";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { destinoTrasIngreso } from "@/dominio/permisos";
-import { derivarPaleta } from "@/dominio/paleta";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { hayConfiguracionSupabase, urlYClaveAnon } from "@/datos/env-supabase";
 import { cargarSesion } from "@/datos/consultas/sesion";
 import { marcaClubDePeticion } from "@/datos/consultas/marca-club";
-import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 
 export const dynamic = "force-dynamic";
 
@@ -72,12 +70,6 @@ export default async function PaginaIngreso({
     : "/ingreso";
 
   const club = await marcaClubDePeticion({ siguiente: params.siguiente });
-  const paletaClub = club
-    ? derivarPaleta(club.color_principal, club.color_claro, [
-        club.color_2 ?? undefined,
-        club.color_3 ?? undefined,
-      ])
-    : null;
   const escudoClub =
     club && hayConfiguracionSupabase()
       ? urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta)
@@ -103,7 +95,7 @@ export default async function PaginaIngreso({
         <div className="flex max-w-sm flex-col gap-8">
           <div className="flex flex-col gap-3">
             {cabeceraMarca}
-            <p className="text-4xl font-medium tracking-tight">
+            <p className="font-display text-4xl font-medium tracking-tight uppercase">
               La app del club.
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
@@ -116,7 +108,9 @@ export default async function PaginaIngreso({
       <Contenido className="justify-center gap-8 py-10 md:px-0 md:py-0">
         <div className="flex flex-col gap-3">
           <div className="lg:hidden">{cabeceraMarca}</div>
-          <h1 className="text-3xl font-medium tracking-tight">Ingresá</h1>
+          <h1 className="font-display text-3xl font-medium tracking-tight uppercase">
+            Ingresá
+          </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Entrá con tu email o con Google. El Super Admin te da de alta con
             tu email: la primera vez que entres, ya tenés el club asignado.
@@ -188,7 +182,7 @@ export default async function PaginaIngreso({
           <Button
             type="submit"
             variant="outline"
-            className="h-12 w-full rounded-xl border-border bg-white text-base text-foreground hover:bg-muted"
+            className="h-12 w-full rounded-xl border-border bg-background text-base text-foreground hover:bg-muted"
           >
             <IconoGoogle className="size-5" />
             Continuar con Google
@@ -198,6 +192,5 @@ export default async function PaginaIngreso({
     </MarcoAcceso>
   );
 
-  if (!paletaClub) return pagina;
-  return <ProveedorPaleta paleta={paletaClub}>{pagina}</ProveedorPaleta>;
+  return pagina;
 }
