@@ -218,7 +218,11 @@ export function opcionesFiltroLista(
       .map(([id, nombre]) => ({
         id,
         nombre,
-        cantidad: filtrarListaPersonas(personas, { ...filtro, deporteId: id }).length,
+        cantidad: filtrarListaPersonas(personas, {
+          ...filtro,
+          deporteId: id,
+          divisionId: null,
+        }).length,
       }))
       .filter((opcion) => opcion.cantidad > 0 || opcion.id === filtro.deporteId)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),

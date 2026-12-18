@@ -399,6 +399,10 @@ describe("opcionesFiltroLista", () => {
       { id: "div-m15", nombre: "Rugby M15", deporteId: "dep-rugby", cantidad: 1 },
       { id: "div-m18", nombre: "Rugby M18", deporteId: "dep-rugby", cantidad: 1 },
     ]);
+    expect(opciones.deportes).toEqual([
+      { id: "dep-hockey", nombre: "Hockey", cantidad: 1 },
+      { id: "dep-rugby", nombre: "Rugby", cantidad: 2 },
+    ]);
   });
 });
 
