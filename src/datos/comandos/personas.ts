@@ -104,7 +104,7 @@ export async function cargarPersona(
     email,
     telefono,
     foto_ruta: fotoRuta,
-    foto_bucket: "fotos-socios",
+    foto_bucket: BUCKET_FOTOS_PERSONAS,
   });
   if (error) {
     if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_PERSONAS).remove([fotoRuta]);
@@ -183,7 +183,7 @@ export async function editarPersona(
       email: alta.email.trim() || null,
       telefono: alta.telefono.trim() || null,
       ...(fotoRuta
-        ? { foto_ruta: fotoRuta, foto_bucket: "fotos-socios" }
+        ? { foto_ruta: fotoRuta, foto_bucket: BUCKET_FOTOS_PERSONAS }
         : {}),
     })
     .eq("id", personaId)

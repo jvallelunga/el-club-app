@@ -97,7 +97,7 @@ export default async function PaginaPersonas({
       nombresDeportes: [
         ...new Set(
           (bloque?.gruposJugador ?? [])
-            .map((grupo) => grupo.titulo.split(" · ")[1])
+            .map((grupo) => grupo.deporte)
             .filter((nombre): nombre is string => Boolean(nombre)),
         ),
       ].sort((a, b) => a.localeCompare(b, "es")),

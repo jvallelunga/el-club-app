@@ -239,6 +239,7 @@ function textoDe(evento: EventoHistorial): string {
 export type GrupoJugadorEnFicha = {
   divisionAnioId: string;
   titulo: string;
+  deporte: string;
   eventos: LineaHistorial[];
   asistencia: string;
 };
@@ -260,7 +261,7 @@ export function gruposDeJugadorConAsistencia(
     porDivision.set(evento.divisionAnioId, lista);
   }
 
-  const grupos: (GrupoJugadorEnFicha & { anio: number; deporte: string; division: string })[] =
+  const grupos: (GrupoJugadorEnFicha & { anio: number; division: string })[] =
     [];
   for (const [divisionAnioId, lista] of porDivision) {
     const ordenados = [...lista].sort(porFecha);
@@ -276,12 +277,12 @@ export function gruposDeJugadorConAsistencia(
     grupos.push({
       divisionAnioId,
       titulo: `${muestra.anio} · ${muestra.deporte} · ${muestra.division}`,
+      deporte: muestra.deporte,
       eventos: ordenados.map((evento) => ({ id: evento.id, texto: textoDe(evento) })),
       asistencia: fila
         ? textoResumenAsistencia(fila)
         : "— (0 de 0) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 0 (J 0 · S 0)",
       anio: muestra.anio,
-      deporte: muestra.deporte,
       division: muestra.division,
     });
   }
@@ -293,9 +294,10 @@ export function gruposDeJugadorConAsistencia(
       a.division.localeCompare(b.division, "es") ||
       a.divisionAnioId.localeCompare(b.divisionAnioId),
   );
-  return grupos.map(({ divisionAnioId, titulo, eventos: lineas, asistencia }) => ({
+  return grupos.map(({ divisionAnioId, titulo, deporte, eventos: lineas, asistencia }) => ({
     divisionAnioId,
     titulo,
+    deporte,
     eventos: lineas,
     asistencia,
   }));
