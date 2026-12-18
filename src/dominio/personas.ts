@@ -5,6 +5,7 @@
 
 import type { AsignacionParaFicha } from "./asignacion-roles";
 import type { Sexo } from "./condicion";
+import type { VinculoLista } from "./lista-personas";
 import { emailValido, normalizarEmail } from "./email";
 import {
   BUCKET_FOTOS_SOCIOS,
@@ -172,6 +173,7 @@ export type PersonaEnFicha = Persona & {
   comoStaff: VinculoHistorial[];
   vinculoExterno?: string | null;
   asignaciones: AsignacionParaFicha[];
+  vinculos: VinculoLista[];
 };
 
 export function fechaCorta(iso: string): string {
