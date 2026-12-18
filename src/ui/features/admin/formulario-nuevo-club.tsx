@@ -10,10 +10,8 @@ import { CampoColor } from "@/ui/features/club/campo-color";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
 import { slugDesdeNombre } from "@/dominio/slug";
 import {
-  COLOR_CLARO_DEFAULT,
   COLOR_MARCA_VACIO,
   derivarPaleta,
-  esHexValido,
   normalizarHex,
 } from "@/dominio/paleta";
 import {
@@ -32,9 +30,7 @@ export type DatosInicialesClub = {
   slug: string;
   escudo: string | null;
   colorPrincipal: string;
-  colorClaro: string;
   color2: string | null;
-  color3: string | null;
   dominioBase: string | null;
 };
 
@@ -66,11 +62,7 @@ export function FormularioNuevoClubReal({
   const [marca, setMarca] = useState<string>(
     inicial?.colorPrincipal ?? COLOR_MARCA_VACIO,
   );
-  const [claro, setClaro] = useState<string>(
-    inicial?.colorClaro ?? COLOR_CLARO_DEFAULT,
-  );
   const [color2, setColor2] = useState(inicial?.color2 ?? "");
-  const [color3, setColor3] = useState(inicial?.color3 ?? "");
   const [dominioBase, setDominioBase] = useState(inicial?.dominioBase ?? "");
   const [intento, setIntento] = useState(false);
   const [previewAbierta, setPreviewAbierta] = useState(true);
@@ -84,8 +76,8 @@ export function FormularioNuevoClubReal({
       ? slugManual
       : slugSugerido;
   const paleta = useMemo(
-    () => derivarPaleta(marca, claro, [color2, color3]),
-    [marca, claro, color2, color3],
+    () => derivarPaleta(marca, color2),
+    [marca, color2],
   );
 
   const errores = validarDatosNuevoClub({
@@ -93,8 +85,7 @@ export function FormularioNuevoClubReal({
     slug,
     slugManual: esEdicion || editaSlug,
     marca,
-    claro,
-    extras: [color2, color3],
+    secundario: color2,
     dominioBase,
   });
   if (errorEscudo) errores.escudo = errorEscudo;
@@ -130,11 +121,8 @@ export function FormularioNuevoClubReal({
     formData.set("nombre", nombre.trim());
     formData.set("slug", slug);
     formData.set("colorPrincipal", paleta.marca);
-    formData.set("colorClaro", paleta.claro);
     const extra2 = normalizarHex(color2);
-    const extra3 = normalizarHex(color3);
     if (extra2) formData.set("color2", extra2);
-    if (extra3) formData.set("color3", extra3);
     if (dominioBase.trim()) {
       formData.set("dominioBase", dominioBase.trim().toLowerCase());
     }
@@ -291,61 +279,32 @@ export function FormularioNuevoClubReal({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <CampoColor
               id="color-1"
-              etiqueta="Color 1 · principal"
+              etiqueta="Color principal"
               valor={marca}
               invalido={mostrarErrores && Boolean(errores.marca)}
               onChange={setMarca}
-              ayuda="Obligatorio. Botones, header y acentos principales."
-            />
-            <CampoColor
-              id="color-claro"
-              etiqueta="Color claro"
-              valor={claro}
-              invalido={mostrarErrores && Boolean(errores.claro)}
-              onChange={setClaro}
-              ayuda="Fondo claro, aparte de la paleta. Si no lo cambiás, queda #ffffff."
+              ayuda="Obligatorio. Único acento: botones, ítem activo y destacados."
             />
             <CampoColor
               id="color-2"
-              etiqueta="Color 2"
+              etiqueta="Color secundario"
               opcional
               valor={color2}
-              sugerido={paleta.colores[1]}
-              invalido={
-                mostrarErrores &&
-                Boolean(errores.extras) &&
-                color2.trim() !== "" &&
-                !esHexValido(color2)
-              }
+              sugerido={paleta.secundario}
+              invalido={mostrarErrores && Boolean(errores.secundario)}
               onChange={setColor2}
-              ayuda="Opcional. Insignias, líneas y destacados. Si lo dejás vacío, se deriva del principal."
-            />
-            <CampoColor
-              id="color-3"
-              etiqueta="Color 3"
-              opcional
-              valor={color3}
-              sugerido={paleta.colores[2]}
-              invalido={
-                mostrarErrores &&
-                Boolean(errores.extras) &&
-                color3.trim() !== "" &&
-                !esHexValido(color3)
-              }
-              onChange={setColor3}
-              ayuda="Opcional. Indicador en vivo. Si lo dejás vacío, se deriva del principal."
+              ayuda="Opcional. Solo detalles puntuales y gráficos. Si lo dejás vacío, esos detalles usan un gris."
             />
           </div>
-          {mostrarErrores && (errores.marca || errores.claro || errores.extras) ? (
+          {mostrarErrores && (errores.marca || errores.secundario) ? (
             <p className="text-sm text-destructive" role="alert">
-              {errores.marca ?? errores.claro ?? errores.extras}
+              {errores.marca ?? errores.secundario}
             </p>
           ) : (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Hasta 3 colores. El 1 es obligatorio; 2 y 3, si quedan vacíos, se
-              derivan del principal (marcados con * en la vista previa). El
-              hover, el pressed, el fondo oscuro y el texto se calculan solos,
-              con contraste AA.
+              El principal es el único acento. El secundario es opcional; si
+              queda vacío, los detalles usan un gris. El hover, el pressed y el
+              texto sobre el acento se calculan solos, con contraste AA.
             </p>
           )}
         </div>

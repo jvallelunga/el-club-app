@@ -10,16 +10,14 @@ export type MarcaPublicaClub = {
   nombre: string;
   escudo_ruta: string | null;
   color_principal: string;
-  color_claro: string;
   color_2: string | null;
-  color_3: string | null;
 };
 
 function filaAMarca(fila: unknown): MarcaPublicaClub | null {
   if (!fila || typeof fila !== "object") return null;
   const r = fila as Record<string, unknown>;
   if (typeof r.slug !== "string" || typeof r.nombre !== "string") return null;
-  if (typeof r.color_principal !== "string" || typeof r.color_claro !== "string") {
+  if (typeof r.color_principal !== "string") {
     return null;
   }
   return {
@@ -27,9 +25,7 @@ function filaAMarca(fila: unknown): MarcaPublicaClub | null {
     nombre: r.nombre,
     escudo_ruta: typeof r.escudo_ruta === "string" ? r.escudo_ruta : null,
     color_principal: r.color_principal,
-    color_claro: r.color_claro,
     color_2: typeof r.color_2 === "string" ? r.color_2 : null,
-    color_3: typeof r.color_3 === "string" ? r.color_3 : null,
   };
 }
 
@@ -63,8 +59,10 @@ export async function marcaClubDePeticion(opts?: {
 }): Promise<MarcaPublicaClub | null> {
   if (!hayConfiguracionSupabase()) return null;
 
-  const slug = opts?.slug ?? slugClubEnRuta(opts?.siguiente ?? null);
   const cabeceras = await headers();
+  const slug =
+    opts?.slug ??
+    slugClubEnRuta(opts?.siguiente ?? cabeceras.get("x-pathname"));
   const host =
     cabeceras.get("x-forwarded-host") ?? cabeceras.get("host") ?? "";
   const resolucion = resolverHost(host, dominiosProducto());

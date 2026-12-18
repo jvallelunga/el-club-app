@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { headers } from "next/headers";
+import { Barlow, Oswald } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ProveedorConsulta } from "@/datos/proveedor-consulta";
 import { ProveedorTema } from "@/ui/fundamentos/proveedor-tema";
@@ -7,11 +8,19 @@ import "./globals.css";
 import { derivarPaleta } from "@/dominio/paleta";
 import { marcaClubDePeticion } from "@/datos/consultas/marca-club";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
+import { SelectorTema } from "@/ui/fundamentos/selector-tema";
+import { paletaProducto } from "@/ui/fundamentos/tema";
 
-const inter = Inter({
+const barlow = Barlow({
   subsets: ["latin"],
   variable: "--font-sans",
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const oswald = Oswald({
+  subsets: ["latin"],
+  variable: "--font-oswald",
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -29,30 +38,34 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const clubHost = await marcaClubDePeticion();
-  const contenido = clubHost ? (
-    <ProveedorPaleta
-      paleta={derivarPaleta(clubHost.color_principal, clubHost.color_claro, [
-        clubHost.color_2 ?? undefined,
-        clubHost.color_3 ?? undefined,
-      ])}
-    >
-      {children}
-    </ProveedorPaleta>
-  ) : (
-    children
-  );
+  const ruta = (await headers()).get("x-pathname") ?? "";
+  const acentoProducto =
+    ruta === "/" ||
+    ruta === "/ingreso" ||
+    ruta.startsWith("/super-admin") ||
+    ruta.startsWith("/design-system");
+  const clubHost = acentoProducto ? null : await marcaClubDePeticion();
+  const paleta = clubHost
+    ? derivarPaleta(clubHost.color_principal, clubHost.color_2)
+    : paletaProducto;
 
   return (
     <html
       lang="es-AR"
       translate="no"
       suppressHydrationWarning
-      className={cn(inter.variable, "font-sans")}
+      className={cn(barlow.variable, oswald.variable, "font-sans")}
     >
       <body>
         <ProveedorTema>
-          <ProveedorConsulta>{contenido}</ProveedorConsulta>
+          <ProveedorPaleta paleta={paleta}>
+            <ProveedorConsulta>
+              <div className="fixed top-3 right-3 z-50">
+                <SelectorTema />
+              </div>
+              {children}
+            </ProveedorConsulta>
+          </ProveedorPaleta>
         </ProveedorTema>
       </body>
     </html>

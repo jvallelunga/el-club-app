@@ -12,8 +12,9 @@ export function ProveedorTema({
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="light"
-      enableSystem={false}
+      defaultTheme="system"
+      enableSystem
+      storageKey="el-club-tema"
       forcedTheme={tema}
     >
       {children}

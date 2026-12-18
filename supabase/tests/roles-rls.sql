@@ -79,10 +79,10 @@ select 'nadie', u.id from public.usuario u where u.email = 'rls-nadie@ejemplo.te
 insert into public.super_admin (usuario_id)
 select id from _t where clave = 'super';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
+insert into public.club (slug, nombre, color_principal)
 values
-  ('rls-club-a', 'Club RLS A', '#1c1917', '#ffffff'),
-  ('rls-club-b', 'Club RLS B', '#1c1917', '#ffffff')
+  ('rls-club-a', 'Club RLS A', '#1c1917'),
+  ('rls-club-b', 'Club RLS B', '#1c1917')
 returning id, slug
 ;
 
@@ -356,7 +356,7 @@ begin
   set
     nombre = 'Club RLS A editado',
     color_principal = '#334155',
-    color_claro = '#f8fafc'
+    color_2 = '#f8fafc'
   where id = (select id from _t where clave = 'club_a');
   get diagnostics v_n = row_count;
   if v_n <> 1 then

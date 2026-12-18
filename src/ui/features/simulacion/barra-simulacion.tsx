@@ -70,7 +70,7 @@ export function BarraSimulacion({
       role="status"
       aria-live="polite"
     >
-      <div className="flex items-center gap-2 px-3 py-2 lg:px-4">
+      <div className="flex items-center gap-2 px-3 py-2 pr-52 lg:px-4 lg:pr-52">
         <Shield
           className={cn(
             "size-4 shrink-0",

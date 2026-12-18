@@ -37,9 +37,7 @@ export async function crearClub(formData: FormData): Promise<ResultadoCrearClub>
   const nombre = textoForm(formData, "nombre");
   const slug = textoForm(formData, "slug");
   const colorPrincipal = textoForm(formData, "colorPrincipal");
-  const colorClaro = textoForm(formData, "colorClaro");
   const color2 = textoForm(formData, "color2");
-  const color3 = textoForm(formData, "color3");
   const dominioBase = textoForm(formData, "dominioBase");
   const escudoCrudo = formData.get("escudo");
   const escudo =
@@ -55,8 +53,7 @@ export async function crearClub(formData: FormData): Promise<ResultadoCrearClub>
     slug,
     slugManual: true,
     marca: colorPrincipal,
-    claro: colorClaro || "#ffffff",
-    extras: [color2, color3],
+    secundario: color2,
     dominioBase,
   });
   const mensaje = primerError(errores);
@@ -71,7 +68,7 @@ export async function crearClub(formData: FormData): Promise<ResultadoCrearClub>
     }
   }
 
-  const colores = coloresParaGuardar(colorPrincipal, colorClaro, [color2, color3]);
+  const colores = coloresParaGuardar(colorPrincipal, color2);
   const dominio = dominioBase.trim() ? dominioBase.trim().toLowerCase() : null;
   const slugLimpio = slug.trim();
   const supabase = await supabaseServidor();
@@ -125,9 +122,7 @@ export async function crearClub(formData: FormData): Promise<ResultadoCrearClub>
     dominio_base: dominio,
     escudo_ruta: escudoRuta,
     color_principal: colores.colorPrincipal,
-    color_claro: colores.colorClaro,
     color_2: colores.color2,
-    color_3: colores.color3,
   });
 
   if (error) {
@@ -161,9 +156,7 @@ export async function actualizarClub(
 ): Promise<ResultadoCrearClub> {
   const nombre = textoForm(formData, "nombre");
   const colorPrincipal = textoForm(formData, "colorPrincipal");
-  const colorClaro = textoForm(formData, "colorClaro");
   const color2 = textoForm(formData, "color2");
-  const color3 = textoForm(formData, "color3");
   const dominioBase = textoForm(formData, "dominioBase");
   const escudoCrudo = formData.get("escudo");
   const escudo =
@@ -199,8 +192,7 @@ export async function actualizarClub(
     slug: club.slug,
     slugManual: true,
     marca: colorPrincipal,
-    claro: colorClaro || "#ffffff",
-    extras: [color2, color3],
+    secundario: color2,
     dominioBase: dominioParaValidar,
   });
   const mensaje = primerError(errores);
@@ -215,7 +207,7 @@ export async function actualizarClub(
     }
   }
 
-  const colores = coloresParaGuardar(colorPrincipal, colorClaro, [color2, color3]);
+  const colores = coloresParaGuardar(colorPrincipal, color2);
   const dominio = editaRutas
     ? (dominioBase.trim() ? dominioBase.trim().toLowerCase() : null)
     : club.dominio_base;
@@ -262,17 +254,13 @@ export async function actualizarClub(
             dominio_base: dominio,
             escudo_ruta: escudoRuta,
             color_principal: colores.colorPrincipal,
-            color_claro: colores.colorClaro,
             color_2: colores.color2,
-            color_3: colores.color3,
           }
         : {
             nombre: nombre.trim(),
             escudo_ruta: escudoRuta,
             color_principal: colores.colorPrincipal,
-            color_claro: colores.colorClaro,
             color_2: colores.color2,
-            color_3: colores.color3,
           },
     )
     .eq("id", clubId);

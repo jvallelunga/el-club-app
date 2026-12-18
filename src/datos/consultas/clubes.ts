@@ -4,7 +4,7 @@ import type { Club } from "../tipos";
 import { supabaseServidor } from "../supabase-servidor";
 
 const COLUMNAS_CLUB =
-  "id, slug, nombre, dominio_base, escudo_ruta, color_principal, color_claro, color_2, color_3, telefono, email, direccion, web, creado_en, borrado_en";
+  "id, slug, nombre, dominio_base, escudo_ruta, color_principal, color_2, telefono, email, direccion, web, creado_en, borrado_en";
 
 /** Los clubes activos, por nombre. */
 export async function listarClubes(): Promise<Club[]> {

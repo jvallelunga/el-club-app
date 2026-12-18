@@ -15,10 +15,7 @@ export default async function LayoutClub({
 
   return (
     <ProveedorPaleta
-      paleta={derivarPaleta(club.color_principal, club.color_claro, [
-        club.color_2 ?? undefined,
-        club.color_3 ?? undefined,
-      ])}
+      paleta={derivarPaleta(club.color_principal, club.color_2)}
     >
       {children}
     </ProveedorPaleta>

@@ -292,7 +292,7 @@ export function ShellAdmin({
             !barraSuperior && "pt-[env(safe-area-inset-top)]",
           )}
         >
-          <div className="flex items-center gap-2 px-3 py-2">
+          <div className="flex items-center gap-2 px-3 py-2 pr-48">
             <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
               <ContenidoBarra {...propsBarra} enMovil />
             </MenuMovil>
@@ -342,7 +342,7 @@ export function ShellAdmin({
           <header
             className={cn(
               CABECERA_ESCRITORIO,
-              "sticky z-10 hidden bg-background/90 px-8 backdrop-blur lg:flex",
+              "sticky z-10 hidden bg-background/90 px-8 pr-52 backdrop-blur lg:flex",
               stickyDebajoSim,
             )}
           >

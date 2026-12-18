@@ -39,8 +39,8 @@ insert into _t select 'nadie', id from public.usuario where email = 'dep-nadie@e
 
 insert into public.super_admin (usuario_id) select id from _t where clave = 'super';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
-values ('dep-club', 'Club Deportes', '#1c1917', '#ffffff');
+insert into public.club (slug, nombre, color_principal)
+values ('dep-club', 'Club Deportes', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'dep-club';
 
 insert into public.club_miembro (club_id, usuario_id, rol)
