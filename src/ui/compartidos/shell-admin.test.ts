@@ -76,7 +76,7 @@ describe("itemsNav", () => {
       },
       {
         etiqueta: "Personas",
-        href: "/c/club-de-ejemplo-del-norte/socios",
+        href: "/c/club-de-ejemplo-del-norte/personas",
         activo: false,
       },
       {
@@ -125,7 +125,7 @@ describe("itemsNav", () => {
   it("marca Personas como activo, entre Deportes y Admins", () => {
     const items = itemsNav({
       club: CLUB,
-      activo: "socios",
+      activo: "personas",
       rutas: RUTAS_SHELL_APP,
     });
     expect(items.map((item) => item.etiqueta)).toEqual([
@@ -140,7 +140,7 @@ describe("itemsNav", () => {
     expect(items.filter((item) => item.activo)).toEqual([
       {
         etiqueta: "Personas",
-        href: "/c/club-de-ejemplo-del-norte/socios",
+        href: "/c/club-de-ejemplo-del-norte/personas",
         activo: true,
       },
     ]);

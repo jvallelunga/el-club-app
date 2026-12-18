@@ -220,7 +220,7 @@ describe("seccionesNavDelClub", () => {
       "club",
       "sedes",
       "deportes-club",
-      "socios",
+      "personas",
       "lesiones",
       "admins",
     ]);

@@ -10,12 +10,16 @@ import {
   opcionesFiltroLista,
   type FiltroListaPersonas,
 } from "@/dominio/lista-personas";
+import { textoConfirmacionBorrarPersona } from "@/dominio/jugadores";
 import {
+  SECCIONES_FICHA,
   eventosTimelineUnificados,
   fechaCorta,
+  rolesParaTimeline,
   type EventoTimeline,
   type Persona,
   type PersonaEnFicha,
+  type SeccionFicha,
 } from "@/dominio/personas";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { Rol } from "@/dominio/roles";
@@ -24,6 +28,7 @@ import {
   LesionesDeLaPersona,
   type FichaCargada,
 } from "@/ui/features/lesiones/lesiones-de-la-persona";
+import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -41,6 +46,7 @@ type Props = {
   anioEnCurso: number;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   editar: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
+  borrar: (personaId: string) => Promise<ResultadoSimple>;
   asignarRol: (personaId: string, formData: FormData) => Promise<ResultadoConId>;
   revocarAsignacion: (
     personaId: string,
@@ -69,6 +75,7 @@ export function PersonasMasterDetail({
   anioEnCurso,
   cargar,
   editar,
+  borrar,
   asignarRol,
   revocarAsignacion,
   habilitarAcceso,
@@ -84,6 +91,10 @@ export function PersonasMasterDetail({
   const [selId, setSelId] = useState<string | null>(personas[0]?.id ?? null);
   const [alta, setAlta] = useState(false);
   const [editando, setEditando] = useState(false);
+  const [seccion, setSeccion] = useState<SeccionFicha>("Datos");
+  const [aBorrar, setABorrar] = useState<PersonaEnFicha | null>(null);
+  const [errorBorrar, setErrorBorrar] = useState<string | null>(null);
+  const [borrando, startBorrar] = useTransition();
 
   const filtro = useMemo<FiltroListaPersonas>(
     () => ({
@@ -132,9 +143,14 @@ export function PersonasMasterDetail({
         ? eventosTimelineUnificados({
             comoJugador: sel.comoJugador,
             comoStaff: sel.comoStaff,
+            roles: rolesParaTimeline(sel.asignaciones),
           })
         : [],
     [sel],
+  );
+
+  const seccionesVisibles = SECCIONES_FICHA.filter(
+    (nombre) => nombre !== "Lesiones" || Boolean(lesiones),
   );
 
   return (
@@ -256,6 +272,7 @@ export function PersonasMasterDetail({
                   onClick={() => {
                     setSelId(p.id);
                     setEditando(false);
+                    setSeccion("Datos");
                   }}
                   className={
                     sel?.id === p.id
@@ -328,9 +345,105 @@ export function PersonasMasterDetail({
                   >
                     Editar
                   </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="text-destructive"
+                    onClick={() => {
+                      setErrorBorrar(null);
+                      setABorrar(sel);
+                    }}
+                  >
+                    Borrar
+                  </Button>
                   <MenuAcciones key={sel.id} clubSlug={clubSlug} />
                 </div>
               </div>
+
+              <div className="flex flex-wrap gap-1 border-b border-border pb-2">
+                {seccionesVisibles.map((nombre) => (
+                  <button
+                    key={nombre}
+                    type="button"
+                    onClick={() => setSeccion(nombre)}
+                    className={
+                      seccion === nombre
+                        ? "rounded-md bg-muted px-2.5 py-1 text-sm font-medium"
+                        : "rounded-md px-2.5 py-1 text-sm text-muted-foreground hover:bg-muted/50"
+                    }
+                  >
+                    {nombre}
+                  </button>
+                ))}
+              </div>
+
+              {seccion === "Datos" ? (
+                <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Documento</dt>
+                    <dd>{sel.documento}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Nacimiento</dt>
+                    <dd>{fechaCorta(sel.nacimiento)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Sexo</dt>
+                    <dd>{sel.sexo === "M" ? "Masculino" : "Femenino"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Email</dt>
+                    <dd>{sel.email ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Teléfono</dt>
+                    <dd>{sel.telefono ?? "—"}</dd>
+                  </div>
+                </dl>
+              ) : null}
+
+              {seccion === "Divisiones" ? (
+                <ListaVinculos
+                  vacio="Todavía no jugó en ninguna división-año."
+                  items={sel.comoJugador}
+                />
+              ) : null}
+
+              {seccion === "Staff" ? (
+                <ListaVinculos
+                  vacio="Todavía no integró el staff de una división-año."
+                  items={sel.comoStaff}
+                />
+              ) : null}
+
+              {seccion === "Roles" ? (
+                <SeccionRoles
+                  emailPersona={sel.email}
+                  usuarioId={sel.usuarioId ?? null}
+                  asignaciones={sel.asignaciones}
+                  roles={roles}
+                  divisionesAnio={divisionesAnio}
+                  anioEnCurso={anioEnCurso}
+                  asignar={(fd) => asignarRol(sel.id, fd)}
+                  revocar={(id, fd) => revocarAsignacion(sel.id, id, fd)}
+                  habilitar={(fd) => habilitarAcceso(sel.id, fd)}
+                  revocarAcceso={() => revocarAcceso(sel.id)}
+                />
+              ) : null}
+
+              {seccion === "Lesiones" && lesiones ? (
+                <LesionesDeLaPersona
+                  key={sel.id}
+                  personaId={sel.id}
+                  nombrePersona={`${sel.apellido}, ${sel.nombre}`}
+                  cargarFicha={lesiones.cargarFicha}
+                  acciones={{
+                    cargar: (fd) => lesiones.cargar(sel.id, fd),
+                    evolucionar: (lesionId, fd) => lesiones.evolucionar(sel.id, lesionId, fd),
+                  }}
+                />
+              ) : null}
 
               <div>
                 <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -364,53 +477,78 @@ export function PersonasMasterDetail({
                   </ol>
                 )}
               </div>
-
-              {lesiones ? (
-                <div>
-                  <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Lesiones
-                  </h3>
-                  <LesionesDeLaPersona
-                    key={sel.id}
-                    personaId={sel.id}
-                    nombrePersona={`${sel.apellido}, ${sel.nombre}`}
-                    cargarFicha={lesiones.cargarFicha}
-                    acciones={{
-                      cargar: (fd) => lesiones.cargar(sel.id, fd),
-                      evolucionar: (lesionId, fd) => lesiones.evolucionar(sel.id, lesionId, fd),
-                    }}
-                  />
-                </div>
-              ) : null}
-
-              <SeccionRoles
-                emailPersona={sel.email}
-                usuarioId={sel.usuarioId ?? null}
-                asignaciones={sel.asignaciones}
-                roles={roles}
-                divisionesAnio={divisionesAnio}
-                anioEnCurso={anioEnCurso}
-                asignar={(fd) => asignarRol(sel.id, fd)}
-                revocar={(id, fd) => revocarAsignacion(sel.id, id, fd)}
-                habilitar={(fd) => habilitarAcceso(sel.id, fd)}
-                revocarAcceso={() => revocarAcceso(sel.id)}
-              />
             </div>
           )}
         </section>
       </div>
+
+      <DialogoConfirmar
+        abierto={Boolean(aBorrar)}
+        onCerrar={() => {
+          if (!borrando) setABorrar(null);
+        }}
+        titulo={
+          aBorrar
+            ? `¿Borrar a ${aBorrar.apellido}, ${aBorrar.nombre}?`
+            : "¿Borrar a esta persona?"
+        }
+        accion="Borrar persona"
+        accionPendiente="Borrando…"
+        pendiente={borrando}
+        error={errorBorrar}
+        onConfirmar={() => {
+          if (!aBorrar) return;
+          startBorrar(async () => {
+            setErrorBorrar(null);
+            const r = await borrar(aBorrar.id);
+            if (!r.ok) {
+              setErrorBorrar(r.error);
+              return;
+            }
+            setABorrar(null);
+            setSelId(null);
+            router.refresh();
+          });
+        }}
+      >
+        <p>Esta acción no se puede deshacer.</p>
+        {aBorrar && textoConfirmacionBorrarPersona(aBorrar.nombresDeportes) ? (
+          <p>{textoConfirmacionBorrarPersona(aBorrar.nombresDeportes)}</p>
+        ) : null}
+      </DialogoConfirmar>
     </div>
   );
 }
 
 function puntoTipo(tipo: EventoTimeline["tipo"]): string {
   if (tipo === "jugador") return "bg-sky-600";
+  if (tipo === "rol") return "bg-violet-700";
   return "bg-emerald-700";
 }
 
 function etiquetaTipo(tipo: EventoTimeline["tipo"]): string {
   if (tipo === "jugador") return "Jugador";
+  if (tipo === "rol") return "Rol";
   return "Staff";
+}
+
+function ListaVinculos({
+  vacio,
+  items,
+}: {
+  vacio: string;
+  items: PersonaEnFicha["comoJugador"];
+}) {
+  if (items.length === 0) {
+    return <p className="text-sm text-muted-foreground">{vacio}</p>;
+  }
+  return (
+    <ul className="flex flex-col gap-2 text-sm">
+      {items.map((item) => (
+        <li key={item.id}>{item.etiqueta}</li>
+      ))}
+    </ul>
+  );
 }
 
 function MenuAcciones({ clubSlug }: { clubSlug: string }) {

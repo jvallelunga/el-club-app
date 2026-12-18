@@ -206,7 +206,7 @@ export function errorSiNoPuedeAdministrarSocios(
 ): string | null {
   if (!sesion) return "Tenés que ingresar de nuevo.";
   if (!puedeAdministrarClub(sesion, clubId)) {
-    return "No tenés permiso para cargar socios de este club.";
+    return "No tenés permiso para cargar personas de este club.";
   }
   return null;
 }

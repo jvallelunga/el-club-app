@@ -16,7 +16,7 @@ vi.mock("../supabase-servidor", () => ({
   }),
 }));
 
-import { cargarPersona, editarPersona } from "./personas";
+import { borrarPersona, cargarPersona, editarPersona } from "./personas";
 
 describe("permisos de Personas", () => {
   beforeEach(() => {
@@ -56,6 +56,19 @@ describe("permisos de Personas", () => {
     form.set("sexo", "F");
 
     const r = await editarPersona("club-1", "persona-1", form);
+
+    expect(errorSiFaltaPermiso).toHaveBeenCalledWith({
+      clubId: "club-1",
+      codigo: "personas.crear_editar",
+    });
+    expect(r).toEqual({
+      ok: false,
+      error: "No tenés permiso para esta acción.",
+    });
+  });
+
+  it("borrarPersona exige personas.crear_editar y no escribe sin permiso", async () => {
+    const r = await borrarPersona("club-1", "persona-1");
 
     expect(errorSiFaltaPermiso).toHaveBeenCalledWith({
       clubId: "club-1",

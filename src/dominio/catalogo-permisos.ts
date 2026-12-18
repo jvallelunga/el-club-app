@@ -29,7 +29,7 @@ export type Permiso = {
 export const MODULOS_PERMISOS: readonly ModuloPermiso[] = [
   { clave: "club", nombre: "Club, sedes e instalaciones" },
   { clave: "deportes", nombre: "Deportes, divisiones y reglas de elegibilidad" },
-  { clave: "personas", nombre: "Personas y socios" },
+  { clave: "personas", nombre: "Personas" },
   { clave: "divisiones_anio", nombre: "Divisiones-año y planteles" },
   { clave: "entrenamientos", nombre: "Entrenamientos y asistencia" },
   { clave: "lesiones", nombre: "Lesiones y evolución" },
@@ -76,7 +76,7 @@ export const CATALOGO_PERMISOS: readonly Permiso[] = [
     codigo: "personas.ver",
     modulo: "personas",
     nombre: "Ver",
-    descripcion: "Ver personas, socios y su ficha.",
+    descripcion: "Ver personas y su ficha.",
     soloClub: false,
   },
   {
@@ -90,7 +90,7 @@ export const CATALOGO_PERMISOS: readonly Permiso[] = [
     codigo: "personas.gestionar_membresia",
     modulo: "personas",
     nombre: "Gestionar membresía",
-    descripcion: "Registrar altas y bajas de membresía de Socio.",
+    descripcion: "Permiso legado de membresía; ya no se usa en la ficha.",
     soloClub: true,
   },
   {

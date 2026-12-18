@@ -9,7 +9,7 @@ const VIGENCIA_FOTO_SEGUNDOS = 60 * 60;
 /** El sexo guardado en la fila; falla si no es M/F. */
 export function sexoGuardado(valor: string): Sexo {
   if (valor === "M" || valor === "F") return valor;
-  throw new Error("Sexo de socio desconocido.");
+  throw new Error("Sexo de persona desconocido.");
 }
 
 /** Los socios del club, por apellido y nombre. La foto, si hay, es una URL firmada. */

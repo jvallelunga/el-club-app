@@ -41,8 +41,8 @@ async function revalidar(clubId: string) {
   const supabase = await supabaseServidor();
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
   if (data?.slug) {
-    revalidatePath(`/c/${data.slug}/socios`);
     revalidatePath(`/c/${data.slug}/personas`);
+    revalidatePath(`/c/${data.slug}/socios`);
     revalidatePath(`/c/${data.slug}/deportes`, "layout");
   }
 }
@@ -104,7 +104,7 @@ export async function cargarPersona(
     email,
     telefono,
     foto_ruta: fotoRuta,
-    foto_bucket: "fotos-socios",
+    foto_bucket: BUCKET_FOTOS_PERSONAS,
   });
   if (error) {
     if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_PERSONAS).remove([fotoRuta]);
@@ -183,7 +183,7 @@ export async function editarPersona(
       email: alta.email.trim() || null,
       telefono: alta.telefono.trim() || null,
       ...(fotoRuta
-        ? { foto_ruta: fotoRuta, foto_bucket: "fotos-socios" }
+        ? { foto_ruta: fotoRuta, foto_bucket: BUCKET_FOTOS_PERSONAS }
         : {}),
     })
     .eq("id", personaId)
@@ -192,6 +192,33 @@ export async function editarPersona(
     if (error.code === YA_ESTABA) return { ok: false, error: MENSAJE_DOCUMENTO_EXISTENTE };
     return { ok: false, error: "No se pudo guardar. Probá de nuevo." };
   }
+
+  await revalidar(clubId);
+  return { ok: true };
+}
+
+export async function borrarPersona(
+  clubId: string,
+  personaId: string,
+): Promise<ResultadoSimple> {
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "personas.crear_editar",
+  });
+  if (permiso) return { ok: false, error: permiso };
+
+  const supabase = await supabaseServidor();
+  const { data, error } = await supabase
+    .from("persona")
+    .delete()
+    .eq("id", personaId)
+    .eq("club_id", clubId)
+    .select("foto_ruta");
+  if (error) return { ok: false, error: "No se pudo borrar la persona. Probá de nuevo." };
+  if (!data?.length) return { ok: false, error: "Esa persona ya no está en el club." };
+
+  const fotoRuta = data[0]?.foto_ruta;
+  if (fotoRuta) await supabase.storage.from(BUCKET_FOTOS_PERSONAS).remove([fotoRuta]);
 
   await revalidar(clubId);
   return { ok: true };

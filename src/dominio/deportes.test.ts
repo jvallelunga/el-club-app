@@ -254,9 +254,9 @@ describe("textoCondicionEnElClub", () => {
     expect(textoCondicionEnElClub(fuera)).toBe("Hasta 12 años");
   });
 
-  it("sin condición del deporte, dice que es cualquier socio", () => {
+  it("sin condición del deporte, dice que es cualquier persona", () => {
     expect(textoCondicionEnElClub(delClub(CONDICION_VACIA, desde6))).toBe(
-      "Cualquier socio · Club: 6 años o más",
+      "Cualquier persona · Club: 6 años o más",
     );
   });
 });

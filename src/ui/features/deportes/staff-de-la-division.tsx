@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, UserMinus } from "lucide-react";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
-import { FOTO_ACCEPT, inicialesDelSocio } from "@/dominio/socios";
+import { FOTO_ACCEPT, inicialesDePersona } from "@/dominio/personas";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
 import {
   MENSAJE_STAFF_SOLO_LECTURA,
@@ -64,7 +64,7 @@ function FotoMini({
   return (
     <span className="flex flex-col items-start gap-0.5">
       <span className="flex size-8 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
-        {inicialesDelSocio(nombre, apellido)}
+        {inicialesDePersona(nombre, apellido)}
       </span>
       {noSePudoMostrar ? (
         <span className="max-w-20 text-[10px] leading-tight text-muted-foreground">
@@ -77,7 +77,7 @@ function FotoMini({
 
 /**
  * Staff de una división-año: listar, asignar, traer del año anterior, editar
- * ficha no socio y quitar el puesto (#124). Un año pasado es solo lectura y
+ * ficha propia y quitar el puesto (#124). Un año pasado es solo lectura y
  * nadie se marca «en conflicto».
  */
 export function StaffDeLaDivision({
@@ -86,7 +86,7 @@ export function StaffDeLaDivision({
   anioEnCurso,
   archivado = false,
   integrantes,
-  socios,
+  personas,
   documentosPersonas,
   asignar,
   quitar,
@@ -101,7 +101,7 @@ export function StaffDeLaDivision({
   /** Deporte o división archivados: ni el año en curso se edita. */
   archivado?: boolean;
   integrantes: IntegranteStaff[];
-  socios: PersonaReferencia[];
+  personas: PersonaReferencia[];
   /** Documentos de Personas del club (para validar en cliente). */
   documentosPersonas: readonly string[];
   asignar: (formData: FormData) => Promise<ResultadoConId>;
@@ -268,8 +268,8 @@ export function StaffDeLaDivision({
           {asignando ? (
             <FormularioAsignarStaff
               nombreDivision={nombreDivision}
-              socios={socios}
-              documentosPersonas={socios.map((s) => s.documento)}
+              personas={personas}
+              documentosPersonas={personas.map((s) => s.documento)}
               rolesDivisionAnio={rolesDivisionAnio}
               asignar={asignar}
               onListo={() => {
@@ -291,7 +291,7 @@ export function StaffDeLaDivision({
             <FormularioEditarFicha
               key={editando.personaId}
               integrante={editando}
-              documentosPersonas={socios.map((s) => s.documento)}
+              documentosPersonas={personas.map((s) => s.documento)}
               guardar={(formData) => editarFicha(editando.personaId, formData)}
               onListo={() => {
                 setEditando(null);
@@ -324,7 +324,7 @@ export function StaffDeLaDivision({
 
 function FormularioAsignarStaff({
   nombreDivision,
-  socios,
+  personas,
   documentosPersonas,
   rolesDivisionAnio,
   asignar,
@@ -332,7 +332,7 @@ function FormularioAsignarStaff({
   onCancelar,
 }: {
   nombreDivision: string;
-  socios: PersonaReferencia[];
+  personas: PersonaReferencia[];
   documentosPersonas: readonly string[];
   rolesDivisionAnio: Rol[];
   asignar: (formData: FormData) => Promise<ResultadoConId>;
@@ -342,7 +342,7 @@ function FormularioAsignarStaff({
   const [modo, setModo] = useState<"persona" | "ficha">("persona");
   const [puesto, setPuesto] = useState(PUESTOS_STAFF[0].clave);
   const [rolId, setRolId] = useState(rolesDivisionAnio[0]?.id ?? "");
-  const [personaId, setSocioId] = useState(socios[0]?.id ?? "");
+  const [personaId, setPersonaId] = useState(personas[0]?.id ?? "");
   const [ficha, setFicha] = useState<FichaStaffInput>(FICHA_VACIA);
   const [foto, setFoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -393,21 +393,20 @@ function FormularioAsignarStaff({
 
     if (modo === "ficha") {
       const errores = validarFichaStaff(ficha, { documentosPersonas });
-      // Documento de socio: se ofrece usar socio; acá redirigimos al modo socio.
-      if (errores.documento?.includes("socio")) {
-        const socio = socios.find((s) => s.documento.trim() === ficha.documento.trim());
-        if (socio) {
+      if (errores.documento?.includes("persona")) {
+        const persona = personas.find((s) => s.documento.trim() === ficha.documento.trim());
+        if (persona) {
           setModo("persona");
-          setSocioId(socio.id);
+          setPersonaId(persona.id);
           setError(
-            `Hay un socio con el documento ${ficha.documento.trim()}. Elegilo en la lista.`,
+            `Hay una persona con el documento ${ficha.documento.trim()}. Elegila en la lista.`,
           );
           return;
         }
       }
       if (Object.values(errores).some(Boolean)) return;
     } else if (!personaId) {
-      setError("Elegí un socio del club.");
+      setError("Elegí una persona del club.");
       return;
     }
 
@@ -443,7 +442,7 @@ function FormularioAsignarStaff({
       <SheetHeader>
         <SheetTitle>Asignar staff</SheetTitle>
         <SheetDescription>
-          A {nombreDivision}. Puede ser un socio del club o alguien con ficha propia.
+          A {nombreDivision}. Puede ser una persona del club o alguien con ficha propia.
         </SheetDescription>
       </SheetHeader>
 
@@ -486,7 +485,7 @@ function FormularioAsignarStaff({
             size="sm"
             onClick={() => setModo("persona")}
           >
-            Socio del club
+            Persona del club
           </Button>
           <Button
             type="button"
@@ -494,27 +493,27 @@ function FormularioAsignarStaff({
             size="sm"
             onClick={() => setModo("ficha")}
           >
-            No es socio
+            Ficha nueva
           </Button>
         </div>
 
         {modo === "persona" ? (
-          socios.length === 0 ? (
+          personas.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No hay socios cargados. Cargá el padrón o usá una ficha propia.
+              No hay personas cargadas. Cargá Personas o usá una ficha propia.
             </p>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="staff-socio">Socio</Label>
+              <Label htmlFor="staff-persona">Persona</Label>
               <select
-                id="staff-socio"
+                id="staff-persona"
                 value={personaId}
-                onChange={(e) => setSocioId(e.target.value)}
+                onChange={(e) => setPersonaId(e.target.value)}
                 className="h-10 rounded-md border border-input bg-background px-3 text-sm"
               >
-                {socios.map((socio) => (
-                  <option key={socio.id} value={socio.id}>
-                    {socio.apellido}, {socio.nombre} · {socio.documento}
+                {personas.map((persona) => (
+                  <option key={persona.id} value={persona.id}>
+                    {persona.apellido}, {persona.nombre} · {persona.documento}
                   </option>
                 ))}
               </select>
@@ -546,7 +545,7 @@ function FormularioAsignarStaff({
           type="submit"
           disabled={
             pendiente ||
-            (modo === "persona" && (!personaId || socios.length === 0))
+            (modo === "persona" && (!personaId || personas.length === 0))
           }
         >
           {pendiente ? "Asignando…" : "Asignar"}
@@ -659,8 +658,8 @@ function FormularioEditarFicha({
       <SheetHeader>
         <SheetTitle>Editar ficha</SheetTitle>
         <SheetDescription>
-          {integrante.apellido}, {integrante.nombre}. Solo las fichas que no son
-          socio se pueden editar.
+          {integrante.apellido}, {integrante.nombre}. Solo las fichas propias se
+          pueden editar.
         </SheetDescription>
       </SheetHeader>
 
@@ -837,7 +836,7 @@ function CamposFicha({
             />
           ) : (
             <span className="flex size-12 items-center justify-center rounded-full bg-muted text-xs text-muted-foreground">
-              {inicialesDelSocio(ficha.nombre, ficha.apellido)}
+              {inicialesDePersona(ficha.nombre, ficha.apellido)}
             </span>
           )}
           <Input

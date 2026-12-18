@@ -27,12 +27,8 @@ Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Personas y Admins. Es 
 _Avoid_: dashboard, admin del club, modo club
 
 **Persona**:
-Entidad base del club (#141): nombre, apellido, documento, fecha de nacimiento, sexo; email, teléfono y foto opcionales. El documento no se repite dentro del club. El historial (membresía de Socio, jugador, staff, roles) cuelga de la Persona. Puede ser socia, ex-socia o externa.
-_Avoid_: usuario, miembro (como sinónimo de Persona)
-
-**Socio**:
-Estado de membresía de una Persona en el club, por períodos (fecha de alta, fecha de baja nullable, motivo opcional). Una Persona puede tener varios períodos no solapados (re-altas). «Socio activo» es quien tiene un período vigente; «ex-socio», quien solo tiene períodos cerrados; «externo», quien nunca tuvo membresía.
-_Avoid_: usuario, miembro
+Entidad base del club (#141): nombre, apellido, documento, fecha de nacimiento, sexo; email, teléfono y foto opcionales. El documento no se repite dentro del club. El historial (jugador, staff, roles y lesiones) cuelga de la Persona.
+_Avoid_: usuario, miembro, socio, socia (como sinónimo de Persona)
 
 **Selector de panel**:
 Está en la cabecera del menú y sirve para cambiar de panel, como los perfiles de un navegador. Al Super Admin le muestra el Panel del Super Admin y todos los clubes; al Admin, sus clubes. Si alguien tiene un solo panel, la cabecera solo lo muestra.
@@ -111,7 +107,7 @@ Los deportes del catálogo que eligió un club. Los elige su Admin: sumar un dep
 _Avoid_: deportes habilitados, deportes activos
 
 **Condición**:
-Lo que tiene que cumplir un socio para pertenecer a un plantel: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, la cumple cualquier socio. Se lee en texto: «Masculino y 16 años o más». Es la misma forma para deportes, clubes y divisiones.
+Lo que tiene que cumplir una persona para pertenecer a un plantel: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, la cumple cualquier persona. Se lee en texto: «Masculino y 16 años o más». Es la misma forma para deportes, clubes y divisiones.
 _Avoid_: requisito, regla, filtro
 
 **Condición del club**:
@@ -127,7 +123,7 @@ Una Persona que participa en el plantel de al menos una división-año de un dep
 _Avoid_: deportista, atleta, inscripción al deporte
 
 **Chequeo**:
-Una pregunta de una condición sobre un dato del socio: el sexo, la edad que cumple en el año evaluado (año de la división-año menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
+Una pregunta de una condición sobre un dato de la persona: el sexo, la edad que cumple en el año evaluado (año de la división-año menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
 
 **Deporte borrado**:
 Un deporte que el Super Admin sacó del catálogo. No desaparece (soft delete): queda en «Ver borrados», ya no se edita y los clubes no lo pueden elegir.
@@ -165,7 +161,7 @@ Sesión de una división-año que cuenta para el resumen de asistencia: no está
 _Avoid_: sesión jugada, sesión válida
 
 **Resumen de asistencia**:
-La lectura, por jugador del plantel y por período, de Presentes (con desglose Normal / Diferenciado / No entrenó), Ausentes (justificados / sin justificar), sesiones computadas y el porcentaje de presentes (todos los Presente sobre computadas). En la ficha del socio acompaña cada división-año en la que jugó.
+La lectura, por jugador del plantel y por período, de Presentes (con desglose Normal / Diferenciado / No entrenó), Ausentes (justificados / sin justificar), sesiones computadas y el porcentaje de presentes (todos los Presente sobre computadas). En la ficha de la Persona acompaña cada división-año en la que jugó.
 _Avoid_: estadística, reporte
 
 **Entrenamiento extra**:
@@ -177,11 +173,11 @@ Estado de un deporte del club o una división que ya tuvo plantel en alguna divi
 _Avoid_: borrado (cuando hay historial), eliminado
 
 **Plantel**:
-Los jugadores y el staff confirmados de una división-año. Entrar al plantel es explícito; la condición solo sugiere candidatos. Un socio puede estar en varios planteles el mismo año (mismo u otro deporte). **Quitar** del plantel borra esa participación de ese año como si nunca hubiera estado; **excluir** es otra acción (con motivo).
+Los jugadores y el staff confirmados de una división-año. Entrar al plantel es explícito; la condición solo sugiere candidatos. Una persona puede estar en varios planteles el mismo año (mismo u otro deporte). **Quitar** del plantel borra esa participación de ese año como si nunca hubiera estado; **excluir** es otra acción (con motivo).
 _Avoid_: lista automática, inscripción
 
 **Candidato**:
-Socio que cumple la condición efectiva de una división-año, no está en el plantel, no está excluido en ese año, y no arrastra exclusión del año anterior en la misma división. Es una sugerencia; hay que confirmarlo para que pase al plantel. Quien cumple la condición pero está excluido (o arrastra exclusión) puede seguir apareciendo al buscar o en la lista de quienes cumplen; no como candidato sugerido.
+Persona que cumple la condición efectiva de una división-año, no está en el plantel, no está excluida en ese año, y no arrastra exclusión del año anterior en la misma división. Es una sugerencia; hay que confirmarla para que pase al plantel. Quien cumple la condición pero está excluida (o arrastra exclusión) puede seguir apareciendo al buscar o en la lista de quienes cumplen; no como candidata sugerida.
 _Avoid_: jugador automático, elegible (a secas)
 
 **En conflicto**:
@@ -193,7 +189,7 @@ Jugador que estaba en el plantel de una división-año y el Admin marcó fuera c
 _Avoid_: sacado, eliminado del plantel (eso es quitar, no excluir)
 
 **Historial de la Persona**:
-Registro en la ficha de la Persona de su membresía de Socio, sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
+Registro en la ficha de la Persona de sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
 _Avoid_: currículum, trayectoria (si se usa para otra cosa)
 
 **Lesión**:
@@ -213,5 +209,5 @@ Antes, función fija en la división-año (entrenador, manager, director técnic
 _Avoid_: rol (si se usa para otra cosa)
 
 **Integrante del staff**:
-Persona con un rol de alcance `division_anio` vigente en esa división-año. Siempre cuelga de la ficha de Persona (socia o externa). Puede tener varios roles en la misma división-año y en varias. No se evalúa con la condición del plantel de jugadores.
+Persona con un rol de alcance `division_anio` vigente en esa división-año. Siempre cuelga de la ficha de Persona. Puede tener varios roles en la misma división-año y en varias. No se evalúa con la condición del plantel de jugadores.
 _Avoid_: staff (a secas), miembro del staff, usuario del staff

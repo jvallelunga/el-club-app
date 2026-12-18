@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MENSAJE_DOCUMENTO_EXISTENTE,
+  SECCIONES_FICHA,
   eventosTimelineUnificados,
   periodosSeSolapan,
   resumenListadoPersona,
@@ -49,7 +50,7 @@ describe("validarAltaPersona", () => {
 });
 
 describe("eventosTimelineUnificados", () => {
-  it("arma la línea de tiempo solo con eventos deportivos de jugador y staff", () => {
+  it("arma la línea de tiempo con eventos deportivos y de roles", () => {
     const eventos = eventosTimelineUnificados({
       comoJugador: [
         {
@@ -67,12 +68,33 @@ describe("eventosTimelineUnificados", () => {
           hasta: null,
         },
       ],
+      roles: [
+        {
+          id: "r1",
+          etiqueta: "Secretaría",
+          desde: "2026-02-01",
+          hasta: null,
+        },
+      ],
     });
 
-    expect(eventos.map((e) => e.tipo)).toEqual(["jugador", "staff"]);
+    expect(eventos.map((e) => e.tipo)).toEqual(["jugador", "rol", "staff"]);
     expect(eventos.map((e) => e.titulo)).toEqual([
       "Jugador · M18 2026",
+      "Rol · Secretaría",
       "Staff · Entrenador",
+    ]);
+  });
+});
+
+describe("secciones de la ficha", () => {
+  it("muestra Datos, Divisiones, Staff, Roles y Lesiones", () => {
+    expect(SECCIONES_FICHA).toEqual([
+      "Datos",
+      "Divisiones",
+      "Staff",
+      "Roles",
+      "Lesiones",
     ]);
   });
 });

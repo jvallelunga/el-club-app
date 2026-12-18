@@ -18,7 +18,7 @@ export type ActivoShell =
   | "club"
   | "sedes"
   | "deportes-club"
-  | "socios"
+  | "personas"
   | "lesiones"
   | "admins";
 
@@ -31,7 +31,7 @@ export type RutasShell = {
   club: (slug: string) => string;
   sedes: (slug: string) => string;
   deportesClub: (slug: string) => string;
-  socios: (slug: string) => string;
+  personas: (slug: string) => string;
   lesiones: (slug: string) => string;
   admins: (slug: string) => string;
 };
@@ -45,7 +45,7 @@ export const RUTAS_SHELL_APP: RutasShell = {
   club: (slug) => `/c/${slug}/club`,
   sedes: (slug) => `/c/${slug}/sedes`,
   deportesClub: (slug) => `/c/${slug}/deportes`,
-  socios: (slug) => `/c/${slug}/socios`,
+  personas: (slug) => `/c/${slug}/personas`,
   lesiones: (slug) => `/c/${slug}/lesiones`,
   admins: (slug) => `/c/${slug}/admins`,
 };
@@ -103,7 +103,7 @@ export function itemsNav({
       href: rutas.deportesClub(club.slug),
       clave: "deportes-club",
     },
-    { etiqueta: "Personas", href: rutas.socios(club.slug), clave: "socios" },
+    { etiqueta: "Personas", href: rutas.personas(club.slug), clave: "personas" },
     { etiqueta: "Lesionados", href: rutas.lesiones(club.slug), clave: "lesiones" },
     { etiqueta: "Admins", href: rutas.admins(club.slug), clave: "admins" },
   ];

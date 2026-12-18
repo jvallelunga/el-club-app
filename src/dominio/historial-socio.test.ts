@@ -306,5 +306,6 @@ describe("historial del socio", () => {
       "0 % (0 de 1) · Presentes 0 (N 0 · D 0 · No 0) · Ausentes 1 (J 0 · S 1)",
     );
     expect(fichas["s-ana"]?.ficha.jugador).toHaveLength(1);
+    expect(fichas["s-ana"]?.gruposJugador[0]?.deporte).toBe("Rugby masculino");
   });
 });

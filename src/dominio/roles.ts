@@ -220,7 +220,7 @@ export const ROLES_SEED: readonly {
   {
     clave: "secretaria",
     nombre: "Secretaría",
-    descripcion: "Personas, membresía y acceso del club.",
+    descripcion: "Personas y acceso del club.",
     alcance: "club",
   },
   {
