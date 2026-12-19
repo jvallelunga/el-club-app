@@ -182,6 +182,8 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "entrenamientos.tomar_asistencia",
     "entrenamientos.ver_contenidos",
     "entrenamientos.gestionar_contenidos",
+    "entrenamientos.ver_plan",
+    "entrenamientos.gestionar_plan",
   ],
   dt: [
     "deportes.ver",
@@ -192,6 +194,8 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "entrenamientos.tomar_asistencia",
     "entrenamientos.ver_contenidos",
     "entrenamientos.gestionar_contenidos",
+    "entrenamientos.ver_plan",
+    "entrenamientos.gestionar_plan",
   ],
   manager: [
     "deportes.ver",
@@ -208,6 +212,8 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "entrenamientos.ver",
     "entrenamientos.ver_contenidos",
     "entrenamientos.gestionar_contenidos",
+    "entrenamientos.ver_plan",
+    "entrenamientos.gestionar_plan",
   ],
 };
 

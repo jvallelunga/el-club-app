@@ -150,6 +150,20 @@ export const CATALOGO_PERMISOS: readonly Permiso[] = [
     soloClub: false,
   },
   {
+    codigo: "entrenamientos.ver_plan",
+    modulo: "entrenamientos",
+    nombre: "Ver plan del día",
+    descripcion: "Ver el plan de entrenamiento del día de las divisiones-año.",
+    soloClub: false,
+  },
+  {
+    codigo: "entrenamientos.gestionar_plan",
+    modulo: "entrenamientos",
+    nombre: "Gestionar plan del día",
+    descripcion: "Armar y editar el plan de entrenamiento del día.",
+    soloClub: false,
+  },
+  {
     codigo: "lesiones.ver",
     modulo: "lesiones",
     nombre: "Ver",

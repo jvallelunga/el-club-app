@@ -221,10 +221,26 @@ describe("seccionesNavDelClub", () => {
       "sedes",
       "deportes-club",
       "contenidos",
+      "planes",
       "personas",
       "lesiones",
       "admins",
     ]);
+  });
+
+  it("Planes del día aparece con ver_plan en cualquier alcance y no sin él", () => {
+    const conVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        { ...entrenadorM17, permisos: [...entrenadorM17.permisos, "entrenamientos.ver_plan"] },
+      ],
+    });
+    expect(seccionesNavDelClub(conVer)).toContain("planes");
+    const sinVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [entrenadorM17],
+    });
+    expect(seccionesNavDelClub(sinVer)).not.toContain("planes");
   });
 
   it("Contenidos aparece con ver_contenidos en cualquier alcance y no sin él", () => {
