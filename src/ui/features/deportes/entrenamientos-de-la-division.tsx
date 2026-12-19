@@ -324,8 +324,8 @@ export function EntrenamientosDeLaDivision({
                           onClick={() => alternarDia(dia.dia)}
                           className={
                             activo
-                              ? "h-10 rounded-full bg-foreground px-3 text-sm font-medium text-background"
-                              : "h-10 rounded-full border border-border px-3 text-sm"
+                              ? "h-10 rounded-md bg-foreground px-3 text-sm font-medium text-background"
+                              : "h-10 rounded-md border border-border px-3 text-sm"
                           }
                         >
                           {dia.corto}

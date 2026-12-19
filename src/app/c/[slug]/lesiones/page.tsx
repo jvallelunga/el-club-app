@@ -1,3 +1,4 @@
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -50,12 +51,7 @@ export default async function PaginaLesionadosActivos({
     >
       <div className="flex w-full flex-col gap-4">
         <div>
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Salud
-          </p>
-          <h2 className="mt-2 font-display text-4xl uppercase tracking-tight">
-            Lesionados
-          </h2>
+          <EncabezadoPanel etiqueta="Salud" titulo="Lesionados" />
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Jugadores con al menos una lesión activa hoy. Se muestra el estado más restrictivo.
           </p>

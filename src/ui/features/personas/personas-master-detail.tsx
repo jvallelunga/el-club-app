@@ -30,6 +30,7 @@ import {
   type FichaCargada,
 } from "@/ui/features/lesiones/lesiones-de-la-persona";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -154,12 +155,7 @@ export function PersonasMasterDetail({
     <div className="flex flex-col gap-3 pb-20">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Padrón
-          </p>
-          <h1 className="mt-2 font-display text-4xl uppercase tracking-tight">
-            Personas
-          </h1>
+          <EncabezadoPanel etiqueta="Padrón" titulo="Personas" />
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
             Una sola lista de Personas del club. Cada fila muestra los vínculos
             deportivos del año en curso.
@@ -329,7 +325,7 @@ export function PersonasMasterDetail({
             <div className="flex flex-col gap-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-xl font-semibold tracking-tight">
+                  <h2 className="font-display text-3xl uppercase tracking-tight">
                     {sel.apellido}, {sel.nombre}
                   </h2>
                   <p className="text-sm text-muted-foreground">

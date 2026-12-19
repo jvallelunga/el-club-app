@@ -327,8 +327,10 @@ export function FormularioNuevoClubReal({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-4">
-          <p className="text-sm font-medium">Modo de color del club</p>
+        <div className="flex flex-col gap-4 border border-border p-4">
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Modo de color del club
+          </p>
           <div className="grid gap-2">
             {(
               [
@@ -360,8 +362,10 @@ export function FormularioNuevoClubReal({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-4">
-          <p className="text-sm font-medium">Paleta</p>
+        <div className="flex flex-col gap-4 border border-border p-4">
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Colores
+          </p>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"

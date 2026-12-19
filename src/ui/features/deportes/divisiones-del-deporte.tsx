@@ -17,6 +17,7 @@ import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -139,12 +140,7 @@ export function DivisionesDelDeporte({
             <IconoDeporte clave={icono} className="size-5" />
           </span>
           <div>
-            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              {nombreDeporte}
-            </p>
-            <h1 className="mt-2 font-display text-4xl uppercase tracking-tight">
-              Divisiones
-            </h1>
+            <EncabezadoPanel etiqueta={nombreDeporte} titulo="Divisiones" />
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
               Agrupaciones de {nombreDeporte} con nombre propio. La condición sugiere
               candidatos para cada año; el plantel se confirma en la división-año.
@@ -285,7 +281,7 @@ export function DivisionesDelDeporte({
                     {describirCondicion(division.condicion)}
                   </span>
                 </Link>
-                <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
                   Archivada
                 </span>
               </li>

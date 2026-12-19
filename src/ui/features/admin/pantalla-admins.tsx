@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/ui/nativos/dialog";
 import { BotonPrincipal } from "@/ui/compartidos/marco";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { avisoTrasInvitar } from "@/dominio/ingreso-email";
@@ -236,13 +237,8 @@ export function PantallaAdminsReal({
         <div className="flex items-center gap-3">
           <EscudoClub club={clubShell} />
           <div className="min-w-0">
-            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              Accesos
-            </p>
-            <p className="truncate font-display text-4xl uppercase tracking-tight">
-              Admins
-            </p>
-            <p className="text-sm text-muted-foreground">
+            <EncabezadoPanel etiqueta="Accesos" titulo="Admins" />
+            <p className="mt-2 text-sm text-muted-foreground">
               {textoCantidadAdmins(admins.length, invitaciones.length)}
             </p>
           </div>

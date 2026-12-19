@@ -30,6 +30,7 @@ import {
   EncabezadoPanel,
   Etiqueta,
   FotoDecorativa,
+  NumeroAcento,
   Titular,
 } from "@/ui/compartidos/estetica";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
@@ -206,6 +207,16 @@ export function CatalogoDesignSystem() {
             dominioBase="clubejemplo.com.ar"
           />
           <EncabezadoPanel etiqueta="Panel del club" titulo="Personas" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <NumeroAcento valor="18" etiqueta="Plantel" />
+            <NumeroAcento valor="4" etiqueta="Candidatos" />
+            <NumeroAcento valor="1" etiqueta="Conflicto" />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            En el panel del club, el Admin deja el selector Claro / Oscuro /
+            Sistema o fija un modo. Si el modo está fijo, el selector no
+            aparece.
+          </p>
           <EtiquetaSoloSuperAdmin />
         </section>
 

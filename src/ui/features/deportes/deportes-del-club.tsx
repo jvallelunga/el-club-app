@@ -26,6 +26,7 @@ import {
 } from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
 import { Button } from "@/ui/nativos/button";
 import {
@@ -133,12 +134,7 @@ export function DeportesDelClub({
   return (
     <div className="flex w-full flex-col gap-6">
       <div>
-        <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-          Club
-        </p>
-        <h1 className="mt-2 font-display text-4xl uppercase tracking-tight">
-          Deportes
-        </h1>
+        <EncabezadoPanel etiqueta="Club" titulo="Deportes" />
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           Elegí del catálogo los deportes que se practican en {nombreClub}. Tocá un deporte
           del club para sumarle una condición del club.
@@ -212,7 +208,7 @@ export function DeportesDelClub({
                   </div>
                 ) : null}
                 {borrado ? (
-                  <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs">
+                  <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs">
                     Borrado
                   </span>
                 ) : (
@@ -260,7 +256,7 @@ export function DeportesDelClub({
                     {textoCantidadDivisiones(cantidadDivisiones(deporte.id))}
                   </span>
                 </Link>
-                <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
                   Archivado
                 </span>
               </li>

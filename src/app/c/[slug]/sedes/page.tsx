@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -72,12 +73,7 @@ export default async function PaginaSedes({
           </p>
         </div>
         <div className="hidden md:block">
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Club
-          </p>
-          <h2 className="mt-2 font-display text-4xl uppercase tracking-tight">
-            Sedes
-          </h2>
+          <EncabezadoPanel etiqueta="Club" titulo="Sedes" />
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Un club puede tener varias sedes. En cada una se cargan la dirección,
             un link de Google Maps (con una vista previa del pin) y las

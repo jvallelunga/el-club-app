@@ -1,3 +1,4 @@
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -72,12 +73,7 @@ export default async function PaginaDatosDelClub({
     >
       <div className="flex w-full flex-col gap-6">
         <div>
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Estética
-          </p>
-          <h2 className="mt-2 font-display text-4xl uppercase tracking-tight">
-            Club y estética
-          </h2>
+          <EncabezadoPanel etiqueta="Estética" titulo="Club y estética" />
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {editaRutas ? (
               <>

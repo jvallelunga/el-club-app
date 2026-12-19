@@ -13,6 +13,7 @@ import {
 import type { Excluido, SocioParaBuscar } from "@/dominio/exclusion";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { NumeroAcento } from "@/ui/compartidos/estetica";
 import { Button } from "@/ui/nativos/button";
 import {
   Dialog,
@@ -217,11 +218,18 @@ export function DivisionAnio({
     );
   }
 
+  const conflictos = plantel.filter((jugador) => jugador.enConflicto).length;
+
   return (
     <div className="flex w-full flex-col gap-6">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <NumeroAcento valor={plantel.length} etiqueta="Plantel" />
+        <NumeroAcento valor={candidatos.length} etiqueta="Candidatos" />
+        <NumeroAcento valor={conflictos} etiqueta="Conflicto" />
+      </div>
       <section className="rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <h2 className="text-sm font-medium">Plantel</h2>
+          <h2 className="font-display text-xl uppercase tracking-tight">Plantel</h2>
           {soloLectura || !traer ? null : (
             <Button
               type="button"

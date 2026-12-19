@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -99,6 +100,7 @@ export default async function PaginaSede({
       }
     >
       <div className="flex w-full flex-col gap-10">
+        <EncabezadoPanel etiqueta="Sede" titulo={sede.nombre} />
         <FormularioSede
           inicial={{
             nombre: sede.nombre,
@@ -112,7 +114,7 @@ export default async function PaginaSede({
         <section className="flex flex-col gap-4 border-t border-border pt-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-lg font-medium tracking-tight">
+              <h2 className="font-display text-2xl uppercase tracking-tight">
                 Instalaciones
               </h2>
               <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">

@@ -59,6 +59,22 @@ export function EncabezadoPanel({
   );
 }
 
+/** Número grande en el acento, con la etiqueta chica debajo. */
+export function NumeroAcento({
+  valor,
+  etiqueta,
+}: {
+  valor: string | number;
+  etiqueta: string;
+}) {
+  return (
+    <div className="border border-border px-4 py-3">
+      <p className="font-display text-4xl leading-none text-primary">{valor}</p>
+      <Etiqueta className="mt-2">{etiqueta}</Etiqueta>
+    </div>
+  );
+}
+
 export function FotoDecorativa({
   src,
   alt,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
-import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
@@ -58,14 +58,12 @@ export default async function PaginaClub({
       <div className="flex w-full flex-col gap-6">
         <div className="flex items-center gap-3">
           <EscudoClub club={clubShell} tamano="lg" />
-          <div className="min-w-0">
-            <Etiqueta>
-              {sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"}
-            </Etiqueta>
-            <Titular className="mt-2 truncate text-4xl md:text-5xl">
-              {club.nombre}
-            </Titular>
-          </div>
+          <EncabezadoPanel
+            etiqueta={
+              sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"
+            }
+            titulo="Inicio"
+          />
         </div>
 
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -90,24 +88,24 @@ export default async function PaginaClub({
           </p>
         )}
 
-        <p className="flex flex-col gap-2 text-sm sm:flex-row sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {tienePermiso(efectivos, "club.ver") ? (
             <Link
               href={`/c/${club.slug}/club`}
-              className="underline-offset-4 hover:underline"
+              className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
             >
-              Datos del club
+              Club y estética
             </Link>
           ) : null}
           {tienePermiso(efectivos, "roles.ver") ? (
             <Link
               href={`/c/${club.slug}/admins`}
-              className="underline-offset-4 hover:underline"
+              className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
             >
-              Administrar Admins
+              Admins
             </Link>
           ) : null}
-        </p>
+        </div>
 
         {predioDeLaSede ? (
           <BloquePredio
