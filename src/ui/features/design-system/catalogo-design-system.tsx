@@ -37,6 +37,7 @@ import {
 } from "@/ui/compartidos/estetica";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { InicioClub } from "@/ui/features/club/inicio-club";
+import { TarjetaContenido } from "@/ui/features/contenidos/tarjeta-contenido";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -232,6 +233,32 @@ export function CatalogoDesignSystem() {
               ],
             }}
           />
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <TarjetaContenido
+              contenido={{
+                id: "demo-yt",
+                link: "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+                titulo: "Pase corto",
+                descripcion: "Trabajo de manos.",
+                plataforma: "youtube",
+                tags: ["pase"],
+                subidoPorUsuarioId: "u1",
+                subidoPorNombre: "Ana Pérez",
+              }}
+            />
+            <TarjetaContenido
+              contenido={{
+                id: "demo-otra",
+                link: "https://vimeo.com/123456",
+                titulo: "Charla técnica",
+                descripcion: null,
+                plataforma: "otra",
+                tags: ["charla"],
+                subidoPorUsuarioId: "u2",
+                subidoPorNombre: "Leo Díaz",
+              }}
+            />
+          </div>
           <EncabezadoPanel etiqueta="Panel del club" titulo="Personas" />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <NumeroAcento valor="18" etiqueta="Plantel" />
