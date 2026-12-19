@@ -67,18 +67,16 @@ export function FormularioRutinaPorPosicion({
   }, [divisionesDetalle, posicionesElegidas, jugadores, deportesMezclados]);
 
   function toggleDivision(id: string) {
-    setDivisionesElegidas((actual) => {
-      const siguiente = actual.includes(id)
-        ? actual.filter((item) => item !== id)
-        : [...actual, id];
-      const deportes = new Set(
-        divisiones
-          .filter((d) => siguiente.includes(d.divisionAnioId))
-          .map((d) => d.deporteId),
-      );
-      if (deportes.size !== 1) setPosicionesElegidas([]);
-      return siguiente;
-    });
+    const siguiente = divisionesElegidas.includes(id)
+      ? divisionesElegidas.filter((item) => item !== id)
+      : [...divisionesElegidas, id];
+    const deportes = new Set(
+      divisiones
+        .filter((d) => siguiente.includes(d.divisionAnioId))
+        .map((d) => d.deporteId),
+    );
+    setDivisionesElegidas(siguiente);
+    if (deportes.size !== 1) setPosicionesElegidas([]);
   }
 
   function togglePosicion(id: string) {
