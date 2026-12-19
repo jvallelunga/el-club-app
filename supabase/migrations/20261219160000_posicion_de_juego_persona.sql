@@ -3,11 +3,14 @@
 -- Lista plana por Persona y deporte. Solo si alguna vez estuvo en un plantel
 -- de ese deporte. El permiso nuevo es de alcance división-año; el seed lo
 -- suma al DT y al Admin de Club. Entrenador, PF y Manager no lo reciben.
+-- El espejo SQL conserva permisos que otras ramas de issue ya aplicaron en
+-- el Supabase de desarrollo (contenidos y plan), para no invalidar roles.
 --
 -- Idempotente. Se aplica solo en el proyecto de desarrollo. No tocar producción.
 
 -- ---------------------------------------------------------------------------
--- Catálogo de permisos (espejo de src/dominio/catalogo-permisos.ts).
+-- Catálogo de permisos (espejo de src/dominio/catalogo-permisos.ts, más
+-- códigos ya presentes en roles del Supabase de desarrollo).
 -- ---------------------------------------------------------------------------
 
 create or replace function interno.codigo_permiso_conocido(p_codigo text)
@@ -31,6 +34,10 @@ as $$
     'entrenamientos.ver',
     'entrenamientos.gestionar_cronograma',
     'entrenamientos.tomar_asistencia',
+    'entrenamientos.ver_contenidos',
+    'entrenamientos.gestionar_contenidos',
+    'entrenamientos.ver_plan',
+    'entrenamientos.gestionar_plan',
     'lesiones.ver',
     'lesiones.gestionar',
     'roles.ver',
