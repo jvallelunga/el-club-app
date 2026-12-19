@@ -19,7 +19,7 @@ export default async function PaginaSuperAdmin() {
       paneles={paneles}
       activo="inicio"
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Etiqueta>Super Admin</Etiqueta>
           <Titular className="text-4xl md:text-5xl">
@@ -33,19 +33,19 @@ export default async function PaginaSuperAdmin() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Link
             href="/super-admin/clubes"
-            className="border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
+            className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
           >
             Clubes
           </Link>
           <Link
             href="/super-admin/deportes"
-            className="border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
+            className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
           >
             Deportes
           </Link>
           <Link
             href="/super-admin/roles"
-            className="border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
+            className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
           >
             Roles y permisos
           </Link>

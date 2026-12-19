@@ -61,7 +61,7 @@ export default async function PaginaLesionesDeLaPersona({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+      <div className="flex w-full flex-col gap-4">
         <LesionesDeLaPersona
           personaId={personaId}
           nombrePersona={nombre}

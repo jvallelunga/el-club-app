@@ -54,7 +54,7 @@ export default async function PaginaClub({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <div className="flex items-center gap-3">
           <EscudoClub club={clubShell} tamano="lg" />
           <div className="min-w-0">

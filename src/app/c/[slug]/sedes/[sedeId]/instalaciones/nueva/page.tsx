@@ -62,7 +62,7 @@ export default async function PaginaNuevaInstalacion({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Elegí un tipo de la lista. Si no está, elegí «Otra». El nombre
           distingue, por ejemplo, «Cancha 1».

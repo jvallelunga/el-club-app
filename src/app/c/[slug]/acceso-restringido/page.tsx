@@ -93,8 +93,8 @@ export default async function PaginaAccesoRestringido({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-lg flex-col gap-6 py-4">
-        <div className="flex size-14 items-center justify-center border border-border bg-muted">
+      <div className="flex w-full flex-col gap-6 py-4">
+        <div className="flex size-14 items-center justify-center rounded-md border border-border bg-muted">
           <ShieldOff className="size-6 text-muted-foreground" aria-hidden />
         </div>
         <div className="flex flex-col gap-3">

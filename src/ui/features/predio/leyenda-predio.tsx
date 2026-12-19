@@ -42,7 +42,7 @@ export function FichaLeyenda({
 }) {
   return (
     <div
-      className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-lg"
+      className="flex items-start gap-3 rounded-md border border-border bg-card p-4 shadow-lg"
       role="dialog"
       aria-label={`${entrada.numero}. ${entrada.nombre}`}
     >

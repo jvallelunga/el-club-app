@@ -43,9 +43,9 @@ export default async function PaginaClubCreado({
       activo="clubes"
       salirEnMobile={false}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 md:flex-row md:items-start">
+      <div className="flex w-full flex-col gap-6 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <div className="flex size-14 items-center justify-center border border-border bg-muted">
+          <div className="flex size-14 items-center justify-center rounded-md border border-border bg-muted">
             <CircleCheck className="size-6" />
           </div>
           <div className="flex flex-col gap-2">

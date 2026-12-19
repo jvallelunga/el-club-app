@@ -98,7 +98,7 @@ export default async function PaginaSede({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+      <div className="flex w-full flex-col gap-10">
         <FormularioSede
           inicial={{
             nombre: sede.nombre,
@@ -131,11 +131,11 @@ export default async function PaginaSede({
           </div>
 
           {sede.instalaciones.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
+            <p className="rounded-md border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
               Esta sede todavía no tiene instalaciones.
             </p>
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
               {sede.instalaciones.map((item) => {
                 return (
                   <li

@@ -64,7 +64,7 @@ export default async function PaginaSedes({
         ) : undefined
       }
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <div className="flex items-start justify-between gap-3 md:hidden">
           <p className="text-sm leading-relaxed text-muted-foreground">
             Un club puede tener varias sedes. En cada una se cargan la
@@ -79,7 +79,7 @@ export default async function PaginaSedes({
         </p>
 
         {sedes.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border px-5 py-10">
+          <div className="flex flex-col items-start gap-4 rounded-md border border-dashed border-border px-5 py-10">
             <MapPin className="size-6 text-muted-foreground" />
             <div className="max-w-md">
               <h2 className="text-base font-medium">Todavía no hay sedes</h2>
@@ -103,7 +103,7 @@ export default async function PaginaSedes({
               <li key={sede.id}>
                 <Link
                   href={`/c/${club.slug}/sedes/${sede.id}`}
-                  className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:bg-muted/40"
+                  className="flex h-full flex-col gap-3 rounded-md border border-border bg-card p-5 transition-colors hover:bg-muted/40"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

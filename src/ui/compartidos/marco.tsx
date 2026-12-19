@@ -9,23 +9,17 @@ export function MarcoPagina({
   children,
   cabecera,
   className,
-  ancho = "ancho",
 }: {
   children: React.ReactNode;
   cabecera?: React.ReactNode;
   className?: string;
+  /** El panel usa todo el ancho. */
   ancho?: "ancho" | "completo";
 }) {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       {cabecera}
-      <div
-        className={cn(
-          "mx-auto flex w-full flex-1 flex-col",
-          ancho === "ancho" && "max-w-5xl",
-          className,
-        )}
-      >
+      <div className={cn("flex w-full flex-1 flex-col", className)}>
         {children}
       </div>
     </div>
@@ -131,7 +125,7 @@ export function Cabecera({
     <header className="sticky top-0 z-10 border-b border-border bg-background/90 px-3 py-2 backdrop-blur md:px-8">
         <div
           className={cn(
-            "mx-auto flex w-full max-w-5xl items-center gap-2",
+            "flex w-full items-center gap-2",
             huecoSelector ? "pr-48" : "pr-3",
           )}
         >

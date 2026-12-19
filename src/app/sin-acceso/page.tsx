@@ -19,7 +19,7 @@ export default async function PaginaSinAcceso() {
         <div className="flex justify-end">
           <SelectorTema />
         </div>
-        <div className="flex size-14 items-center justify-center border border-border bg-muted">
+        <div className="flex size-14 items-center justify-center rounded-md border border-border bg-muted">
           <ShieldOff className="size-6 text-muted-foreground" />
         </div>
         <div className="flex flex-col gap-3">

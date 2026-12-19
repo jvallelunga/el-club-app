@@ -99,7 +99,7 @@ export function BarraInstalaciones({
 }) {
   const sinUbicar = instalaciones.filter((i) => !ubicadas.has(i.id)).length;
   return (
-    <div className="absolute bottom-10 left-4 right-16 flex items-center gap-2 overflow-x-auto rounded-2xl bg-background/95 p-2 shadow-lg">
+    <div className="absolute bottom-10 left-4 right-16 flex items-center gap-2 overflow-x-auto rounded-md bg-background/95 p-2 shadow-lg">
       <span className="shrink-0 px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         Instalaciones
         {sinUbicar > 0 ? ` · ${sinUbicar} sin ubicar` : null}
@@ -251,7 +251,7 @@ export function PanelElemento({
 }) {
   const girar = (delta: number) => onRotar(((((rotacion ?? 0) + delta) % 360) + 360) % 360);
   return (
-    <div className="absolute right-16 top-24 flex max-h-[calc(100%-14rem)] w-80 flex-col gap-4 overflow-y-auto rounded-2xl bg-background/95 p-4 text-sm shadow-lg">
+    <div className="absolute right-16 top-24 flex max-h-[calc(100%-14rem)] w-80 flex-col gap-4 overflow-y-auto rounded-md bg-background/95 p-4 text-sm shadow-lg">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
