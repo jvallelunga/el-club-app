@@ -5,19 +5,26 @@ export function VistaPlanDelDia({
   divisiones,
   cuerpo,
   contenidos,
+  detalle,
+  etiquetaObjetivos = "Objetivos del día",
 }: {
-  fecha: string;
-  divisiones: readonly string[];
+  fecha?: string;
+  divisiones?: readonly string[];
   cuerpo: CuerpoPlanValidado;
   contenidos?: Readonly<Record<string, string>>;
+  detalle?: string;
+  etiquetaObjetivos?: string;
 }) {
+  const encabezado =
+    detalle ??
+    [fecha, ...(divisiones ?? [])].filter(Boolean).join(" · ");
   return (
     <article className="flex w-full flex-col gap-4">
-      <p className="text-sm text-muted-foreground">
-        {fecha} · {divisiones.join(" · ")}
-      </p>
+      {encabezado ? (
+        <p className="text-sm text-muted-foreground">{encabezado}</p>
+      ) : null}
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg uppercase">Objetivos del día</h2>
+        <h2 className="font-display text-lg uppercase">{etiquetaObjetivos}</h2>
         <ol className="list-decimal space-y-1 pl-5 text-sm">
           {cuerpo.objetivos.map((objetivo) => (
             <li key={objetivo}>{objetivo}</li>

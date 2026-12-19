@@ -30,12 +30,14 @@ export function CuerpoPlanCampos({
   contenidos,
   onObjetivos,
   onFilas,
+  etiquetaObjetivos = "Objetivos del día",
 }: {
   objetivos: string[];
   filas: FilaPlanInput[];
   contenidos: readonly ContenidoParaPlan[];
   onObjetivos: (objetivos: string[]) => void;
   onFilas: (filas: FilaPlanInput[]) => void;
+  etiquetaObjetivos?: string;
 }) {
   function cambiarFila(indice: number, parcial: Partial<FilaPlanInput>) {
     onFilas(filas.map((fila, i) => (i === indice ? { ...fila, ...parcial } : fila)));
@@ -44,7 +46,7 @@ export function CuerpoPlanCampos({
   return (
     <div className="flex w-full flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">Objetivos del día</legend>
+        <legend className="text-sm font-medium">{etiquetaObjetivos}</legend>
         {objetivos.map((objetivo, i) => (
           <div key={i} className="flex gap-2">
             <Input

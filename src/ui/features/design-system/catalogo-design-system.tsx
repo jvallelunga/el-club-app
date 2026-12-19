@@ -39,6 +39,7 @@ import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-adm
 import { InicioClub } from "@/ui/features/club/inicio-club";
 import { TarjetaContenido } from "@/ui/features/contenidos/tarjeta-contenido";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
+import { VistaRutina } from "@/ui/features/rutinas/vista-rutina";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -273,6 +274,26 @@ export function CatalogoDesignSystem() {
                   objetivo: "Ocupar el espacio",
                   actividad: "Juego reducido 7 vs 7",
                   puntos: "Mirar al compañero",
+                  contenidoId: null,
+                },
+              ],
+            }}
+          />
+          <VistaRutina
+            jugadores={[
+              { nombre: "Ana Pérez", divisionNombre: "M17" },
+              { nombre: "Leo Díaz", divisionNombre: "M19" },
+            ]}
+            cuerpo={{
+              objetivos: ["Mejorar el pase"],
+              filas: [
+                {
+                  bloque: "HÁBITOS",
+                  minutos: 15,
+                  intensidad: "MEDIA",
+                  objetivo: "Pasar con precisión",
+                  actividad: "Pases cortos",
+                  puntos: "Mirar al receptor",
                   contenidoId: null,
                 },
               ],

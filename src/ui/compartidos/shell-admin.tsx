@@ -22,6 +22,7 @@ export type ActivoShell =
   | "deportes-club"
   | "contenidos"
   | "planes"
+  | "rutinas"
   | "personas"
   | "lesiones"
   | "admins";
@@ -37,6 +38,7 @@ export type RutasShell = {
   deportesClub: (slug: string) => string;
   contenidos: (slug: string) => string;
   planes: (slug: string) => string;
+  rutinas: (slug: string) => string;
   personas: (slug: string) => string;
   lesiones: (slug: string) => string;
   admins: (slug: string) => string;
@@ -53,6 +55,7 @@ export const RUTAS_SHELL_APP: RutasShell = {
   deportesClub: (slug) => `/c/${slug}/deportes`,
   contenidos: (slug) => `/c/${slug}/contenidos`,
   planes: (slug) => `/c/${slug}/planes`,
+  rutinas: (slug) => `/c/${slug}/rutinas`,
   personas: (slug) => `/c/${slug}/personas`,
   lesiones: (slug) => `/c/${slug}/lesiones`,
   admins: (slug) => `/c/${slug}/admins`,
@@ -113,6 +116,7 @@ export function itemsNav({
     },
     { etiqueta: "Contenidos", href: rutas.contenidos(club.slug), clave: "contenidos" },
     { etiqueta: "Planes", href: rutas.planes(club.slug), clave: "planes" },
+    { etiqueta: "Rutinas", href: rutas.rutinas(club.slug), clave: "rutinas" },
     { etiqueta: "Personas", href: rutas.personas(club.slug), clave: "personas" },
     { etiqueta: "Lesionados", href: rutas.lesiones(club.slug), clave: "lesiones" },
     { etiqueta: "Admins", href: rutas.admins(club.slug), clave: "admins" },

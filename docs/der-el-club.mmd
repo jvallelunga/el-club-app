@@ -9,7 +9,9 @@
 %% lesion y lesion_evolucion (historial de lesiones de la Persona, #146),
 %% contenido, contenido_tag y contenido_tag_asignado (base de contenidos, #183),
 %% plan_del_dia, plan_del_dia_objetivo, plan_del_dia_fila y plan_del_dia_sesion
-%% (plan del día vinculado a las sesiones, #184).
+%% (plan del día vinculado a las sesiones, #184),
+%% rutina_ratos_libres, rutina_ratos_libres_objetivo, rutina_ratos_libres_fila
+%% y rutina_ratos_libres_jugador (rutinas para ratos libres, #185).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -401,6 +403,37 @@ erDiagram
         uuid club_id FK
         uuid division_anio_id FK
     }
+    RUTINA_RATOS_LIBRES {
+        uuid id PK
+        uuid club_id FK
+        timestamptz creado_en
+    }
+    RUTINA_RATOS_LIBRES_OBJETIVO {
+        uuid id PK
+        uuid rutina_id FK
+        uuid club_id FK
+        int orden
+        string texto
+    }
+    RUTINA_RATOS_LIBRES_FILA {
+        uuid id PK
+        uuid rutina_id FK
+        uuid club_id FK
+        int orden
+        string bloque
+        int minutos
+        string intensidad
+        string objetivo
+        string actividad
+        string puntos
+        uuid contenido_id FK
+    }
+    RUTINA_RATOS_LIBRES_JUGADOR {
+        uuid rutina_id PK,FK
+        uuid persona_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id FK
+    }
     PERSONA {
         uuid id PK
         uuid club_id FK
@@ -512,6 +545,13 @@ erDiagram
     PLAN_DEL_DIA ||--o{ PLAN_DEL_DIA_SESION : "se vincula a"
     SESION_ENTRENAMIENTO ||--o| PLAN_DEL_DIA_SESION : "lleva"
     DIVISION_ANIO ||--o{ PLAN_DEL_DIA_SESION : "entrena"
+    CLUB ||--o{ RUTINA_RATOS_LIBRES : "arma"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_OBJETIVO : "tiene"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_FILA : "arma"
+    CONTENIDO |o--o{ RUTINA_RATOS_LIBRES_FILA : "puede ilustrar"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "se arma para"
+    PERSONA ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "recibe"
+    DIVISION_ANIO ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "aporta"
     ROL ||--o{ ASIGNACION_ROL : "se asigna en"
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"

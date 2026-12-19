@@ -222,6 +222,7 @@ describe("seccionesNavDelClub", () => {
       "deportes-club",
       "contenidos",
       "planes",
+      "rutinas",
       "personas",
       "lesiones",
       "admins",
@@ -236,11 +237,13 @@ describe("seccionesNavDelClub", () => {
       ],
     });
     expect(seccionesNavDelClub(conVer)).toContain("planes");
+    expect(seccionesNavDelClub(conVer)).toContain("rutinas");
     const sinVer = resolverPermisosEfectivos({
       esSuperAdmin: false,
       rolesActivos: [entrenadorM17],
     });
     expect(seccionesNavDelClub(sinVer)).not.toContain("planes");
+    expect(seccionesNavDelClub(sinVer)).not.toContain("rutinas");
   });
 
   it("Contenidos aparece con ver_contenidos en cualquier alcance y no sin él", () => {
