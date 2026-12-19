@@ -123,7 +123,7 @@ export async function sumarPosicionDeLaPersona(
     deporte_id: deporteId,
     posicion_id: posicionId,
   });
-  if (error) return { ok: false, error: "No se pudo sumar la posición. Probá de nuevo." };
+  if (error) return { ok: false, error: "No se pudo sumar la posición de juego. Probá de nuevo." };
 
   await revalidarClub(clubId);
   return { ok: true };
@@ -170,7 +170,7 @@ export async function quitarPosicionDeLaPersona(
     .eq("club_id", clubId)
     .eq("persona_id", personaId)
     .eq("posicion_id", posicionId);
-  if (error) return { ok: false, error: "No se pudo quitar la posición. Probá de nuevo." };
+  if (error) return { ok: false, error: "No se pudo quitar la posición de juego. Probá de nuevo." };
 
   await revalidarClub(clubId);
   return { ok: true };

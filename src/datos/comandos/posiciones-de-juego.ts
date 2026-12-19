@@ -53,7 +53,7 @@ export async function crearPosicionDeJuego(
         error: "Ya hay una posición de juego con ese nombre en este deporte.",
       };
     }
-    return { ok: false, error: "No se pudo sumar la posición. Probá de nuevo." };
+    return { ok: false, error: "No se pudo sumar la posición de juego. Probá de nuevo." };
   }
 
   revalidatePath(RUTA_CATALOGO);
@@ -98,7 +98,7 @@ export async function renombrarPosicionDeJuego(
         error: "Ya hay una posición de juego con ese nombre en este deporte.",
       };
     }
-    return { ok: false, error: "No se pudo renombrar la posición. Probá de nuevo." };
+    return { ok: false, error: "No se pudo renombrar la posición de juego. Probá de nuevo." };
   }
 
   revalidatePath(RUTA_CATALOGO);
@@ -152,7 +152,7 @@ export async function ofrecerPosicionDeJuego(
     .eq("id", posicionId)
     .select("id");
   if (errorBase || !data?.length) {
-    return { ok: false, error: "No se pudo actualizar la posición. Probá de nuevo." };
+    return { ok: false, error: "No se pudo actualizar la posición de juego. Probá de nuevo." };
   }
 
   revalidatePath(RUTA_CATALOGO);
@@ -178,7 +178,7 @@ export async function borrarPosicionDeJuego(
         .eq("posicion_id", posicionId),
     ]);
   if (errorUso || errorHistorial) {
-    return { ok: false, error: "No se pudo borrar la posición. Probá de nuevo." };
+    return { ok: false, error: "No se pudo borrar la posición de juego. Probá de nuevo." };
   }
   const bloqueo = errorAlBorrarPosicion({
     enUso: (count ?? 0) > 0,
@@ -192,7 +192,7 @@ export async function borrarPosicionDeJuego(
     .delete()
     .eq("id", posicionId);
   if (errorBase) {
-    return { ok: false, error: "No se pudo borrar la posición. Probá de nuevo." };
+    return { ok: false, error: "No se pudo borrar la posición de juego. Probá de nuevo." };
   }
 
   revalidatePath(RUTA_CATALOGO);

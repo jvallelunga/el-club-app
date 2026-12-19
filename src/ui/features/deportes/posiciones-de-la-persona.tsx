@@ -46,7 +46,7 @@ export function PosicionesDeLaPersona({
           posiciones.map((posicion) => (
             <span
               key={posicion.id}
-              className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-muted px-1.5 py-0.5 text-xs"
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs"
             >
               {posicion.nombre}
               {puedeEditar ? (
@@ -67,7 +67,7 @@ export function PosicionesDeLaPersona({
           <label className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <span className="sr-only">Sumar posición de juego</span>
             <select
-              className="h-7 rounded-[4px] border border-input bg-background px-1.5 text-xs"
+              className="h-7 rounded-md border border-input bg-background px-1.5 text-xs"
               disabled={pendiente}
               defaultValue=""
               onChange={(evento) => {

@@ -15,9 +15,11 @@ import {
   textoPeriodoDeActividades,
   traerJugadoresDelAnioAnterior,
   validarPeriodoDeActividades,
+  puedeAbrirElAnioDeLaDivision,
   vistaDeDivisionAnio,
 } from "./division-anio";
 import type { SocioParaJugar } from "./jugadores";
+import { resolverPermisosEfectivos, type RolActivoParaPermisos } from "./permisos-efectivos";
 
 const masculino: Condicion = { conector: "Y", items: [{ campo: "sexo", valor: "M" }] };
 const desde6: Condicion = { conector: "Y", items: [{ campo: "edad", desde: 6 }] };
@@ -29,6 +31,57 @@ function socio(
 ): SocioParaJugar {
   return { sexo: "M", ...parcial };
 }
+
+describe("abrir el año de la división", () => {
+  const dtM17: RolActivoParaPermisos = {
+    alcance: "division_anio",
+    permisos: [
+      "deportes.ver",
+      "personas.ver",
+      "divisiones_anio.ver",
+      "divisiones_anio.gestionar_jugadores",
+    ],
+    divisionAnioId: "da-m17-2026",
+    alta: "2026-01-01",
+    baja: null,
+  };
+
+  it("el DT abre el año con ver o gestionar jugadores en alguna división-año", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [dtM17],
+      hoy: "2026-06-01",
+    });
+    expect(puedeAbrirElAnioDeLaDivision(efectivos)).toBe(true);
+  });
+
+  it("alcanza con divisiones_anio.ver, sin gestionar jugadores", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [{ ...dtM17, permisos: ["divisiones_anio.ver"] }],
+      hoy: "2026-06-01",
+    });
+    expect(puedeAbrirElAnioDeLaDivision(efectivos)).toBe(true);
+  });
+
+  it("alcanza con gestionar_jugadores, sin divisiones_anio.ver", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [{ ...dtM17, permisos: ["divisiones_anio.gestionar_jugadores"] }],
+      hoy: "2026-06-01",
+    });
+    expect(puedeAbrirElAnioDeLaDivision(efectivos)).toBe(true);
+  });
+
+  it("quien no tiene esos permisos no abre el año", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [{ ...dtM17, permisos: ["entrenamientos.ver"] }],
+      hoy: "2026-06-01",
+    });
+    expect(puedeAbrirElAnioDeLaDivision(efectivos)).toBe(false);
+  });
+});
 
 describe("año de la división-año", () => {
   it("por defecto es el año en curso, y un año pedido válido se respeta", () => {

@@ -76,7 +76,7 @@ Agrupadas por feature. El detalle y la fecha están en el issue.
 
 ### Posiciones de juego
 
-El Super Admin arma el catálogo de posiciones de juego de cada deporte, iguales para todos los clubes, con orden y nombre único. Rugby se precarga: pilar, hooker, segunda línea, ala, octavo, medio scrum, apertura, centro, wing, fullback. Una posición sin uso se borra; si está en una lista o en el historial, se deja de ofrecer y se puede volver a ofrecer (#191 / #92, 19/12/2026).
+El Super Admin arma el catálogo de posiciones de juego de cada deporte, iguales para todos los clubes, con orden y nombre único. Rugby se precarga: pilar, hooker, segunda línea, ala, octavo, medio scrum, apertura, centro, wing, fullback. Entran «Rugby» y los deportes cuyo nombre empieza por «Rugby » (por ejemplo Rugby Masculino). Una posición sin uso se borra; si está en una lista o en el historial, se deja de ofrecer y se puede volver a ofrecer (#191 / #92, 19/12/2026).
 
 La Persona tiene, por deporte, una lista plana y opcional de posiciones de juego en las que podría jugar. Solo se carga si alguna vez estuvo en un plantel de ese deporte. Se ve en el plantel, en Jugadores del deporte y en la ficha. Sumar y quitar pide `divisiones_anio.gestionar_posiciones_de_juego` (seed: DT; también Admin de Club y Super Admin). El DT solo edita jugadores de sus divisiones-año; si este año no está en ningún plantel de ese deporte, edita el Admin del club. Una posición que se dejó de ofrecer sigue en quien ya la tiene, se puede quitar y no se vuelve a sumar. Deporte archivado o borrado: la lista se ve y no se edita (#192 / #92, 19/12/2026).
 

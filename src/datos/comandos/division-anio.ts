@@ -2,8 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { CONDICION_VACIA, validarCondicion, type Condicion } from "@/dominio/condicion";
-import { anioSoloLectura } from "@/dominio/division-anio";
+import { anioSoloLectura, puedeAbrirElAnioDeLaDivision } from "@/dominio/division-anio";
 import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
+import { cargarSesion } from "@/datos/consultas/sesion";
+import { cargarPermisosEfectivosDelClub } from "@/datos/consultas/permisos-efectivos";
+import { MENSAJE_SIN_PERMISO } from "@/dominio/permisos-efectivos";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA } from "@/dominio/archivado";
 import { almacenDivisionAnio } from "../almacen-division-anio";
@@ -38,8 +41,12 @@ export async function abrirDivisionAnioDelClub(
   divisionId: string,
   anio: number,
 ): Promise<ResultadoAbrirConExclusiones> {
-  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_jugadores" });
-  if (permiso) return { ok: false, error: permiso };
+  const sesion = await cargarSesion();
+  if (!sesion) return { ok: false, error: "Tenés que ingresar de nuevo." };
+  const efectivos = await cargarPermisosEfectivosDelClub(sesion, clubId);
+  if (!puedeAbrirElAnioDeLaDivision(efectivos)) {
+    return { ok: false, error: MENSAJE_SIN_PERMISO };
+  }
 
   const supabase = await supabaseServidor();
   const [division, deporte, clubDeporte] = await Promise.all([
@@ -96,7 +103,11 @@ async function contextoParaEditarPlantel(
   divisionId: string,
   anio: number,
 ): Promise<ContextoPlantel> {
-  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_jugadores" });
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "divisiones_anio.gestionar_jugadores",
+    enAlgunAlcance: true,
+  });
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
@@ -132,6 +143,21 @@ async function contextoParaEditarPlantel(
   }
   if (division.data.archivado_en || clubDeporte.data.archivado_en) {
     return { ok: false, error: MENSAJE_ARCHIVADO_SOLO_LECTURA };
+  }
+
+  if (divisionAnio.data) {
+    const { error: permisoEnDivision } = await errorSiFaltaPermiso({
+      clubId,
+      codigo: "divisiones_anio.gestionar_jugadores",
+      divisionAnioId: divisionAnio.data.id,
+    });
+    if (permisoEnDivision) return { ok: false, error: permisoEnDivision };
+  } else {
+    const { error: permisoClub } = await errorSiFaltaPermiso({
+      clubId,
+      codigo: "divisiones_anio.gestionar_jugadores",
+    });
+    if (permisoClub) return { ok: false, error: permisoClub };
   }
 
   const divisionAnioId = divisionAnio.data
