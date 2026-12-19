@@ -27,6 +27,6 @@ Si podés ver planes y esa sesión ya tiene uno, en las [sesiones de la divisió
 ## Notas
 
 - Si una división marcada no tiene sesión en esa fecha, la pantalla dice «Esta división no tiene sesión en esa fecha. El plan no se va a guardar.» No se crea una sesión nueva.
-- Una sesión no puede tener dos planes.
+- Si una sesión elegida ya tiene plan, la pantalla dice «Esa sesión ya tiene un plan del día.»
 - Para ver o armar un plan de varias divisiones hace falta el permiso en cada una de esas divisiones-año, o a nivel club.
 - El plan no lleva tiempo acumulado.
