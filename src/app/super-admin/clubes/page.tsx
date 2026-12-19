@@ -74,7 +74,7 @@ export default async function PaginaClubes() {
         </div>
 
         <div className="md:hidden">
-          <BotonPrincipal asChild>
+          <BotonPrincipal asChild className="tracking-wide uppercase">
             <Link href="/super-admin/nuevo-club">
               <Plus className="size-4" />
               Crear club

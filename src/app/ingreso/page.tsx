@@ -106,7 +106,7 @@ export default async function PaginaIngreso({
     >
       <Contenido className="justify-center gap-8 py-10 md:px-0 md:py-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="lg:hidden">{cabeceraMarca}</div>
+          <div className="md:hidden">{cabeceraMarca}</div>
           <div className="ml-auto">
             <SelectorTema />
           </div>
@@ -167,7 +167,9 @@ export default async function PaginaIngreso({
                 className="h-12 px-3 text-base"
               />
             </div>
-            <BotonPrincipal type="submit">Enviarme el link</BotonPrincipal>
+            <BotonPrincipal type="submit" className="tracking-wide uppercase">
+              Enviarme el link
+            </BotonPrincipal>
           </form>
         )}
 

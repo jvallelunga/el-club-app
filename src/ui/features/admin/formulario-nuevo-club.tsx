@@ -424,7 +424,7 @@ export function FormularioNuevoClubReal({
             {errorServidor}
           </p>
         ) : null}
-        <BotonPrincipal type="submit" disabled={pending}>
+        <BotonPrincipal type="submit" disabled={pending} className="tracking-wide uppercase">
           {esEdicion
             ? pending
               ? "Guardando…"

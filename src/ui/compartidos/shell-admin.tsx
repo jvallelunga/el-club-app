@@ -184,10 +184,10 @@ function textoRol(paneles: PanelesSesion): string {
 
 function NavegacionBarra({
   items,
-  esteticaNueva,
+  panelSuperAdmin,
 }: {
   items: ItemNav[];
-  esteticaNueva: boolean;
+  panelSuperAdmin: boolean;
 }) {
   return (
     <nav className="flex flex-1 flex-col gap-1 p-3">
@@ -197,7 +197,7 @@ function NavegacionBarra({
           href={item.href}
           aria-current={item.activo ? "page" : undefined}
           className={cn(
-            esteticaNueva
+            panelSuperAdmin
               ? "px-3 py-2 text-sm"
               : "rounded-lg px-3 py-2.5 text-sm",
             item.activo
@@ -206,7 +206,7 @@ function NavegacionBarra({
           )}
         >
           {item.etiqueta}
-          {esteticaNueva && item.activo ? (
+          {panelSuperAdmin && item.activo ? (
             <span className="mt-1 block h-0.5 w-8 bg-primary" />
           ) : null}
         </Link>
@@ -221,7 +221,7 @@ function ContenidoBarra({
   rutas,
   items,
   enMovil = false,
-  esteticaNueva = false,
+  panelSuperAdmin = false,
 }: {
   club?: ClubConEscudo & { slug: string };
   paneles: PanelesSesion;
@@ -229,16 +229,15 @@ function ContenidoBarra({
   items: ItemNav[];
   /** En el menú del celular deja lugar a la ✕ del costado. */
   enMovil?: boolean;
-  esteticaNueva?: boolean;
+  panelSuperAdmin?: boolean;
 }) {
-  const nueva = Boolean(esteticaNueva);
   return (
     <div className="flex h-full flex-col">
       <div className={cn(CABECERA_ESCRITORIO, "px-2", enMovil && "pr-12")}>
         <CabeceraBarra club={club} paneles={paneles} rutas={rutas} />
       </div>
-      <NavegacionBarra items={items} esteticaNueva={nueva} />
-      {nueva && enMovil ? (
+      <NavegacionBarra items={items} panelSuperAdmin={panelSuperAdmin} />
+      {panelSuperAdmin && enMovil ? (
         <div className="border-t border-border px-3 py-3 sm:hidden">
           <SelectorTema />
         </div>
@@ -247,7 +246,7 @@ function ContenidoBarra({
         <EnlaceSalir
           className={cn(
             "flex w-full items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-            nueva ? null : "rounded-lg",
+            panelSuperAdmin ? null : "rounded-lg",
           )}
         >
           <LogOut className="size-4" />
@@ -297,8 +296,8 @@ export function ShellAdmin({
   const items = itemsNav({ club, activo, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
   const descripcionMenu = textoRol(paneles);
-  const esteticaNueva = !club;
-  const propsBarra = { club, paneles, rutas, items, esteticaNueva };
+  const panelSuperAdmin = !club;
+  const propsBarra = { club, paneles, rutas, items, panelSuperAdmin };
 
   const stickyDebajoSim = barraSuperior ? "lg:top-14" : "lg:top-0";
 
@@ -315,7 +314,7 @@ export function ShellAdmin({
           <div
             className={cn(
               "flex items-center gap-2 px-3 py-2",
-              esteticaNueva ? "pr-3" : "pr-48",
+              panelSuperAdmin ? "pr-3" : "pr-48",
             )}
           >
             <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
@@ -337,7 +336,7 @@ export function ShellAdmin({
               <h1
                 className={cn(
                   "truncate text-base font-medium tracking-tight",
-                  esteticaNueva && "font-display uppercase",
+                  panelSuperAdmin && "font-display uppercase",
                 )}
               >
                 {tituloMobile ?? titulo}
@@ -349,7 +348,7 @@ export function ShellAdmin({
               ) : null}
             </div>
             {accion ? <div className="hidden md:block">{accion}</div> : null}
-            {esteticaNueva ? (
+            {panelSuperAdmin ? (
               <SelectorTema className="hidden shrink-0 sm:inline-flex" />
             ) : null}
             {salirEnMobile ? (
@@ -376,7 +375,7 @@ export function ShellAdmin({
             className={cn(
               CABECERA_ESCRITORIO,
               "sticky z-10 hidden bg-background/90 px-8 backdrop-blur lg:flex",
-              esteticaNueva ? null : "pr-52",
+              panelSuperAdmin ? null : "pr-52",
               stickyDebajoSim,
             )}
           >
@@ -385,7 +384,7 @@ export function ShellAdmin({
                 <h1
                   className={cn(
                     "truncate text-base font-medium tracking-tight",
-                    esteticaNueva && "font-display text-lg uppercase",
+                    panelSuperAdmin && "font-display text-lg uppercase",
                   )}
                 >
                   {titulo}
@@ -397,7 +396,7 @@ export function ShellAdmin({
                 ) : null}
               </div>
               {accion}
-              {esteticaNueva ? <SelectorTema /> : null}
+              {panelSuperAdmin ? <SelectorTema /> : null}
             </div>
           </header>
           <main className="flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8">

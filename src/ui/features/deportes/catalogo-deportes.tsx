@@ -36,6 +36,7 @@ import {
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
+import { Etiqueta } from "@/ui/compartidos/estetica";
 
 /** Lo que se edita en el panel: un deporte existente o uno nuevo (sin id). */
 type Edicion = Omit<Deporte, "id" | "borradoEn"> & { id: string | null };
@@ -89,9 +90,12 @@ export function CatalogoDeportes({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-xl text-sm text-muted-foreground">
-          El catálogo que ven todos los clubes. Cada club elige los suyos.
-        </p>
+        <div className="flex max-w-xl flex-col gap-2">
+          <Etiqueta>Catálogo</Etiqueta>
+          <p className="text-sm text-muted-foreground">
+            El catálogo que ven todos los clubes. Cada club elige los suyos.
+          </p>
+        </div>
         <Button
           type="button"
           className="h-10"

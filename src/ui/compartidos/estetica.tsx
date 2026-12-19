@@ -24,21 +24,19 @@ export function Etiqueta({
 export function Titular({
   children,
   className,
-  as: Tag = "h1",
 }: {
   children: ReactNode;
   className?: string;
-  as?: "h1" | "h2" | "p";
 }) {
   return (
-    <Tag
+    <h1
       className={cn(
-        "font-display text-4xl leading-[0.9] tracking-tight uppercase md:text-6xl",
+        "font-display text-4xl leading-none tracking-tight uppercase md:text-6xl",
         className,
       )}
     >
       {children}
-    </Tag>
+    </h1>
   );
 }
 

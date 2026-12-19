@@ -85,7 +85,7 @@ export default async function PaginaClubCreado({
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:max-w-sm">
-            <BotonPrincipal asChild>
+            <BotonPrincipal asChild className="tracking-wide uppercase">
               <Link href={`/c/${club.slug}/admins`}>
                 Agregar Admins
               </Link>

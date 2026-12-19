@@ -37,17 +37,24 @@ export function MarcoAcceso({
   panel,
   pie,
   foto,
+  className,
 }: {
   children: React.ReactNode;
   panel?: React.ReactNode;
   pie?: React.ReactNode;
   foto?: { src: string; alt: string };
+  className?: string;
 }) {
   return (
-    <div className="flex min-h-svh flex-col overflow-x-hidden bg-background">
-      <div className="flex flex-1 flex-col lg:flex-row">
+    <div
+      className={cn(
+        "flex min-h-svh flex-col overflow-x-hidden bg-background",
+        className,
+      )}
+    >
+      <div className="flex flex-1 flex-col md:flex-row">
         {foto ? (
-          <div className="relative hidden min-h-svh overflow-hidden lg:block lg:w-1/2">
+          <div className="relative hidden min-h-full overflow-hidden md:block md:w-1/2">
             <FotoDecorativa
               src={foto.src}
               alt={foto.alt}
@@ -55,7 +62,7 @@ export function MarcoAcceso({
             />
             <div className="absolute inset-0 bg-background/35" />
             {panel ? (
-              <div className="relative flex h-full min-h-svh flex-col justify-end px-8 pt-8 pb-16">
+              <div className="relative flex h-full min-h-full flex-col justify-end px-8 pt-8 pb-16">
                 {panel}
               </div>
             ) : null}
@@ -142,7 +149,7 @@ export function Cabecera({
         ) : null}
         {logo ? <LogoElClub /> : null}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-base tracking-tight uppercase">
+          <h1 className="truncate text-base font-medium tracking-tight">
             {titulo}
           </h1>
           {subtitulo ? (
@@ -175,7 +182,7 @@ export function BotonPrincipal({
 }: React.ComponentProps<typeof Button>) {
   return (
     <Button
-      className={cn("h-12 w-full text-base uppercase", className)}
+      className={cn("h-12 w-full text-base", className)}
       {...props}
     />
   );

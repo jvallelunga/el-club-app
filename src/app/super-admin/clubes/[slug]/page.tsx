@@ -9,6 +9,7 @@ import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
+import { Etiqueta } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ export default async function PaginaEditarClub({
       salirEnMobile={false}
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+        <Etiqueta>Edición</Etiqueta>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Podés cambiar el nombre, el escudo, la paleta (el principal es
           obligatorio; el secundario es opcional) y el dominio del sitio web. El

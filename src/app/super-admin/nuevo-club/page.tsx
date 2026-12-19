@@ -5,6 +5,7 @@ import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-cl
 import { crearClub } from "@/datos/comandos/clubes";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { Etiqueta } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export default async function PaginaNuevoClub() {
       salirEnMobile={false}
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+        <Etiqueta>Alta</Etiqueta>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Nombre, identificador, escudo, color principal obligatorio, color
           secundario opcional y, si ya lo tiene, el dominio del sitio web. Si
