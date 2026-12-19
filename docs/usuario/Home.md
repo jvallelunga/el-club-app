@@ -22,6 +22,9 @@ Cómo usar la app de tu club.
 - [Configurar el inicio y fin de actividades](Configurar-inicio-y-fin-de-actividades)
 - [Configurar el esquema semanal](Configurar-el-esquema-semanal)
 - [Ver las sesiones de entrenamiento](Ver-las-sesiones-de-entrenamiento)
+- [Usar la base de contenidos](Usar-la-base-de-contenidos)
+- [Armar el plan del día](Armar-el-plan-del-dia)
+- [Armar rutinas para ratos libres](Armar-rutinas-para-ratos-libres)
 - [Pasar la asistencia](Pasar-la-asistencia)
 - [Ver el resumen de asistencia](Ver-el-resumen-de-asistencia)
 - [Quitar un Admin](Quitar-un-Admin)
@@ -34,6 +37,9 @@ Cómo usar la app de tu club.
 - [Ver el inicio del club](Ver-el-inicio-del-club)
 - [Elegir el modo de color](Elegir-el-modo-de-color)
 - [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego)
+- [Usar la base de contenidos](Usar-la-base-de-contenidos)
+- [Armar el plan del día](Armar-el-plan-del-dia)
+- [Armar rutinas para ratos libres](Armar-rutinas-para-ratos-libres)
 
 ## Público
 

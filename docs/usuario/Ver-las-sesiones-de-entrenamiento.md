@@ -9,7 +9,7 @@ Una **sesión** es un entrenamiento de una división-año en una fecha, con hora
 3. En **Año**, elegí el año.
 4. Tocá **Entrenamientos**.
 
-Debajo del esquema está **Sesiones**. Cada fila muestra la fecha (por ejemplo «Mar 15/12»), el horario, el lugar y el conteo del pase con porcentaje y desglose (por ejemplo «78 % · Presentes 25 (N 21 · D 3 · No 1) · Ausentes 7 (J 3 · S 4)»). El enlace **Asistencia** abre el [pase](Pasar-la-asistencia) de esa sesión.
+Debajo del esquema está **Sesiones**. Cada fila muestra la fecha (por ejemplo «Mar 15/12»), el horario, el lugar y el conteo del pase con porcentaje y desglose (por ejemplo «78 % · Presentes 25 (N 21 · D 3 · No 1) · Ausentes 7 (J 3 · S 4)»). El enlace **Asistencia** abre el [pase](Pasar-la-asistencia) de esa sesión. Si podés ver planes y esa sesión ya tiene uno, la fila también muestra **Plan del día**: [Armar el plan del día](Armar-el-plan-del-dia).
 
 El filtro arranca en **Próximas** del mes en curso. En un año futuro arranca en **Próximas** de enero. En un año pasado, en **Pasadas** de diciembre. **Próximas** incluye hoy; **Pasadas** son las de antes de hoy. Con las flechas (**Mes anterior**, **Mes siguiente**) cambiás de mes dentro de ese año. Si no hay ninguna en ese recorte, dice «No hay sesiones en este período.»
 
