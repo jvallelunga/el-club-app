@@ -180,6 +180,8 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "divisiones_anio.ver",
     "entrenamientos.ver",
     "entrenamientos.tomar_asistencia",
+    "entrenamientos.ver_contenidos",
+    "entrenamientos.gestionar_contenidos",
   ],
   dt: [
     "deportes.ver",
@@ -188,6 +190,8 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "divisiones_anio.gestionar_jugadores",
     "entrenamientos.ver",
     "entrenamientos.tomar_asistencia",
+    "entrenamientos.ver_contenidos",
+    "entrenamientos.gestionar_contenidos",
   ],
   manager: [
     "deportes.ver",
@@ -202,6 +206,8 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "personas.ver",
     "divisiones_anio.ver",
     "entrenamientos.ver",
+    "entrenamientos.ver_contenidos",
+    "entrenamientos.gestionar_contenidos",
   ],
 };
 

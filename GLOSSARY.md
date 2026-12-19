@@ -23,7 +23,7 @@ Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y ent
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:
-Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Personas y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
+Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Contenidos, Personas, Lesionados y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
 _Avoid_: dashboard, admin del club, modo club
 
 **Persona**:
@@ -167,6 +167,10 @@ _Avoid_: estadística, reporte
 **Entrenamiento extra**:
 Una sesión de la división-año que no sale del esquema semanal.
 _Avoid_: sesión suelta, amistoso
+
+**Contenido**:
+Un ítem de la base del club: un link (Instagram, TikTok, YouTube u otra plataforma) con título, descripción, tags libres y quién lo subió. Se muestra embebido; no se descarga el video. La base es del club y la ven y amplían quienes tienen `entrenamientos.ver_contenidos` / `entrenamientos.gestionar_contenidos`.
+_Avoid_: ejercicio (cuando se habla del link guardado), video descargado
 
 **Archivado** (deporte del club o división):
 Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.
