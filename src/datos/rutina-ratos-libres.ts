@@ -5,11 +5,17 @@
  */
 
 import {
+  PERMISO_GESTIONAR_PLAN,
+  PERMISO_VER_PLAN,
   validarCuerpoPlan,
   type CuerpoPlanInput,
   type CuerpoPlanValidado,
 } from "@/dominio/plan-del-dia";
-import type { PermisosEfectivos } from "@/dominio/permisos-efectivos";
+import {
+  MENSAJE_SIN_PERMISO,
+  tienePermiso,
+  type PermisosEfectivos,
+} from "@/dominio/permisos-efectivos";
 import type { ResultadoConId } from "@/dominio/resultado";
 import {
   validarJugadoresDeRutina,
@@ -45,6 +51,22 @@ export type AlmacenRutinaRatosLibres = {
   porId(clubId: string, id: string): Promise<RutinaRatosLibresPersistida | null>;
 };
 
+function faltaPermisoEnCadaDivision(
+  efectivos: PermisosEfectivos,
+  codigo: string,
+  divisionAnioIds: readonly string[],
+): boolean {
+  return divisionAnioIds.some((id) => !tienePermiso(efectivos, codigo, id));
+}
+
+function puedeVerRutina(
+  efectivos: PermisosEfectivos,
+  rutina: RutinaRatosLibresPersistida,
+): boolean {
+  const ids = [...new Set(rutina.jugadores.map((j) => j.divisionAnioId))];
+  return ids.length > 0 && !faltaPermisoEnCadaDivision(efectivos, PERMISO_VER_PLAN, ids);
+}
+
 export async function guardarRutinaRatosLibres(
   input: {
     clubId: string;
@@ -75,10 +97,42 @@ export async function guardarRutinaRatosLibres(
     }
   }
 
+  const divisionAnioIds = [
+    ...new Set(jugadores.jugadores.map((j) => j.divisionAnioId)),
+  ];
+  if (faltaPermisoEnCadaDivision(input.efectivos, PERMISO_GESTIONAR_PLAN, divisionAnioIds)) {
+    return { ok: false, error: MENSAJE_SIN_PERMISO };
+  }
+
+  for (const fila of cuerpo.datos.filas) {
+    if (!fila.contenidoId) continue;
+    const esDelClub = await almacen.contenidoEsDelClub(input.clubId, fila.contenidoId);
+    if (!esDelClub) {
+      return { ok: false, error: "El contenido asociado tiene que ser de la base del club." };
+    }
+  }
+
   const id = await almacen.crear({
     clubId: input.clubId,
     cuerpo: cuerpo.datos,
     jugadores: jugadores.jugadores,
   });
   return { ok: true, id };
+}
+
+export async function rutinasDelClub(
+  input: { clubId: string; efectivos: PermisosEfectivos },
+  almacen: AlmacenRutinaRatosLibres,
+): Promise<RutinaRatosLibresPersistida[]> {
+  const rutinas = await almacen.listar(input.clubId);
+  return rutinas.filter((rutina) => puedeVerRutina(input.efectivos, rutina));
+}
+
+export async function rutinaDelClub(
+  input: { clubId: string; rutinaId: string; efectivos: PermisosEfectivos },
+  almacen: AlmacenRutinaRatosLibres,
+): Promise<RutinaRatosLibresPersistida | null> {
+  const rutina = await almacen.porId(input.clubId, input.rutinaId);
+  if (!rutina || !puedeVerRutina(input.efectivos, rutina)) return null;
+  return rutina;
 }

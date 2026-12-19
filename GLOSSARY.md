@@ -23,7 +23,7 @@ Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y ent
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:
-Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Contenidos, Planes, Personas, Lesionados y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
+Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Contenidos, Planes, Rutinas, Personas, Lesionados y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
 _Avoid_: dashboard, admin del club, modo club
 
 **Persona**:
@@ -175,6 +175,10 @@ _Avoid_: ejercicio (cuando se habla del link guardado), video descargado
 **Plan del día**:
 La planificación de un entrenamiento en una fecha: objetivos del día y filas con bloque, minutos, intensidad, objetivo, actividad y puntos a tener en cuenta. No lleva tiempo acumulado. Puede abarcar varias divisiones; se vincula a la sesión de cada división-año en esa fecha, sin crear una sesión compartida. Una actividad puede asociarse o no a un contenido de la base. Se ve y se arma con `entrenamientos.ver_plan` / `entrenamientos.gestionar_plan`.
 _Avoid_: rutina (cuando se habla del plan de la sesión), sesión compartida
+
+**Rutina para ratos libres**:
+Trabajo que un grupo de jugadores hace a su tiempo, fuera de la sesión. El grupo se elige en el momento, incluso de una sola persona, y puede mezclar divisiones; no hay entidad grupo reutilizable. El cuerpo es el mismo que el plan del día. No lleva fecha ni se vincula a una sesión. Se ve y se arma con los mismos permisos del plan.
+_Avoid_: plan del día, grupo guardado
 
 **Archivado** (deporte del club o división):
 Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.

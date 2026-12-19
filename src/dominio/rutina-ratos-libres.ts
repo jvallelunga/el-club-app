@@ -4,6 +4,8 @@
  * en el momento; no hay entidad grupo. No lleva fecha ni sesión.
  */
 
+import type { CuerpoPlanValidado } from "./plan-del-dia";
+
 export type JugadorDeRutinaInput = {
   personaId: string;
   divisionAnioId: string;
@@ -38,3 +40,22 @@ export function validarJugadoresDeRutina(
   }
   return { ok: true, jugadores: validados };
 }
+
+export type JugadorParaArmarRutina = {
+  personaId: string;
+  divisionAnioId: string;
+  nombre: string;
+  divisionNombre: string;
+};
+
+export type RutinaRatosLibresEnLista = {
+  id: string;
+  objetivos: string[];
+  jugadores: { personaId: string; nombre: string; divisionNombre: string }[];
+};
+
+export type RutinaRatosLibresVista = {
+  id: string;
+  cuerpo: CuerpoPlanValidado;
+  jugadores: { personaId: string; nombre: string; divisionNombre: string }[];
+};
