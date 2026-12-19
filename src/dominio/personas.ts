@@ -165,7 +165,7 @@ export type SeccionFicha = (typeof SECCIONES_FICHA)[number];
 export type EventoTimeline = {
   id: string;
   fecha: string;
-  tipo: "jugador" | "staff" | "rol";
+  tipo: "jugador" | "staff" | "rol" | "posiciones_de_juego";
   titulo: string;
   detalle: string | null;
 };
@@ -207,6 +207,7 @@ export function eventosTimelineUnificados(params: {
   comoJugador: readonly VinculoHistorial[];
   comoStaff: readonly VinculoHistorial[];
   roles?: readonly VinculoHistorial[];
+  posiciones?: readonly { id: string; fecha: string; titulo: string; detalle: string | null }[];
 }): EventoTimeline[] {
   const out: EventoTimeline[] = [];
 
@@ -237,6 +238,16 @@ export function eventosTimelineUnificados(params: {
       tipo: "staff",
       titulo: `Staff · ${s.etiqueta}`,
       detalle: s.hasta ? `Hasta ${fechaCorta(s.hasta)}` : "Activo",
+    });
+  }
+
+  for (const evento of params.posiciones ?? []) {
+    out.push({
+      id: `${evento.id}-posiciones`,
+      fecha: evento.fecha,
+      tipo: "posiciones_de_juego",
+      titulo: evento.titulo,
+      detalle: evento.detalle,
     });
   }
 

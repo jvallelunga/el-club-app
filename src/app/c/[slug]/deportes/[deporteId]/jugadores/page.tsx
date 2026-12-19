@@ -16,6 +16,7 @@ import {
 } from "@/dominio/posiciones-de-juego-de-la-persona";
 import { posicionesPorDeporte } from "@/datos/consultas/posiciones-de-juego";
 import {
+  listasDePosicionesAlCierre,
   listasDePosicionesDelClub,
   mapaDeListas,
   plantelesActualesDelDeporte,
@@ -67,11 +68,20 @@ export default async function PaginaJugadoresDelDeporte({
   if (!deporte) notFound();
 
   const jugadores = jugadoresDelDeporteEnElAnio(participaciones, deporteId, anio);
-  const [listas, catalogoPosiciones, plantelesActuales] = await Promise.all([
-    listasDePosicionesDelClub(club.id, deporteId),
+  const [catalogoPosiciones, plantelesActuales] = await Promise.all([
     posicionesPorDeporte(),
     plantelesActualesDelDeporte({ clubId: club.id, deporteId, anio: anioEnCurso }),
   ]);
+  const catalogoDelDeporte = catalogoPosiciones[deporteId] ?? [];
+  const listas =
+    anio < anioEnCurso
+      ? await listasDePosicionesAlCierre({
+          clubId: club.id,
+          deporteId,
+          anio,
+          catalogo: catalogoDelDeporte,
+        })
+      : await listasDePosicionesDelClub(club.id, deporteId);
   const deporteEditable = !deporte.archivado && deporte.borradoEn === null;
   const puedeEditarPosiciones = mapaPuedeEditarListas({
     personaIds: jugadores.map((jugador) => jugador.personaId),

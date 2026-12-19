@@ -158,9 +158,10 @@ export function PersonasMasterDetail({
             comoJugador: sel.comoJugador,
             comoStaff: sel.comoStaff,
             roles: rolesParaTimeline(sel.asignaciones),
+            posiciones: (posicionesPorPersona[sel.id] ?? []).flatMap((deporte) => deporte.historial),
           })
         : [],
-    [sel],
+    [sel, posicionesPorPersona],
   );
 
   const seccionesVisibles = SECCIONES_FICHA.filter(
@@ -553,12 +554,14 @@ export function PersonasMasterDetail({
 function puntoTipo(tipo: EventoTimeline["tipo"]): string {
   if (tipo === "jugador") return "bg-primary";
   if (tipo === "rol") return "bg-secundario";
+  if (tipo === "posiciones_de_juego") return "bg-muted-foreground";
   return "bg-foreground";
 }
 
 function etiquetaTipo(tipo: EventoTimeline["tipo"]): string {
   if (tipo === "jugador") return "Jugador";
   if (tipo === "rol") return "Rol";
+  if (tipo === "posiciones_de_juego") return "Posiciones de juego";
   return "Staff";
 }
 

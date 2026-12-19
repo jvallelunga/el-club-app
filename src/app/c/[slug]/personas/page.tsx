@@ -28,6 +28,8 @@ import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { posicionesPorDeporte } from "@/datos/consultas/posiciones-de-juego";
 import {
   deportesJugadosPorPersona,
+  eventosDePosicionesDelClub,
+  historialVisible,
   listasDePosicionesDelClub,
   plantelesActualesDelDeporte,
 } from "@/datos/consultas/posiciones-de-juego-persona";
@@ -86,6 +88,7 @@ export default async function PaginaPersonas({
     listasPosiciones,
     catalogoPosiciones,
     deportesJugados,
+    eventosPosiciones,
   ] = await Promise.all([
       personasDelClub(club.id),
       historialesDelClub(club.id),
@@ -98,6 +101,7 @@ export default async function PaginaPersonas({
       listasDePosicionesDelClub(club.id),
       posicionesPorDeporte(),
       deportesJugadosPorPersona(club.id),
+      eventosDePosicionesDelClub(club.id),
     ]);
 
   const deportesClub = deportesDelClub(catalogoDeportes, elegidos).filter((deporte) => deporte.enClub);
@@ -140,6 +144,12 @@ export default async function PaginaPersonas({
           posiciones: lista,
           catalogo: catalogoPosiciones[deporteId] ?? [],
           puedeEditar: puede[persona.id] === true,
+          historial: historialVisible(
+            eventosPosiciones.filter(
+              (evento) => evento.personaId === persona.id && evento.deporteId === deporteId,
+            ),
+            deporte.nombre,
+          ),
         };
       })
       .filter((item): item is DeporteConPosiciones => item !== null)

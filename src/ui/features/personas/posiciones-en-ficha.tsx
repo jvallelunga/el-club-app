@@ -1,5 +1,6 @@
 "use client";
 
+import { fechaCorta } from "@/dominio/personas";
 import type { DeporteConPosiciones } from "@/dominio/posiciones-de-juego-de-la-persona";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { PosicionesDeLaPersona } from "@/ui/features/deportes/posiciones-de-la-persona";
@@ -36,6 +37,20 @@ export function PosicionesEnFicha({
             sumar={(posicionId) => sumar(deporte.deporteId, posicionId)}
             quitar={(posicionId) => quitar(deporte.deporteId, posicionId)}
           />
+          {deporte.historial.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Todavía no hay altas ni bajas.</p>
+          ) : (
+            <ol className="mt-2 flex flex-col gap-1">
+              {deporte.historial.map((evento) => (
+                <li key={evento.id} className="text-xs text-muted-foreground">
+                  <span className="tabular-nums">{fechaCorta(evento.fecha)}</span>
+                  {" · "}
+                  <span className="text-foreground">{evento.titulo}</span>
+                  {evento.detalle ? ` · ${evento.detalle}` : null}
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       ))}
     </div>

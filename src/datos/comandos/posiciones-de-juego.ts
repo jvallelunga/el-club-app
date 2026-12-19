@@ -166,17 +166,23 @@ export async function borrarPosicionDeJuego(
   if (error) return { ok: false, error };
 
   const supabaseUso = await supabaseServidor();
-  const { count, error: errorUso } = await supabaseUso
-    .from("posicion_de_juego_persona")
-    .select("posicion_id", { count: "exact", head: true })
-    .eq("posicion_id", posicionId);
-  if (errorUso) {
+  const [{ count, error: errorUso }, { count: enHistorial, error: errorHistorial }] =
+    await Promise.all([
+      supabaseUso
+        .from("posicion_de_juego_persona")
+        .select("posicion_id", { count: "exact", head: true })
+        .eq("posicion_id", posicionId),
+      supabaseUso
+        .from("posicion_de_juego_persona_evento")
+        .select("posicion_id", { count: "exact", head: true })
+        .eq("posicion_id", posicionId),
+    ]);
+  if (errorUso || errorHistorial) {
     return { ok: false, error: "No se pudo borrar la posición. Probá de nuevo." };
   }
-  // El historial de altas y bajas llega en #193.
   const bloqueo = errorAlBorrarPosicion({
     enUso: (count ?? 0) > 0,
-    enHistorial: false,
+    enHistorial: (enHistorial ?? 0) > 0,
   });
   if (bloqueo) return { ok: false, error: bloqueo };
 
