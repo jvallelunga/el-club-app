@@ -36,6 +36,7 @@ import {
   Titular,
 } from "@/ui/compartidos/estetica";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
+import { InicioClub } from "@/ui/features/club/inicio-club";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -207,6 +208,29 @@ export function CatalogoDesignSystem() {
             paleta={paleta}
             paletaOscuro={paleta}
             dominioBase="clubejemplo.com.ar"
+          />
+          <InicioClub
+            slug="club-atletico-ejemplo"
+            etiqueta="Panel del club"
+            resumen={{
+              jugadores: 18,
+              lesionados: 4,
+              sesionesDeLaSemana: 1,
+              proximas: [
+                {
+                  id: "s1",
+                  divisionAnioId: "da-1",
+                  divisionId: "m16",
+                  deporteId: "rugby",
+                  divisionNombre: "M16",
+                  fecha: "2026-12-18",
+                  horaInicio: "18:00",
+                  horaFin: "19:30",
+                  lugar: "Cancha 1",
+                  suspendida: false,
+                },
+              ],
+            }}
           />
           <EncabezadoPanel etiqueta="Panel del club" titulo="Personas" />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -1,10 +1,9 @@
-import Link from "next/link";
-import { EscudoClub } from "@/ui/compartidos/escudo-club";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
+import { resumenInicioClub } from "@/datos/consultas/inicio-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
+import { InicioClub } from "@/ui/features/club/inicio-club";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -24,13 +23,12 @@ export default async function PaginaClub({
   const { club, sesion, efectivos, paneles, secciones, clubShell, simulacion } =
     await cargarPanelClub({ slug, siguiente: `/c/${slug}` });
 
-  const predioDeLaSede = tienePermiso(efectivos, "club.ver")
-    ? await predioDeLaUnicaSede(club.id)
-    : null;
-
-  const hostAdmin = club.dominio_base
-    ? `admin.${club.dominio_base}`
-    : null;
+  const [predioDeLaSede, resumen] = await Promise.all([
+    tienePermiso(efectivos, "club.ver")
+      ? predioDeLaUnicaSede(club.id)
+      : Promise.resolve(null),
+    resumenInicioClub({ clubId: club.id, efectivos }),
+  ]);
 
   return (
     <ShellAdmin
@@ -56,56 +54,21 @@ export default async function PaginaClub({
       }
     >
       <div className="flex w-full flex-col gap-6">
-        <div className="flex items-center gap-3">
-          <EscudoClub club={clubShell} tamano="lg" />
-          <EncabezadoPanel
-            etiqueta={
-              sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"
-            }
-            titulo="Inicio"
-          />
-        </div>
-
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Este es el inicio del panel del club. Acá van a vivir las herramientas
-          del día a día.
-        </p>
-
-        {hostAdmin ? (
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Cuando el dominio esté configurado, el admin también va a estar en{" "}
-            <span className="font-medium text-foreground">{hostAdmin}</span>.
-            Por ahora se entra por esta URL.
-          </p>
-        ) : (
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            El acceso de este club, hasta que tenga un dominio propio, es{" "}
-            <span className="font-medium text-foreground">
-              /c/{club.slug}
-            </span>
-            . El dominio raíz del club queda para el sitio web; la app usa
-            subdominios (admin, vivo).
-          </p>
-        )}
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {tienePermiso(efectivos, "club.ver") ? (
-            <Link
-              href={`/c/${club.slug}/club`}
-              className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
-            >
-              Club y estética
-            </Link>
-          ) : null}
-          {tienePermiso(efectivos, "roles.ver") ? (
-            <Link
-              href={`/c/${club.slug}/admins`}
-              className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
-            >
-              Admins
-            </Link>
-          ) : null}
-        </div>
+        <InicioClub
+          slug={club.slug}
+          etiqueta={
+            sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"
+          }
+          resumen={resumen}
+          accesos={[
+            ...(tienePermiso(efectivos, "club.ver")
+              ? [{ href: `/c/${club.slug}/club`, etiqueta: "Club y estética" }]
+              : []),
+            ...(tienePermiso(efectivos, "roles.ver")
+              ? [{ href: `/c/${club.slug}/admins`, etiqueta: "Admins" }]
+              : []),
+          ]}
+        />
 
         {predioDeLaSede ? (
           <BloquePredio
