@@ -48,6 +48,8 @@ describe("catálogo de permisos", () => {
       "entrenamientos.ver",
       "entrenamientos.gestionar_cronograma",
       "entrenamientos.tomar_asistencia",
+      "entrenamientos.ver_contenidos",
+      "entrenamientos.gestionar_contenidos",
       "lesiones.ver",
       "lesiones.gestionar",
       "roles.ver",
@@ -66,6 +68,13 @@ describe("catálogo de permisos", () => {
     expect(codigosPermitidosEnDivisionAnio()).toContain("lesiones.gestionar");
   });
 
+  it("suma los permisos de la base de contenidos y los deja asignables a roles de división-año", () => {
+    expect(permisoEsSoloClub("entrenamientos.ver_contenidos")).toBe(false);
+    expect(permisoEsSoloClub("entrenamientos.gestionar_contenidos")).toBe(false);
+    expect(codigosPermitidosEnDivisionAnio()).toContain("entrenamientos.ver_contenidos");
+    expect(codigosPermitidosEnDivisionAnio()).toContain("entrenamientos.gestionar_contenidos");
+  });
+
   it("marca como solo-club los permisos que no caben en un rol division_anio", () => {
     expect(permisoEsSoloClub("club.editar")).toBe(true);
     expect(permisoEsSoloClub("roles.asignar_revocar")).toBe(true);
@@ -79,6 +88,8 @@ describe("catálogo de permisos", () => {
       "entrenamientos.ver",
       "entrenamientos.gestionar_cronograma",
       "entrenamientos.tomar_asistencia",
+      "entrenamientos.ver_contenidos",
+      "entrenamientos.gestionar_contenidos",
     ]);
     expect(codigoPerteneceAlCatalogo("entrenamientos.tomar_asistencia")).toBe(true);
     expect(codigoPerteneceAlCatalogo("entrenamientos.volar")).toBe(false);

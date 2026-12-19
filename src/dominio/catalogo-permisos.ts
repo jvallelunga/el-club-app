@@ -136,6 +136,20 @@ export const CATALOGO_PERMISOS: readonly Permiso[] = [
     soloClub: false,
   },
   {
+    codigo: "entrenamientos.ver_contenidos",
+    modulo: "entrenamientos",
+    nombre: "Ver contenidos",
+    descripcion: "Ver la base de contenidos del club.",
+    soloClub: false,
+  },
+  {
+    codigo: "entrenamientos.gestionar_contenidos",
+    modulo: "entrenamientos",
+    nombre: "Gestionar contenidos",
+    descripcion: "Cargar contenidos y crear tags de la base del club.",
+    soloClub: false,
+  },
+  {
     codigo: "lesiones.ver",
     modulo: "lesiones",
     nombre: "Ver",
