@@ -30,6 +30,15 @@ export function nombrePosicionNormalizado(nombre: string): string {
   return nombre.trim().toLocaleLowerCase("es");
 }
 
+/**
+ * Rugby y los nombres que empiezan por «Rugby » (Masculino, Femenino).
+ * Un nombre que solo contiene rugby en el medio no entra.
+ */
+export function deporteRecibePrecargaDeRugby(nombre: string): boolean {
+  const clave = nombre.trim().toLocaleLowerCase("es");
+  return clave === "rugby" || clave.startsWith("rugby ");
+}
+
 export function validarNombrePosicion(
   valor: string,
 ): { ok: true; nombre: string } | { ok: false; error: string } {

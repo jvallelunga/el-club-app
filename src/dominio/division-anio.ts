@@ -23,9 +23,25 @@ import {
   personaDelSocio,
   type SocioParaJugar,
 } from "./jugadores";
+import {
+  tienePermisoEnAlgunAlcance,
+  type PermisosEfectivos,
+} from "./permisos-efectivos";
 
 export const ANIO_MINIMO = 1900;
 export const ANIO_MAXIMO = 2100;
+
+/**
+ * Abrir o leer el año alcanza con ver la división-año o gestionar jugadores
+ * en algún alcance del club. Sumar o quitar sigue pidiendo gestionar_jugadores
+ * en esa división-año.
+ */
+export function puedeAbrirElAnioDeLaDivision(efectivos: PermisosEfectivos): boolean {
+  return (
+    tienePermisoEnAlgunAlcance(efectivos, "divisiones_anio.ver") ||
+    tienePermisoEnAlgunAlcance(efectivos, "divisiones_anio.gestionar_jugadores")
+  );
+}
 
 /** Años hacia atrás y hacia adelante que ofrece el selector, además del en curso. */
 const ANIOS_ATRAS = 5;

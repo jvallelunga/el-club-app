@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   POSICIONES_RUGBY,
+  deporteRecibePrecargaDeRugby,
   errorAlBorrarPosicion,
   nombrePosicionNormalizado,
   posicionesOrdenadas,
@@ -36,6 +37,15 @@ describe("orden del catálogo", () => {
       "Wing",
       "Fullback",
     ]);
+  });
+
+  it("precarga Rugby y los nombres que empiezan por «Rugby »", () => {
+    expect(deporteRecibePrecargaDeRugby("Rugby")).toBe(true);
+    expect(deporteRecibePrecargaDeRugby("  rugby  ")).toBe(true);
+    expect(deporteRecibePrecargaDeRugby("Rugby Masculino")).toBe(true);
+    expect(deporteRecibePrecargaDeRugby("Rugby Femenino")).toBe(true);
+    expect(deporteRecibePrecargaDeRugby("Mini Rugby")).toBe(false);
+    expect(deporteRecibePrecargaDeRugby("Hockey")).toBe(false);
   });
 
   it("ordena por el orden del catálogo", () => {

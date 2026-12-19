@@ -54,7 +54,7 @@ export function ListaPosicionesDeJuego({
           {nombreDeporte} todavía no tiene posiciones de juego.
         </p>
       ) : (
-        <ol className="mt-2 divide-y divide-border rounded-[4px] border border-border bg-card">
+        <ol className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
           {posiciones.map((posicion, indice) => (
             <li key={posicion.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
               <span className="w-5 text-xs text-muted-foreground">{posicion.orden}</span>
@@ -127,8 +127,8 @@ export function ListaPosicionesDeJuego({
         <Input
           value={nueva}
           onChange={(evento) => setNueva(evento.target.value)}
-          placeholder="Nueva posición"
-          aria-label={`Nueva posición de ${nombreDeporte}`}
+          placeholder="Nueva posición de juego"
+          aria-label={`Nueva posición de juego de ${nombreDeporte}`}
         />
         <Button type="submit" disabled={pendiente}>
           Sumar
