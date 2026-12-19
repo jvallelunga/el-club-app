@@ -79,9 +79,16 @@ values
   ((select id from _t where clave = 'club'), (select id from _t where clave = 'div19'),
    (select id from _t where clave = 'rugby'), 2026);
 insert into _t select 'da17', id from public.division_anio
-  where division_id = (select id from _t where clave = 'div17');
+  where division_id = (select id from _t where clave = 'div17') and anio = 2026;
 insert into _t select 'da19', id from public.division_anio
   where division_id = (select id from _t where clave = 'div19');
+
+insert into public.division_anio (club_id, division_id, deporte_id, anio)
+values
+  ((select id from _t where clave = 'club'), (select id from _t where clave = 'div17'),
+   (select id from _t where clave = 'rugby'), 2025);
+insert into _t select 'da17_2025', id from public.division_anio
+  where division_id = (select id from _t where clave = 'div17') and anio = 2025;
 
 insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo, usuario_id)
 values
@@ -104,7 +111,9 @@ values
   ((select id from _t where clave = 'da17'), (select id from _t where clave = 'club'),
    (select id from _t where clave = 'p_ana')),
   ((select id from _t where clave = 'da19'), (select id from _t where clave = 'club'),
-   (select id from _t where clave = 'p_leo'));
+   (select id from _t where clave = 'p_leo')),
+  ((select id from _t where clave = 'da17_2025'), (select id from _t where clave = 'club'),
+   (select id from _t where clave = 'p_ana'));
 
 insert into public.rol (nombre, descripcion, alcance, permisos)
 values
@@ -308,6 +317,29 @@ begin
         raise;
       end if;
   end;
+end $$;
+select pg_temp.salir();
+
+-- Un jugador de un año pasado no entra en la rutina.
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_rutina uuid;
+begin
+  insert into public.rutina_ratos_libres (club_id)
+  values (pg_temp.id('club'))
+  returning id into v_rutina;
+  begin
+    insert into public.rutina_ratos_libres_jugador (rutina_id, persona_id, club_id, division_anio_id)
+    values (v_rutina, pg_temp.id('p_ana'), pg_temp.id('club'), pg_temp.id('da17_2025'));
+    raise exception 'No debería armar la rutina con el plantel de un año pasado';
+  exception
+    when others then
+      if sqlerrm not like '%año en curso%' then
+        raise;
+      end if;
+  end;
+  delete from public.rutina_ratos_libres where id = v_rutina;
 end $$;
 select pg_temp.salir();
 

@@ -79,13 +79,19 @@ export function almacenRutinaRatosLibres(supabase: Cliente): AlmacenRutinaRatosL
     async jugadorEnPlantelDelAnio(clubId, personaId, divisionAnioId, anio) {
       const { data: anioFila, error: errorAnio } = await supabase
         .from("division_anio")
-        .select("id, club_id, anio, division ( nombre )")
+        .select("id, club_id, anio, division ( nombre, archivado_en )")
         .eq("club_id", clubId)
         .eq("id", divisionAnioId)
         .eq("anio", anio)
         .maybeSingle();
       if (errorAnio) throw errorAnio;
       if (!anioFila) return null;
+      const divisionMeta = anioFila.division as
+        | { nombre: string; archivado_en: string | null }
+        | { nombre: string; archivado_en: string | null }[]
+        | null;
+      const divisionFila = Array.isArray(divisionMeta) ? divisionMeta[0] : divisionMeta;
+      if (divisionFila?.archivado_en) return null;
 
       const { data: plantel, error: errorPlantel } = await supabase
         .from("plantel_jugador")
@@ -106,17 +112,13 @@ export function almacenRutinaRatosLibres(supabase: Cliente): AlmacenRutinaRatosL
       if (errorPersona) throw errorPersona;
       if (!persona) return null;
 
-      const division = anioFila.division as { nombre: string } | { nombre: string }[] | null;
-      const divisionNombre = Array.isArray(division)
-        ? division[0]?.nombre
-        : division?.nombre;
       return {
         personaId,
         divisionAnioId,
         clubId,
         anio: anioFila.anio,
         nombre: `${persona.nombre} ${persona.apellido}`.trim(),
-        divisionNombre: divisionNombre ?? "División",
+        divisionNombre: divisionFila?.nombre ?? "División",
       } satisfies JugadorEnPlantelDelAnio;
     },
 

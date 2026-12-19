@@ -158,14 +158,21 @@ export async function datosParaArmarRutina(clubId: string): Promise<
     const anio = new Date().getFullYear();
     const { data: anios, error: errorAnios } = await supabase
       .from("division_anio")
-      .select("id, division_id, anio, division ( nombre )")
+      .select("id, division_id, anio, division ( nombre, archivado_en )")
       .eq("club_id", clubId)
       .eq("anio", anio);
     if (errorAnios) throw errorAnios;
 
-    const visibles = (anios ?? []).filter((fila) =>
-      tienePermiso(efectivos, PERMISO_GESTIONAR_PLAN, fila.id),
-    );
+    const visibles = (anios ?? []).filter((fila) => {
+      const division = fila.division as
+        | { nombre: string; archivado_en: string | null }
+        | { nombre: string; archivado_en: string | null }[]
+        | null;
+      const meta = Array.isArray(division) ? division[0] : division;
+      return (
+        !meta?.archivado_en && tienePermiso(efectivos, PERMISO_GESTIONAR_PLAN, fila.id)
+      );
+    });
     if (visibles.length === 0) {
       return { ok: true, jugadores: [], contenidos: [] };
     }
@@ -195,7 +202,10 @@ export async function datosParaArmarRutina(clubId: string): Promise<
     );
     const divisionPorAnio = new Map(
       visibles.map((fila) => {
-        const division = fila.division as { nombre: string } | { nombre: string }[] | null;
+        const division = fila.division as
+          | { nombre: string; archivado_en: string | null }
+          | { nombre: string; archivado_en: string | null }[]
+          | null;
         const nombre = Array.isArray(division) ? division[0]?.nombre : division?.nombre;
         return [fila.id, nombre ?? "División"] as const;
       }),
