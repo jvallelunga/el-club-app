@@ -1240,6 +1240,116 @@ export type Database = {
           },
         ];
       };
+      contenido: {
+        Row: {
+          id: string;
+          club_id: string;
+          link: string;
+          titulo: string;
+          descripcion: string | null;
+          plataforma: string;
+          subido_por_usuario_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          link: string;
+          titulo: string;
+          descripcion?: string | null;
+          plataforma: string;
+          subido_por_usuario_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          link?: string;
+          titulo?: string;
+          descripcion?: string | null;
+          plataforma?: string;
+          subido_por_usuario_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contenido_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contenido_subido_por_usuario_id_fkey";
+            columns: ["subido_por_usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "usuario";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contenido_tag: {
+        Row: {
+          id: string;
+          club_id: string;
+          nombre: string;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          nombre: string;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          nombre?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contenido_tag_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contenido_tag_asignado: {
+        Row: {
+          contenido_id: string;
+          tag_id: string;
+          club_id: string;
+        };
+        Insert: {
+          contenido_id: string;
+          tag_id: string;
+          club_id: string;
+        };
+        Update: {
+          contenido_id?: string;
+          tag_id?: string;
+          club_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contenido_tag_asignado_contenido_fkey";
+            columns: ["contenido_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "contenido";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "contenido_tag_asignado_tag_fkey";
+            columns: ["tag_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "contenido_tag";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
