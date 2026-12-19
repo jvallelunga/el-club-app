@@ -1698,6 +1698,13 @@ export type Database = {
         };
         Returns: { persona_id: string; estado: string }[];
       };
+      exclusiones_activas_de_divisiones: {
+        Args: {
+          p_club_id: string;
+          p_division_anio_ids: string[];
+        };
+        Returns: { division_anio_id: string; persona_id: string }[];
+      };
       aplicar_invitaciones_al_entrar: {
         Args: Record<string, never>;
         Returns: undefined;

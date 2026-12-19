@@ -30,7 +30,9 @@ const cuerpo: CuerpoPlanInput = {
   ],
 };
 
-function mundo() {
+function mundo(opciones?: {
+  excluidos?: readonly { personaId: string; divisionAnioId: string }[];
+}) {
   const plantel: JugadorEnPlantelDelAnio[] = [
     {
       personaId: "p-ana",
@@ -49,20 +51,26 @@ function mundo() {
       divisionNombre: "M19",
     },
   ];
+  const excluidos = opciones?.excluidos ?? [];
   const rutinas: RutinaRatosLibresPersistida[] = [];
   let n = 0;
 
   const almacen: AlmacenRutinaRatosLibres = {
     async jugadorEnPlantelDelAnio(club, personaId, divisionAnioId, anio) {
-      return (
+      const enPlantel =
         plantel.find(
           (j) =>
             j.clubId === club &&
             j.personaId === personaId &&
             j.divisionAnioId === divisionAnioId &&
             j.anio === anio,
-        ) ?? null
+        ) ?? null;
+      if (!enPlantel) return null;
+      const excluido = excluidos.some(
+        (fila) => fila.personaId === personaId && fila.divisionAnioId === divisionAnioId,
       );
+      if (excluido) return null;
+      return enPlantel;
     },
     async contenidoEsDelClub(club, contenidoId) {
       return club === clubId && contenidoId === "cont-1";
@@ -190,6 +198,26 @@ describe("guardarRutinaRatosLibres", () => {
       {
         clubId,
         anioEnCurso: 2025,
+        jugadores: [{ personaId: "p-ana", divisionAnioId: "da-m17" }],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(resultado).toEqual({
+      ok: false,
+      error: "Cada jugador tiene que estar en el plantel del año en curso de su división.",
+    });
+  });
+
+  it("rechaza un jugador excluido del plantel del año en curso", async () => {
+    const { almacen } = mundo({
+      excluidos: [{ personaId: "p-ana", divisionAnioId: "da-m17" }],
+    });
+    const resultado = await guardarRutinaRatosLibres(
+      {
+        clubId,
+        anioEnCurso,
         jugadores: [{ personaId: "p-ana", divisionAnioId: "da-m17" }],
         cuerpo,
         efectivos: admin,

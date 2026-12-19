@@ -99,21 +99,43 @@ values
   ((select id from _t where clave = 'club'), 'Solo', 'Ver', 'rutina-ver', '1985-01-01', 'F',
    (select id from _t where clave = 'ver')),
   ((select id from _t where clave = 'club'), 'Ana', 'Perez', 'rutina-ana', '2009-01-01', 'F', null),
-  ((select id from _t where clave = 'club'), 'Leo', 'Diaz', 'rutina-leo', '2007-01-01', 'M', null);
+  ((select id from _t where clave = 'club'), 'Leo', 'Diaz', 'rutina-leo', '2007-01-01', 'M', null),
+  ((select id from _t where clave = 'club'), 'Mia', 'Ruiz', 'rutina-mia', '2009-02-02', 'F', null);
 insert into _t select 'p_m17', id from public.persona where documento = 'rutina-m17';
 insert into _t select 'p_ambas', id from public.persona where documento = 'rutina-ambas';
 insert into _t select 'p_ver', id from public.persona where documento = 'rutina-ver';
 insert into _t select 'p_ana', id from public.persona where documento = 'rutina-ana';
 insert into _t select 'p_leo', id from public.persona where documento = 'rutina-leo';
+insert into _t select 'p_mia', id from public.persona where documento = 'rutina-mia';
 
 insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
 values
   ((select id from _t where clave = 'da17'), (select id from _t where clave = 'club'),
    (select id from _t where clave = 'p_ana')),
+  ((select id from _t where clave = 'da17'), (select id from _t where clave = 'club'),
+   (select id from _t where clave = 'p_mia')),
   ((select id from _t where clave = 'da19'), (select id from _t where clave = 'club'),
    (select id from _t where clave = 'p_leo')),
   ((select id from _t where clave = 'da17_2025'), (select id from _t where clave = 'club'),
    (select id from _t where clave = 'p_ana'));
+
+-- Mia sigue anotada en el plantel, con exclusión activa de este año.
+insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
+values (
+  (select id from _t where clave = 'da17'),
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'p_mia'),
+  'Se fue del club'
+);
+
+-- Ana arrastra la exclusión de 2025 y está en el plantel de 2026.
+insert into public.exclusion_jugador (division_anio_id, club_id, persona_id, motivo)
+values (
+  (select id from _t where clave = 'da17_2025'),
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'p_ana'),
+  'No quiso jugar'
+);
 
 insert into public.rol (nombre, descripcion, alcance, permisos)
 values
@@ -317,6 +339,51 @@ begin
         raise;
       end if;
   end;
+end $$;
+select pg_temp.salir();
+
+-- Un excluido de este año no entra, aunque siga una fila en el plantel.
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_rutina uuid;
+begin
+  insert into public.rutina_ratos_libres (club_id)
+  values (pg_temp.id('club'))
+  returning id into v_rutina;
+  begin
+    insert into public.rutina_ratos_libres_jugador (rutina_id, persona_id, club_id, division_anio_id)
+    values (v_rutina, pg_temp.id('p_mia'), pg_temp.id('club'), pg_temp.id('da17'));
+    raise exception 'No debería armar la rutina con un jugador excluido';
+  exception
+    when others then
+      if sqlerrm not like '%plantel%' then
+        raise;
+      end if;
+  end;
+  delete from public.rutina_ratos_libres where id = v_rutina;
+end $$;
+select pg_temp.salir();
+
+-- Quien arrastra la exclusión del año anterior y está en este plantel sí entra.
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_rutina uuid;
+  v_n integer;
+begin
+  insert into public.rutina_ratos_libres (club_id)
+  values (pg_temp.id('club'))
+  returning id into v_rutina;
+  insert into public.rutina_ratos_libres_jugador (rutina_id, persona_id, club_id, division_anio_id)
+  values (v_rutina, pg_temp.id('p_ana'), pg_temp.id('club'), pg_temp.id('da17'));
+  select count(*) into v_n
+  from public.rutina_ratos_libres_jugador
+  where rutina_id = v_rutina and persona_id = pg_temp.id('p_ana');
+  if v_n <> 1 then
+    raise exception 'Quien arrastra y está en el plantel actual debería entrar, vio %', v_n;
+  end if;
+  delete from public.rutina_ratos_libres where id = v_rutina;
 end $$;
 select pg_temp.salir();
 

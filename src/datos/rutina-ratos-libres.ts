@@ -1,7 +1,7 @@
 /**
  * Persistencia de la rutina para ratos libres (#185). Los jugadores se
- * eligen en el momento, del plantel del año en curso. No hay entidad
- * grupo, no lleva fecha y no se vincula a una sesión.
+ * eligen en el momento, del plantel del año en curso, sin excluidos de
+ * ese año. No hay entidad grupo, no lleva fecha y no se vincula a una sesión.
  */
 
 import {

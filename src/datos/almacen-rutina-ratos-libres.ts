@@ -103,6 +103,13 @@ export function almacenRutinaRatosLibres(supabase: Cliente): AlmacenRutinaRatosL
       if (errorPlantel) throw errorPlantel;
       if (!plantel) return null;
 
+      const { data: exclusiones, error: errorExclusion } = await supabase.rpc(
+        "exclusiones_activas_de_divisiones",
+        { p_club_id: clubId, p_division_anio_ids: [divisionAnioId] },
+      );
+      if (errorExclusion) throw errorExclusion;
+      if ((exclusiones ?? []).some((fila) => fila.persona_id === personaId)) return null;
+
       const { data: persona, error: errorPersona } = await supabase
         .from("persona")
         .select("id, nombre, apellido")

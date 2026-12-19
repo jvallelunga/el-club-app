@@ -187,7 +187,23 @@ export async function datosParaArmarRutina(clubId: string): Promise<
       );
     if (errorPlantel) throw errorPlantel;
 
-    const personaIds = [...new Set((plantel ?? []).map((fila) => fila.persona_id))];
+    const idsVisibles = visibles.map((fila) => fila.id);
+    const { data: exclusiones, error: errorExclusion } = await supabase.rpc(
+      "exclusiones_activas_de_divisiones",
+      { p_club_id: clubId, p_division_anio_ids: idsVisibles },
+    );
+    if (errorExclusion) throw errorExclusion;
+
+    const excluidosEsteAnio = new Set(
+      (exclusiones ?? []).map((fila) => `${fila.persona_id}:${fila.division_anio_id}`),
+    );
+    // El plantel de este año ya es el plantel actual: traer no copia excluidos
+    // ni a quien arrastra, y reincorporar o sumar lo deja en este plantel.
+    const plantelActual = (plantel ?? []).filter(
+      (fila) => !excluidosEsteAnio.has(`${fila.persona_id}:${fila.division_anio_id}`),
+    );
+
+    const personaIds = [...new Set(plantelActual.map((fila) => fila.persona_id))];
     const { data: personas, error: errorPersonas } =
       personaIds.length === 0
         ? { data: [], error: null }
@@ -212,7 +228,7 @@ export async function datosParaArmarRutina(clubId: string): Promise<
     );
 
     const jugadores: JugadorParaArmarRutina[] = [];
-    for (const fila of plantel ?? []) {
+    for (const fila of plantelActual) {
       const nombre = personaPorId.get(fila.persona_id);
       if (!nombre) continue;
       jugadores.push({

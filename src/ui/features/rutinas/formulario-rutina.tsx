@@ -42,6 +42,14 @@ export function FormularioRutina({
     return ids;
   }, [elegidos]);
 
+  const elegidosDetalle = useMemo(() => {
+    const porClave = new Map(jugadores.map((jugador) => [claveJugador(jugador), jugador]));
+    return elegidos.flatMap((clave) => {
+      const jugador = porClave.get(clave);
+      return jugador ? [jugador] : [];
+    });
+  }, [elegidos, jugadores]);
+
   const grupos = useMemo(() => {
     const filtro = busqueda.trim().toLowerCase();
     const mapa = new Map<string, JugadorParaArmarRutina[]>();
@@ -86,6 +94,32 @@ export function FormularioRutina({
           Elegí el grupo en este momento, incluso un solo jugador. Pueden ser de
           varias divisiones. El grupo no se guarda para reutilizarlo.
         </p>
+        {elegidos.map((clave) => (
+          <input key={clave} type="hidden" name="jugador" value={clave} />
+        ))}
+        {elegidosDetalle.length > 0 ? (
+          <div className="rounded-md border border-border bg-muted/40 px-3 py-2">
+            <p className="text-sm font-medium">En el grupo</p>
+            <ul className="mt-2 flex flex-col gap-1">
+              {elegidosDetalle.map((jugador) => {
+                const clave = claveJugador(jugador);
+                return (
+                  <li key={clave}>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked
+                        onChange={() => toggleJugador(jugador)}
+                      />
+                      {jugador.nombre}
+                      <span className="text-muted-foreground">{jugador.divisionNombre}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
         <Input
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
@@ -94,8 +128,9 @@ export function FormularioRutina({
         />
         {grupos.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No hay jugadores en el plantel del año en curso de las divisiones que
-            podés gestionar.
+            {busqueda.trim()
+              ? "Ningún jugador coincide con la búsqueda."
+              : "No hay jugadores en el plantel del año en curso de las divisiones que podés gestionar."}
           </p>
         ) : (
           grupos.map(([division, lista]) => (
@@ -112,8 +147,6 @@ export function FormularioRutina({
                       <label className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
-                          name="jugador"
-                          value={clave}
                           checked={marcado}
                           disabled={otraDivision}
                           onChange={() => toggleJugador(jugador)}
