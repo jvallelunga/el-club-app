@@ -49,9 +49,17 @@ export default async function PaginaLesionadosActivos({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Jugadores con al menos una lesión activa hoy. Se muestra el estado más restrictivo.
-        </p>
+        <div>
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Salud
+          </p>
+          <h2 className="mt-2 font-display text-4xl uppercase tracking-tight">
+            Lesionados
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Jugadores con al menos una lesión activa hoy. Se muestra el estado más restrictivo.
+          </p>
+        </div>
         {resultado.ok ? (
           <LesionadosActivos
             lesionados={resultado.lesionados}

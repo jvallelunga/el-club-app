@@ -256,7 +256,7 @@ export function EntrenamientosDeLaDivision({
                   <p>{textoLugar(lugarVisible(esquema))}</p>
                   <EnlaceMaps mapsUrl={esquema.lugarExterno ? esquema.lugarExternoMapsUrl : null} />
                   {esquema.aviso ? (
-                    <p className="text-amber-800 dark:text-amber-200" role="status">
+                    <p className="text-muted-foreground" role="status">
                       {esquema.aviso}
                     </p>
                   ) : null}
@@ -433,7 +433,7 @@ export function EntrenamientosDeLaDivision({
                   ) : null}
                 </fieldset>
                 {aviso ? (
-                  <p className="text-sm text-amber-800 dark:text-amber-200" role="status">
+                  <p className="text-sm text-muted-foreground" role="status">
                     {aviso}
                   </p>
                 ) : null}

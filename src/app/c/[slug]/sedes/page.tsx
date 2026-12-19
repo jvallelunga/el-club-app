@@ -71,12 +71,20 @@ export default async function PaginaSedes({
             dirección, un link de Google Maps y las instalaciones.
           </p>
         </div>
-        <p className="hidden max-w-2xl text-sm leading-relaxed text-muted-foreground md:block">
-          Un club puede tener varias sedes. En cada una se cargan la dirección,
-          un link de Google Maps (con una vista previa del pin) y las
-          instalaciones: canchas, house, pileta, vestuarios y lo que el club
-          sume.
-        </p>
+        <div className="hidden md:block">
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Club
+          </p>
+          <h2 className="mt-2 font-display text-4xl uppercase tracking-tight">
+            Sedes
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Un club puede tener varias sedes. En cada una se cargan la dirección,
+            un link de Google Maps (con una vista previa del pin) y las
+            instalaciones: canchas, house, pileta, vestuarios y lo que el club
+            sume.
+          </p>
+        </div>
 
         {sedes.length === 0 ? (
           <div className="flex flex-col items-start gap-4 rounded-md border border-dashed border-border px-5 py-10">

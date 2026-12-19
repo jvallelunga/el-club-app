@@ -6,6 +6,7 @@ import { actualizarClub } from "@/datos/comandos/clubes";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
+import { modoColorClubOLibre } from "@/dominio/estetica-club";
 import { puedeEditarRutasDelClub } from "@/dominio/permisos";
 import { FormularioContactoClub } from "@/ui/features/sedes/formulario-contacto-club";
 import { actualizarContactoClub } from "@/datos/comandos/sedes";
@@ -48,7 +49,7 @@ export default async function PaginaDatosDelClub({
 
   return (
     <ShellAdmin
-      titulo="Datos del club"
+      titulo="Club y estética"
       subtitulo={club.nombre}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
@@ -70,23 +71,30 @@ export default async function PaginaDatosDelClub({
       }
     >
       <div className="flex w-full flex-col gap-6">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {editaRutas ? (
-            <>
-              Podés cambiar el nombre, el escudo, la paleta (el principal es
-              obligatorio; el secundario es opcional) y el dominio del sitio web. El
-              identificador no se modifica. Si no cargás un escudo nuevo, se
-              mantiene el actual.
-            </>
-          ) : (
-            <>
-              Podés cambiar el nombre, el escudo y la paleta (el principal es
-              obligatorio; el secundario es opcional) de tu club. El identificador y
-              el dominio no se modifican acá: solo el Super Admin puede
-              cambiarlos. Si no cargás un escudo nuevo, se mantiene el actual.
-            </>
-          )}
-        </p>
+        <div>
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Estética
+          </p>
+          <h2 className="mt-2 font-display text-4xl uppercase tracking-tight">
+            Club y estética
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            {editaRutas ? (
+              <>
+                El Admin elige si las personas pueden usar claro, oscuro o
+                sistema, o fija un modo. También puede cargar colores distintos
+                por modo y el dominio del sitio web. El identificador no se
+                modifica.
+              </>
+            ) : (
+              <>
+                Podés cambiar el nombre, el escudo, el modo de color y la paleta
+                de tu club. El identificador y el dominio no se modifican acá:
+                solo el Super Admin puede cambiarlos.
+              </>
+            )}
+          </p>
+        </div>
         <FormularioNuevoClubReal
           modo="editar"
           crear={guardar}
@@ -98,6 +106,9 @@ export default async function PaginaDatosDelClub({
             escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
             colorPrincipal: club.color_principal,
             color2: club.color_2,
+            colorPrincipalOscuro: club.color_principal_oscuro,
+            color2Oscuro: club.color_2_oscuro,
+            modoColor: modoColorClubOLibre(club.modo_color),
             dominioBase: club.dominio_base,
           }}
         />

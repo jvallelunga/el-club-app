@@ -127,7 +127,7 @@ export function BarraInstalaciones({
                 ? "border-foreground bg-foreground text-background"
                 : ubicada
                   ? "border-border hover:bg-muted"
-                  : "border-dashed border-amber-500 text-amber-800 hover:bg-amber-50"
+                  : "border-dashed border-border text-muted-foreground hover:bg-muted"
             }`}
           >
             {ubicada ? (

@@ -99,6 +99,9 @@ describe("coloresParaGuardar", () => {
     expect(coloresParaGuardar("#1F4B3A", "")).toEqual({
       colorPrincipal: "#1f4b3a",
       color2: null,
+      colorPrincipalOscuro: null,
+      color2Oscuro: null,
+      modoColor: "libre",
     });
   });
 
@@ -106,6 +109,26 @@ describe("coloresParaGuardar", () => {
     expect(coloresParaGuardar("#1f4b3a", "#C47A2C")).toEqual({
       colorPrincipal: "#1f4b3a",
       color2: "#c47a2c",
+      colorPrincipalOscuro: null,
+      color2Oscuro: null,
+      modoColor: "libre",
+    });
+  });
+
+  it("guarda colores distintos para el modo oscuro y el modo fijo", () => {
+    expect(
+      coloresParaGuardar("#1f4b3a", "", {
+        mismosColores: false,
+        marcaOscuro: "#7DCEA0",
+        secundarioOscuro: "#E0C36A",
+        modoColor: "fijo-oscuro",
+      }),
+    ).toEqual({
+      colorPrincipal: "#1f4b3a",
+      color2: null,
+      colorPrincipalOscuro: "#7dcea0",
+      color2Oscuro: "#e0c36a",
+      modoColor: "fijo-oscuro",
     });
   });
 });

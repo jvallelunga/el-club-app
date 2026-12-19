@@ -25,9 +25,9 @@ export default async function PaginaNuevoClub() {
       <div className="flex w-full flex-col gap-6">
         <Etiqueta>Alta</Etiqueta>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Nombre, identificador, escudo, color principal obligatorio, color
-          secundario opcional y, si ya lo tiene, el dominio del sitio web. Si
-          no cargás el secundario, los detalles usan un gris.
+          Nombre, identificador, escudo, modo de color, paleta por modo y, si
+          ya lo tiene, el dominio del sitio web. Si no cargás el secundario,
+          los detalles usan un gris.
         </p>
         <FormularioNuevoClubReal crear={crearClub} />
       </div>

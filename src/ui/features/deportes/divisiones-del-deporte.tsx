@@ -134,14 +134,22 @@ export function DivisionesDelDeporte({
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
             <IconoDeporte clave={icono} className="size-5" />
           </span>
-          <p className="max-w-xl text-sm text-muted-foreground">
-            Agrupaciones de {nombreDeporte} con nombre propio. La condición sugiere
-            candidatos para cada año; el plantel se confirma en la división-año.
-          </p>
+          <div>
+            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+              {nombreDeporte}
+            </p>
+            <h1 className="mt-2 font-display text-4xl uppercase tracking-tight">
+              Divisiones
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+              Agrupaciones de {nombreDeporte} con nombre propio. La condición sugiere
+              candidatos para cada año; el plantel se confirma en la división-año.
+            </p>
+          </div>
         </div>
         {deporteArchivado ? null : (
           <Button

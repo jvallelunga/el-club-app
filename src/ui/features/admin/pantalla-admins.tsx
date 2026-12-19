@@ -236,7 +236,12 @@ export function PantallaAdminsReal({
         <div className="flex items-center gap-3">
           <EscudoClub club={clubShell} />
           <div className="min-w-0">
-            <p className="truncate font-medium">{club.nombre}</p>
+            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+              Accesos
+            </p>
+            <p className="truncate font-display text-4xl uppercase tracking-tight">
+              Admins
+            </p>
             <p className="text-sm text-muted-foreground">
               {textoCantidadAdmins(admins.length, invitaciones.length)}
             </p>

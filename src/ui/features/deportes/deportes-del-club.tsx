@@ -132,10 +132,18 @@ export function DeportesDelClub({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <p className="max-w-xl text-sm text-muted-foreground">
-        Elegí del catálogo los deportes que se practican en {nombreClub}. Tocá un deporte
-        del club para sumarle una condición del club.
-      </p>
+      <div>
+        <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          Club
+        </p>
+        <h1 className="mt-2 font-display text-4xl uppercase tracking-tight">
+          Deportes
+        </h1>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+          Elegí del catálogo los deportes que se practican en {nombreClub}. Tocá un deporte
+          del club para sumarle una condición del club.
+        </p>
+      </div>
 
       {errorSumar ? (
         <p className="text-sm text-destructive" role="alert">
@@ -462,7 +470,7 @@ function Interruptor({
     >
       <span
         className={cn(
-          "absolute top-0.5 size-5 rounded-full bg-white shadow transition-all",
+          "absolute top-0.5 size-5 rounded-full bg-background shadow transition-all",
           seVeEncendido ? "left-[22px]" : "left-0.5",
         )}
       />

@@ -26,7 +26,13 @@ import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 import { paletaProducto } from "@/ui/fundamentos/tema";
 import { CLASE_FOTO_COLOR } from "@/ui/fundamentos/imagenes";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
-import { Etiqueta, FotoDecorativa, Titular } from "@/ui/compartidos/estetica";
+import {
+  EncabezadoPanel,
+  Etiqueta,
+  FotoDecorativa,
+  Titular,
+} from "@/ui/compartidos/estetica";
+import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -196,8 +202,11 @@ export function CatalogoDesignSystem() {
             slug="club-atletico-ejemplo"
             escudo={null}
             paleta={paleta}
+            paletaOscuro={paleta}
             dominioBase="clubejemplo.com.ar"
           />
+          <EncabezadoPanel etiqueta="Panel del club" titulo="Personas" />
+          <EtiquetaSoloSuperAdmin />
         </section>
 
         <section className="flex flex-col gap-3">

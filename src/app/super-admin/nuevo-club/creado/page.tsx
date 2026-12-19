@@ -12,7 +12,7 @@ import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { urlYClaveAnon } from "@/datos/env-supabase";
-import { derivarPaleta } from "@/dominio/paleta";
+import { paletasDelClub } from "@/dominio/estetica-club";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function PaginaClubCreado({
   const club = await clubPorSlug(slug);
   if (!club) redirect("/super-admin/clubes");
 
-  const paleta = derivarPaleta(club.color_principal, club.color_2);
+  const paletas = paletasDelClub(club);
   const escudo = urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta);
 
   return (
@@ -104,7 +104,8 @@ export default async function PaginaClubCreado({
             nombre={club.nombre}
             slug={club.slug}
             escudo={escudo}
-            paleta={paleta}
+            paleta={paletas.claro}
+            paletaOscuro={paletas.oscuro}
             dominioBase={club.dominio_base ?? ""}
           />
         </div>

@@ -78,6 +78,8 @@ Agrupadas por feature. El detalle y la fecha están en el issue.
 
 La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en portada, ingreso y Super Admin; el color principal del club adentro. El secundario del club solo aparece en detalles y gráficos; si no está cargado, gris. Se eliminan `color_3` y `color_claro`. Tipografía: Oswald en titulares destacados y Barlow en el resto. Modo claro/oscuro según el sistema, con selector Claro / Oscuro / Sistema. Radios: todas las superficies rectangulares a 4px; círculo solo en avatares y puntos. Los paneles (Super Admin y club) usan todo el ancho del área principal. El catálogo vive en `/design-system`. Todo componente nuevo o modificado se suma al catálogo en el mismo cambio y usa tokens (#170 / #168, 18/12/2026).
 
+En el panel del club, el Admin (y el Super Admin) puede dejar que las personas usen claro, oscuro o sistema, o fijar uno de esos modos: si está fijo, el selector no aparece. Puede cargar colores distintos para modo claro y para modo oscuro; si no carga los del oscuro, se usan los del claro. El mapa y el predio 3D conservan colores propios de la representación, documentados en el design system (#173 / #168, 18/12/2026).
+
 ### Personas
 
 La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y las fichas de staff (#113/#124). El historial cuelga de la Persona. Hasta #141 la membresía de Socio era por períodos (alta, baja nullable, motivo); permitía activos, ex-socios con re-alta y externos sin período (#141 / #67, 13/12/2026). La UI es master–detail con timeline unificado y menú Acciones (prototipo B aprobado).

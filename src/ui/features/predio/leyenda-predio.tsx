@@ -24,7 +24,7 @@ export function NumeroLeyenda({
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-        elegido ? "bg-[#ffd23f] text-black" : "bg-foreground text-background"
+        elegido ? "bg-primary text-primary-foreground" : "bg-foreground text-background"
       } ${className}`}
     >
       {numero}
@@ -46,7 +46,7 @@ export function FichaLeyenda({
       role="dialog"
       aria-label={`${entrada.numero}. ${entrada.nombre}`}
     >
-      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#ffd23f] font-bold text-black">
+      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
         {entrada.numero}
       </span>
       <div className="min-w-0 flex-1">

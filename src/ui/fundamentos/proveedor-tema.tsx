@@ -7,7 +7,7 @@ export function ProveedorTema({
   tema,
 }: {
   children: React.ReactNode;
-  tema?: "light" | "dark";
+  tema?: "light" | "dark" | "system";
 }) {
   return (
     <NextThemesProvider

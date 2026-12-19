@@ -154,7 +154,12 @@ export function PersonasMasterDetail({
     <div className="flex flex-col gap-3 pb-20">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Personas</h1>
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Padrón
+          </p>
+          <h1 className="mt-2 font-display text-4xl uppercase tracking-tight">
+            Personas
+          </h1>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
             Una sola lista de Personas del club. Cada fila muestra los vínculos
             deportivos del año en curso.
@@ -518,9 +523,9 @@ export function PersonasMasterDetail({
 }
 
 function puntoTipo(tipo: EventoTimeline["tipo"]): string {
-  if (tipo === "jugador") return "bg-sky-600";
-  if (tipo === "rol") return "bg-violet-700";
-  return "bg-emerald-700";
+  if (tipo === "jugador") return "bg-primary";
+  if (tipo === "rol") return "bg-secundario";
+  return "bg-foreground";
 }
 
 function etiquetaTipo(tipo: EventoTimeline["tipo"]): string {

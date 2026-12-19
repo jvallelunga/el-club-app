@@ -207,11 +207,16 @@ export function PaseDeAsistencia({
       </Link>
       <div className="rounded-xl border border-border bg-card">
         <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
-          <h2 className="text-sm font-medium">
-            Asistencia · {divisionNombre} {anio} · {textoFechaSesion(fecha)} ·{" "}
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Pase de asistencia
+          </p>
+          <h2 className="font-display text-3xl uppercase tracking-tight md:text-4xl">
+            {divisionNombre} {anio} · {textoFechaSesion(fecha)}
+          </h2>
+          <p className="text-sm text-muted-foreground">
             {textoHorario(horaInicio, horaFin)}
             {lugarTexto ? ` · ${lugarTexto}` : ""}
-          </h2>
+          </p>
           <p className="text-sm">{conteos}</p>
           {editable && borrador.length > 0 ? (
             <div>

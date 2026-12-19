@@ -10,6 +10,7 @@ import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
 import { MenuMovil } from "./menu-movil";
 import { SelectorPanel } from "./selector-panel";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
+import { SelectorTemaSiCorresponde } from "@/ui/fundamentos/selector-tema-club";
 
 export type ActivoShell =
   | "clubes"
@@ -237,9 +238,9 @@ function ContenidoBarra({
         <CabeceraBarra club={club} paneles={paneles} rutas={rutas} />
       </div>
       <NavegacionBarra items={items} panelSuperAdmin={panelSuperAdmin} />
-      {panelSuperAdmin && enMovil ? (
+      {enMovil ? (
         <div className="border-t border-border px-3 py-3 sm:hidden">
-          <SelectorTema />
+          {panelSuperAdmin ? <SelectorTema /> : <SelectorTemaSiCorresponde />}
         </div>
       ) : null}
       <div className="border-t border-border p-3">
@@ -312,10 +313,7 @@ export function ShellAdmin({
           )}
         >
           <div
-            className={cn(
-              "flex items-center gap-2 px-3 py-2",
-              panelSuperAdmin ? "pr-3" : "pr-48",
-            )}
+            className="flex items-center gap-2 px-3 py-2 pr-3"
           >
             <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
               <ContenidoBarra {...propsBarra} enMovil />
@@ -334,10 +332,7 @@ export function ShellAdmin({
             ) : null}
             <div className="min-w-0 flex-1">
               <h1
-                className={cn(
-                  "truncate text-base font-medium tracking-tight",
-                  panelSuperAdmin && "font-display uppercase",
-                )}
+                className="truncate font-display text-base uppercase tracking-tight"
               >
                 {tituloMobile ?? titulo}
               </h1>
@@ -350,7 +345,9 @@ export function ShellAdmin({
             {accion ? <div className="hidden md:block">{accion}</div> : null}
             {panelSuperAdmin ? (
               <SelectorTema className="hidden shrink-0 sm:inline-flex" />
-            ) : null}
+            ) : (
+              <SelectorTemaSiCorresponde className="hidden shrink-0 sm:inline-flex" />
+            )}
             {salirEnMobile ? (
               <BotonSalir className="h-11 px-3 text-sm">
                 Salir
@@ -375,18 +372,12 @@ export function ShellAdmin({
             className={cn(
               CABECERA_ESCRITORIO,
               "sticky z-10 hidden bg-background/90 px-8 backdrop-blur lg:flex",
-              panelSuperAdmin ? null : "pr-52",
               stickyDebajoSim,
             )}
           >
             <div className="flex w-full items-center gap-3">
               <div className="min-w-0 flex-1">
-                <h1
-                  className={cn(
-                    "truncate text-base font-medium tracking-tight",
-                    panelSuperAdmin && "font-display text-lg uppercase",
-                  )}
-                >
+                <h1 className="truncate font-display text-lg uppercase tracking-tight">
                   {titulo}
                 </h1>
                 {subtitulo ? (
@@ -396,7 +387,7 @@ export function ShellAdmin({
                 ) : null}
               </div>
               {accion}
-              {panelSuperAdmin ? <SelectorTema /> : null}
+              {panelSuperAdmin ? <SelectorTema /> : <SelectorTemaSiCorresponde />}
             </div>
           </header>
           <main className="flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8">

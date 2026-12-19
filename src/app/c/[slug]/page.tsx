@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
+import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
@@ -58,12 +59,12 @@ export default async function PaginaClub({
         <div className="flex items-center gap-3">
           <EscudoClub club={clubShell} tamano="lg" />
           <div className="min-w-0">
-            <h2 className="truncate text-2xl font-medium tracking-tight">
-              {club.nombre}
-            </h2>
-            <p className="text-sm text-muted-foreground">
+            <Etiqueta>
               {sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"}
-            </p>
+            </Etiqueta>
+            <Titular className="mt-2 truncate text-4xl md:text-5xl">
+              {club.nombre}
+            </Titular>
           </div>
         </div>
 

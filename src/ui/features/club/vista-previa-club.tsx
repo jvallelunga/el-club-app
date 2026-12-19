@@ -14,12 +14,14 @@ export function VistaPreviaClub({
   slug,
   escudo,
   paleta,
+  paletaOscuro,
   dominioBase,
 }: {
   nombre: string;
   slug: string;
   escudo: string | null;
   paleta: PaletaDerivada;
+  paletaOscuro?: PaletaDerivada;
   dominioBase: string;
 }) {
   const hayNombre = Boolean(nombre.trim());
@@ -30,51 +32,112 @@ export function VistaPreviaClub({
   return (
     <aside className="flex flex-col gap-3">
       <p className="text-sm font-medium">Vista previa</p>
-      <div className="overflow-hidden rounded-md border border-border bg-card shadow-sm">
-        <EncabezadoPreview
+      <MarcoPreview
+        etiqueta="Claro"
+        visible={visible}
+        iniciales={iniciales}
+        escudo={escudo}
+        paleta={paleta}
+        rival={rival}
+        slug={slug}
+        dominioBase={dominioBase}
+        estados="claro"
+      />
+      {paletaOscuro ? (
+        <MarcoPreview
+          etiqueta="Oscuro"
           visible={visible}
           iniciales={iniciales}
           escudo={escudo}
-          paleta={paleta}
+          paleta={paletaOscuro}
+          rival={rival}
+          slug={slug}
+          dominioBase={dominioBase}
+          estados="oscuro"
         />
-        <div className="flex flex-col gap-3 bg-background p-3">
-          <FilaColores paleta={paleta} />
-          <div className="flex gap-2">
-            <BotonMarca paleta={paleta} tono="marca">
-              Ver club
-            </BotonMarca>
-            <BotonMarca paleta={paleta} tono="hover">
-              Hover
-            </BotonMarca>
-            <BotonMarca paleta={paleta} tono="pressed">
-              Pressed
-            </BotonMarca>
-          </div>
-          <TarjetaEjemplo visible={visible} rival={rival} paleta={paleta} />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {dominioBase.trim()
-              ? `App: admin.${dominioBase.trim()} y vivo.${dominioBase.trim()}`
-              : `Sin dominio: /c/${slug || "identificador"}`}
-          </p>
+      ) : null}
+    </aside>
+  );
+}
+
+function MarcoPreview({
+  etiqueta,
+  visible,
+  iniciales,
+  escudo,
+  paleta,
+  rival,
+  slug,
+  dominioBase,
+  estados,
+}: {
+  etiqueta: string;
+  visible: string;
+  iniciales: string;
+  escudo: string | null;
+  paleta: PaletaDerivada;
+  rival: string;
+  slug: string;
+  dominioBase: string;
+  estados: "claro" | "oscuro";
+}) {
+  return (
+    <div
+      className={
+        estados === "oscuro"
+          ? "modo-oscuro overflow-hidden rounded-md border border-border bg-card shadow-sm"
+          : "modo-claro overflow-hidden rounded-md border border-border bg-card shadow-sm"
+      }
+    >
+      <p className="border-b border-border px-3 py-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        {etiqueta}
+      </p>
+      <EncabezadoPreview
+        visible={visible}
+        iniciales={iniciales}
+        escudo={escudo}
+        paleta={paleta}
+      />
+      <div className="flex flex-col gap-3 bg-background p-3">
+        <FilaColores paleta={paleta} />
+        <div className="flex gap-2">
+          <BotonMarca paleta={paleta} tono="marca">
+            Ver club
+          </BotonMarca>
+          <BotonMarca paleta={paleta} tono="hover">
+            Hover
+          </BotonMarca>
+          <BotonMarca paleta={paleta} tono="pressed">
+            Pressed
+          </BotonMarca>
         </div>
-        <div className="flex flex-col gap-2 border-t border-border bg-muted/40 px-3 py-2.5">
-          <p className="text-[11px] font-medium text-muted-foreground">
-            Estados del sistema (fijos)
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {Object.values(ESTADOS_SISTEMA).map((estado) => (
-              <span
-                key={estado.etiqueta}
-                className="rounded-sm px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase"
-                style={{ background: estado.claro, color: "#ffffff" }}
-              >
-                {estado.etiqueta}
-              </span>
-            ))}
-          </div>
+        <TarjetaEjemplo visible={visible} rival={rival} paleta={paleta} />
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          {dominioBase.trim()
+            ? `App: admin.${dominioBase.trim()} y vivo.${dominioBase.trim()}`
+            : `Sin dominio: /c/${slug || "identificador"}`}
+        </p>
+      </div>
+      <div className="flex flex-col gap-2 border-t border-border bg-muted/40 px-3 py-2.5">
+        <p className="text-[11px] font-medium text-muted-foreground">
+          Estados del sistema (fijos)
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {Object.values(ESTADOS_SISTEMA).map((estado) => (
+            <span
+              key={estado.etiqueta}
+              className="rounded-sm px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase"
+              style={{
+                background: estados === "oscuro" ? estado.oscuro : estado.claro,
+                color: estados === "oscuro" ? "#000000" : "#ffffff",
+              }}
+            >
+              {estado.etiqueta}
+            </span>
+          ))}
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
 
@@ -125,7 +188,7 @@ function EncabezadoPreview({
       }}
     >
       <div
-        className="flex size-10 shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-black/10"
+        className="flex size-10 shrink-0 items-center justify-center overflow-hidden bg-background ring-1 ring-foreground/10"
         style={{ borderRadius: escudo ? "0.25rem" : "9999px" }}
       >
         {escudo ? (
