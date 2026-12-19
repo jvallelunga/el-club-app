@@ -7,7 +7,9 @@
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
 %% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso),
 %% lesion y lesion_evolucion (historial de lesiones de la Persona, #146),
-%% contenido, contenido_tag y contenido_tag_asignado (base de contenidos, #183).
+%% contenido, contenido_tag y contenido_tag_asignado (base de contenidos, #183),
+%% plan_del_dia, plan_del_dia_objetivo, plan_del_dia_fila y plan_del_dia_sesion
+%% (plan del día vinculado a las sesiones, #184).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -367,6 +369,38 @@ erDiagram
         uuid tag_id FK
         uuid club_id FK
     }
+    PLAN_DEL_DIA {
+        uuid id PK
+        uuid club_id FK
+        date fecha
+        timestamptz creado_en
+    }
+    PLAN_DEL_DIA_OBJETIVO {
+        uuid id PK
+        uuid plan_id FK
+        uuid club_id FK
+        int orden
+        string texto
+    }
+    PLAN_DEL_DIA_FILA {
+        uuid id PK
+        uuid plan_id FK
+        uuid club_id FK
+        int orden
+        string bloque
+        int minutos
+        string intensidad
+        string objetivo
+        string actividad
+        string puntos
+        uuid contenido_id FK
+    }
+    PLAN_DEL_DIA_SESION {
+        uuid plan_id PK,FK
+        uuid sesion_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id FK
+    }
     PERSONA {
         uuid id PK
         uuid club_id FK
@@ -471,6 +505,13 @@ erDiagram
     CLUB ||--o{ CONTENIDO_TAG : "etiqueta"
     CONTENIDO ||--o{ CONTENIDO_TAG_ASIGNADO : "lleva"
     CONTENIDO_TAG ||--o{ CONTENIDO_TAG_ASIGNADO : "marca"
+    CLUB ||--o{ PLAN_DEL_DIA : "planifica"
+    PLAN_DEL_DIA ||--o{ PLAN_DEL_DIA_OBJETIVO : "tiene"
+    PLAN_DEL_DIA ||--o{ PLAN_DEL_DIA_FILA : "arma"
+    CONTENIDO |o--o{ PLAN_DEL_DIA_FILA : "puede ilustrar"
+    PLAN_DEL_DIA ||--o{ PLAN_DEL_DIA_SESION : "se vincula a"
+    SESION_ENTRENAMIENTO ||--o| PLAN_DEL_DIA_SESION : "lleva"
+    DIVISION_ANIO ||--o{ PLAN_DEL_DIA_SESION : "entrena"
     ROL ||--o{ ASIGNACION_ROL : "se asigna en"
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"

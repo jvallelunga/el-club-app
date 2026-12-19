@@ -38,6 +38,7 @@ import {
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { InicioClub } from "@/ui/features/club/inicio-club";
 import { TarjetaContenido } from "@/ui/features/contenidos/tarjeta-contenido";
+import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -259,6 +260,24 @@ export function CatalogoDesignSystem() {
               }}
             />
           </div>
+          <VistaPlanDelDia
+            fecha="2026-12-21"
+            divisiones={["M17 19:00–20:30", "M19 19:00–20:30"]}
+            cuerpo={{
+              objetivos: ["Salir jugando", "Defender el breakdown"],
+              filas: [
+                {
+                  bloque: "JUEGO",
+                  minutos: 20,
+                  intensidad: "MEDIA",
+                  objetivo: "Ocupar el espacio",
+                  actividad: "Juego reducido 7 vs 7",
+                  puntos: "Mirar al compañero",
+                  contenidoId: null,
+                },
+              ],
+            }}
+          />
           <EncabezadoPanel etiqueta="Panel del club" titulo="Personas" />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <NumeroAcento valor="18" etiqueta="Plantel" />

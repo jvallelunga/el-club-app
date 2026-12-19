@@ -218,3 +218,35 @@ export function resolverVinculosDelPlan(input: {
 export function anioDeLaFechaPlan(fecha: string): number {
   return Number(fecha.slice(0, 4));
 }
+
+export type PlanDelDiaEnLista = {
+  id: string;
+  fecha: string;
+  objetivos: string[];
+  divisiones: { divisionAnioId: string; nombre: string }[];
+};
+
+export type PlanDelDiaVista = {
+  id: string;
+  fecha: string;
+  cuerpo: CuerpoPlanValidado;
+  vinculos: (VinculoPlanSesion & {
+    divisionNombre: string;
+    horaInicio: string;
+    horaFin: string;
+  })[];
+};
+
+export type DivisionParaArmarPlan = {
+  id: string;
+  nombre: string;
+  deporteNombre: string;
+};
+
+export type SesionParaArmarPlan = {
+  id: string;
+  divisionId: string;
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+};
