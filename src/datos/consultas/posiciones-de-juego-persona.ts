@@ -236,7 +236,7 @@ export async function eventosDePosicionesDelClub(
   const supabase = await supabaseServidor();
   let consulta = supabase
     .from("posicion_de_juego_persona_evento")
-    .select("id, persona_id, deporte_id, posicion_id, tipo, ocurrido_en, actor_usuario_id")
+    .select("id, persona_id, deporte_id, posicion_id, tipo, ocurrido_en, actor_nombre")
     .eq("club_id", clubId)
     .order("ocurrido_en", { ascending: true });
   if (deporteId) consulta = consulta.eq("deporte_id", deporteId);
@@ -245,31 +245,18 @@ export async function eventosDePosicionesDelClub(
   if (!filas?.length) return [];
 
   const posicionIds = [...new Set(filas.map((fila) => fila.posicion_id))];
-  const deporteIds = [...new Set(filas.map((fila) => fila.deporte_id))];
-  const actorIds = [
-    ...new Set(filas.map((fila) => fila.actor_usuario_id).filter((id): id is string => Boolean(id))),
-  ];
-  const [{ data: posiciones, error: errorPos }, { data: deportes, error: errorDep }, actores] =
-    await Promise.all([
-      supabase.from("posicion_de_juego").select("id, nombre").in("id", posicionIds),
-      supabase.from("deporte").select("id, nombre").in("id", deporteIds),
-      actorIds.length
-        ? supabase.from("usuario").select("id, nombre").in("id", actorIds)
-        : Promise.resolve({ data: [] as { id: string; nombre: string }[], error: null }),
-    ]);
+  const { data: posiciones, error: errorPos } = await supabase
+    .from("posicion_de_juego")
+    .select("id, nombre")
+    .in("id", posicionIds);
   if (errorPos) throw errorPos;
-  if (errorDep) throw errorDep;
-  if (actores.error) throw actores.error;
 
   const nombrePosicion = new Map((posiciones ?? []).map((fila) => [fila.id, fila.nombre]));
-  const nombreDeporte = new Map((deportes ?? []).map((fila) => [fila.id, fila.nombre]));
-  const nombreActor = new Map((actores.data ?? []).map((fila) => [fila.id, fila.nombre]));
 
   return filas.flatMap((fila) => {
     if (fila.tipo !== "alta" && fila.tipo !== "baja") return [];
     const nombre = nombrePosicion.get(fila.posicion_id);
-    const deporte = nombreDeporte.get(fila.deporte_id);
-    if (!nombre || !deporte) return [];
+    if (!nombre) return [];
     return [
       {
         id: fila.id,
@@ -279,8 +266,10 @@ export async function eventosDePosicionesDelClub(
         tipo: fila.tipo as TipoEventoPosicionDeLaPersona,
         ocurridoEn: fila.ocurrido_en,
         nombrePosicion: nombre,
-        nombreDeporte: deporte,
-        quien: fila.actor_usuario_id ? (nombreActor.get(fila.actor_usuario_id) ?? null) : null,
+        // El nombre del deporte lo pone la pantalla: el catálogo de deportes
+        // no lo lee todo el que ve el historial.
+        nombreDeporte: "",
+        quien: fila.actor_nombre,
       },
     ];
   });
@@ -288,12 +277,13 @@ export async function eventosDePosicionesDelClub(
 
 export function historialVisible(
   eventos: readonly EventoPosicionCargado[],
+  nombreDeporte: string,
 ): EventoHistorialPosicionVista[] {
   return eventos.map((evento) => {
     const texto = textoEventoPosicionDeLaPersona({
       tipo: evento.tipo,
       nombrePosicion: evento.nombrePosicion,
-      nombreDeporte: evento.nombreDeporte,
+      nombreDeporte,
       quien: evento.quien,
     });
     return {

@@ -165,7 +165,7 @@ export type SeccionFicha = (typeof SECCIONES_FICHA)[number];
 export type EventoTimeline = {
   id: string;
   fecha: string;
-  tipo: "jugador" | "staff" | "rol" | "posicion";
+  tipo: "jugador" | "staff" | "rol" | "posiciones_de_juego";
   titulo: string;
   detalle: string | null;
 };
@@ -243,9 +243,9 @@ export function eventosTimelineUnificados(params: {
 
   for (const evento of params.posiciones ?? []) {
     out.push({
-      id: `${evento.id}-posicion`,
+      id: `${evento.id}-posiciones`,
       fecha: evento.fecha,
-      tipo: "posicion",
+      tipo: "posiciones_de_juego",
       titulo: evento.titulo,
       detalle: evento.detalle,
     });

@@ -197,7 +197,7 @@ Jugador que estaba en el plantel de una división-año y el Admin marcó fuera c
 _Avoid_: sacado, eliminado del plantel (eso es quitar, no excluir)
 
 **Historial de la Persona**:
-Registro en la ficha de la Persona de sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
+Registro en la ficha de la Persona de sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación, el alta/baja de cada puesto de staff y el alta/baja de cada posición de juego. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
 _Avoid_: currículum, trayectoria (si se usa para otra cosa)
 
 **Lesión**:

@@ -102,9 +102,9 @@ describe("eventosTimelineUnificados", () => {
     });
     expect(eventos).toEqual([
       {
-        id: "p1-posicion",
+        id: "p1-posiciones",
         fecha: "2026-04-02",
-        tipo: "posicion",
+        tipo: "posiciones_de_juego",
         titulo: "Sumó Wing",
         detalle: "Rugby · Ana Pérez",
       },

@@ -153,6 +153,7 @@ begin
       and posicion_id = (select id from _t where clave = 'wing')
       and tipo = 'alta'
       and actor_usuario_id = (select id from _t where clave = 'dt')
+      and actor_nombre = 'DT Historial'
   ) then
     raise exception 'el alta tenía que quedar en el historial con quién';
   end if;
@@ -219,6 +220,16 @@ end $$;
 
 reset role;
 
+-- Volver a sumar para comprobar que quitar del plantel no borra la lista ni el historial.
+select pg_temp.entrar('dt');
+insert into public.posicion_de_juego_persona (club_id, persona_id, deporte_id, posicion_id)
+select
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'ana'),
+  (select id from _t where clave = 'deporte'),
+  (select id from _t where clave = 'wing');
+reset role;
+
 delete from public.plantel_jugador
 where persona_id = (select id from _t where clave = 'ana');
 delete from public.historial_persona
@@ -226,6 +237,13 @@ where persona_id = (select id from _t where clave = 'ana');
 
 do $$
 begin
+  if not exists (
+    select 1 from public.posicion_de_juego_persona
+    where persona_id = (select id from _t where clave = 'ana')
+      and posicion_id = (select id from _t where clave = 'wing')
+  ) then
+    raise exception 'quitar del plantel no tenía que borrar las posiciones';
+  end if;
   if (
     select count(*) from public.posicion_de_juego_persona_evento
     where persona_id = (select id from _t where clave = 'ana')

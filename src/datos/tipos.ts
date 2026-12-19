@@ -692,6 +692,7 @@ export type Database = {
           tipo: string;
           ocurrido_en: string;
           actor_usuario_id: string | null;
+          actor_nombre: string | null;
         };
         Insert: {
           id?: string;
@@ -702,6 +703,7 @@ export type Database = {
           tipo: string;
           ocurrido_en?: string;
           actor_usuario_id?: string | null;
+          actor_nombre?: string | null;
         };
         Update: {
           id?: string;
@@ -712,6 +714,7 @@ export type Database = {
           tipo?: string;
           ocurrido_en?: string;
           actor_usuario_id?: string | null;
+          actor_nombre?: string | null;
         };
         Relationships: [
           {

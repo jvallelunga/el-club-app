@@ -148,6 +148,7 @@ export default async function PaginaPersonas({
             eventosPosiciones.filter(
               (evento) => evento.personaId === persona.id && evento.deporteId === deporteId,
             ),
+            deporte.nombre,
           ),
         };
       })
