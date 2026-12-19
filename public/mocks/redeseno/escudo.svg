@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96" fill="none">
+  <path d="M40 4 8 16v28c0 22 14 38 32 48 18-10 32-26 32-48V16L40 4Z" fill="#1F4B3A"/>
+  <path d="M40 10 14 20v24c0 18 11 32 26 40 15-8 26-22 26-40V20L40 10Z" fill="#C4A035"/>
+  <path d="M40 18 20 26v18c0 14 8 25 20 32 12-7 20-18 20-32V26L40 18Z" fill="#1F4B3A"/>
+  <circle cx="40" cy="44" r="12" fill="#F4F1E8"/>
+  <path d="M28 44h24M40 32v24" stroke="#1F4B3A" stroke-width="3"/>
+  <text x="40" y="78" text-anchor="middle" fill="#F4F1E8" font-family="Oswald, sans-serif" font-size="11" font-weight="700">CAE</text>
+</svg>

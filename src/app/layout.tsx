@@ -43,7 +43,8 @@ export default async function RootLayout({
     ruta === "/" ||
     ruta === "/ingreso" ||
     ruta.startsWith("/super-admin") ||
-    ruta.startsWith("/design-system");
+    ruta.startsWith("/design-system") ||
+    ruta.startsWith("/mocks/redeseno");
   const clubHost = acentoProducto ? null : await marcaClubDePeticion();
   const paleta = clubHost
     ? derivarPaleta(clubHost.color_principal, clubHost.color_2)
@@ -60,9 +61,11 @@ export default async function RootLayout({
         <ProveedorTema>
           <ProveedorPaleta paleta={paleta}>
             <ProveedorConsulta>
-              <div className="fixed top-3 right-3 z-50">
-                <SelectorTema />
-              </div>
+              {ruta.startsWith("/mocks/redeseno") ? null : (
+                <div className="fixed top-3 right-3 z-50">
+                  <SelectorTema />
+                </div>
+              )}
               {children}
             </ProveedorConsulta>
           </ProveedorPaleta>
