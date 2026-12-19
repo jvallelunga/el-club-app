@@ -1,6 +1,6 @@
 # Armar el plantel de una división
 
-Una **división-año** es una división de tu club en un año concreto: ahí confirmás el **plantel**. La condición solo sugiere **candidatos**. Lo arma un Admin del club. En la misma pantalla, **Staff**, **Entrenamientos** y **Asistencia** usan el mismo año. El staff está en [Asignar staff a una división](Asignar-staff-a-una-division). Los entrenamientos, en [Configurar el esquema semanal](Configurar-el-esquema-semanal).
+Una **división-año** es una división de tu club en un año concreto: ahí confirmás el **plantel**. La condición solo sugiere **candidatos**. Lo arma quien tiene permiso para gestionar jugadores de esa división-año: un Admin del club, o el DT de esa división-año. En la misma pantalla, **Staff**, **Entrenamientos** y **Asistencia** usan el mismo año. El staff está en [Asignar staff a una división](Asignar-staff-a-una-division). Los entrenamientos, en [Configurar el esquema semanal](Configurar-el-esquema-semanal).
 
 ## Abrir un año
 
@@ -11,6 +11,10 @@ Una **división-año** es una división de tu club en un año concreto: ahí con
 Si ese año todavía no tenía plantel, lo ves vacío, con los candidatos de ese año, sin grabarlo hasta que agregues a alguien o traigas el año anterior. El selector muestra los años ya armados de esa división, el año en curso y el siguiente; si todavía no hay ninguno, el en curso y el siguiente. Sin elegir año en la URL, abre el en curso.
 
 Un año pasado dice «Año pasado: solo lectura.»
+
+## Posiciones de juego
+
+En cada jugador del plantel se ven sus **posiciones de juego** de ese deporte. Cómo sumarlas, quitarlas y qué pasa en un año pasado está en [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego).
 
 ## Badge de lesión
 
@@ -88,4 +92,4 @@ Si el año anterior no tiene jugadores en el plantel, la app dice «El año ante
 - En un año pasado no aparecen **Buscar persona**, **Agregar**, **Quitar**, **Excluir**, **Reincorporar** ni **Traer jugadores del año anterior**. Las listas se siguen viendo.
 - Si la división o el deporte están archivados, cualquier año dice «Archivado: se consulta en solo lectura.» Cómo archivar está en [Gestionar divisiones de un deporte](Gestionar-divisiones-de-un-deporte) y en [Elegir los deportes del club](Elegir-los-deportes-del-club).
 - Quiénes están en algún plantel del deporte en el año elegido se listan en [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte).
-- Solo un Admin del club arma el plantel.
+- El plantel lo arma quien tiene permiso para gestionar jugadores de esa división-año.

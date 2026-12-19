@@ -127,6 +127,34 @@ export function CatalogoDesignSystem() {
         </section>
 
         <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Posiciones de juego</h2>
+          <p className="text-sm text-muted-foreground">
+            Lista del catálogo de un deporte: orden, nombre y acciones en la misma fila.
+          </p>
+          <ol className="divide-y divide-border rounded-md border border-border bg-card">
+            <li className="flex items-center gap-2 px-3 py-2 text-sm">
+              <span className="w-5 text-xs text-muted-foreground">1</span>
+              Pilar
+            </li>
+            <li className="flex items-center gap-2 px-3 py-2 text-sm">
+              <span className="w-5 text-xs text-muted-foreground">2</span>
+              Hooker
+            </li>
+          </ol>
+          <p className="text-sm text-muted-foreground">
+            En el plantel, la lista de la Persona se ve en chips y se edita en el lugar.
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs">
+              Wing
+            </span>
+            <span className="inline-flex items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs">
+              Fullback
+            </span>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Ancho</h2>
           <p className="text-sm text-muted-foreground">
             El contenido del panel usa todo el ancho. Un párrafo de ayuda puede

@@ -45,6 +45,7 @@ describe("catálogo de permisos", () => {
       "divisiones_anio.ver",
       "divisiones_anio.gestionar_jugadores",
       "divisiones_anio.gestionar_staff",
+      "divisiones_anio.gestionar_posiciones_de_juego",
       "entrenamientos.ver",
       "entrenamientos.gestionar_cronograma",
       "entrenamientos.tomar_asistencia",

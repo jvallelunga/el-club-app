@@ -122,6 +122,14 @@ _Avoid_: inscripción al deporte
 Una Persona que participa en el plantel de al menos una división-año de un deporte. Es jugador **de ese deporte en un año** si está en alguna división-año de ese deporte en ese año; el historial lo hace jugador de años anteriores, no del año en curso. Dejar el plantel no lo saca del padrón: sigue siendo Persona del club. No hay inscripción explícita al deporte aparte del plantel. La pantalla «Jugadores del deporte» es la unión de planteles de ese deporte en el año seleccionado.
 _Avoid_: deportista, atleta, inscripción al deporte
 
+**Posición de juego**:
+Lugar nombrado que un deporte distingue en el juego, por ejemplo pilar o apertura en rugby. Las define el Super Admin en el catálogo de ese deporte, iguales para todos los clubes, con un orden. En un deporte el nombre no se repite.
+_Avoid_: puesto, puesto de juego, posición (a secas: en el predio es el lugar en metros de un elemento), posición sugerida
+
+**Posiciones de juego de la Persona**:
+Lista plana, por deporte, de las posiciones de juego en las que esa Persona podría jugar. Es opcional. No hay principal ni alternativas. Solo se carga si alguna vez estuvo en un plantel de ese deporte, y sigue aunque este año no esté. Cada alta y cada baja queda en el historial, con fecha y quién. En un año pasado, el plantel y Jugadores del deporte muestran la lista al 31/12 a las 23:59, hora de Argentina. La lista no restringe en qué posición juega un partido. En la interfaz se dice «posiciones de juego».
+_Avoid_: puestos sugeridos, posición principal, posiciones alternativas
+
 **Chequeo**:
 Una pregunta de una condición sobre un dato de la persona: el sexo, la edad que cumple en el año evaluado (año de la división-año menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
 
@@ -201,7 +209,7 @@ Jugador que estaba en el plantel de una división-año y el Admin marcó fuera c
 _Avoid_: sacado, eliminado del plantel (eso es quitar, no excluir)
 
 **Historial de la Persona**:
-Registro en la ficha de la Persona de sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación y el alta/baja de cada puesto de staff. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
+Registro en la ficha de la Persona de sus roles (club y división-año, con inicio y fin) y su paso por divisiones-año como jugador y como integrante del staff. Quedan con fecha el alta al plantel, la exclusión (con motivo), la reincorporación, el alta/baja de cada puesto de staff y el alta/baja de cada posición de juego. «En conflicto» es estado del plantel vigente, no un evento del historial. Si lo **quitaron** del plantel, no deja rastro (como si nunca hubiera estado).
 _Avoid_: currículum, trayectoria (si se usa para otra cosa)
 
 **Lesión**:

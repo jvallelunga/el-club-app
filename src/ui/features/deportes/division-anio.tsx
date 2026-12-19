@@ -12,6 +12,8 @@ import {
 } from "@/dominio/division-anio";
 import type { Excluido, SocioParaBuscar } from "@/dominio/exclusion";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
+import { PosicionesDeLaPersona } from "./posiciones-de-la-persona";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { NumeroAcento } from "@/ui/compartidos/estetica";
 import { Button } from "@/ui/nativos/button";
@@ -80,6 +82,11 @@ export function DivisionAnio({
   traer,
   insignias = {},
   clubSlug = "",
+  posicionesPorPersona = {},
+  catalogoPosiciones = [],
+  puedeEditarPosiciones = {},
+  sumarPosicion,
+  quitarPosicion,
 }: {
   insignias?: Record<string, InsigniaLesion>;
   clubSlug?: string;
@@ -95,6 +102,11 @@ export function DivisionAnio({
   excluir: (personaId: string, motivo: string) => Promise<ResultadoSimple>;
   reincorporar: (personaId: string) => Promise<ResultadoSimple>;
   traer?: () => Promise<ResultadoSimple>;
+  posicionesPorPersona?: Record<string, PosicionDeJuego[]>;
+  catalogoPosiciones?: PosicionDeJuego[];
+  puedeEditarPosiciones?: Record<string, boolean>;
+  sumarPosicion?: (personaId: string, posicionId: string) => Promise<ResultadoSimple>;
+  quitarPosicion?: (personaId: string, posicionId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
@@ -273,6 +285,21 @@ export function DivisionAnio({
                     {conflicto ? (
                       <p className="mt-1 text-xs text-destructive">{conflicto}</p>
                     ) : null}
+                    <PosicionesDeLaPersona
+                      posiciones={posicionesPorPersona[socio.personaId] ?? []}
+                      catalogo={catalogoPosiciones}
+                      puedeEditar={puedeEditarPosiciones[socio.personaId] === true}
+                      sumar={(posicionId) =>
+                        sumarPosicion
+                          ? sumarPosicion(socio.personaId, posicionId)
+                          : Promise.resolve({ ok: false, error: "No se puede editar." })
+                      }
+                      quitar={(posicionId) =>
+                        quitarPosicion
+                          ? quitarPosicion(socio.personaId, posicionId)
+                          : Promise.resolve({ ok: false, error: "No se puede editar." })
+                      }
+                    />
                   </div>
                   {soloLectura ? null : (
                     <div className="flex shrink-0 gap-2">
