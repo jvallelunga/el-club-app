@@ -186,6 +186,7 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "personas.ver",
     "divisiones_anio.ver",
     "divisiones_anio.gestionar_jugadores",
+    "divisiones_anio.gestionar_posiciones_de_juego",
     "entrenamientos.ver",
     "entrenamientos.tomar_asistencia",
   ],

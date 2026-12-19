@@ -74,6 +74,14 @@ bash scripts/der-png.sh
 
 Agrupadas por feature. El detalle y la fecha están en el issue.
 
+### Posiciones de juego
+
+El Super Admin arma el catálogo de posiciones de juego de cada deporte, iguales para todos los clubes, con orden y nombre único. Rugby se precarga: pilar, hooker, segunda línea, ala, octavo, medio scrum, apertura, centro, wing, fullback. Entran «Rugby» y los deportes cuyo nombre empieza por «Rugby » (por ejemplo Rugby Masculino). Una posición sin uso se borra; si está en una lista o en el historial, se deja de ofrecer y se puede volver a ofrecer (#191 / #92, 19/12/2026).
+
+La Persona tiene, por deporte, una lista plana y opcional de posiciones de juego en las que podría jugar. Solo se carga si alguna vez estuvo en un plantel de ese deporte. Se ve en el plantel, en Jugadores del deporte y en la ficha. Sumar y quitar pide `divisiones_anio.gestionar_posiciones_de_juego` (seed: DT; también Admin de Club y Super Admin). El DT solo edita jugadores de sus divisiones-año; si este año no está en ningún plantel de ese deporte, edita el Admin del club. Una posición que se dejó de ofrecer sigue en quien ya la tiene, se puede quitar y no se vuelve a sumar. Deporte archivado o borrado: la lista se ve y no se edita (#192 / #92, 19/12/2026).
+
+Cada alta y cada baja queda en el historial de la ficha, con fecha y quién. Quitar del plantel no borra las posiciones ni ese historial. En un año pasado, el plantel y Jugadores del deporte muestran la lista al 31/12 a las 23:59, hora de Argentina, en solo lectura; si la posición se renombró, se ve el nombre actual. La ficha muestra la lista actual y el historial (#193 / #92, 19/12/2026).
+
 ### Design system
 
 La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en portada, ingreso y Super Admin; el color principal del club adentro. El secundario del club solo aparece en detalles y gráficos; si no está cargado, gris. Se eliminan `color_3` y `color_claro`. Tipografía: Oswald en titulares destacados y Barlow en el resto. Modo claro/oscuro según el sistema, con selector Claro / Oscuro / Sistema. Radios: todas las superficies rectangulares a 4px; círculo solo en avatares y puntos. Los paneles (Super Admin y club) usan todo el ancho del área principal. El catálogo vive en `/design-system`. Todo componente nuevo o modificado se suma al catálogo en el mismo cambio y usa tokens (#170 / #168, 18/12/2026).

@@ -86,6 +86,30 @@ describe("eventosTimelineUnificados", () => {
       "Staff · Entrenador",
     ]);
   });
+
+  it("suma al historial de la ficha el alta o la baja de una posición de juego", () => {
+    const eventos = eventosTimelineUnificados({
+      comoJugador: [],
+      comoStaff: [],
+      posiciones: [
+        {
+          id: "p1",
+          fecha: "2026-04-02",
+          titulo: "Sumó Wing",
+          detalle: "Rugby · Ana Pérez",
+        },
+      ],
+    });
+    expect(eventos).toEqual([
+      {
+        id: "p1-posiciones",
+        fecha: "2026-04-02",
+        tipo: "posiciones_de_juego",
+        titulo: "Sumó Wing",
+        detalle: "Rugby · Ana Pérez",
+      },
+    ]);
+  });
 });
 
 describe("secciones de la ficha", () => {
@@ -93,6 +117,7 @@ describe("secciones de la ficha", () => {
     expect(SECCIONES_FICHA).toEqual([
       "Datos",
       "Divisiones",
+      "Posiciones de juego",
       "Staff",
       "Roles",
       "Lesiones",

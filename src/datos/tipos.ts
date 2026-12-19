@@ -682,6 +682,148 @@ export type Database = {
           },
         ];
       };
+      posicion_de_juego_persona_evento: {
+        Row: {
+          id: string;
+          club_id: string;
+          persona_id: string;
+          deporte_id: string;
+          posicion_id: string;
+          tipo: string;
+          ocurrido_en: string;
+          actor_usuario_id: string | null;
+          actor_nombre: string | null;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          persona_id: string;
+          deporte_id: string;
+          posicion_id: string;
+          tipo: string;
+          ocurrido_en?: string;
+          actor_usuario_id?: string | null;
+          actor_nombre?: string | null;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          persona_id?: string;
+          deporte_id?: string;
+          posicion_id?: string;
+          tipo?: string;
+          ocurrido_en?: string;
+          actor_usuario_id?: string | null;
+          actor_nombre?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "posicion_de_juego_persona_evento_persona_fkey";
+            columns: ["persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "posicion_de_juego_persona_evento_posicion_id_fkey";
+            columns: ["posicion_id"];
+            isOneToOne: false;
+            referencedRelation: "posicion_de_juego";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "posicion_de_juego_persona_evento_actor_usuario_id_fkey";
+            columns: ["actor_usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "usuario";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      posicion_de_juego_persona: {
+        Row: {
+          club_id: string;
+          persona_id: string;
+          deporte_id: string;
+          posicion_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          club_id: string;
+          persona_id: string;
+          deporte_id: string;
+          posicion_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          club_id?: string;
+          persona_id?: string;
+          deporte_id?: string;
+          posicion_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "posicion_de_juego_persona_persona_fkey";
+            columns: ["persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "posicion_de_juego_persona_deporte_id_fkey";
+            columns: ["deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "deporte";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "posicion_de_juego_persona_posicion_id_fkey";
+            columns: ["posicion_id"];
+            isOneToOne: false;
+            referencedRelation: "posicion_de_juego";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      posicion_de_juego: {
+        Row: {
+          id: string;
+          deporte_id: string;
+          nombre: string;
+          orden: number;
+          ofrecida: boolean;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          deporte_id: string;
+          nombre: string;
+          orden: number;
+          ofrecida?: boolean;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          deporte_id?: string;
+          nombre?: string;
+          orden?: number;
+          ofrecida?: boolean;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "posicion_de_juego_deporte_id_fkey";
+            columns: ["deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "deporte";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       deporte: {
         Row: {
           id: string;

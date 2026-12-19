@@ -25,6 +25,8 @@ import {
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { Rol } from "@/dominio/roles";
 import { SeccionRoles } from "./seccion-roles";
+import { PosicionesEnFicha } from "./posiciones-en-ficha";
+import type { DeporteConPosiciones } from "@/dominio/posiciones-de-juego-de-la-persona";
 import {
   LesionesDeLaPersona,
   type FichaCargada,
@@ -58,6 +60,17 @@ type Props = {
   habilitarAcceso: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
   revocarAcceso: (personaId: string) => Promise<ResultadoSimple>;
   /** Sección Lesiones: solo se pasa con `lesiones.ver` (en algún alcance); sin ella no aparece. */
+  posicionesPorPersona?: Record<string, DeporteConPosiciones[]>;
+  sumarPosicion?: (
+    personaId: string,
+    deporteId: string,
+    posicionId: string,
+  ) => Promise<ResultadoSimple>;
+  quitarPosicion?: (
+    personaId: string,
+    deporteId: string,
+    posicionId: string,
+  ) => Promise<ResultadoSimple>;
   lesiones?: {
     cargarFicha: (personaId: string) => Promise<FichaCargada>;
     cargar: (personaId: string, formData: FormData) => Promise<ResultadoConId>;
@@ -82,6 +95,9 @@ export function PersonasMasterDetail({
   revocarAsignacion,
   habilitarAcceso,
   revocarAcceso,
+  posicionesPorPersona = {},
+  sumarPosicion,
+  quitarPosicion,
   lesiones,
 }: Props) {
   const router = useRouter();
@@ -142,9 +158,10 @@ export function PersonasMasterDetail({
             comoJugador: sel.comoJugador,
             comoStaff: sel.comoStaff,
             roles: rolesParaTimeline(sel.asignaciones),
+            posiciones: (posicionesPorPersona[sel.id] ?? []).flatMap((deporte) => deporte.historial),
           })
         : [],
-    [sel],
+    [sel, posicionesPorPersona],
   );
 
   const seccionesVisibles = SECCIONES_FICHA.filter(
@@ -408,6 +425,22 @@ export function PersonasMasterDetail({
                 />
               ) : null}
 
+              {seccion === "Posiciones de juego" ? (
+                <PosicionesEnFicha
+                  deportes={posicionesPorPersona[sel.id] ?? []}
+                  sumar={(deporteId, posicionId) =>
+                    sumarPosicion
+                      ? sumarPosicion(sel.id, deporteId, posicionId)
+                      : Promise.resolve({ ok: false, error: "No se puede editar." })
+                  }
+                  quitar={(deporteId, posicionId) =>
+                    quitarPosicion
+                      ? quitarPosicion(sel.id, deporteId, posicionId)
+                      : Promise.resolve({ ok: false, error: "No se puede editar." })
+                  }
+                />
+              ) : null}
+
               {seccion === "Staff" ? (
                 <ListaVinculos
                   vacio="Todavía no integró el staff de una división-año."
@@ -521,12 +554,14 @@ export function PersonasMasterDetail({
 function puntoTipo(tipo: EventoTimeline["tipo"]): string {
   if (tipo === "jugador") return "bg-primary";
   if (tipo === "rol") return "bg-secundario";
+  if (tipo === "posiciones_de_juego") return "bg-muted-foreground";
   return "bg-foreground";
 }
 
 function etiquetaTipo(tipo: EventoTimeline["tipo"]): string {
   if (tipo === "jugador") return "Jugador";
   if (tipo === "rol") return "Rol";
+  if (tipo === "posiciones_de_juego") return "Posiciones de juego";
   return "Staff";
 }
 
