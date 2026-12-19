@@ -32,6 +32,16 @@ La primera vez la app sigue el sistema. El selector **Claro / Oscuro / Sistema**
 
 La fuente única son las variables CSS de `src/app/globals.css`, mapeadas en `@theme` de Tailwind 4. No uses colores, tamaños ni radios fuera de esa escala.
 
+## Radios
+
+Todas las superficies rectangulares usan el mismo radio: **4px** (`--radius`, `rounded-md`, `rounded-lg` o `rounded-xl`). Botones, campos, tarjetas, listas y diálogos quedan iguales.
+
+Solo avatares, fotos de perfil y puntos de estado usan círculo (`rounded-full`).
+
+## Ancho
+
+El contenido de los paneles (Super Admin y club) usa **todo el ancho** del área principal. No centres la página con `max-w-*`. Un párrafo de ayuda puede acotar su propio texto; la lista, la ficha y el formulario ocupan el ancho disponible.
+
 ## Catálogo
 
 `/design-system` muestra tokens, tipografía y componentes. En producción solo entra el Super Admin; fuera de producción es público.

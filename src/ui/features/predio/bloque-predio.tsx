@@ -39,7 +39,7 @@ export function MarcoVisorPredio({
   const elegida = predio.leyenda.find((e) => e.id === seleccion);
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-[380px] overflow-hidden rounded-2xl border border-border sm:h-[480px]">
+      <div className="relative h-[380px] overflow-hidden rounded-md border border-border sm:h-[480px]">
         <VisorPredio
           predio={predio}
           etiqueta={`Predio 3D de la sede ${sedeNombre}`}

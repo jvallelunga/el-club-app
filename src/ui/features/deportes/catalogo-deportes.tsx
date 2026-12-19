@@ -88,7 +88,7 @@ export function CatalogoDeportes({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex max-w-xl flex-col gap-2">
           <Etiqueta>Catálogo</Etiqueta>
@@ -115,11 +115,11 @@ export function CatalogoDeportes({
       </div>
 
       {activos.length === 0 ? (
-        <p className="border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+        <p className="rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Todavía no hay deportes. Creá el primero para que los clubes puedan elegirlo.
         </p>
       ) : (
-        <ul className="divide-y divide-border border border-border bg-card">
+        <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
           <li
             className="hidden items-center gap-3 bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground sm:flex"
             aria-hidden
@@ -195,7 +195,7 @@ export function CatalogoDeportes({
             {verBorrados ? "Ocultar" : "Ver"} borrados ({borrados.length})
           </button>
           {verBorrados ? (
-            <ul className="divide-y divide-border border border-dashed border-border">
+            <ul className="divide-y divide-border overflow-hidden rounded-md border border-dashed border-border">
               {borrados.map((deporte) => (
                 <li
                   key={deporte.id}

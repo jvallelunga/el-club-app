@@ -50,7 +50,7 @@ export function CatalogoDesignSystem() {
 
   return (
     <ProveedorPaleta paleta={paleta} className="min-h-svh bg-background px-6 py-10">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+      <div className="flex w-full flex-col gap-10">
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-2">
             <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
@@ -96,6 +96,31 @@ export function CatalogoDesignSystem() {
               clase="bg-muted text-muted-foreground border border-border"
             />
             <Muestra nombre="Borde" clase="border border-border bg-card" />
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Radios</h2>
+          <p className="text-sm text-muted-foreground">
+            Superficies rectangulares: 4px. Círculo solo en avatares y puntos.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex h-16 w-40 items-end rounded-md border border-border bg-card p-2 text-xs">
+              Tarjeta 4px
+            </div>
+            <Button>Botón 4px</Button>
+            <div className="size-12 rounded-full bg-muted" aria-hidden />
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Ancho</h2>
+          <p className="text-sm text-muted-foreground">
+            El contenido del panel usa todo el ancho. Un párrafo de ayuda puede
+            acotar su propio texto.
+          </p>
+          <div className="rounded-md border border-border bg-card p-4 text-sm">
+            Lista, ficha y formulario a ancho completo.
           </div>
         </section>
 

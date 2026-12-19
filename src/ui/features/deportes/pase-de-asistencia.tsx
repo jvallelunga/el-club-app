@@ -201,7 +201,7 @@ export function PaseDeAsistencia({
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <section className="flex w-full flex-col gap-4">
       <Link href={volverHref} className="text-sm text-muted-foreground hover:text-foreground">
         ← Sesiones · {divisionNombre} {anio}
       </Link>

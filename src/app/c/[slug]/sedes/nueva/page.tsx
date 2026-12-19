@@ -59,7 +59,7 @@ export default async function PaginaNuevaSede({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           El nombre identifica la sede. La dirección y el link de Google Maps
           son opcionales; si el link trae coordenadas, se muestra una vista

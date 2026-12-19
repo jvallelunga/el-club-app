@@ -76,7 +76,7 @@ Agrupadas por feature. El detalle y la fecha están en el issue.
 
 ### Design system
 
-La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en portada, ingreso y Super Admin; el color principal del club adentro. El secundario del club solo aparece en detalles y gráficos; si no está cargado, gris. Se eliminan `color_3` y `color_claro`. Tipografía: Oswald en titulares destacados y Barlow en el resto. Modo claro/oscuro según el sistema, con selector Claro / Oscuro / Sistema. El catálogo vive en `/design-system`. Todo componente nuevo o modificado se suma al catálogo en el mismo cambio y usa tokens (#170 / #168, 18/12/2026).
+La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en portada, ingreso y Super Admin; el color principal del club adentro. El secundario del club solo aparece en detalles y gráficos; si no está cargado, gris. Se eliminan `color_3` y `color_claro`. Tipografía: Oswald en titulares destacados y Barlow en el resto. Modo claro/oscuro según el sistema, con selector Claro / Oscuro / Sistema. Radios: todas las superficies rectangulares a 4px; círculo solo en avatares y puntos. Los paneles (Super Admin y club) usan todo el ancho del área principal. El catálogo vive en `/design-system`. Todo componente nuevo o modificado se suma al catálogo en el mismo cambio y usa tokens (#170 / #168, 18/12/2026).
 
 ### Personas
 

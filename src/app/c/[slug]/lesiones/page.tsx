@@ -48,7 +48,7 @@ export default async function PaginaLesionadosActivos({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+      <div className="flex w-full flex-col gap-4">
         <p className="max-w-2xl text-sm text-muted-foreground">
           Jugadores con al menos una lesión activa hoy. Se muestra el estado más restrictivo.
         </p>

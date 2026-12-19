@@ -24,7 +24,7 @@ export default async function PaginaVivoClub({
     <MarcoPagina
       cabecera={<Cabecera titulo={club.nombre} subtitulo="En vivo" />}
     >
-      <Contenido className="mx-auto w-full max-w-xl justify-center gap-4 py-16">
+      <Contenido className="w-full justify-center gap-4 py-16">
         <h1 className="text-2xl font-medium tracking-tight">En vivo</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Acá va a estar el tablero de partidos en vivo de {club.nombre}.

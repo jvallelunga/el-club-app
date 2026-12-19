@@ -131,7 +131,7 @@ export function DeportesDelClub({
   const archivados = deportes.filter((deporte) => deporte.archivado);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <p className="max-w-xl text-sm text-muted-foreground">
         Elegí del catálogo los deportes que se practican en {nombreClub}. Tocá un deporte
         del club para sumarle una condición del club.

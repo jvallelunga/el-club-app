@@ -40,7 +40,7 @@ export default async function PaginaEditarClub({
       activo="clubes"
       salirEnMobile={false}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <Etiqueta>Edición</Etiqueta>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Podés cambiar el nombre, el escudo, la paleta (el principal es

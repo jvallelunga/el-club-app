@@ -50,7 +50,7 @@ export default async function PaginaElegirClub() {
         />
       }
     >
-      <Contenido className="mx-auto w-full max-w-5xl gap-6">
+      <Contenido className="w-full gap-6">
         <div className="flex flex-col gap-2">
           <Etiqueta>Clubes</Etiqueta>
           <Titular className="text-4xl md:text-5xl">Hola, {primerNombre}</Titular>
@@ -64,7 +64,7 @@ export default async function PaginaElegirClub() {
             <li key={club.slug}>
               <Link
                 href={`/c/${club.slug}`}
-                className="flex min-h-16 items-center gap-3 border border-border bg-card px-3 py-3 transition-colors hover:bg-muted/50"
+                className="flex min-h-16 items-center gap-3 rounded-md border border-border bg-card px-3 py-3 transition-colors hover:bg-muted/50"
               >
                 <EscudoClub
                   club={{

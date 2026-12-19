@@ -1078,7 +1078,7 @@ export function EditorPredio({
     >
       <div ref={contenedor} className="size-full" />
 
-      <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-4 rounded-2xl bg-background/95 px-4 py-2.5 shadow-lg backdrop-blur">
+      <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-4 rounded-md bg-background/95 px-4 py-2.5 shadow-lg backdrop-blur">
         <div className="min-w-0">
           <p className="truncate text-xs text-muted-foreground">
             Sede {sedeNombre} · Editor de predio
@@ -1109,7 +1109,7 @@ export function EditorPredio({
         </div>
       </div>
 
-      <div className="absolute left-4 top-24 flex flex-col gap-1 rounded-2xl bg-background/95 p-1.5 shadow-lg">
+      <div className="absolute left-4 top-24 flex flex-col gap-1 rounded-md bg-background/95 p-1.5 shadow-lg">
         {herramientas.map((h) => (
           <button
             key={h.clave}
@@ -1125,7 +1125,7 @@ export function EditorPredio({
         ))}
       </div>
 
-      <div className="absolute left-20 top-24 flex w-72 flex-col gap-3 rounded-2xl bg-background/95 p-3 text-sm shadow-lg">
+      <div className="absolute left-20 top-24 flex w-72 flex-col gap-3 rounded-md bg-background/95 p-3 text-sm shadow-lg">
         {trazando ? (
           <>
             <p className="font-medium">Dibujar {tipoLinea(trazando).nombre.toLowerCase()}</p>

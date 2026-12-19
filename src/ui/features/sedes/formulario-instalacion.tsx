@@ -54,7 +54,7 @@ export function FormularioInstalacion({
 
   return (
     <form
-      className="mx-auto flex w-full max-w-xl flex-col gap-5"
+      className="flex w-full flex-col gap-5"
       onSubmit={(evento) => {
         evento.preventDefault();
         setIntento(true);

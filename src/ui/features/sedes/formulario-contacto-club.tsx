@@ -206,7 +206,7 @@ export function FormularioContactoClub({
         </div>
 
         {redes.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+          <p className="rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
             Todavía no hay redes. Agregá la primera cuando quieras.
           </p>
         ) : (
@@ -214,7 +214,7 @@ export function FormularioContactoClub({
             {redes.map((red, indice) => (
               <li
                 key={red.id}
-                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 sm:flex-row sm:items-start"
+                className="flex flex-col gap-3 rounded-md border border-border bg-card p-3 sm:flex-row sm:items-start"
               >
                 <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
                   <div className="flex flex-col gap-2">

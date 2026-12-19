@@ -24,7 +24,7 @@ export function MapaEstatico({
 
   return (
     <figure className={cn("flex flex-col gap-2", className)}>
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-muted">
+      <div className="relative overflow-hidden rounded-md border border-border bg-muted">
         <svg
           viewBox="0 0 320 200"
           className="block h-44 w-full md:h-52"

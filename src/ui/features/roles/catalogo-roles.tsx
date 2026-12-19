@@ -102,7 +102,7 @@ export function CatalogoRoles({
     : [];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex max-w-xl flex-col gap-2">
           <Etiqueta>Catálogo</Etiqueta>
@@ -117,7 +117,7 @@ export function CatalogoRoles({
         </Button>
       </div>
 
-      <ul className="divide-y divide-border border border-border bg-card">
+      <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
         {roles.map((rol) => {
           const cantidad = rol.permisos.length;
           return (
