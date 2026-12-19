@@ -24,7 +24,7 @@ export function SelectorTema({ className }: { className?: string }) {
       role="radiogroup"
       aria-label="Modo de color"
       className={cn(
-        "inline-flex items-center rounded-md border border-border bg-background p-0.5 text-xs",
+        "inline-flex max-w-full flex-wrap items-center rounded-md border border-border bg-background p-0.5 text-xs",
         className,
       )}
     >

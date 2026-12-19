@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EB6D9"/>
+      <stop offset="1" stop-color="#E7C27A"/>
+    </linearGradient>
+    <linearGradient id="pasto" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3F8F4A"/>
+      <stop offset="1" stop-color="#1F5A2C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#cielo)"/>
+  <ellipse cx="980" cy="120" rx="70" ry="70" fill="#F6E7A8"/>
+  <path d="M0 280 180 180 340 250 520 140 760 230 980 160 1200 240v560H0Z" fill="#6B8F71"/>
+  <rect y="340" width="1200" height="460" fill="url(#pasto)"/>
+  <path d="M80 380h1040v380H80Z" fill="none" stroke="#F4F1E8" stroke-width="6"/>
+  <path d="M600 380v380M80 570h1040" stroke="#F4F1E8" stroke-width="4"/>
+  <circle cx="600" cy="570" r="70" fill="none" stroke="#F4F1E8" stroke-width="4"/>
+  <rect x="80" y="500" width="90" height="140" fill="none" stroke="#F4F1E8" stroke-width="4"/>
+  <rect x="1030" y="500" width="90" height="140" fill="none" stroke="#F4F1E8" stroke-width="4"/>
+  <g fill="#F2C14E">
+    <circle cx="430" cy="610" r="16"/>
+    <circle cx="510" cy="640" r="16"/>
+    <circle cx="700" cy="620" r="16"/>
+  </g>
+  <g fill="#1F4B3A">
+    <circle cx="470" cy="520" r="16"/>
+    <circle cx="640" cy="540" r="16"/>
+    <circle cx="760" cy="500" r="16"/>
+  </g>
+</svg>

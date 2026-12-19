@@ -113,7 +113,7 @@ export function CatalogoRoles({
         </Button>
       </div>
 
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+      <ul className="divide-y divide-border border border-border bg-card">
         {roles.map((rol) => {
           const cantidad = rol.permisos.length;
           return (

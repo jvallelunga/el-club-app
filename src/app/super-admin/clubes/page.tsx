@@ -16,6 +16,7 @@ import {
 import { eliminarClub, restaurarClub } from "@/datos/comandos/clubes";
 import type { Club } from "@/datos/tipos";
 import { ListaClubes, type ClubDeLaLista } from "@/ui/features/admin/lista-clubes";
+import { Titular } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ function textoAdmins(cantidad: number): string {
 }
 
 const botonCrear = (
-  <Button asChild className="h-10 rounded-lg px-3 text-sm">
+  <Button asChild className="h-10 px-3 text-sm tracking-wide uppercase">
     <Link href="/super-admin/nuevo-club">
       <Plus className="size-4" />
       Crear club
@@ -65,9 +66,7 @@ export default async function PaginaClubes() {
       <div className="flex flex-col gap-6">
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-medium tracking-tight lg:hidden">
-              Clubes
-            </h1>
+            <Titular className="text-3xl lg:hidden">Clubes</Titular>
             <p className="text-sm text-muted-foreground">
               {clubes.length === 1 ? "1 club" : `${clubes.length} clubes`}
             </p>
