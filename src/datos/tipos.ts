@@ -1658,16 +1658,19 @@ export type Database = {
           id: string;
           club_id: string;
           creado_en: string;
+          tipo: string;
         };
         Insert: {
           id?: string;
           club_id: string;
           creado_en?: string;
+          tipo?: string;
         };
         Update: {
           id?: string;
           club_id?: string;
           creado_en?: string;
+          tipo?: string;
         };
         Relationships: [
           {
@@ -1808,6 +1811,158 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "division_anio";
             referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      rutina_ratos_libres_division: {
+        Row: {
+          rutina_id: string;
+          club_id: string;
+          division_anio_id: string;
+        };
+        Insert: {
+          rutina_id: string;
+          club_id: string;
+          division_anio_id: string;
+        };
+        Update: {
+          rutina_id?: string;
+          club_id?: string;
+          division_anio_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rutina_ratos_libres_division_rutina_fkey";
+            columns: ["rutina_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "rutina_ratos_libres";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "rutina_ratos_libres_division_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      rutina_ratos_libres_posicion: {
+        Row: {
+          rutina_id: string;
+          club_id: string;
+          posicion_id: string;
+        };
+        Insert: {
+          rutina_id: string;
+          club_id: string;
+          posicion_id: string;
+        };
+        Update: {
+          rutina_id?: string;
+          club_id?: string;
+          posicion_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rutina_ratos_libres_posicion_rutina_fkey";
+            columns: ["rutina_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "rutina_ratos_libres";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "rutina_ratos_libres_posicion_posicion_id_fkey";
+            columns: ["posicion_id"];
+            isOneToOne: false;
+            referencedRelation: "posicion_de_juego";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rutina_ratos_libres_alcanzado: {
+        Row: {
+          rutina_id: string;
+          persona_id: string;
+          club_id: string;
+          division_anio_id: string;
+        };
+        Insert: {
+          rutina_id: string;
+          persona_id: string;
+          club_id: string;
+          division_anio_id: string;
+        };
+        Update: {
+          rutina_id?: string;
+          persona_id?: string;
+          club_id?: string;
+          division_anio_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rutina_ratos_libres_alcanzado_rutina_fkey";
+            columns: ["rutina_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "rutina_ratos_libres";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "rutina_ratos_libres_alcanzado_persona_fkey";
+            columns: ["persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "rutina_ratos_libres_alcanzado_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      rutina_ratos_libres_jugador_posicion: {
+        Row: {
+          rutina_id: string;
+          persona_id: string;
+          club_id: string;
+          posicion_id: string;
+        };
+        Insert: {
+          rutina_id: string;
+          persona_id: string;
+          club_id: string;
+          posicion_id: string;
+        };
+        Update: {
+          rutina_id?: string;
+          persona_id?: string;
+          club_id?: string;
+          posicion_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rutina_ratos_libres_jugador_posicion_rutina_fkey";
+            columns: ["rutina_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "rutina_ratos_libres";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "rutina_ratos_libres_jugador_posicion_persona_fkey";
+            columns: ["persona_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "rutina_ratos_libres_jugador_posicion_posicion_id_fkey";
+            columns: ["posicion_id"];
+            isOneToOne: false;
+            referencedRelation: "posicion_de_juego";
+            referencedColumns: ["id"];
           },
         ];
       };

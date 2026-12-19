@@ -185,8 +185,8 @@ La planificación de un entrenamiento en una fecha: objetivos del día y filas c
 _Avoid_: rutina (cuando se habla del plan de la sesión), sesión compartida
 
 **Rutina para ratos libres**:
-Trabajo que un grupo de jugadores hace a su tiempo, fuera de la sesión. El grupo se elige en el momento, incluso de una sola persona, y puede mezclar divisiones; no hay entidad grupo reutilizable. El cuerpo es el mismo que el plan del día. No lleva fecha ni se vincula a una sesión. Se ve y se arma con los mismos permisos del plan.
-_Avoid_: plan del día, grupo guardado
+Trabajo que un grupo de jugadores, o quienes tienen una posición de juego o varias, hace a su tiempo, fuera de la sesión. El grupo o las posiciones de juego se eligen en el momento; no hay entidad grupo ni grupos de posiciones. Puede abarcar varias divisiones; si es por posición de juego, esas divisiones son del mismo deporte. El cuerpo es el mismo que el plan del día. No lleva fecha ni se vincula a una sesión. Se ve y se arma con los mismos permisos del plan.
+_Avoid_: plan del día, grupo guardado, puesto, grupos de puestos
 
 **Archivado** (deporte del club o división):
 Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.

@@ -40,6 +40,7 @@ import { InicioClub } from "@/ui/features/club/inicio-club";
 import { TarjetaContenido } from "@/ui/features/contenidos/tarjeta-contenido";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
 import { VistaRutina } from "@/ui/features/rutinas/vista-rutina";
+import { VistaRutinaPorPosicion } from "@/ui/features/rutinas/vista-rutina-por-posicion";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -311,6 +312,36 @@ export function CatalogoDesignSystem() {
             jugadores={[
               { nombre: "Ana Pérez", divisionNombre: "M17" },
               { nombre: "Leo Díaz", divisionNombre: "M19" },
+            ]}
+            cuerpo={{
+              objetivos: ["Mejorar el pase"],
+              filas: [
+                {
+                  bloque: "HÁBITOS",
+                  minutos: 15,
+                  intensidad: "MEDIA",
+                  objetivo: "Pasar con precisión",
+                  actividad: "Pases cortos",
+                  puntos: "Mirar al receptor",
+                  contenidoId: null,
+                },
+              ],
+            }}
+          />
+          <VistaRutinaPorPosicion
+            posiciones={["Wing", "Centro"]}
+            divisiones={["M17", "M19"]}
+            jugadores={[
+              {
+                nombre: "Ana Pérez",
+                divisionNombre: "M17",
+                posicionesQueCorresponden: ["Wing", "Centro"],
+              },
+              {
+                nombre: "Leo Díaz",
+                divisionNombre: "M19",
+                posicionesQueCorresponden: ["Wing"],
+              },
             ]}
             cuerpo={{
               objetivos: ["Mejorar el pase"],

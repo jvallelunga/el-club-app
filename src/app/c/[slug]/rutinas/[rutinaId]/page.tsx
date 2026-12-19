@@ -10,10 +10,12 @@ import {
 } from "@/datos/comandos/simulacion";
 import { contenidosDelClubParaUsuario } from "@/datos/consultas/contenidos";
 import { rutinaParaUsuario } from "@/datos/consultas/rutina-ratos-libres";
+import { rutinaPorPosicionParaUsuario } from "@/datos/consultas/rutina-por-posicion-de-juego";
 import { PERMISO_VER_CONTENIDOS } from "@/dominio/contenidos";
 import { PERMISO_VER_PLAN } from "@/dominio/plan-del-dia";
 import { tienePermisoEnAlgunAlcance } from "@/dominio/permisos-efectivos";
 import { VistaRutina } from "@/ui/features/rutinas/vista-rutina";
+import { VistaRutinaPorPosicion } from "@/ui/features/rutinas/vista-rutina-por-posicion";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +36,15 @@ export default async function PaginaRutina({
       },
     });
   const resultado = await rutinaParaUsuario(club.id, rutinaId);
-  if (!resultado.ok && resultado.error === "Esa rutina ya no está.") notFound();
+  const porPosicion =
+    resultado.ok || resultado.error !== "Esa rutina ya no está."
+      ? null
+      : await rutinaPorPosicionParaUsuario(club.id, rutinaId);
+  if (
+    (!resultado.ok && resultado.error === "Esa rutina ya no está." && porPosicion && !porPosicion.ok && porPosicion.error === "Esa rutina ya no está.")
+  ) {
+    notFound();
+  }
 
   const contenidos = tienePermisoEnAlgunAlcance(efectivos, PERMISO_VER_CONTENIDOS)
     ? await contenidosDelClubParaUsuario(club.id)
@@ -75,9 +85,17 @@ export default async function PaginaRutina({
             cuerpo={resultado.rutina.cuerpo}
             contenidos={titulos}
           />
+        ) : porPosicion?.ok ? (
+          <VistaRutinaPorPosicion
+            posiciones={porPosicion.rutina.posiciones}
+            divisiones={porPosicion.rutina.divisiones}
+            jugadores={porPosicion.rutina.jugadores}
+            cuerpo={porPosicion.rutina.cuerpo}
+            contenidos={titulos}
+          />
         ) : (
           <p role="alert" className="text-sm text-destructive">
-            {resultado.error}
+            {porPosicion && !porPosicion.ok ? porPosicion.error : resultado.error}
           </p>
         )}
       </div>

@@ -11,7 +11,10 @@
 %% plan_del_dia, plan_del_dia_objetivo, plan_del_dia_fila y plan_del_dia_sesion
 %% (plan del día vinculado a las sesiones, #184),
 %% rutina_ratos_libres, rutina_ratos_libres_objetivo, rutina_ratos_libres_fila
-%% y rutina_ratos_libres_jugador (rutinas para ratos libres, #185).
+%% y rutina_ratos_libres_jugador (rutinas para ratos libres, #185);
+%% rutina_ratos_libres_division, rutina_ratos_libres_posicion,
+%% rutina_ratos_libres_alcanzado y rutina_ratos_libres_jugador_posicion
+%% (rutinas por posición de juego, #186).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -433,6 +436,7 @@ erDiagram
     RUTINA_RATOS_LIBRES {
         uuid id PK
         uuid club_id FK
+        string tipo
         timestamptz creado_en
     }
     RUTINA_RATOS_LIBRES_OBJETIVO {
@@ -460,6 +464,28 @@ erDiagram
         uuid persona_id PK,FK
         uuid club_id FK
         uuid division_anio_id FK
+    }
+    RUTINA_RATOS_LIBRES_DIVISION {
+        uuid rutina_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id PK,FK
+    }
+    RUTINA_RATOS_LIBRES_POSICION {
+        uuid rutina_id PK,FK
+        uuid club_id FK
+        uuid posicion_id PK,FK
+    }
+    RUTINA_RATOS_LIBRES_ALCANZADO {
+        uuid rutina_id PK,FK
+        uuid persona_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id PK,FK
+    }
+    RUTINA_RATOS_LIBRES_JUGADOR_POSICION {
+        uuid rutina_id PK,FK
+        uuid persona_id PK,FK
+        uuid club_id FK
+        uuid posicion_id PK,FK
     }
     PERSONA {
         uuid id PK
@@ -586,6 +612,16 @@ erDiagram
     RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "se arma para"
     PERSONA ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "recibe"
     DIVISION_ANIO ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "aporta"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_DIVISION : "alcanza"
+    DIVISION_ANIO ||--o{ RUTINA_RATOS_LIBRES_DIVISION : "entra"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_POSICION : "elige"
+    POSICION_DE_JUEGO ||--o{ RUTINA_RATOS_LIBRES_POSICION : "figura"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_ALCANZADO : "llega a"
+    PERSONA ||--o{ RUTINA_RATOS_LIBRES_ALCANZADO : "recibe"
+    DIVISION_ANIO ||--o{ RUTINA_RATOS_LIBRES_ALCANZADO : "aporta"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "corresponde"
+    PERSONA ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "suya"
+    POSICION_DE_JUEGO ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "coincide"
     ROL ||--o{ ASIGNACION_ROL : "se asigna en"
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"
