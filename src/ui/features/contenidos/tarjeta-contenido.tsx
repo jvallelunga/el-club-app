@@ -24,24 +24,17 @@ export function TarjetaContenido({ contenido }: { contenido: ContenidoEnLista })
             href={contenido.link}
             target="_blank"
             rel="noreferrer"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-sm text-muted-foreground hover:text-foreground"
+            className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-muted-foreground hover:text-foreground"
           >
-            <IconoPlataforma plataforma={contenido.plataforma} className="size-8" />
             Abrir el link
           </a>
         )}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-2 left-2 z-10 rounded-md border border-border bg-background/90 p-1.5"
-        >
+        <span className="pointer-events-none absolute top-2 left-2 z-10 rounded-md border border-border bg-background/90 p-1.5">
           <IconoPlataforma plataforma={contenido.plataforma} />
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
-        <div className="flex items-start gap-2">
-          <IconoPlataforma plataforma={contenido.plataforma} className="mt-0.5 size-4 shrink-0" />
-          <h2 className="font-medium leading-snug">{contenido.titulo}</h2>
-        </div>
+        <h2 className="font-medium leading-snug">{contenido.titulo}</h2>
         {contenido.descripcion ? (
           <p className="line-clamp-3 text-sm text-muted-foreground">{contenido.descripcion}</p>
         ) : null}
