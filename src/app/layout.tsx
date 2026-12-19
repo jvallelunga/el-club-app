@@ -61,7 +61,12 @@ export default async function RootLayout({
         <ProveedorTema>
           <ProveedorPaleta paleta={paleta}>
             <ProveedorConsulta>
-              {ruta.startsWith("/mocks/redeseno") ? null : (
+              {ruta.startsWith("/mocks/redeseno") ||
+              ruta === "/" ||
+              ruta === "/ingreso" ||
+              ruta.startsWith("/super-admin") ||
+              ruta === "/elegir-club" ||
+              ruta === "/sin-acceso" ? null : (
                 <div className="fixed top-3 right-3 z-50">
                   <SelectorTema />
                 </div>

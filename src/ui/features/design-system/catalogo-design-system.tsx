@@ -24,8 +24,11 @@ import {
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 import { paletaProducto } from "@/ui/fundamentos/tema";
-import { CLASE_FOTO_COLOR, CLASE_FOTO_DECORATIVA } from "@/ui/fundamentos/imagenes";
+import { CLASE_FOTO_COLOR } from "@/ui/fundamentos/imagenes";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
+import { Etiqueta, FotoDecorativa, Titular } from "@/ui/compartidos/estetica";
+import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
+import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
 const PALETAS = {
   producto: { etiqueta: "Producto", paleta: paletaProducto },
@@ -98,7 +101,8 @@ export function CatalogoDesignSystem() {
 
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Tipografía</h2>
-          <p className="font-display text-5xl uppercase">Oswald titular</p>
+          <Etiqueta>Gestión deportiva</Etiqueta>
+          <Titular className="text-5xl">Oswald titular</Titular>
           <p className="text-base">
             Barlow en texto, formularios y tablas. Club Atlético Ejemplo.
           </p>
@@ -111,6 +115,11 @@ export function CatalogoDesignSystem() {
             <Button variant="outline">Secundario</Button>
             <Button variant="ghost">Fantasma</Button>
             <Badge>Badge</Badge>
+          </div>
+          <div className="max-w-xs">
+            <BotonPrincipal type="button" className="tracking-wide uppercase">
+              Ingresar
+            </BotonPrincipal>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -167,14 +176,47 @@ export function CatalogoDesignSystem() {
         </section>
 
         <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Marcos</h2>
+          <Cabecera titulo="El Club App" huecoSelector={false} />
+          <div className="h-[28rem] overflow-hidden border border-border">
+            <MarcoAcceso
+              className="min-h-[28rem]"
+              foto={{ src: "/fotos/entrenamiento.svg", alt: "Entrenamiento" }}
+              panel={
+                <div>
+                  <Etiqueta>Ingreso</Etiqueta>
+                  <Titular className="mt-2 text-4xl">La app del club</Titular>
+                </div>
+              }
+            >
+              <p className="px-5 py-8 text-sm text-muted-foreground">
+                Formulario de ingreso.
+              </p>
+            </MarcoAcceso>
+          </div>
+          <div className="h-[28rem] overflow-hidden border border-border">
+            <ShellAdmin
+              titulo="Inicio"
+              subtitulo="Super Admin"
+              paneles={{ esSuperAdmin: true, clubes: [] }}
+              activo="inicio"
+            >
+              <p className="text-sm text-muted-foreground">
+                Panel del Super Admin.
+              </p>
+            </ShellAdmin>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Imágenes</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <figure className="flex flex-col gap-2">
-              <div
-                className={`flex h-28 items-center justify-center bg-primary text-primary-foreground ${CLASE_FOTO_DECORATIVA}`}
-              >
-                Foto decorativa
-              </div>
+              <FotoDecorativa
+                src="/fotos/cancha.svg"
+                alt="Cancha de entrenamiento"
+                className="h-28 w-full"
+              />
               <figcaption className="text-xs text-muted-foreground">
                 Decorativa: escala de grises
               </figcaption>

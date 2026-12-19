@@ -22,6 +22,7 @@ import {
 } from "@/dominio/permisos-efectivos";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 import {
   simularCombinacionDeRoles,
   simularPersonaDelClub,
@@ -93,13 +94,12 @@ export default async function PaginaAccesoRestringido({
       }
     >
       <div className="mx-auto flex w-full max-w-lg flex-col gap-6 py-4">
-        <div className="flex size-14 items-center justify-center rounded-full bg-muted">
+        <div className="flex size-14 items-center justify-center border border-border bg-muted">
           <ShieldOff className="size-6 text-muted-foreground" aria-hidden />
         </div>
         <div className="flex flex-col gap-3">
-          <h2 className="text-2xl font-medium tracking-tight">
-            Acceso restringido
-          </h2>
+          <Etiqueta>Permisos</Etiqueta>
+          <Titular className="text-4xl">Acceso restringido</Titular>
           <p className="text-sm leading-relaxed text-muted-foreground">
             {mensajeAccesoRestringido({
               seccion: nombreSeccion,
@@ -110,7 +110,7 @@ export default async function PaginaAccesoRestringido({
             Si lo necesitás, pedíselo a un administrador.
           </p>
         </div>
-        <Button asChild className="h-12 w-full rounded-xl text-base sm:w-auto">
+        <Button asChild className="h-12 w-full text-base tracking-wide uppercase sm:w-auto">
           <Link href={`/c/${club.slug}`}>Volver al inicio</Link>
         </Button>
       </div>

@@ -11,6 +11,8 @@ import { BotonSalir } from "@/ui/compartidos/boton-salir";
 import { destinoTrasIngreso } from "@/dominio/permisos";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { sesionRequerida } from "@/datos/consultas/acceso";
+import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
+import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 
 export const dynamic = "force-dynamic";
 
@@ -36,19 +38,22 @@ export default async function PaginaElegirClub() {
         <Cabecera
           logo
           titulo="El Club App"
+          huecoSelector={false}
           accion={
-            <BotonSalir className="h-11 px-3 text-sm">
-              Salir
-            </BotonSalir>
+            <div className="flex items-center gap-2">
+              <SelectorTema />
+              <BotonSalir className="h-11 px-3 text-sm">
+                Salir
+              </BotonSalir>
+            </div>
           }
         />
       }
     >
       <Contenido className="mx-auto w-full max-w-5xl gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-medium tracking-tight">
-            Hola, {primerNombre}
-          </h1>
+          <Etiqueta>Clubes</Etiqueta>
+          <Titular className="text-4xl md:text-5xl">Hola, {primerNombre}</Titular>
           <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
             Estás como Admin en más de un club. Elegí a cuál querés entrar.
           </p>
@@ -59,7 +64,7 @@ export default async function PaginaElegirClub() {
             <li key={club.slug}>
               <Link
                 href={`/c/${club.slug}`}
-                className="flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 ring-1 ring-transparent transition-colors hover:bg-muted/50"
+                className="flex min-h-16 items-center gap-3 border border-border bg-card px-3 py-3 transition-colors hover:bg-muted/50"
               >
                 <EscudoClub
                   club={{

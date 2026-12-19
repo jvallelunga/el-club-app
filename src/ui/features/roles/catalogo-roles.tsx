@@ -31,6 +31,7 @@ import {
   SheetTitle,
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
+import { Etiqueta } from "@/ui/compartidos/estetica";
 
 type Edicion = {
   id: string | null;
@@ -103,17 +104,20 @@ export function CatalogoRoles({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-xl text-sm text-muted-foreground">
-          Armá los roles eligiendo permisos del catálogo. El Super Admin es fijo
-          y tiene todos los permisos.
-        </p>
+        <div className="flex max-w-xl flex-col gap-2">
+          <Etiqueta>Catálogo</Etiqueta>
+          <p className="text-sm text-muted-foreground">
+            Armá los roles eligiendo permisos del catálogo. El Super Admin es fijo
+            y tiene todos los permisos.
+          </p>
+        </div>
         <Button type="button" className="h-10" onClick={abrirNuevo}>
           <Plus className="size-4" />
           Nuevo rol
         </Button>
       </div>
 
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+      <ul className="divide-y divide-border border border-border bg-card">
         {roles.map((rol) => {
           const cantidad = rol.permisos.length;
           return (

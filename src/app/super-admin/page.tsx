@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ShellAdmin, NOMBRE_PANEL_SUPER_ADMIN } from "@/ui/compartidos/shell-admin";
+import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 
@@ -20,34 +21,35 @@ export default async function PaginaSuperAdmin() {
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-medium tracking-tight">
+          <Etiqueta>Super Admin</Etiqueta>
+          <Titular className="text-4xl md:text-5xl">
             {NOMBRE_PANEL_SUPER_ADMIN}
-          </h2>
+          </Titular>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Este es el inicio del Panel del Super Admin. Desde acá se administran
             los clubes, el catálogo de deportes y los roles y permisos.
           </p>
         </div>
-        <p className="flex flex-col gap-2 text-sm sm:flex-row sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Link
             href="/super-admin/clubes"
-            className="underline-offset-4 hover:underline"
+            className="border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
           >
             Clubes
           </Link>
           <Link
             href="/super-admin/deportes"
-            className="underline-offset-4 hover:underline"
+            className="border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
           >
             Deportes
           </Link>
           <Link
             href="/super-admin/roles"
-            className="underline-offset-4 hover:underline"
+            className="border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
           >
             Roles y permisos
           </Link>
-        </p>
+        </div>
       </div>
     </ShellAdmin>
   );

@@ -5,6 +5,8 @@ import {
   MarcoAcceso,
 } from "@/ui/compartidos/marco";
 import { sesionRequerida } from "@/datos/consultas/acceso";
+import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
+import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 
 export const dynamic = "force-dynamic";
 
@@ -14,13 +16,15 @@ export default async function PaginaSinAcceso() {
   return (
     <MarcoAcceso>
       <Contenido className="justify-center gap-6 py-10 md:px-0 md:py-0">
-        <div className="flex size-14 items-center justify-center rounded-full bg-muted">
+        <div className="flex justify-end">
+          <SelectorTema />
+        </div>
+        <div className="flex size-14 items-center justify-center border border-border bg-muted">
           <ShieldOff className="size-6 text-muted-foreground" />
         </div>
         <div className="flex flex-col gap-3">
-          <h1 className="text-2xl font-medium tracking-tight">
-            Todavía no tenés acceso
-          </h1>
+          <Etiqueta>Acceso</Etiqueta>
+          <Titular className="text-4xl">Todavía no tenés acceso</Titular>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Ingresaste con{" "}
             <span className="font-medium text-foreground">{sesion.email}</span>
@@ -35,7 +39,7 @@ export default async function PaginaSinAcceso() {
         </div>
         <BotonSalir
           variant="outline"
-          className="h-12 w-full rounded-xl text-base"
+          className="h-12 w-full text-base tracking-wide uppercase"
         >
           Cerrar sesión
         </BotonSalir>

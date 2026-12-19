@@ -7,6 +7,7 @@ import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
+import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { clubPorSlug } from "@/datos/consultas/clubes";
@@ -44,11 +45,12 @@ export default async function PaginaClubCreado({
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <div className="flex size-14 items-center justify-center rounded-full bg-muted">
+          <div className="flex size-14 items-center justify-center border border-border bg-muted">
             <CircleCheck className="size-6" />
           </div>
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-medium tracking-tight">{club.nombre}</h1>
+            <Etiqueta>Club creado</Etiqueta>
+            <Titular className="text-4xl">{club.nombre}</Titular>
             <p className="text-sm leading-relaxed text-muted-foreground">
               El club ya está creado. Identificador:{" "}
               <span className="font-medium text-foreground">{club.slug}</span>.
@@ -83,7 +85,7 @@ export default async function PaginaClubCreado({
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:max-w-sm">
-            <BotonPrincipal asChild>
+            <BotonPrincipal asChild className="tracking-wide uppercase">
               <Link href={`/c/${club.slug}/admins`}>
                 Agregar Admins
               </Link>
@@ -91,7 +93,7 @@ export default async function PaginaClubCreado({
             <Button
               asChild
               variant="outline"
-              className="h-12 w-full rounded-xl text-base"
+              className="h-12 w-full text-base tracking-wide uppercase"
             >
               <Link href="/super-admin/clubes">Ir a clubes</Link>
             </Button>

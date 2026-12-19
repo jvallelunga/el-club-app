@@ -163,7 +163,7 @@ export function FormularioNuevoClubReal({
             placeholder="Nombre del club"
             autoComplete="off"
             aria-invalid={mostrarErrores && Boolean(errores.nombre)}
-            className="h-12 rounded-xl px-3 text-base"
+            className="h-12 px-3 text-base"
           />
           {mostrarErrores && errores.nombre ? (
             <p className="text-sm text-destructive" role="alert">
@@ -196,8 +196,8 @@ export function FormularioNuevoClubReal({
             aria-invalid={mostrarErrores && Boolean(errores.slug)}
             className={
               esEdicion
-                ? "h-12 rounded-xl bg-muted px-3 font-mono text-base"
-                : "h-12 rounded-xl px-3 font-mono text-base"
+                ? "h-12 bg-muted px-3 font-mono text-base"
+                : "h-12 px-3 font-mono text-base"
             }
           />
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -234,7 +234,7 @@ export function FormularioNuevoClubReal({
           </Label>
           <label
             htmlFor="escudo-club"
-            className="flex h-12 cursor-pointer items-center gap-3 rounded-xl border border-input bg-background px-3 text-sm"
+            className="flex h-12 cursor-pointer items-center gap-3 border border-input bg-background px-3 text-sm"
           >
             <span className="rounded-lg bg-muted px-3 py-1.5 font-medium">
               {esEdicion ? "Reemplazar imagen" : "Subir imagen"}
@@ -331,8 +331,8 @@ export function FormularioNuevoClubReal({
             aria-invalid={mostrarErrores && Boolean(errores.dominioBase)}
             className={
               dominioSoloLectura
-                ? "h-12 rounded-xl bg-muted px-3 font-mono text-base"
-                : "h-12 rounded-xl px-3 font-mono text-base"
+                ? "h-12 bg-muted px-3 font-mono text-base"
+                : "h-12 px-3 font-mono text-base"
             }
           />
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -393,7 +393,7 @@ export function FormularioNuevoClubReal({
         <button
           type="button"
           onClick={() => setPreviewAbierta((abierta) => !abierta)}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm font-medium md:hidden"
+          className="inline-flex h-10 items-center justify-center gap-2 border border-border px-3 text-sm font-medium md:hidden"
         >
           {previewAbierta ? (
             <EyeOff className="size-4" />
@@ -424,7 +424,7 @@ export function FormularioNuevoClubReal({
             {errorServidor}
           </p>
         ) : null}
-        <BotonPrincipal type="submit" disabled={pending}>
+        <BotonPrincipal type="submit" disabled={pending} className="tracking-wide uppercase">
           {esEdicion
             ? pending
               ? "Guardando…"

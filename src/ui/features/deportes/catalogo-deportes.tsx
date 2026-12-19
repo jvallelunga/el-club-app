@@ -36,6 +36,7 @@ import {
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
+import { Etiqueta } from "@/ui/compartidos/estetica";
 
 /** Lo que se edita en el panel: un deporte existente o uno nuevo (sin id). */
 type Edicion = Omit<Deporte, "id" | "borradoEn"> & { id: string | null };
@@ -89,9 +90,12 @@ export function CatalogoDeportes({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-xl text-sm text-muted-foreground">
-          El catálogo que ven todos los clubes. Cada club elige los suyos.
-        </p>
+        <div className="flex max-w-xl flex-col gap-2">
+          <Etiqueta>Catálogo</Etiqueta>
+          <p className="text-sm text-muted-foreground">
+            El catálogo que ven todos los clubes. Cada club elige los suyos.
+          </p>
+        </div>
         <Button
           type="button"
           className="h-10"
@@ -111,11 +115,11 @@ export function CatalogoDeportes({
       </div>
 
       {activos.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+        <p className="border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Todavía no hay deportes. Creá el primero para que los clubes puedan elegirlo.
         </p>
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border border border-border bg-card">
           <li
             className="hidden items-center gap-3 bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground sm:flex"
             aria-hidden
@@ -191,7 +195,7 @@ export function CatalogoDeportes({
             {verBorrados ? "Ocultar" : "Ver"} borrados ({borrados.length})
           </button>
           {verBorrados ? (
-            <ul className="divide-y divide-border rounded-xl border border-dashed border-border">
+            <ul className="divide-y divide-border border border-dashed border-border">
               {borrados.map((deporte) => (
                 <li
                   key={deporte.id}
@@ -351,7 +355,7 @@ function FormularioDeporte({
             placeholder="Rugby XV para varones, de infantiles a plantel superior."
             maxLength={LARGO_MAXIMO_DESCRIPCION_DEPORTE}
             rows={3}
-            className="min-h-20 w-full rounded-xl border border-input bg-transparent px-3 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            className="min-h-20 w-full border border-input bg-transparent px-3 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
           />
         </div>
 
