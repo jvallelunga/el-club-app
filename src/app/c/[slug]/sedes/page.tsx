@@ -66,13 +66,7 @@ export default async function PaginaSedes({
       }
     >
       <div className="flex w-full flex-col gap-6">
-        <div className="flex items-start justify-between gap-3 md:hidden">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Un club puede tener varias sedes. En cada una se cargan la
-            dirección, un link de Google Maps y las instalaciones.
-          </p>
-        </div>
-        <div className="hidden md:block">
+        <div>
           <EncabezadoPanel etiqueta="Club" titulo="Sedes" />
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Un club puede tener varias sedes. En cada una se cargan la dirección,

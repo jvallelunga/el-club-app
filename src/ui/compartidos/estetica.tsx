@@ -68,8 +68,8 @@ export function NumeroAcento({
   etiqueta: string;
 }) {
   return (
-    <div className="border border-border px-4 py-3">
-      <p className="font-display text-4xl leading-none text-primary">{valor}</p>
+    <div className="rounded-md border border-border px-4 py-3">
+      <p className="font-display text-4xl leading-none text-enlace">{valor}</p>
       <Etiqueta className="mt-2">{etiqueta}</Etiqueta>
     </div>
   );

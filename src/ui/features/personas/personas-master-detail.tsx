@@ -288,7 +288,7 @@ export function PersonasMasterDetail({
                     {etiquetasDeFila(p.vinculos, anioEnCurso).map((etiqueta) => (
                       <span
                         key={etiqueta}
-                        className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
+                        className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
                       >
                         {etiqueta}
                       </span>
@@ -462,7 +462,7 @@ export function PersonasMasterDetail({
                           <span className="text-xs tabular-nums text-muted-foreground">
                             {fechaCorta(ev.fecha)}
                           </span>
-                          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             {etiquetaTipo(ev.tipo)}
                           </span>
                         </div>

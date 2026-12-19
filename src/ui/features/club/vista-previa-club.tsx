@@ -89,7 +89,7 @@ function MarcoPreview({
           : "modo-claro overflow-hidden rounded-md border border-border bg-card shadow-sm"
       }
     >
-      <p className="border-b border-border px-3 py-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+      <p className="border-b border-border px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {etiqueta}
       </p>
       <EncabezadoPreview
@@ -112,24 +112,26 @@ function MarcoPreview({
           </BotonMarca>
         </div>
         <TarjetaEjemplo visible={visible} rival={rival} paleta={paleta} />
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {dominioBase.trim()
             ? `App: admin.${dominioBase.trim()} y vivo.${dominioBase.trim()}`
             : `Sin dominio: /c/${slug || "identificador"}`}
         </p>
       </div>
       <div className="flex flex-col gap-2 border-t border-border bg-muted/40 px-3 py-2.5">
-        <p className="text-[11px] font-medium text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           Estados del sistema (fijos)
         </p>
         <div className="flex flex-wrap gap-1.5">
           {Object.values(ESTADOS_SISTEMA).map((estado) => (
             <span
               key={estado.etiqueta}
-              className="rounded-sm px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase"
+              className="rounded-sm px-2 py-0.5 text-xs font-medium tracking-wide uppercase"
               style={{
                 background: estados === "oscuro" ? estado.oscuro : estado.claro,
-                color: estados === "oscuro" ? "#000000" : "#ffffff",
+                color: textoConContrasteAA(
+                  estados === "oscuro" ? estado.oscuro : estado.claro,
+                ),
               }}
             >
               {estado.etiqueta}
@@ -158,7 +160,7 @@ function FilaColores({ paleta }: { paleta: PaletaDerivada }) {
           title={item.etiqueta}
         >
           <span className="min-h-0 flex-1" style={{ background: item.color }} />
-          <span className="bg-background px-1 py-0.5 text-center text-[9px] leading-none text-muted-foreground">
+          <span className="bg-background px-1 py-0.5 text-center text-xs leading-none text-muted-foreground">
             {item.etiqueta}
           </span>
         </span>
@@ -209,7 +211,7 @@ function EncabezadoPreview({
       </div>
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{visible}</p>
-        <p className="truncate text-[11px] opacity-80">Admin</p>
+        <p className="truncate text-xs opacity-80">Admin</p>
       </div>
     </div>
   );
@@ -229,7 +231,7 @@ function BotonMarca({
   const texto = textoConContrasteAA(fondo);
   return (
     <span
-      className="inline-flex h-8 flex-1 items-center justify-center rounded-sm px-2 text-[11px] font-medium"
+      className="inline-flex h-8 flex-1 items-center justify-center rounded-sm px-2 text-xs font-medium"
       style={{ background: fondo, color: texto }}
     >
       {children}
@@ -259,11 +261,11 @@ function TarjetaEjemplo({
         aria-hidden
       />
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-medium tracking-wide uppercase opacity-70">
+        <p className="text-xs font-medium tracking-wide uppercase opacity-70">
           Próximo partido
         </p>
         <span
-          className="rounded-sm px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase"
+          className="rounded-sm px-2 py-0.5 text-xs font-medium tracking-wide uppercase"
           style={{
             background: paleta.secundario,
             color: textoConContrasteAA(paleta.secundario),
@@ -275,7 +277,7 @@ function TarjetaEjemplo({
       <p className="text-sm font-medium leading-snug">
         {visible} vs {rival}
       </p>
-      <p className="text-[11px] opacity-70">Sáb 15:00 · Cancha 1</p>
+      <p className="text-xs opacity-70">Sáb 15:00 · Cancha 1</p>
     </div>
   );
 }

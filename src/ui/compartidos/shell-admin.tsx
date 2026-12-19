@@ -207,7 +207,7 @@ function NavegacionBarra({
           )}
         >
           {item.etiqueta}
-          {panelSuperAdmin && item.activo ? (
+          {item.activo ? (
             <span className="mt-1 block h-0.5 w-8 bg-primary" />
           ) : null}
         </Link>

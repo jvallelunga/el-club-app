@@ -23,6 +23,8 @@ import {
 } from "@/ui/nativos/dialog";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
+import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
+import { SelectorTemaSiCorresponde } from "@/ui/fundamentos/selector-tema-club";
 import { paletaProducto } from "@/ui/fundamentos/tema";
 import { CLASE_FOTO_COLOR } from "@/ui/fundamentos/imagenes";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
@@ -217,6 +219,17 @@ export function CatalogoDesignSystem() {
             Sistema o fija un modo. Si el modo está fijo, el selector no
             aparece.
           </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <ProveedorAparienciaClub selectorVisible>
+              <SelectorTemaSiCorresponde />
+            </ProveedorAparienciaClub>
+            <ProveedorAparienciaClub selectorVisible={false}>
+              <SelectorTemaSiCorresponde />
+              <span className="text-xs text-muted-foreground">
+                Modo fijo: sin selector
+              </span>
+            </ProveedorAparienciaClub>
+          </div>
           <EtiquetaSoloSuperAdmin />
         </section>
 

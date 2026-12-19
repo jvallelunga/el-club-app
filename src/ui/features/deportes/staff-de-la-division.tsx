@@ -63,11 +63,11 @@ function FotoMini({
   }
   return (
     <span className="flex flex-col items-start gap-0.5">
-      <span className="flex size-8 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
+      <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
         {inicialesDePersona(nombre, apellido)}
       </span>
       {noSePudoMostrar ? (
-        <span className="max-w-20 text-[10px] leading-tight text-muted-foreground">
+        <span className="max-w-20 text-xs leading-tight text-muted-foreground">
           Sin foto
         </span>
       ) : null}

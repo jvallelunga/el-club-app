@@ -11,7 +11,7 @@ import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
 import { slugDesdeNombre } from "@/dominio/slug";
 import { COLOR_MARCA_VACIO, normalizarHex } from "@/dominio/paleta";
 import {
-  paletaDelClubEnModo,
+  paletasDelClub,
   type ModoColorClub,
 } from "@/dominio/estetica-club";
 import {
@@ -90,36 +90,20 @@ export function FormularioNuevoClubReal({
     : editaSlug
       ? slugManual
       : slugSugerido;
-  const paleta = useMemo(
+  const paletas = useMemo(
     () =>
-      paletaDelClubEnModo(
-        {
-          color_principal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
-          color_2: normalizarHex(color2),
-          color_principal_oscuro: mismosColores
-            ? null
-            : normalizarHex(marcaOscuro),
-          color_2_oscuro: mismosColores ? null : normalizarHex(color2Oscuro),
-        },
-        "claro",
-      ),
+      paletasDelClub({
+        color_principal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
+        color_2: normalizarHex(color2),
+        color_principal_oscuro: mismosColores
+          ? null
+          : normalizarHex(marcaOscuro),
+        color_2_oscuro: mismosColores ? null : normalizarHex(color2Oscuro),
+      }),
     [marca, color2, mismosColores, marcaOscuro, color2Oscuro],
   );
-  const paletaOscuro = useMemo(
-    () =>
-      paletaDelClubEnModo(
-        {
-          color_principal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
-          color_2: normalizarHex(color2),
-          color_principal_oscuro: mismosColores
-            ? null
-            : normalizarHex(marcaOscuro),
-          color_2_oscuro: mismosColores ? null : normalizarHex(color2Oscuro),
-        },
-        "oscuro",
-      ),
-    [marca, color2, mismosColores, marcaOscuro, color2Oscuro],
-  );
+  const paleta = paletas.claro;
+  const paletaOscuro = paletas.oscuro;
 
   const errores = validarDatosNuevoClub({
     nombre,
@@ -327,7 +311,7 @@ export function FormularioNuevoClubReal({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-4 border border-border p-4">
+        <div className="flex flex-col gap-4 rounded-md border border-border p-4">
           <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
             Modo de color del club
           </p>
@@ -342,7 +326,7 @@ export function FormularioNuevoClubReal({
             ).map(([valor, etiqueta]) => (
               <label
                 key={valor}
-                className="flex cursor-pointer items-center gap-3 border border-border px-3 py-2 hover:bg-muted"
+                className="flex cursor-pointer items-center gap-3 rounded-md border border-border px-3 py-2 hover:bg-muted"
               >
                 <input
                   type="radio"
@@ -362,7 +346,7 @@ export function FormularioNuevoClubReal({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-4 border border-border p-4">
+        <div className="flex flex-col gap-4 rounded-md border border-border p-4">
           <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
             Colores
           </p>
@@ -374,7 +358,7 @@ export function FormularioNuevoClubReal({
             />
             Usar los mismos colores en claro y oscuro
           </label>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             <CampoColor
               id="color-1"
               etiqueta={mismosColores ? "Color principal" : "Principal · modo claro"}
@@ -413,7 +397,7 @@ export function FormularioNuevoClubReal({
                   sugerido={paletaOscuro.secundario}
                   invalido={mostrarErrores && Boolean(errores.secundarioOscuro)}
                   onChange={setColor2Oscuro}
-                  ayuda="Opcional. Si lo dejás vacío, los detalles del modo oscuro usan un gris."
+                  ayuda="Opcional. Si lo dejás vacío, usa el secundario del modo claro; si tampoco hay, un gris."
                 />
               </>
             )}
