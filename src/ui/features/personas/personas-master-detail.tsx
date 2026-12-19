@@ -26,6 +26,10 @@ import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { Rol } from "@/dominio/roles";
 import { SeccionRoles } from "./seccion-roles";
 import {
+  PosicionesEnFicha,
+  type DeporteConPosiciones,
+} from "./posiciones-en-ficha";
+import {
   LesionesDeLaPersona,
   type FichaCargada,
 } from "@/ui/features/lesiones/lesiones-de-la-persona";
@@ -58,6 +62,17 @@ type Props = {
   habilitarAcceso: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
   revocarAcceso: (personaId: string) => Promise<ResultadoSimple>;
   /** Sección Lesiones: solo se pasa con `lesiones.ver` (en algún alcance); sin ella no aparece. */
+  posicionesPorPersona?: Record<string, DeporteConPosiciones[]>;
+  sumarPosicion?: (
+    personaId: string,
+    deporteId: string,
+    posicionId: string,
+  ) => Promise<ResultadoSimple>;
+  quitarPosicion?: (
+    personaId: string,
+    deporteId: string,
+    posicionId: string,
+  ) => Promise<ResultadoSimple>;
   lesiones?: {
     cargarFicha: (personaId: string) => Promise<FichaCargada>;
     cargar: (personaId: string, formData: FormData) => Promise<ResultadoConId>;
@@ -82,6 +97,9 @@ export function PersonasMasterDetail({
   revocarAsignacion,
   habilitarAcceso,
   revocarAcceso,
+  posicionesPorPersona = {},
+  sumarPosicion,
+  quitarPosicion,
   lesiones,
 }: Props) {
   const router = useRouter();
@@ -405,6 +423,22 @@ export function PersonasMasterDetail({
                 <ListaVinculos
                   vacio="Todavía no jugó en ninguna división-año."
                   items={sel.comoJugador}
+                />
+              ) : null}
+
+              {seccion === "Posiciones" ? (
+                <PosicionesEnFicha
+                  deportes={posicionesPorPersona[sel.id] ?? []}
+                  sumar={(deporteId, posicionId) =>
+                    sumarPosicion
+                      ? sumarPosicion(sel.id, deporteId, posicionId)
+                      : Promise.resolve({ ok: false, error: "No se puede editar." })
+                  }
+                  quitar={(deporteId, posicionId) =>
+                    quitarPosicion
+                      ? quitarPosicion(sel.id, deporteId, posicionId)
+                      : Promise.resolve({ ok: false, error: "No se puede editar." })
+                  }
                 />
               ) : null}
 

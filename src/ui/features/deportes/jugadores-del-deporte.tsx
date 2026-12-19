@@ -3,9 +3,12 @@
 import { useRouter } from "next/navigation";
 import type { JugadorDelDeporteEnAnio } from "@/dominio/jugadores";
 import { textoCantidadJugadores, type ClaveIconoDeporte } from "@/dominio/deportes";
+import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
+import type { ResultadoSimple } from "@/dominio/resultado";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Label } from "@/ui/nativos/label";
 import { IconoDeporte } from "./icono-deporte";
+import { PosicionesDeLaPersona } from "./posiciones-de-la-persona";
 
 function textoSexo(sexo: "M" | "F"): string {
   return sexo === "M" ? "Masculino" : "Femenino";
@@ -22,6 +25,11 @@ export function JugadoresDelDeporte({
   anios,
   baseRuta,
   jugadores,
+  posicionesPorPersona = {},
+  catalogoPosiciones = [],
+  puedeEditarPosiciones = {},
+  sumarPosicion,
+  quitarPosicion,
 }: {
   nombreDeporte: string;
   icono: ClaveIconoDeporte;
@@ -30,6 +38,11 @@ export function JugadoresDelDeporte({
   /** Ruta de jugadores; el selector agrega `?anio=`. */
   baseRuta: string;
   jugadores: JugadorDelDeporteEnAnio[];
+  posicionesPorPersona?: Record<string, PosicionDeJuego[]>;
+  catalogoPosiciones?: PosicionDeJuego[];
+  puedeEditarPosiciones?: Record<string, boolean>;
+  sumarPosicion?: (personaId: string, posicionId: string) => Promise<ResultadoSimple>;
+  quitarPosicion?: (personaId: string, posicionId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
 
@@ -86,6 +99,21 @@ export function JugadoresDelDeporte({
                   {textoSexo(jugador.sexo)} · {jugador.edad} años en {anio}
                 </p>
                 <p className="text-xs text-muted-foreground">{jugador.divisiones.join(" · ")}</p>
+                <PosicionesDeLaPersona
+                  posiciones={posicionesPorPersona[jugador.personaId] ?? []}
+                  catalogo={catalogoPosiciones}
+                  puedeEditar={puedeEditarPosiciones[jugador.personaId] === true}
+                  sumar={(posicionId) =>
+                    sumarPosicion
+                      ? sumarPosicion(jugador.personaId, posicionId)
+                      : Promise.resolve({ ok: false, error: "No se puede editar." })
+                  }
+                  quitar={(posicionId) =>
+                    quitarPosicion
+                      ? quitarPosicion(jugador.personaId, posicionId)
+                      : Promise.resolve({ ok: false, error: "No se puede editar." })
+                  }
+                />
               </div>
             </li>
           ))}

@@ -1,7 +1,7 @@
 %% El Club — modelo aplicado.
 %% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
-%% sede, instalacion, predio, elemento_predio, deporte, posicion_de_juego, club_deporte, division,
+%% sede, instalacion, predio, elemento_predio, deporte, posicion_de_juego, posicion_de_juego_persona, club_deporte, division,
 %% division_anio, plantel_jugador, staff_division_anio,
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
@@ -217,6 +217,13 @@ erDiagram
         timestamptz creado_en
         timestamptz actualizado_en
     }
+    POSICION_DE_JUEGO_PERSONA {
+        uuid club_id FK
+        uuid persona_id PK,FK
+        uuid deporte_id FK
+        uuid posicion_id PK,FK
+        timestamptz creado_en
+    }
     CLUB_DEPORTE {
         uuid club_id PK,FK
         uuid deporte_id PK,FK
@@ -431,6 +438,9 @@ erDiagram
     INSTALACION ||--o| ELEMENTO_PREDIO : "se ubica en"
     CLUB ||--o{ CLUB_DEPORTE : elige
     DEPORTE ||--o{ POSICION_DE_JUEGO : tiene
+    PERSONA ||--o{ POSICION_DE_JUEGO_PERSONA : "puede jugar"
+    POSICION_DE_JUEGO ||--o{ POSICION_DE_JUEGO_PERSONA : "figura en"
+    DEPORTE ||--o{ POSICION_DE_JUEGO_PERSONA : agrupa
     DEPORTE ||--o{ CLUB_DEPORTE : "lo eligen"
     CLUB_DEPORTE ||--o{ DIVISION : arma
     DIVISION ||--o{ DIVISION_ANIO : "se abre en"

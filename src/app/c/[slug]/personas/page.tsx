@@ -23,6 +23,25 @@ import { historialesDelClub } from "@/datos/consultas/historial";
 import { hechosVinculosDelAnio } from "@/datos/consultas/lista-personas";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { personasDelClub } from "@/datos/consultas/personas";
+import { listarDeportes } from "@/datos/consultas/deportes";
+import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
+import { posicionesPorDeporte } from "@/datos/consultas/posiciones-de-juego";
+import {
+  deportesJugadosPorPersona,
+  listasDePosicionesDelClub,
+  plantelesActualesDelDeporte,
+} from "@/datos/consultas/posiciones-de-juego-persona";
+import {
+  quitarPosicionDeLaPersonaEnFicha,
+  sumarPosicionDeLaPersonaEnFicha,
+} from "@/datos/comandos/posiciones-de-juego-persona";
+import { deportesDelClub } from "@/dominio/deportes";
+import { tienePermiso } from "@/dominio/permisos-efectivos";
+import {
+  mapaPuedeEditarListas,
+  PERMISO_GESTIONAR_POSICIONES_DE_JUEGO,
+} from "@/dominio/posiciones-de-juego-de-la-persona";
+import type { DeporteConPosiciones } from "@/ui/features/personas/posiciones-en-ficha";
 import { fechaHoyIso } from "@/dominio/asignacion-roles";
 import { vinculosDelAnioEnCurso } from "@/dominio/lista-personas";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -55,15 +74,77 @@ export default async function PaginaPersonas({
 
   const anioEnCurso = new Date().getFullYear();
   const hoy = fechaHoyIso();
-  const [personas, historialPorPersona, asignaciones, roles, divisionesAnio, hechos] =
-    await Promise.all([
+  const [
+    personas,
+    historialPorPersona,
+    asignaciones,
+    roles,
+    divisionesAnio,
+    hechos,
+    catalogoDeportes,
+    elegidos,
+    listasPosiciones,
+    catalogoPosiciones,
+    deportesJugados,
+  ] = await Promise.all([
       personasDelClub(club.id),
       historialesDelClub(club.id),
       asignacionesDelClub(club.id),
       listarRolesAsignables(),
       divisionesAnioParaAsignar(club.id),
       hechosVinculosDelAnio(club.id, anioEnCurso),
+      listarDeportes(),
+      deportesElegidosPorElClub(club.id),
+      listasDePosicionesDelClub(club.id),
+      posicionesPorDeporte(),
+      deportesJugadosPorPersona(club.id),
     ]);
+
+  const deportesClub = deportesDelClub(catalogoDeportes, elegidos).filter((deporte) => deporte.enClub);
+  const plantelesPorDeporte = Object.fromEntries(
+    await Promise.all(
+      deportesClub.map(async (deporte) => [
+        deporte.id,
+        await plantelesActualesDelDeporte({
+          clubId: club.id,
+          deporteId: deporte.id,
+          anio: anioEnCurso,
+        }),
+      ]),
+    ),
+  ) as Record<string, { personaId: string; divisionAnioId: string }[]>;
+
+  const posicionesPorPersona: Record<string, DeporteConPosiciones[]> = {};
+  for (const persona of personas) {
+    const deporteIds = deportesJugados[persona.id] ?? [];
+    posicionesPorPersona[persona.id] = deporteIds
+      .map((deporteId) => {
+        const deporte = deportesClub.find((item) => item.id === deporteId);
+        if (!deporte) return null;
+        const lista =
+          listasPosiciones.find(
+            (item) => item.personaId === persona.id && item.deporteId === deporteId,
+          )?.posiciones ?? [];
+        const puede = mapaPuedeEditarListas({
+          personaIds: [persona.id],
+          deporteEditable: !deporte.archivado && deporte.borradoEn === null,
+          pantallaEditable: true,
+          permisoClub: tienePermiso(efectivos, PERMISO_GESTIONAR_POSICIONES_DE_JUEGO),
+          plantelesDelAnioEnCurso: plantelesPorDeporte[deporteId] ?? [],
+          tienePermisoEnDivision: (divisionAnioId) =>
+            tienePermiso(efectivos, PERMISO_GESTIONAR_POSICIONES_DE_JUEGO, divisionAnioId),
+        });
+        return {
+          deporteId,
+          nombre: deporte.nombre,
+          posiciones: lista,
+          catalogo: catalogoPosiciones[deporteId] ?? [],
+          puedeEditar: puede[persona.id] === true,
+        };
+      })
+      .filter((item): item is DeporteConPosiciones => item !== null)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  }
 
   const personasEnFicha: PersonaEnFicha[] = personas.map((p) => {
     const bloque = historialPorPersona[p.id];
@@ -140,6 +221,9 @@ export default async function PaginaPersonas({
         revocarAsignacion={revocarAsignacion.bind(null, club.id)}
         habilitarAcceso={habilitarAcceso.bind(null, club.id)}
         revocarAcceso={revocarAcceso.bind(null, club.id)}
+        posicionesPorPersona={posicionesPorPersona}
+        sumarPosicion={sumarPosicionDeLaPersonaEnFicha.bind(null, club.id)}
+        quitarPosicion={quitarPosicionDeLaPersonaEnFicha.bind(null, club.id)}
         lesiones={
           tienePermisoEnAlgunAlcance(efectivos, "lesiones.ver")
             ? {

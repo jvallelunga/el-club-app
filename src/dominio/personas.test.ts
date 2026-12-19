@@ -93,6 +93,7 @@ describe("secciones de la ficha", () => {
     expect(SECCIONES_FICHA).toEqual([
       "Datos",
       "Divisiones",
+      "Posiciones",
       "Staff",
       "Roles",
       "Lesiones",

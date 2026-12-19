@@ -115,6 +115,13 @@ export const CATALOGO_PERMISOS: readonly Permiso[] = [
     soloClub: false,
   },
   {
+    codigo: "divisiones_anio.gestionar_posiciones_de_juego",
+    modulo: "divisiones_anio",
+    nombre: "Gestionar posiciones de juego",
+    descripcion: "Sumar y quitar posiciones de juego de la Persona.",
+    soloClub: false,
+  },
+  {
     codigo: "entrenamientos.ver",
     modulo: "entrenamientos",
     nombre: "Ver",

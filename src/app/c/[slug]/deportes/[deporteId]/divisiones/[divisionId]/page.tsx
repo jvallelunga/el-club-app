@@ -49,7 +49,23 @@ import { personasParaStaff } from "@/datos/consultas/staff-referencias";
 import { MENSAJE_ARCHIVADO_SOLO_LECTURA, sePuedeArmarElAnio } from "@/dominio/archivado";
 import { anioPedido, periodoEfectivoDeDivisionAnio } from "@/dominio/division-anio";
 import { deportesDelClub } from "@/dominio/deportes";
+import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
+import {
+  mapaPuedeEditarListas,
+  pantallaPermiteEditarLista,
+  PERMISO_GESTIONAR_POSICIONES_DE_JUEGO,
+} from "@/dominio/posiciones-de-juego-de-la-persona";
+import { posicionesPorDeporte } from "@/datos/consultas/posiciones-de-juego";
+import {
+  listasDePosicionesDelClub,
+  mapaDeListas,
+  plantelesActualesDelDeporte,
+} from "@/datos/consultas/posiciones-de-juego-persona";
+import {
+  quitarPosicionDeLaPersona,
+  sumarPosicionDeLaPersona,
+} from "@/datos/comandos/posiciones-de-juego-persona";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
   simularCombinacionDeRoles,
@@ -162,6 +178,28 @@ export default async function PaginaDivisionAnio({
     archivado,
   });
   const soloLectura = soloLecturaPorAnio || sinPermisoEdicion;
+  const deporteEditablePosiciones = !archivado && deporte.borradoEn === null;
+  const [listasPosiciones, catalogoPosiciones, plantelesActuales] = abierta.ok
+    ? await Promise.all([
+        listasDePosicionesDelClub(club.id, deporteId),
+        posicionesPorDeporte(),
+        plantelesActualesDelDeporte({ clubId: club.id, deporteId, anio: anioEnCurso }),
+      ])
+    : [[], {} as Record<string, PosicionDeJuego[]>, []];
+  const posicionesPorPersona = mapaDeListas(
+    listasPosiciones.filter((lista) => lista.deporteId === deporteId),
+  );
+  const puedeEditarPosiciones = abierta.ok
+    ? mapaPuedeEditarListas({
+        personaIds: abierta.vista.plantel.map((jugador) => jugador.personaId),
+        deporteEditable: deporteEditablePosiciones,
+        pantallaEditable: pantallaPermiteEditarLista({ anio, anioEnCurso }),
+        permisoClub: tienePermiso(efectivos, PERMISO_GESTIONAR_POSICIONES_DE_JUEGO),
+        plantelesDelAnioEnCurso: plantelesActuales,
+        tienePermisoEnDivision: (divisionAnioId) =>
+          tienePermiso(efectivos, PERMISO_GESTIONAR_POSICIONES_DE_JUEGO, divisionAnioId),
+      })
+    : {};
   const avisoSoloLectura = archivado
     ? MENSAJE_ARCHIVADO_SOLO_LECTURA
     : soloLecturaPorAnio
@@ -266,6 +304,11 @@ export default async function PaginaDivisionAnio({
                 divisionId,
                 anio,
               )}
+              posicionesPorPersona={posicionesPorPersona}
+              catalogoPosiciones={catalogoPosiciones[deporteId] ?? []}
+              puedeEditarPosiciones={puedeEditarPosiciones}
+              sumarPosicion={sumarPosicionDeLaPersona.bind(null, club.id, deporteId)}
+              quitarPosicion={quitarPosicionDeLaPersona.bind(null, club.id, deporteId)}
             />
           }
           staff={

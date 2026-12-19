@@ -138,6 +138,17 @@ export function CatalogoDesignSystem() {
               Hooker
             </li>
           </ol>
+          <p className="text-sm text-muted-foreground">
+            En el plantel, la lista de la Persona se ve en chips y se edita en el lugar.
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center rounded-[4px] border border-border bg-muted px-1.5 py-0.5 text-xs">
+              Wing
+            </span>
+            <span className="inline-flex items-center rounded-[4px] border border-border bg-muted px-1.5 py-0.5 text-xs">
+              Fullback
+            </span>
+          </div>
         </section>
 
         <section className="flex flex-col gap-3">
