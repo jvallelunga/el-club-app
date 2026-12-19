@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -62,7 +63,8 @@ export default async function PaginaEditarInstalacion({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
+        <EncabezadoPanel etiqueta={sede.nombre} titulo={instalacion.nombre} />
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Podés cambiar el tipo, el nombre y las notas.
         </p>

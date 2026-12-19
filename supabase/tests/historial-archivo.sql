@@ -38,10 +38,10 @@ insert into _t select 'admin', id from public.usuario where email = 'hist-admin@
 insert into _t select 'otro', id from public.usuario where email = 'hist-otro@ejemplo.test';
 insert into _t select 'nadie', id from public.usuario where email = 'hist-nadie@ejemplo.test';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
+insert into public.club (slug, nombre, color_principal)
 values
-  ('hist-uno', 'Club Uno', '#1c1917', '#ffffff'),
-  ('hist-otro', 'Club Otro', '#1c1917', '#ffffff');
+  ('hist-uno', 'Club Uno', '#1c1917'),
+  ('hist-otro', 'Club Otro', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'hist-uno';
 insert into _t select 'club_otro', id from public.club where slug = 'hist-otro';
 

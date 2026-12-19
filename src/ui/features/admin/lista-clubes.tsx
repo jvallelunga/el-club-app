@@ -80,7 +80,7 @@ export function ListaClubes({
           {clubes.map((club) => (
             <li
               key={club.id}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-3"
+              className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-3"
             >
               <EscudoClub club={club} />
               <div className="min-w-0 flex-1">
@@ -137,7 +137,7 @@ export function ListaClubes({
             {verEliminados ? "Ocultar" : "Ver"} eliminados ({eliminados.length})
           </button>
           {verEliminados ? (
-            <ul className="divide-y divide-border rounded-xl border border-border">
+            <ul className="divide-y divide-border overflow-hidden rounded-md border border-border">
               {eliminados.map((club) => (
                 <li key={club.id} className="flex items-center gap-3 px-3 py-3">
                   <EscudoClub club={club} tamano="sm" />

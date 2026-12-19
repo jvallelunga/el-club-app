@@ -256,7 +256,7 @@ export function EntrenamientosDeLaDivision({
                   <p>{textoLugar(lugarVisible(esquema))}</p>
                   <EnlaceMaps mapsUrl={esquema.lugarExterno ? esquema.lugarExternoMapsUrl : null} />
                   {esquema.aviso ? (
-                    <p className="text-amber-800 dark:text-amber-200" role="status">
+                    <p className="text-muted-foreground" role="status">
                       {esquema.aviso}
                     </p>
                   ) : null}
@@ -324,8 +324,8 @@ export function EntrenamientosDeLaDivision({
                           onClick={() => alternarDia(dia.dia)}
                           className={
                             activo
-                              ? "h-10 rounded-full bg-foreground px-3 text-sm font-medium text-background"
-                              : "h-10 rounded-full border border-border px-3 text-sm"
+                              ? "h-10 rounded-md bg-foreground px-3 text-sm font-medium text-background"
+                              : "h-10 rounded-md border border-border px-3 text-sm"
                           }
                         >
                           {dia.corto}
@@ -433,7 +433,7 @@ export function EntrenamientosDeLaDivision({
                   ) : null}
                 </fieldset>
                 {aviso ? (
-                  <p className="text-sm text-amber-800 dark:text-amber-200" role="status">
+                  <p className="text-sm text-muted-foreground" role="status">
                     {aviso}
                   </p>
                 ) : null}

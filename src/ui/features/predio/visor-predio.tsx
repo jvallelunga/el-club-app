@@ -106,7 +106,7 @@ function botonNumero(
   boton.title = nombre;
   boton.setAttribute("aria-label", `${numero}. ${nombre}`);
   boton.className =
-    "pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-neutral-900 text-[13px] font-bold text-white shadow-md data-[elegido=true]:bg-[#ffd23f] data-[elegido=true]:text-neutral-900";
+    "pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-full border-2 border-background bg-foreground text-[13px] font-bold text-background shadow-md data-[elegido=true]:bg-primary data-[elegido=true]:text-primary-foreground";
   boton.addEventListener("click", (evento) => {
     evento.stopPropagation();
     onTocar();

@@ -55,7 +55,7 @@ export function SeccionesDeLaDivision({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <SelectorAnioDivision anio={anio} anios={anios} baseRuta={baseRuta} />
@@ -86,8 +86,8 @@ export function SeccionesDeLaDivision({
               onClick={() => setSeccion(item.id)}
               className={
                 activa
-                  ? "rounded-full bg-foreground px-3 py-1.5 text-sm font-medium text-background"
-                  : "rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground"
+                  ? "rounded-md bg-foreground px-3 py-1.5 text-sm font-medium text-background"
+                  : "rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground"
               }
             >
               {item.titulo}

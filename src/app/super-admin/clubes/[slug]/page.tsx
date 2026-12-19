@@ -9,6 +9,8 @@ import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
+import { modoColorClubOLibre } from "@/dominio/estetica-club";
+import { Etiqueta } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
 
@@ -39,12 +41,12 @@ export default async function PaginaEditarClub({
       activo="clubes"
       salirEnMobile={false}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
+        <Etiqueta>Edición</Etiqueta>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Podés cambiar el nombre, el escudo, la paleta (el principal es
-          obligatorio; 2 y 3 son opcionales) y el dominio del sitio web. El
-          identificador no se modifica. Si no cargás un escudo nuevo, se
-          mantiene el actual.
+          Podés cambiar el nombre, el escudo, el modo de color, la paleta por
+          modo y el dominio del sitio web. El identificador no se modifica. Si
+          no cargás un escudo nuevo, se mantiene el actual.
         </p>
         <FormularioNuevoClubReal
           modo="editar"
@@ -54,9 +56,10 @@ export default async function PaginaEditarClub({
             slug: club.slug,
             escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
             colorPrincipal: club.color_principal,
-            colorClaro: club.color_claro,
             color2: club.color_2,
-            color3: club.color_3,
+            colorPrincipalOscuro: club.color_principal_oscuro,
+            color2Oscuro: club.color_2_oscuro,
+            modoColor: modoColorClubOLibre(club.modo_color),
             dominioBase: club.dominio_base,
           }}
           despuesDeGuardar="/super-admin/clubes"

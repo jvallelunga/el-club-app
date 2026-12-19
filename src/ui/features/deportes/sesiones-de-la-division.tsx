@@ -357,7 +357,7 @@ export function SesionesDeLaDivision({
                     <p className="text-muted-foreground">Motivo: {sesion.motivoSuspension}</p>
                   ) : null}
                   {sesion.aviso ? (
-                    <p className="text-amber-800 dark:text-amber-200" role="status">
+                    <p className="text-muted-foreground" role="status">
                       {sesion.aviso}
                     </p>
                   ) : null}
@@ -557,7 +557,7 @@ export function SesionesDeLaDivision({
                   ) : null}
                 </fieldset>
                 {aviso ? (
-                  <p className="text-sm text-amber-800 dark:text-amber-200" role="status">
+                  <p className="text-sm text-muted-foreground" role="status">
                     {aviso}
                   </p>
                 ) : null}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -98,7 +99,8 @@ export default async function PaginaSede({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+      <div className="flex w-full flex-col gap-10">
+        <EncabezadoPanel etiqueta="Sede" titulo={sede.nombre} />
         <FormularioSede
           inicial={{
             nombre: sede.nombre,
@@ -112,7 +114,7 @@ export default async function PaginaSede({
         <section className="flex flex-col gap-4 border-t border-border pt-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-lg font-medium tracking-tight">
+              <h2 className="font-display text-2xl uppercase tracking-tight">
                 Instalaciones
               </h2>
               <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -131,11 +133,11 @@ export default async function PaginaSede({
           </div>
 
           {sede.instalaciones.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
+            <p className="rounded-md border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
               Esta sede todavía no tiene instalaciones.
             </p>
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
               {sede.instalaciones.map((item) => {
                 return (
                   <li

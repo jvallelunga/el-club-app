@@ -39,7 +39,7 @@ export function EscudoClub({
     <div
       className={cn(
         club.escudo
-          ? "flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-foreground/10"
+          ? "flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-background ring-1 ring-foreground/10"
           : "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted ring-1 ring-foreground/10",
         medida,
       )}

@@ -60,7 +60,7 @@ export function CampoColor({
           placeholder={sugerido ?? "#ffffff"}
           spellCheck={false}
           aria-invalid={invalido}
-          className="h-11 rounded-xl font-mono text-sm"
+          className="h-11 font-mono text-sm"
           aria-label={`${etiqueta} en hexadecimal`}
         />
       </div>

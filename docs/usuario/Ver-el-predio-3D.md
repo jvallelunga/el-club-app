@@ -25,7 +25,7 @@ Lo que no tiene número no se puede tocar: es parte del paisaje.
 
 ## En la Inicio del club
 
-Si tu club tiene una sola sede, el predio también aparece en la **Inicio**, abajo. Tocá **Sede** con el nombre de la sede para ir a su pantalla. Si tu club tiene más de una sede, el predio de cada una está solo en la pantalla de esa sede.
+Si tu club tiene una sola sede, el predio también aparece en la **Inicio**, abajo del resumen. El **Inicio** se describe en [Ver el inicio del club](Ver-el-inicio-del-club). Tocá **Sede** con el nombre de la sede para ir a su pantalla. Si tu club tiene más de una sede, el predio de cada una está solo en la pantalla de esa sede.
 
 ## Notas
 

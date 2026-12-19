@@ -36,8 +36,8 @@ insert into _t select 'admin', id from public.usuario where email = 'acc-admin@e
 insert into _t select 'otro', id from public.usuario where email = 'acc-otro@ejemplo.test';
 insert into _t select 'nuevo', id from auth.users where email = 'acc-nuevo@ejemplo.test';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
-values ('acc-club', 'Club Acceso Email', '#1c1917', '#ffffff');
+insert into public.club (slug, nombre, color_principal)
+values ('acc-club', 'Club Acceso Email', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'acc-club';
 
 insert into public.club_miembro (club_id, usuario_id, rol)

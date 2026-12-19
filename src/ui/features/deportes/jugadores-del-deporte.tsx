@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { JugadorDelDeporteEnAnio } from "@/dominio/jugadores";
 import { textoCantidadJugadores, type ClaveIconoDeporte } from "@/dominio/deportes";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Label } from "@/ui/nativos/label";
 import { IconoDeporte } from "./icono-deporte";
 
@@ -33,15 +34,15 @@ export function JugadoresDelDeporte({
   const router = useRouter();
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
             <IconoDeporte clave={icono} className="size-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-xl font-medium tracking-tight">{nombreDeporte}</h2>
-            <p className="text-sm text-muted-foreground">
+            <EncabezadoPanel etiqueta="Jugadores" titulo={nombreDeporte} />
+            <p className="mt-2 text-sm text-muted-foreground">
               {textoCantidadJugadores(jugadores.length)} en {anio}
             </p>
           </div>

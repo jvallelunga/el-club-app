@@ -5,6 +5,9 @@ Cómo usar la app de tu club.
 ## Admin del club
 
 - [Cambiar de club](Cambiar-de-club)
+- [Ver el inicio del club](Ver-el-inicio-del-club)
+- [Cambiar la estética del club](Cambiar-la-estetica-del-club)
+- [Elegir el modo de color](Elegir-el-modo-de-color)
 - [Cargar las instalaciones de una sede](Cargar-las-instalaciones-de-una-sede)
 - [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte)
 - [Gestionar personas](Gestionar-personas)
@@ -27,7 +30,9 @@ Cómo usar la app de tu club.
 ## Con un rol en el club
 
 - [Entrar con un rol](Entrar-con-un-rol)
+- [Ver el inicio del club](Ver-el-inicio-del-club)
+- [Elegir el modo de color](Elegir-el-modo-de-color)
 
 ## Público
 
-Todavía no hay páginas.
+- [Ingresar a la app](Ingresar-a-la-app)

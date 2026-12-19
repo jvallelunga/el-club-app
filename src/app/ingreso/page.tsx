@@ -10,17 +10,17 @@ import {
   Contenido,
   MarcoAcceso,
 } from "@/ui/compartidos/marco";
+import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 import { emailValido, normalizarEmail } from "@/dominio/email";
 import { MarcaElClub } from "@/ui/marca/logo-el-club";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { destinoTrasIngreso } from "@/dominio/permisos";
-import { derivarPaleta } from "@/dominio/paleta";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { hayConfiguracionSupabase, urlYClaveAnon } from "@/datos/env-supabase";
 import { cargarSesion } from "@/datos/consultas/sesion";
 import { marcaClubDePeticion } from "@/datos/consultas/marca-club";
-import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
+import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 
 export const dynamic = "force-dynamic";
 
@@ -72,12 +72,6 @@ export default async function PaginaIngreso({
     : "/ingreso";
 
   const club = await marcaClubDePeticion({ siguiente: params.siguiente });
-  const paletaClub = club
-    ? derivarPaleta(club.color_principal, club.color_claro, [
-        club.color_2 ?? undefined,
-        club.color_3 ?? undefined,
-      ])
-    : null;
   const escudoClub =
     club && hayConfiguracionSupabase()
       ? urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta)
@@ -99,24 +93,28 @@ export default async function PaginaIngreso({
 
   const pagina = (
     <MarcoAcceso
+      foto={{
+        src: "/fotos/entrenamiento.svg",
+        alt: "Entrenamiento",
+      }}
       panel={
-        <div className="flex max-w-sm flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            {cabeceraMarca}
-            <p className="text-4xl font-medium tracking-tight">
-              La app del club.
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Para el administrador del club y, más adelante, el día a día.
-            </p>
-          </div>
+        <div className="flex max-w-sm flex-col gap-3">
+          <Etiqueta>Ingreso</Etiqueta>
+          <Titular className="text-4xl md:text-5xl">La app del club</Titular>
         </div>
       }
     >
       <Contenido className="justify-center gap-8 py-10 md:px-0 md:py-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="md:hidden">{cabeceraMarca}</div>
+          <div className="ml-auto">
+            <SelectorTema />
+          </div>
+        </div>
+
         <div className="flex flex-col gap-3">
-          <div className="lg:hidden">{cabeceraMarca}</div>
-          <h1 className="text-3xl font-medium tracking-tight">Ingresá</h1>
+          <Etiqueta>Invitación</Etiqueta>
+          <Titular className="text-4xl md:text-5xl">Ingresá</Titular>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Entrá con tu email o con Google. El Super Admin te da de alta con
             tu email: la primera vez que entres, ya tenés el club asignado.
@@ -143,7 +141,7 @@ export default async function PaginaIngreso({
             <Button
               asChild
               variant="outline"
-              className="h-12 w-full rounded-xl text-base"
+              className="h-12 w-full text-base tracking-wide uppercase"
             >
               <Link href={ingresoBase}>Usar otro email</Link>
             </Button>
@@ -166,10 +164,12 @@ export default async function PaginaIngreso({
                 required
                 placeholder="tu@email.com"
                 aria-invalid={params.error === "email"}
-                className="h-12 rounded-xl px-3 text-base"
+                className="h-12 px-3 text-base"
               />
             </div>
-            <BotonPrincipal type="submit">Enviarme el link</BotonPrincipal>
+            <BotonPrincipal type="submit" className="tracking-wide uppercase">
+              Enviarme el link
+            </BotonPrincipal>
           </form>
         )}
 
@@ -188,7 +188,7 @@ export default async function PaginaIngreso({
           <Button
             type="submit"
             variant="outline"
-            className="h-12 w-full rounded-xl border-border bg-white text-base text-foreground hover:bg-muted"
+            className="h-12 w-full border-border bg-background text-base tracking-wide text-foreground uppercase hover:bg-muted"
           >
             <IconoGoogle className="size-5" />
             Continuar con Google
@@ -198,6 +198,5 @@ export default async function PaginaIngreso({
     </MarcoAcceso>
   );
 
-  if (!paletaClub) return pagina;
-  return <ProveedorPaleta paleta={paletaClub}>{pagina}</ProveedorPaleta>;
+  return pagina;
 }

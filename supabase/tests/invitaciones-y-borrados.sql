@@ -27,8 +27,8 @@ select id, 'Admin Único', email from auth.users where email = 'inv-admin@ejempl
 on conflict (id) do nothing;
 insert into _t select 'admin', id from public.usuario where email = 'inv-admin@ejemplo.test';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
-values ('inv-club', 'Club Invitaciones', '#1c1917', '#ffffff');
+insert into public.club (slug, nombre, color_principal)
+values ('inv-club', 'Club Invitaciones', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'inv-club';
 
 insert into public.club_miembro (club_id, usuario_id, rol)
@@ -196,8 +196,8 @@ $$;
 
 -- 6) Sin sesión (procesos del servidor), quitar al último Admin se puede:
 -- la única regla es que un Admin no se quite a sí mismo.
-insert into public.club (slug, nombre, color_principal, color_claro)
-values ('inv-club-2', 'Club Invitaciones 2', '#1c1917', '#ffffff');
+insert into public.club (slug, nombre, color_principal)
+values ('inv-club-2', 'Club Invitaciones 2', '#1c1917');
 insert into public.club_miembro (club_id, usuario_id, rol)
 select c.id, u.id, 'admin'
 from public.club c, public.usuario u

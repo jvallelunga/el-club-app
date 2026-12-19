@@ -1,5 +1,11 @@
 import { validarDominioBase } from "./host";
-import { esHexValido, normalizarHex, COLOR_CLARO_DEFAULT } from "./paleta";
+import {
+  coloresPorModoParaGuardar,
+  esModoColorClub,
+  type ColoresClubPorModo,
+  type ModoColorClub,
+} from "./estetica-club";
+import { esHexValido } from "./paleta";
 import { slugDesdeNombre } from "./slug";
 
 export const SLUG_FORMATO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -28,8 +34,10 @@ export type ErroresNuevoClub = {
   nombre?: string;
   slug?: string;
   marca?: string;
-  claro?: string;
-  extras?: string;
+  secundario?: string;
+  marcaOscuro?: string;
+  secundarioOscuro?: string;
+  modoColor?: string;
   dominioBase?: string;
   escudo?: string;
 };
@@ -39,16 +47,16 @@ export type DatosNuevoClub = {
   slug: string;
   slugManual?: boolean;
   marca: string;
-  claro: string;
-  extras: string[];
+  secundario: string;
   dominioBase: string;
+  modoColor?: string;
+  mismosColores?: boolean;
+  marcaOscuro?: string;
+  secundarioOscuro?: string;
 };
 
-export type ColoresClub = {
-  colorPrincipal: string;
-  colorClaro: string;
-  color2: string | null;
-  color3: string | null;
+export type ColoresClub = ColoresClubPorModo & {
+  modoColor: ModoColorClub;
 };
 
 /** Devuelve el mensaje de error, o null si el identificador está bien. */
@@ -76,15 +84,26 @@ export function validarDatosNuevoClub(valores: DatosNuevoClub): ErroresNuevoClub
   if (!esHexValido(valores.marca)) {
     errores.marca = "Usá un color hexadecimal, por ejemplo #1f4b3a.";
   }
-  if (!esHexValido(valores.claro)) {
-    errores.claro = "Usá un color hexadecimal, por ejemplo #ffffff.";
+  if (valores.secundario.trim() !== "" && !esHexValido(valores.secundario)) {
+    errores.secundario =
+      "El color secundario va en hexadecimal, por ejemplo #c47a2c. Si lo dejás vacío, los detalles usan un gris.";
   }
-  const extraInvalido = valores.extras.some(
-    (extra) => extra.trim() !== "" && !esHexValido(extra),
-  );
-  if (extraInvalido) {
-    errores.extras =
-      "Los colores opcionales van en hexadecimal, por ejemplo #c47a2c. Si los dejás vacíos, se derivan del principal.";
+  const mismosColores = valores.mismosColores !== false;
+  if (!mismosColores) {
+    if (!esHexValido(valores.marcaOscuro ?? "")) {
+      errores.marcaOscuro =
+        "Usá un color hexadecimal para el principal del modo oscuro, por ejemplo #7dcea0.";
+    }
+    if (
+      (valores.secundarioOscuro ?? "").trim() !== "" &&
+      !esHexValido(valores.secundarioOscuro ?? "")
+    ) {
+      errores.secundarioOscuro =
+        "El secundario del modo oscuro va en hexadecimal, por ejemplo #e0c36a. Si lo dejás vacío, los detalles usan un gris.";
+    }
+  }
+  if (valores.modoColor && !esModoColorClub(valores.modoColor)) {
+    errores.modoColor = "Elegí si las personas pueden cambiar el modo o fijá uno.";
   }
   const errorDominio = validarDominioBase(valores.dominioBase);
   if (errorDominio) errores.dominioBase = errorDominio;
@@ -96,8 +115,10 @@ export function primerError(errores: ErroresNuevoClub): string | undefined {
     errores.nombre ??
     errores.slug ??
     errores.marca ??
-    errores.claro ??
-    errores.extras ??
+    errores.secundario ??
+    errores.marcaOscuro ??
+    errores.secundarioOscuro ??
+    errores.modoColor ??
     errores.dominioBase ??
     errores.escudo
   );
@@ -105,14 +126,27 @@ export function primerError(errores: ErroresNuevoClub): string | undefined {
 
 export function coloresParaGuardar(
   marca: string,
-  claro: string,
-  extras: string[],
+  secundario: string,
+  extras?: {
+    mismosColores?: boolean;
+    marcaOscuro?: string;
+    secundarioOscuro?: string;
+    modoColor?: string;
+  },
 ): ColoresClub {
+  const colores = coloresPorModoParaGuardar({
+    mismosColores: extras?.mismosColores !== false,
+    principalClaro: marca,
+    secundarioClaro: secundario,
+    principalOscuro: extras?.marcaOscuro ?? "",
+    secundarioOscuro: extras?.secundarioOscuro ?? "",
+  });
   return {
-    colorPrincipal: normalizarHex(marca) ?? "",
-    colorClaro: normalizarHex(claro) ?? COLOR_CLARO_DEFAULT,
-    color2: normalizarHex(extras[0] ?? ""),
-    color3: normalizarHex(extras[1] ?? ""),
+    ...colores,
+    modoColor:
+      extras?.modoColor && esModoColorClub(extras.modoColor)
+        ? extras.modoColor
+        : "libre",
   };
 }
 

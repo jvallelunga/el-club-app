@@ -33,8 +33,7 @@ describe("validarDatosNuevoClub", () => {
     slug: "club-de-ejemplo",
     slugManual: true,
     marca: "#1f4b3a",
-    claro: "#ffffff",
-    extras: ["", ""] as string[],
+    secundario: "",
     dominioBase: "",
   };
 
@@ -63,25 +62,21 @@ describe("validarDatosNuevoClub", () => {
     ).toEqual({});
   });
 
-  it("exige un HEX en el color principal y en el claro", () => {
+  it("exige un HEX en el color principal", () => {
     const errores = validarDatosNuevoClub({
       ...base,
       marca: "verde",
-      claro: "blanco",
     });
     expect(errores.marca).toMatch(/hexadecimal/);
-    expect(errores.claro).toMatch(/hexadecimal/);
   });
 
-  it("acepta colores opcionales vacíos y rechaza un HEX inválido", () => {
-    expect(
-      validarDatosNuevoClub({ ...base, extras: ["", ""] }),
-    ).toEqual({});
+  it("acepta el secundario vacío y rechaza un HEX inválido", () => {
+    expect(validarDatosNuevoClub({ ...base, secundario: "" })).toEqual({});
     const errores = validarDatosNuevoClub({
       ...base,
-      extras: ["#c47a2c", "naranja"],
+      secundario: "naranja",
     });
-    expect(errores.extras).toMatch(/opcionales/);
+    expect(errores.secundario).toMatch(/hexadecimal/);
   });
 
   it("reusa la validación del dominio base", () => {
@@ -100,24 +95,41 @@ describe("validarDatosNuevoClub", () => {
 });
 
 describe("coloresParaGuardar", () => {
-  it("normaliza el principal y el claro, y deja null los opcionales vacíos", () => {
-    expect(coloresParaGuardar("#1F4B3A", "FFF", ["", ""])).toEqual({
+  it("normaliza el principal y deja null el secundario vacío", () => {
+    expect(coloresParaGuardar("#1F4B3A", "")).toEqual({
       colorPrincipal: "#1f4b3a",
-      colorClaro: "#ffffff",
       color2: null,
-      color3: null,
+      colorPrincipalOscuro: null,
+      color2Oscuro: null,
+      modoColor: "libre",
     });
   });
 
-  it("guarda los opcionales solo si son HEX válidos", () => {
-    expect(coloresParaGuardar("#1f4b3a", "#ffffff", ["#C47A2C", "#72368a"])).toEqual(
-      {
-        colorPrincipal: "#1f4b3a",
-        colorClaro: "#ffffff",
-        color2: "#c47a2c",
-        color3: "#72368a",
-      },
-    );
+  it("guarda el secundario solo si es un HEX válido", () => {
+    expect(coloresParaGuardar("#1f4b3a", "#C47A2C")).toEqual({
+      colorPrincipal: "#1f4b3a",
+      color2: "#c47a2c",
+      colorPrincipalOscuro: null,
+      color2Oscuro: null,
+      modoColor: "libre",
+    });
+  });
+
+  it("guarda colores distintos para el modo oscuro y el modo fijo", () => {
+    expect(
+      coloresParaGuardar("#1f4b3a", "", {
+        mismosColores: false,
+        marcaOscuro: "#7DCEA0",
+        secundarioOscuro: "#E0C36A",
+        modoColor: "fijo-oscuro",
+      }),
+    ).toEqual({
+      colorPrincipal: "#1f4b3a",
+      color2: null,
+      colorPrincipalOscuro: "#7dcea0",
+      color2Oscuro: "#e0c36a",
+      modoColor: "fijo-oscuro",
+    });
   });
 });
 

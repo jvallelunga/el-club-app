@@ -30,6 +30,7 @@ El paso a paso con los comandos de cada momento está en [Cómo trabajamos](docs
 | `done` | Mergeado a su rama destino: un ticket, a la rama de su issue padre; el resto, a `desarrollo`. En el mismo paso se cierra el issue. |
 
 - Si hay UI nueva, primero se aprueban los mocks y después se implementa.
+- Todo componente nuevo o modificado se suma al catálogo del design system (`/design-system`) en el mismo cambio y usa tokens. Guía: [docs/design-system.md](docs/design-system.md).
 - Las preguntas y las decisiones se anotan en el issue, con fecha y hora ART.
 - Cada issue tiene su rama `issue/<n>-<slug>`, salida de `desarrollo`. Los tickets de un padre salen de la rama del padre y su PR vuelve a ella; la rama del padre (o la de un issue suelto) va por PR a `desarrollo`. Merge normal (nunca squash), sin force-push.
 - El desarrollo mergea su propio PR cuando está listo: typecheck, lint de lo tocado y tests en verde y, si hay UI nueva, los mocks aprobados.
@@ -72,6 +73,12 @@ bash scripts/der-png.sh
 ## Decisiones
 
 Agrupadas por feature. El detalle y la fecha están en el issue.
+
+### Design system
+
+La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en portada, ingreso y Super Admin; el color principal del club adentro. El secundario del club solo aparece en detalles y gráficos; si no está cargado, gris. Se eliminan `color_3` y `color_claro`. Tipografía: Oswald en titulares destacados y Barlow en el resto. Modo claro/oscuro según el sistema, con selector Claro / Oscuro / Sistema. Radios: todas las superficies rectangulares a 4px; círculo solo en avatares y puntos. Los paneles (Super Admin y club) usan todo el ancho del área principal. El catálogo vive en `/design-system`. Todo componente nuevo o modificado se suma al catálogo en el mismo cambio y usa tokens (#170 / #168, 18/12/2026).
+
+En el panel del club, el Admin (y el Super Admin) puede dejar que las personas usen claro, oscuro o sistema, o fijar uno de esos modos: si está fijo, el selector no aparece. Puede cargar colores distintos para modo claro y para modo oscuro; si no carga los del oscuro, se usan los del claro. El mapa y el predio 3D conservan colores propios de la representación, documentados en el design system (#173 / #168, 18/12/2026).
 
 ### Personas
 

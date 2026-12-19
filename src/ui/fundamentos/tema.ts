@@ -1,78 +1,48 @@
 import type { CSSProperties } from "react";
 import {
   colorEnlace,
+  colorHover,
+  colorPressed,
   derivarPaleta,
-  luminanciaRelativa,
-  mezclarHex,
+  textoConContrasteAA,
   type PaletaDerivada,
 } from "@/dominio/paleta";
 
 /** Naranja del logo de El Club App. Solo en superficies de producto. */
 export const COLOR_PRODUCTO = "#FF8C42";
-/** Fondo claro cálido de las superficies de producto. */
-export const COLOR_PRODUCTO_CLARO = "#fffaf7";
 
-export const paletaProducto: PaletaDerivada = derivarPaleta(
-  COLOR_PRODUCTO,
-  COLOR_PRODUCTO_CLARO,
-);
+export const paletaProducto: PaletaDerivada = derivarPaleta(COLOR_PRODUCTO);
 
-function textoCuerpo(sobreClaro: "#ffffff" | "#000000"): string {
-  return sobreClaro === "#ffffff" ? "#fafafa" : "#1c1917";
-}
-
-function enlaceSobreFondos(marca: string, fondos: string[]): string {
-  const masClaro = fondos.reduce((a, b) =>
-    luminanciaRelativa(a) >= luminanciaRelativa(b) ? a : b,
-  );
-  return colorEnlace(marca, masClaro);
+function varsDePaleta(paleta: PaletaDerivada, sufijo: "claro" | "oscuro") {
+  const frente = textoConContrasteAA(paleta.marca);
+  return {
+    [`--primary-${sufijo}`]: paleta.marca,
+    [`--primary-foreground-${sufijo}`]: frente,
+    [`--primary-hover-${sufijo}`]: paleta.hover || colorHover(paleta.marca),
+    [`--primary-active-${sufijo}`]: paleta.pressed || colorPressed(paleta.marca),
+    [`--ring-${sufijo}`]: paleta.marca,
+    [`--sidebar-primary-${sufijo}`]: paleta.marca,
+    [`--sidebar-primary-foreground-${sufijo}`]: frente,
+    [`--sidebar-ring-${sufijo}`]: paleta.marca,
+    [`--secundario-${sufijo}`]: paleta.secundario,
+    [`--enlace-${sufijo}`]: colorEnlace(
+      paleta.marca,
+      sufijo === "oscuro" ? "#000000" : "#ffffff",
+    ),
+  };
 }
 
 /**
- * Variables CSS de shadcn/Tailwind a partir de una paleta derivada.
- * En producto se usa la paleta naranja; dentro de un club, la del club.
+ * Variables CSS del acento a partir de la paleta.
+ * El fondo y el texto los define el modo claro u oscuro en `globals.css`.
+ * Si hay paleta oscura distinta, `globals.css` elige según el modo.
  */
-export function variablesCssTema(paleta: PaletaDerivada): CSSProperties {
-  const fondo = paleta.claro;
-  const frente = textoCuerpo(paleta.textoSobreClaro);
-  const tinta = mezclarHex(paleta.marca, fondo, 0.88);
-  const borde = mezclarHex(frente, fondo, 0.88);
-  const mutedFrente = mezclarHex(frente, fondo, 0.45);
-  const superficie =
-    paleta.textoSobreClaro === "#ffffff"
-      ? mezclarHex(fondo, "#ffffff", 0.08)
-      : "#ffffff";
-
+export function variablesCssAcento(
+  paleta: PaletaDerivada,
+  paletaOscuro: PaletaDerivada = paleta,
+): CSSProperties {
   return {
-    "--background": fondo,
-    "--foreground": frente,
-    "--card": superficie,
-    "--card-foreground": frente,
-    "--popover": superficie,
-    "--popover-foreground": frente,
-    "--primary": paleta.marca,
-    "--primary-foreground":
-      paleta.textoSobreMarca === "#ffffff" ? "#ffffff" : "#1c1917",
-    "--primary-hover": paleta.hover,
-    "--primary-active": paleta.pressed,
-    "--secondary": tinta,
-    "--secondary-foreground": frente,
-    "--muted": tinta,
-    "--muted-foreground": mutedFrente,
-    "--accent": tinta,
-    "--accent-foreground": frente,
-    "--border": borde,
-    "--input": borde,
-    "--ring": paleta.marca,
-    "--enlace": enlaceSobreFondos(paleta.marca, [superficie, fondo]),
-    "--sidebar": superficie,
-    "--sidebar-foreground": frente,
-    "--sidebar-primary": paleta.marca,
-    "--sidebar-primary-foreground":
-      paleta.textoSobreMarca === "#ffffff" ? "#ffffff" : "#1c1917",
-    "--sidebar-accent": tinta,
-    "--sidebar-accent-foreground": frente,
-    "--sidebar-border": borde,
-    "--sidebar-ring": paleta.marca,
+    ...varsDePaleta(paleta, "claro"),
+    ...varsDePaleta(paletaOscuro, "oscuro"),
   } as CSSProperties;
 }

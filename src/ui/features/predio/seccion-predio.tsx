@@ -30,7 +30,7 @@ import type { ResultadoSimple } from "@/dominio/resultado";
 
 const EditorPredio = dynamic(() => import("./editor-predio").then((m) => m.EditorPredio), {
   ssr: false,
-  loading: () => <div className="fixed inset-0 z-50 animate-pulse bg-neutral-900" />,
+  loading: () => <div className="fixed inset-0 z-50 animate-pulse bg-foreground" />,
 });
 
 /** Parámetro de la URL mientras el editor está abierto (para volver atrás). */
@@ -154,7 +154,7 @@ export function SeccionPredio({
     // En el celular solo se ve el visor: sin predio armado, no hay bloque.
     // Borde punteado y etiqueta: este bloque es solo del Super Admin.
     <section
-      className={`flex-col gap-4 rounded-xl border border-dashed border-amber-400 p-4 lg:p-6 dark:border-amber-700 ${visor ? "flex" : "hidden lg:flex"}`}
+      className={`flex-col gap-4 rounded-md border border-dashed border-border p-4 lg:p-6 ${visor ? "flex" : "hidden lg:flex"}`}
     >
       <div className="flex items-end justify-between gap-4">
         <div>

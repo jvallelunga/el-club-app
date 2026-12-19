@@ -64,7 +64,7 @@ export function BarraSimulacion({
       className={cn(
         "border-b pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]",
         activa
-          ? "border-amber-400/60 bg-amber-100 text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+          ? "border-primary bg-muted text-foreground"
           : "border-border bg-muted/80 text-foreground backdrop-blur",
       )}
       role="status"
@@ -74,7 +74,7 @@ export function BarraSimulacion({
         <Shield
           className={cn(
             "size-4 shrink-0",
-            activa ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground",
+            activa ? "text-primary" : "text-muted-foreground",
           )}
           aria-hidden
         />
@@ -100,7 +100,7 @@ export function BarraSimulacion({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="hidden sm:inline-flex border-amber-400/70 bg-amber-50 hover:bg-amber-200/60 dark:border-amber-700 dark:bg-amber-900 dark:hover:bg-amber-800"
+                className="hidden sm:inline-flex"
                 onClick={() => setAbierto(true)}
                 disabled={pending}
               >
@@ -110,7 +110,6 @@ export function BarraSimulacion({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-amber-400/70 bg-amber-50 hover:bg-amber-200/60 dark:border-amber-700 dark:bg-amber-900 dark:hover:bg-amber-800"
                 onClick={salir}
                 disabled={pending}
               >

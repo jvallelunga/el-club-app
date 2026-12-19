@@ -37,10 +37,10 @@ insert into _t select 'admin', id from public.usuario where email = 'pe-admin@ej
 insert into _t select 'entrenador', id from public.usuario where email = 'pe-entrenador@ejemplo.test';
 insert into _t select 'otro', id from public.usuario where email = 'pe-otro@ejemplo.test';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
+insert into public.club (slug, nombre, color_principal)
 values
-  ('pe-uno', 'Club Atlético Ejemplo', '#1c1917', '#ffffff'),
-  ('pe-otro', 'Club Otro Ejemplo', '#1c1917', '#ffffff');
+  ('pe-uno', 'Club Atlético Ejemplo', '#1c1917'),
+  ('pe-otro', 'Club Otro Ejemplo', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'pe-uno';
 insert into _t select 'club_otro', id from public.club where slug = 'pe-otro';
 

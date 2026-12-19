@@ -1,4 +1,4 @@
-import { derivarPaleta } from "@/dominio/paleta";
+import { paletasDelClub } from "@/dominio/estetica-club";
 import { marcaPublicaDelClub } from "@/datos/consultas/marca-club";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 
@@ -13,13 +13,9 @@ export default async function LayoutClub({
   const club = await marcaPublicaDelClub({ slug });
   if (!club) return children;
 
+  const paletas = paletasDelClub(club);
   return (
-    <ProveedorPaleta
-      paleta={derivarPaleta(club.color_principal, club.color_claro, [
-        club.color_2 ?? undefined,
-        club.color_3 ?? undefined,
-      ])}
-    >
+    <ProveedorPaleta paleta={paletas.claro} paletaOscuro={paletas.oscuro}>
       {children}
     </ProveedorPaleta>
   );

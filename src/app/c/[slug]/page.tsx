@@ -1,9 +1,9 @@
-import Link from "next/link";
-import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
+import { resumenInicioClub } from "@/datos/consultas/inicio-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
+import { InicioClub } from "@/ui/features/club/inicio-club";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -23,13 +23,12 @@ export default async function PaginaClub({
   const { club, sesion, efectivos, paneles, secciones, clubShell, simulacion } =
     await cargarPanelClub({ slug, siguiente: `/c/${slug}` });
 
-  const predioDeLaSede = tienePermiso(efectivos, "club.ver")
-    ? await predioDeLaUnicaSede(club.id)
-    : null;
-
-  const hostAdmin = club.dominio_base
-    ? `admin.${club.dominio_base}`
-    : null;
+  const [predioDeLaSede, resumen] = await Promise.all([
+    tienePermiso(efectivos, "club.ver")
+      ? predioDeLaUnicaSede(club.id)
+      : Promise.resolve(null),
+    resumenInicioClub({ clubId: club.id, efectivos }),
+  ]);
 
   return (
     <ShellAdmin
@@ -54,59 +53,22 @@ export default async function PaginaClub({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        <div className="flex items-center gap-3">
-          <EscudoClub club={clubShell} tamano="lg" />
-          <div className="min-w-0">
-            <h2 className="truncate text-2xl font-medium tracking-tight">
-              {club.nombre}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"}
-            </p>
-          </div>
-        </div>
-
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Este es el inicio del panel del club. Acá van a vivir las herramientas
-          del día a día.
-        </p>
-
-        {hostAdmin ? (
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Cuando el dominio esté configurado, el admin también va a estar en{" "}
-            <span className="font-medium text-foreground">{hostAdmin}</span>.
-            Por ahora se entra por esta URL.
-          </p>
-        ) : (
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            El acceso de este club, hasta que tenga un dominio propio, es{" "}
-            <span className="font-medium text-foreground">
-              /c/{club.slug}
-            </span>
-            . El dominio raíz del club queda para el sitio web; la app usa
-            subdominios (admin, vivo).
-          </p>
-        )}
-
-        <p className="flex flex-col gap-2 text-sm sm:flex-row sm:gap-4">
-          {tienePermiso(efectivos, "club.ver") ? (
-            <Link
-              href={`/c/${club.slug}/club`}
-              className="underline-offset-4 hover:underline"
-            >
-              Datos del club
-            </Link>
-          ) : null}
-          {tienePermiso(efectivos, "roles.ver") ? (
-            <Link
-              href={`/c/${club.slug}/admins`}
-              className="underline-offset-4 hover:underline"
-            >
-              Administrar Admins
-            </Link>
-          ) : null}
-        </p>
+      <div className="flex w-full flex-col gap-6">
+        <InicioClub
+          slug={club.slug}
+          etiqueta={
+            sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"
+          }
+          resumen={resumen}
+          accesos={[
+            ...(tienePermiso(efectivos, "club.ver")
+              ? [{ href: `/c/${club.slug}/club`, etiqueta: "Club y estética" }]
+              : []),
+            ...(tienePermiso(efectivos, "roles.ver")
+              ? [{ href: `/c/${club.slug}/admins`, etiqueta: "Admins" }]
+              : []),
+          ]}
+        />
 
         {predioDeLaSede ? (
           <BloquePredio

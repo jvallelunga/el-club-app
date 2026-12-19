@@ -44,10 +44,10 @@ insert into _t select 'nadie', id from public.usuario where email = 'asi-nadie@e
 
 insert into public.super_admin (usuario_id) select id from _t where clave = 'super';
 
-insert into public.club (slug, nombre, color_principal, color_claro)
+insert into public.club (slug, nombre, color_principal)
 values
-  ('asi-uno', 'Club Uno', '#1c1917', '#ffffff'),
-  ('asi-otro', 'Club Otro', '#1c1917', '#ffffff');
+  ('asi-uno', 'Club Uno', '#1c1917'),
+  ('asi-otro', 'Club Otro', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'asi-uno';
 insert into _t select 'club_otro', id from public.club where slug = 'asi-otro';
 

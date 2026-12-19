@@ -15,6 +15,7 @@ import {
 } from "@/datos/comandos/lesiones";
 import { fichaDeLesiones } from "@/datos/consultas/lesiones";
 import { supabaseServidor } from "@/datos/supabase-servidor";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { LesionesDeLaPersona } from "@/ui/features/lesiones/lesiones-de-la-persona";
 
 export default async function PaginaLesionesDeLaPersona({
@@ -61,7 +62,8 @@ export default async function PaginaLesionesDeLaPersona({
         ) : null
       }
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+      <div className="flex w-full flex-col gap-4">
+        <EncabezadoPanel etiqueta="Lesiones" titulo={nombre} />
         <LesionesDeLaPersona
           personaId={personaId}
           nombrePersona={nombre}

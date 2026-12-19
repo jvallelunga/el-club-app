@@ -9,6 +9,8 @@ import type { ClubDelSelector, PanelesSesion } from "@/dominio/permisos";
 import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
 import { MenuMovil } from "./menu-movil";
 import { SelectorPanel } from "./selector-panel";
+import { SelectorTema } from "@/ui/fundamentos/selector-tema";
+import { SelectorTemaSiCorresponde } from "@/ui/fundamentos/selector-tema-club";
 
 export type ActivoShell =
   | "clubes"
@@ -183,8 +185,10 @@ function textoRol(paneles: PanelesSesion): string {
 
 function NavegacionBarra({
   items,
+  panelSuperAdmin,
 }: {
   items: ItemNav[];
+  panelSuperAdmin: boolean;
 }) {
   return (
     <nav className="flex flex-1 flex-col gap-1 p-3">
@@ -194,13 +198,18 @@ function NavegacionBarra({
           href={item.href}
           aria-current={item.activo ? "page" : undefined}
           className={cn(
-            "rounded-lg px-3 py-2.5 text-sm",
+            panelSuperAdmin
+              ? "px-3 py-2 text-sm"
+              : "rounded-lg px-3 py-2.5 text-sm",
             item.activo
               ? "bg-muted font-medium text-foreground"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
           )}
         >
           {item.etiqueta}
+          {item.activo ? (
+            <span className="mt-1 block h-0.5 w-8 bg-primary" />
+          ) : null}
         </Link>
       ))}
     </nav>
@@ -213,6 +222,7 @@ function ContenidoBarra({
   rutas,
   items,
   enMovil = false,
+  panelSuperAdmin = false,
 }: {
   club?: ClubConEscudo & { slug: string };
   paneles: PanelesSesion;
@@ -220,16 +230,25 @@ function ContenidoBarra({
   items: ItemNav[];
   /** En el menú del celular deja lugar a la ✕ del costado. */
   enMovil?: boolean;
+  panelSuperAdmin?: boolean;
 }) {
   return (
     <div className="flex h-full flex-col">
       <div className={cn(CABECERA_ESCRITORIO, "px-2", enMovil && "pr-12")}>
         <CabeceraBarra club={club} paneles={paneles} rutas={rutas} />
       </div>
-      <NavegacionBarra items={items} />
+      <NavegacionBarra items={items} panelSuperAdmin={panelSuperAdmin} />
+      {enMovil ? (
+        <div className="border-t border-border px-3 py-3 sm:hidden">
+          {panelSuperAdmin ? <SelectorTema /> : <SelectorTemaSiCorresponde />}
+        </div>
+      ) : null}
       <div className="border-t border-border p-3">
         <EnlaceSalir
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+          className={cn(
+            "flex w-full items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+            panelSuperAdmin ? null : "rounded-lg",
+          )}
         >
           <LogOut className="size-4" />
           Salir
@@ -278,7 +297,8 @@ export function ShellAdmin({
   const items = itemsNav({ club, activo, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
   const descripcionMenu = textoRol(paneles);
-  const propsBarra = { club, paneles, rutas, items };
+  const panelSuperAdmin = !club;
+  const propsBarra = { club, paneles, rutas, items, panelSuperAdmin };
 
   const stickyDebajoSim = barraSuperior ? "lg:top-14" : "lg:top-0";
 
@@ -292,7 +312,9 @@ export function ShellAdmin({
             !barraSuperior && "pt-[env(safe-area-inset-top)]",
           )}
         >
-          <div className="flex items-center gap-2 px-3 py-2">
+          <div
+            className="flex items-center gap-2 px-3 py-2 pr-3"
+          >
             <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
               <ContenidoBarra {...propsBarra} enMovil />
             </MenuMovil>
@@ -309,7 +331,9 @@ export function ShellAdmin({
               </Button>
             ) : null}
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-base font-medium tracking-tight">
+              <h1
+                className="truncate font-display text-base uppercase tracking-tight"
+              >
                 {tituloMobile ?? titulo}
               </h1>
               {(subtituloMobile ?? subtitulo) ? (
@@ -319,6 +343,11 @@ export function ShellAdmin({
               ) : null}
             </div>
             {accion ? <div className="hidden md:block">{accion}</div> : null}
+            {panelSuperAdmin ? (
+              <SelectorTema className="hidden shrink-0 sm:inline-flex" />
+            ) : (
+              <SelectorTemaSiCorresponde className="hidden shrink-0 sm:inline-flex" />
+            )}
             {salirEnMobile ? (
               <BotonSalir className="h-11 px-3 text-sm">
                 Salir
@@ -348,7 +377,7 @@ export function ShellAdmin({
           >
             <div className="flex w-full items-center gap-3">
               <div className="min-w-0 flex-1">
-                <h1 className="truncate text-base font-medium tracking-tight">
+                <h1 className="truncate font-display text-lg uppercase tracking-tight">
                   {titulo}
                 </h1>
                 {subtitulo ? (
@@ -358,6 +387,7 @@ export function ShellAdmin({
                 ) : null}
               </div>
               {accion}
+              {panelSuperAdmin ? <SelectorTema /> : <SelectorTemaSiCorresponde />}
             </div>
           </header>
           <main className="flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8">

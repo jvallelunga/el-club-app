@@ -1,20 +1,25 @@
+"use client";
+
 import type { PaletaDerivada } from "@/dominio/paleta";
 import { cn } from "@/lib/utils";
-import { variablesCssTema } from "./tema";
+import { variablesCssAcento } from "./tema";
 
-/** Aplica las variables de paleta (producto o de un club) a un árbol de UI. */
+/** Aplica el acento (producto o de un club) a un árbol de UI. */
 export function ProveedorPaleta({
   paleta,
+  paletaOscuro,
   className,
   children,
 }: {
   paleta: PaletaDerivada;
+  paletaOscuro?: PaletaDerivada;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <div
-      style={variablesCssTema(paleta)}
+      data-paleta=""
+      style={variablesCssAcento(paleta, paletaOscuro ?? paleta)}
       className={cn("min-h-svh bg-background text-foreground", className)}
     >
       {children}

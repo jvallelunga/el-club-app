@@ -9,13 +9,11 @@ import { BotonPrincipal } from "@/ui/compartidos/marco";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
 import { slugDesdeNombre } from "@/dominio/slug";
+import { COLOR_MARCA_VACIO, normalizarHex } from "@/dominio/paleta";
 import {
-  COLOR_CLARO_DEFAULT,
-  COLOR_MARCA_VACIO,
-  derivarPaleta,
-  esHexValido,
-  normalizarHex,
-} from "@/dominio/paleta";
+  paletasDelClub,
+  type ModoColorClub,
+} from "@/dominio/estetica-club";
 import {
   ESCUDO_ACCEPT,
   primerError,
@@ -32,9 +30,10 @@ export type DatosInicialesClub = {
   slug: string;
   escudo: string | null;
   colorPrincipal: string;
-  colorClaro: string;
   color2: string | null;
-  color3: string | null;
+  colorPrincipalOscuro: string | null;
+  color2Oscuro: string | null;
+  modoColor: ModoColorClub;
   dominioBase: string | null;
 };
 
@@ -66,11 +65,19 @@ export function FormularioNuevoClubReal({
   const [marca, setMarca] = useState<string>(
     inicial?.colorPrincipal ?? COLOR_MARCA_VACIO,
   );
-  const [claro, setClaro] = useState<string>(
-    inicial?.colorClaro ?? COLOR_CLARO_DEFAULT,
-  );
   const [color2, setColor2] = useState(inicial?.color2 ?? "");
-  const [color3, setColor3] = useState(inicial?.color3 ?? "");
+  const [mismosColores, setMismosColores] = useState(
+    !inicial?.colorPrincipalOscuro && !inicial?.color2Oscuro,
+  );
+  const [marcaOscuro, setMarcaOscuro] = useState(
+    inicial?.colorPrincipalOscuro ?? inicial?.colorPrincipal ?? COLOR_MARCA_VACIO,
+  );
+  const [color2Oscuro, setColor2Oscuro] = useState(
+    inicial?.color2Oscuro ?? inicial?.color2 ?? "",
+  );
+  const [modoColor, setModoColor] = useState<ModoColorClub>(
+    inicial?.modoColor ?? "libre",
+  );
   const [dominioBase, setDominioBase] = useState(inicial?.dominioBase ?? "");
   const [intento, setIntento] = useState(false);
   const [previewAbierta, setPreviewAbierta] = useState(true);
@@ -83,19 +90,32 @@ export function FormularioNuevoClubReal({
     : editaSlug
       ? slugManual
       : slugSugerido;
-  const paleta = useMemo(
-    () => derivarPaleta(marca, claro, [color2, color3]),
-    [marca, claro, color2, color3],
+  const paletas = useMemo(
+    () =>
+      paletasDelClub({
+        color_principal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
+        color_2: normalizarHex(color2),
+        color_principal_oscuro: mismosColores
+          ? null
+          : normalizarHex(marcaOscuro),
+        color_2_oscuro: mismosColores ? null : normalizarHex(color2Oscuro),
+      }),
+    [marca, color2, mismosColores, marcaOscuro, color2Oscuro],
   );
+  const paleta = paletas.claro;
+  const paletaOscuro = paletas.oscuro;
 
   const errores = validarDatosNuevoClub({
     nombre,
     slug,
     slugManual: esEdicion || editaSlug,
     marca,
-    claro,
-    extras: [color2, color3],
+    secundario: color2,
     dominioBase,
+    modoColor,
+    mismosColores,
+    marcaOscuro,
+    secundarioOscuro: color2Oscuro,
   });
   if (errorEscudo) errores.escudo = errorEscudo;
   const hayErrores = Object.keys(errores).length > 0;
@@ -129,12 +149,17 @@ export function FormularioNuevoClubReal({
     const formData = new FormData();
     formData.set("nombre", nombre.trim());
     formData.set("slug", slug);
-    formData.set("colorPrincipal", paleta.marca);
-    formData.set("colorClaro", paleta.claro);
+    formData.set("colorPrincipal", normalizarHex(marca) ?? paleta.marca);
     const extra2 = normalizarHex(color2);
-    const extra3 = normalizarHex(color3);
     if (extra2) formData.set("color2", extra2);
-    if (extra3) formData.set("color3", extra3);
+    formData.set("mismosColores", mismosColores ? "1" : "0");
+    formData.set("modoColor", modoColor);
+    if (!mismosColores) {
+      const extraOscuro = normalizarHex(marcaOscuro);
+      if (extraOscuro) formData.set("colorPrincipalOscuro", extraOscuro);
+      const extra2Oscuro = normalizarHex(color2Oscuro);
+      if (extra2Oscuro) formData.set("color2Oscuro", extra2Oscuro);
+    }
     if (dominioBase.trim()) {
       formData.set("dominioBase", dominioBase.trim().toLowerCase());
     }
@@ -175,7 +200,7 @@ export function FormularioNuevoClubReal({
             placeholder="Nombre del club"
             autoComplete="off"
             aria-invalid={mostrarErrores && Boolean(errores.nombre)}
-            className="h-12 rounded-xl px-3 text-base"
+            className="h-12 px-3 text-base"
           />
           {mostrarErrores && errores.nombre ? (
             <p className="text-sm text-destructive" role="alert">
@@ -208,8 +233,8 @@ export function FormularioNuevoClubReal({
             aria-invalid={mostrarErrores && Boolean(errores.slug)}
             className={
               esEdicion
-                ? "h-12 rounded-xl bg-muted px-3 font-mono text-base"
-                : "h-12 rounded-xl px-3 font-mono text-base"
+                ? "h-12 bg-muted px-3 font-mono text-base"
+                : "h-12 px-3 font-mono text-base"
             }
           />
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -246,7 +271,7 @@ export function FormularioNuevoClubReal({
           </Label>
           <label
             htmlFor="escudo-club"
-            className="flex h-12 cursor-pointer items-center gap-3 rounded-xl border border-input bg-background px-3 text-sm"
+            className="flex h-12 cursor-pointer items-center gap-3 border border-input bg-background px-3 text-sm"
           >
             <span className="rounded-lg bg-muted px-3 py-1.5 font-medium">
               {esEdicion ? "Reemplazar imagen" : "Subir imagen"}
@@ -286,66 +311,113 @@ export function FormularioNuevoClubReal({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-4">
-          <p className="text-sm font-medium">Paleta</p>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-4 rounded-md border border-border p-4">
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Modo de color del club
+          </p>
+          <div className="grid gap-2">
+            {(
+              [
+                ["libre", "Las personas eligen claro, oscuro o sistema"],
+                ["fijo-claro", "Fijar modo claro"],
+                ["fijo-oscuro", "Fijar modo oscuro"],
+                ["fijo-sistema", "Fijar según el sistema"],
+              ] as const
+            ).map(([valor, etiqueta]) => (
+              <label
+                key={valor}
+                className="flex cursor-pointer items-center gap-3 rounded-md border border-border px-3 py-2 hover:bg-muted"
+              >
+                <input
+                  type="radio"
+                  name="modoColor"
+                  checked={modoColor === valor}
+                  onChange={() => setModoColor(valor)}
+                />
+                <span className="text-sm">{etiqueta}</span>
+              </label>
+            ))}
+          </div>
+          {modoColor !== "libre" ? (
+            <p className="text-sm text-muted-foreground">
+              Con un modo fijo, el selector no se muestra: el club se ve siempre
+              igual.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-4 rounded-md border border-border p-4">
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Colores
+          </p>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={mismosColores}
+              onChange={(evento) => setMismosColores(evento.target.checked)}
+            />
+            Usar los mismos colores en claro y oscuro
+          </label>
+          <div className="grid grid-cols-1 gap-4">
             <CampoColor
               id="color-1"
-              etiqueta="Color 1 · principal"
+              etiqueta={mismosColores ? "Color principal" : "Principal · modo claro"}
               valor={marca}
               invalido={mostrarErrores && Boolean(errores.marca)}
               onChange={setMarca}
-              ayuda="Obligatorio. Botones, header y acentos principales."
-            />
-            <CampoColor
-              id="color-claro"
-              etiqueta="Color claro"
-              valor={claro}
-              invalido={mostrarErrores && Boolean(errores.claro)}
-              onChange={setClaro}
-              ayuda="Fondo claro, aparte de la paleta. Si no lo cambiás, queda #ffffff."
+              ayuda="Obligatorio. Único acento: botones, ítem activo y destacados."
             />
             <CampoColor
               id="color-2"
-              etiqueta="Color 2"
+              etiqueta={
+                mismosColores ? "Color secundario" : "Secundario · modo claro"
+              }
               opcional
               valor={color2}
-              sugerido={paleta.colores[1]}
-              invalido={
-                mostrarErrores &&
-                Boolean(errores.extras) &&
-                color2.trim() !== "" &&
-                !esHexValido(color2)
-              }
+              sugerido={paleta.secundario}
+              invalido={mostrarErrores && Boolean(errores.secundario)}
               onChange={setColor2}
-              ayuda="Opcional. Insignias, líneas y destacados. Si lo dejás vacío, se deriva del principal."
+              ayuda="Opcional. Solo detalles puntuales y gráficos. Si lo dejás vacío, esos detalles usan un gris."
             />
-            <CampoColor
-              id="color-3"
-              etiqueta="Color 3"
-              opcional
-              valor={color3}
-              sugerido={paleta.colores[2]}
-              invalido={
-                mostrarErrores &&
-                Boolean(errores.extras) &&
-                color3.trim() !== "" &&
-                !esHexValido(color3)
-              }
-              onChange={setColor3}
-              ayuda="Opcional. Indicador en vivo. Si lo dejás vacío, se deriva del principal."
-            />
+            {mismosColores ? null : (
+              <>
+                <CampoColor
+                  id="color-1-oscuro"
+                  etiqueta="Principal · modo oscuro"
+                  valor={marcaOscuro}
+                  invalido={mostrarErrores && Boolean(errores.marcaOscuro)}
+                  onChange={setMarcaOscuro}
+                  ayuda="Obligatorio si cargás colores distintos para el modo oscuro."
+                />
+                <CampoColor
+                  id="color-2-oscuro"
+                  etiqueta="Secundario · modo oscuro"
+                  opcional
+                  valor={color2Oscuro}
+                  sugerido={paletaOscuro.secundario}
+                  invalido={mostrarErrores && Boolean(errores.secundarioOscuro)}
+                  onChange={setColor2Oscuro}
+                  ayuda="Opcional. Si lo dejás vacío, usa el secundario del modo claro; si tampoco hay, un gris."
+                />
+              </>
+            )}
           </div>
-          {mostrarErrores && (errores.marca || errores.claro || errores.extras) ? (
+          {mostrarErrores &&
+          (errores.marca ||
+            errores.secundario ||
+            errores.marcaOscuro ||
+            errores.secundarioOscuro) ? (
             <p className="text-sm text-destructive" role="alert">
-              {errores.marca ?? errores.claro ?? errores.extras}
+              {errores.marca ??
+                errores.secundario ??
+                errores.marcaOscuro ??
+                errores.secundarioOscuro}
             </p>
           ) : (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Hasta 3 colores. El 1 es obligatorio; 2 y 3, si quedan vacíos, se
-              derivan del principal (marcados con * en la vista previa). El
-              hover, el pressed, el fondo oscuro y el texto se calculan solos,
-              con contraste AA.
+              El principal es el único acento. El secundario es opcional; si
+              queda vacío, los detalles usan un gris. El hover, el pressed y el
+              texto sobre el acento se calculan solos, con contraste AA.
             </p>
           )}
         </div>
@@ -372,8 +444,8 @@ export function FormularioNuevoClubReal({
             aria-invalid={mostrarErrores && Boolean(errores.dominioBase)}
             className={
               dominioSoloLectura
-                ? "h-12 rounded-xl bg-muted px-3 font-mono text-base"
-                : "h-12 rounded-xl px-3 font-mono text-base"
+                ? "h-12 bg-muted px-3 font-mono text-base"
+                : "h-12 px-3 font-mono text-base"
             }
           />
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -434,7 +506,7 @@ export function FormularioNuevoClubReal({
         <button
           type="button"
           onClick={() => setPreviewAbierta((abierta) => !abierta)}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm font-medium md:hidden"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm font-medium md:hidden"
         >
           {previewAbierta ? (
             <EyeOff className="size-4" />
@@ -449,6 +521,7 @@ export function FormularioNuevoClubReal({
             slug={slug}
             escudo={escudo}
             paleta={paleta}
+            paletaOscuro={paletaOscuro}
             dominioBase={dominioBase}
           />
         </div>
@@ -465,7 +538,7 @@ export function FormularioNuevoClubReal({
             {errorServidor}
           </p>
         ) : null}
-        <BotonPrincipal type="submit" disabled={pending}>
+        <BotonPrincipal type="submit" disabled={pending} className="tracking-wide uppercase">
           {esEdicion
             ? pending
               ? "Guardando…"

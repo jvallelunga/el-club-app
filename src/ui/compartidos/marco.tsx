@@ -3,28 +3,23 @@ import { ChevronLeft } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import { cn } from "@/lib/utils";
 import { LogoElClub } from "@/ui/marca/logo-el-club";
+import { FotoDecorativa } from "@/ui/compartidos/estetica";
 
 export function MarcoPagina({
   children,
   cabecera,
   className,
-  ancho = "ancho",
 }: {
   children: React.ReactNode;
   cabecera?: React.ReactNode;
   className?: string;
+  /** El panel usa todo el ancho. */
   ancho?: "ancho" | "completo";
 }) {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       {cabecera}
-      <div
-        className={cn(
-          "mx-auto flex w-full flex-1 flex-col",
-          ancho === "ancho" && "max-w-5xl",
-          className,
-        )}
-      >
+      <div className={cn("flex w-full flex-1 flex-col", className)}>
         {children}
       </div>
     </div>
@@ -35,16 +30,39 @@ export function MarcoAcceso({
   children,
   panel,
   pie,
+  foto,
+  className,
 }: {
   children: React.ReactNode;
   panel?: React.ReactNode;
   pie?: React.ReactNode;
+  foto?: { src: string; alt: string };
+  className?: string;
 }) {
   return (
-    <div className="flex min-h-svh flex-col bg-background">
-      <div className="flex flex-1 flex-col lg:flex-row">
-        {panel ? (
-          <div className="hidden lg:flex lg:w-[44%] lg:flex-col lg:justify-center lg:bg-muted/60 lg:px-16 lg:py-16">
+    <div
+      className={cn(
+        "flex min-h-svh flex-col overflow-x-hidden bg-background",
+        className,
+      )}
+    >
+      <div className="flex flex-1 flex-col md:flex-row">
+        {foto ? (
+          <div className="relative hidden min-h-full overflow-hidden md:block md:w-1/2">
+            <FotoDecorativa
+              src={foto.src}
+              alt={foto.alt}
+              className="absolute inset-0 size-full"
+            />
+            <div className="absolute inset-0 bg-background/35" />
+            {panel ? (
+              <div className="relative flex h-full min-h-full flex-col justify-end px-8 pt-8 pb-16">
+                {panel}
+              </div>
+            ) : null}
+          </div>
+        ) : panel ? (
+          <div className="hidden lg:flex lg:w-[44%] lg:flex-col lg:justify-center lg:border-r lg:border-border lg:px-16 lg:py-16">
             {panel}
           </div>
         ) : null}
@@ -56,12 +74,7 @@ export function MarcoAcceso({
               "lg:py-16",
             )}
           >
-            <div
-              className={cn(
-                "flex flex-1 flex-col",
-                "md:flex-none md:rounded-2xl md:border md:border-border md:bg-card md:px-8 md:py-10 md:shadow-sm",
-              )}
-            >
+            <div className="flex flex-1 flex-col md:flex-none md:px-2 md:py-4">
               {children}
             </div>
           </div>
@@ -83,7 +96,7 @@ export function TarjetaFormulario({
     <div
       className={cn(
         "mx-auto flex w-full max-w-lg flex-col gap-6",
-        "md:rounded-2xl md:border md:border-border md:bg-card md:p-8",
+        "md:border md:border-border md:bg-card md:p-8",
         className,
       )}
     >
@@ -98,16 +111,24 @@ export function Cabecera({
   subtitulo,
   accion,
   logo = false,
+  huecoSelector = true,
 }: {
   atras?: { href: string; etiqueta?: string };
   titulo: string;
   subtitulo?: string;
   accion?: React.ReactNode;
   logo?: boolean;
+  /** Espacio para el selector flotante del layout. */
+  huecoSelector?: boolean;
 }) {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-background/90 px-3 py-2 backdrop-blur md:px-8">
-      <div className="mx-auto flex w-full max-w-5xl items-center gap-2">
+        <div
+          className={cn(
+            "flex w-full items-center gap-2",
+            huecoSelector ? "pr-48" : "pr-3",
+          )}
+        >
         {atras ? (
           <Button
             asChild
@@ -155,7 +176,7 @@ export function BotonPrincipal({
 }: React.ComponentProps<typeof Button>) {
   return (
     <Button
-      className={cn("h-12 w-full rounded-xl text-base", className)}
+      className={cn("h-12 w-full text-base", className)}
       {...props}
     />
   );
