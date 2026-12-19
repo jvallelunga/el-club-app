@@ -6,8 +6,9 @@ Si sos Admin de más de un club, pasás de uno a otro desde la cabecera del men�
 2. Se abre la lista **Clubes**, con una tilde en el club en el que estás.
 3. Elegí el club al que querés ir. Entrás a su **Inicio**.
 
-Cuando ingresás a la app, si sos Admin de más de un club, primero elegís a cuál entrar.
+Cuando ingresás a la app, si sos Admin de más de un club, primero elegís a cuál entrar. En esa pantalla, arriba a la derecha, están **Claro**, **Oscuro** y **Sistema**, y **Salir**.
 
 - Si sos Admin de un solo club, la cabecera solo muestra tu club, sin ⇅ ni lista.
 - La lista tiene solo los clubes en los que sos Admin.
 - Si tenés muchos clubes, arriba de la lista aparece **Buscar club** para encontrarlo por el nombre.
+- Cómo se elige el modo de color adentro del club está en [Elegir el modo de color](Elegir-el-modo-de-color).

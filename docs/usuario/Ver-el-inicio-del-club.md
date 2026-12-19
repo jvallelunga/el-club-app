@@ -1,0 +1,19 @@
+# Ver el inicio del club
+
+El **Inicio** es la primera pantalla del panel de tu club. Muestra un resumen del día a día, según lo que tus permisos te dejan ver.
+
+1. En el menú, entrá a **Inicio**.
+2. Arriba ves los números que te corresponden:
+   - **Jugadores**: Personas en algún plantel del año en curso. Quien está en dos planteles cuenta una sola vez.
+   - **Lesionados**: Personas con al menos una lesión activa hoy.
+   - **Sesiones**: entrenamientos de hoy al domingo de esta semana que todavía no terminaron.
+3. En **Próximas sesiones**, con la marca **Semana**, ves esas sesiones: la división, **Entrenamiento**, el lugar y cuándo son (**Hoy 18:00**, **Mañana 19:30** o, por ejemplo, **Sáb 10:00**). Tocá una para abrirla. Si no hay, dice **No hay sesiones esta semana.**
+4. Si tenés permiso, aparecen los atajos **Club y estética** y **Admins**.
+5. Si tu club tiene una sola sede y el predio está armado, abajo está el predio. Cómo se mira está en [Ver el predio 3D](Ver-el-predio-3D).
+
+## Notas
+
+- Cada número y la lista de sesiones se acotan a lo que ya podés ver en Deportes, entrenamientos o Lesionados. Si no tenés ese permiso, ese dato no aparece.
+- Si un permiso de deporte, división-año o entrenamientos te limita a algunas divisiones, **Jugadores** cuenta solo a quienes están en esas divisiones.
+- Las sesiones suspendidas no entran en **Sesiones** ni en **Próximas sesiones**.
+- El corte de fecha y hora es el de Argentina.

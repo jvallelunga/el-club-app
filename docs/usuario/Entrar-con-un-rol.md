@@ -4,13 +4,15 @@ Si te asignaron un rol en un club y te habilitaron el acceso, entrás a la app c
 
 ## Cómo entras
 
-1. Abrí el link que te mandaron al email.
-2. Completá el ingreso.
+1. Abrí el link que te mandaron al email, o ingresá como está en [Ingresar a la app](Ingresar-a-la-app).
+2. Completá el ingreso con **Enviarme el link** o **Continuar con Google**.
 3. Entrá al club que te corresponde.
 
 ## Qué ves
 
-El menú muestra solo las secciones que tus permisos permiten (por ejemplo, un entrenador puede ver **Inicio** y **Deportes**, y no **Sedes** ni **Personas**). Con permiso para ver lesiones aparece **Lesionados**.
+El menú muestra solo las secciones que tus permisos permiten (por ejemplo, un entrenador puede ver **Inicio** y **Deportes**, y no **Sedes** ni **Personas**). Con permiso para ver lesiones aparece **Lesionados**. En el **Inicio** ves los números y las sesiones que esos permisos te dejan ver: [Ver el inicio del club](Ver-el-inicio-del-club).
+
+Si el club deja elegir, podés cambiar el modo de color: [Elegir el modo de color](Elegir-el-modo-de-color).
 
 Si intentás abrir algo que no te corresponde, la app muestra **Acceso restringido** y te explica que no tenés permiso para esa sección.
 
