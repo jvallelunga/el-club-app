@@ -20,9 +20,10 @@ import {
 } from "@/ui/nativos/dialog";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { Select } from "@/ui/nativos/select";
+import { Textarea } from "@/ui/nativos/textarea";
+import { CLASE_GRILLA_CONTENIDOS } from "./grilla-contenidos";
 import { TarjetaContenido } from "./tarjeta-contenido";
-
-const SELECT = "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
 
 export function BaseContenidos({
   contenidos,
@@ -66,23 +67,27 @@ export function BaseContenidos({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Tag
-            <select className={SELECT} value={tag} onChange={(e) => setTag(e.target.value)}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="grid w-full gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
+          <div className="flex flex-col gap-1.5 sm:w-56">
+            <Label htmlFor="filtro-tag">Tag</Label>
+            <Select
+              id="filtro-tag"
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+            >
               <option value="">Todos</option>
               {tags.map((nombre) => (
                 <option key={nombre} value={nombre}>
                   {nombre}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Quién lo subió
-            <select
-              className={SELECT}
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1.5 sm:w-56">
+            <Label htmlFor="filtro-autor">Quién lo subió</Label>
+            <Select
+              id="filtro-autor"
               value={subidoPor}
               onChange={(e) => setSubidoPor(e.target.value)}
             >
@@ -92,13 +97,15 @@ export function BaseContenidos({
                   {autor.nombre}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </div>
         </div>
         {puedeGestionar ? (
           <Dialog open={abierto} onOpenChange={setAbierto}>
             <DialogTrigger asChild>
-              <Button type="button">Cargar contenido</Button>
+              <Button type="button" className="w-full sm:w-auto">
+                Cargar contenido
+              </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-lg">
               <DialogHeader>
@@ -108,7 +115,7 @@ export function BaseContenidos({
                 </DialogDescription>
               </DialogHeader>
               <form action={enviar} className="flex flex-col gap-3">
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="contenido-link">Link</Label>
                   <Input
                     id="contenido-link"
@@ -117,20 +124,19 @@ export function BaseContenidos({
                     placeholder="https://www.instagram.com/reel/…"
                   />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="contenido-titulo">Título</Label>
                   <Input id="contenido-titulo" name="titulo" required />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="contenido-descripcion">Descripción</Label>
-                  <textarea
+                  <Textarea
                     id="contenido-descripcion"
                     name="descripcion"
                     rows={3}
-                    className="rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                   />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor="contenido-tags">Tags</Label>
                   <Input
                     id="contenido-tags"
@@ -162,7 +168,7 @@ export function BaseContenidos({
             : "Ningún contenido coincide con los filtros."}
         </p>
       ) : (
-        <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className={CLASE_GRILLA_CONTENIDOS}>
           {visibles.map((contenido) => (
             <TarjetaContenido key={contenido.id} contenido={contenido} />
           ))}

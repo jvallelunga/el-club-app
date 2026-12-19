@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { FilaPlanInput } from "@/dominio/plan-del-dia";
 import type { ResultadoConId } from "@/dominio/resultado";
 import type { JugadorParaArmarRutina } from "@/dominio/rutina-ratos-libres";
+import { Casilla } from "@/ui/compartidos/casilla";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import {
@@ -106,8 +107,7 @@ export function FormularioRutina({
                 return (
                   <li key={clave}>
                     <label className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
+                      <Casilla
                         checked
                         onChange={() => toggleJugador(jugador)}
                       />
@@ -145,8 +145,7 @@ export function FormularioRutina({
                   return (
                     <li key={clave}>
                       <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
+                        <Casilla
                           checked={marcado}
                           disabled={otraDivision}
                           onChange={() => toggleJugador(jugador)}

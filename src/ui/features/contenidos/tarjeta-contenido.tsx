@@ -7,7 +7,7 @@ import { IconoPlataforma } from "./icono-plataforma";
 export function TarjetaContenido({ contenido }: { contenido: ContenidoEnLista }) {
   const embed = urlEmbedDeContenido(contenido.link);
   return (
-    <article className="flex flex-col overflow-hidden rounded-md border border-border bg-card">
+    <article className="flex h-full flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground">
       <div className="relative aspect-[9/16] w-full bg-muted">
         {embed ? (
           <iframe
@@ -30,14 +30,20 @@ export function TarjetaContenido({ contenido }: { contenido: ContenidoEnLista })
             Abrir el link
           </a>
         )}
-        <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-md border border-border bg-background/90 p-1.5">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-2 left-2 z-10 rounded-md border border-border bg-background/90 p-1.5"
+        >
           <IconoPlataforma plataforma={contenido.plataforma} />
         </span>
       </div>
-      <div className="flex flex-col gap-2 p-3">
-        <h2 className="font-medium leading-snug">{contenido.titulo}</h2>
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        <div className="flex items-start gap-2">
+          <IconoPlataforma plataforma={contenido.plataforma} className="mt-0.5 size-4 shrink-0" />
+          <h2 className="font-medium leading-snug">{contenido.titulo}</h2>
+        </div>
         {contenido.descripcion ? (
-          <p className="text-sm text-muted-foreground">{contenido.descripcion}</p>
+          <p className="line-clamp-3 text-sm text-muted-foreground">{contenido.descripcion}</p>
         ) : null}
         {contenido.tags.length > 0 ? (
           <div className="flex flex-wrap gap-1">
@@ -48,7 +54,7 @@ export function TarjetaContenido({ contenido }: { contenido: ContenidoEnLista })
             ))}
           </div>
         ) : null}
-        <p className="text-xs text-muted-foreground">Subió {contenido.subidoPorNombre}</p>
+        <p className="mt-auto text-xs text-muted-foreground">Subió {contenido.subidoPorNombre}</p>
       </div>
     </article>
   );
