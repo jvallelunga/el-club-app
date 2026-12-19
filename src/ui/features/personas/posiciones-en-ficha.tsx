@@ -1,16 +1,10 @@
 "use client";
 
-import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
+import type { DeporteConPosiciones } from "@/dominio/posiciones-de-juego-de-la-persona";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { PosicionesDeLaPersona } from "@/ui/features/deportes/posiciones-de-la-persona";
 
-export type DeporteConPosiciones = {
-  deporteId: string;
-  nombre: string;
-  posiciones: PosicionDeJuego[];
-  catalogo: PosicionDeJuego[];
-  puedeEditar: boolean;
-};
+export type { DeporteConPosiciones };
 
 /** Lista actual de posiciones de juego de la Persona, por deporte. */
 export function PosicionesEnFicha({

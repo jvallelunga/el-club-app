@@ -104,6 +104,18 @@ export async function deportesJugadosPorPersona(
     set.add(deporteId);
     mapa[fila.persona_id] = set;
   }
+
+  // Quitar del plantel borra el alta de esa división-año. Si ya hay lista, la ficha la sigue mostrando.
+  const { data: listas, error: errorListas } = await supabase
+    .from("posicion_de_juego_persona")
+    .select("persona_id, deporte_id")
+    .eq("club_id", clubId);
+  if (errorListas) throw errorListas;
+  for (const fila of listas ?? []) {
+    const set = mapa[fila.persona_id] ?? new Set<string>();
+    set.add(fila.deporte_id);
+    mapa[fila.persona_id] = set;
+  }
   return Object.fromEntries(
     Object.entries(mapa).map(([personaId, deportes]) => [personaId, [...deportes]]),
   );
@@ -132,13 +144,21 @@ export async function deportesDondeJugoLaPersona(
   if (errorPlantel) throw errorPlantel;
   if (errorHistorial) throw errorHistorial;
 
+  const { data: listas, error: errorListas } = await supabase
+    .from("posicion_de_juego_persona")
+    .select("deporte_id")
+    .eq("club_id", clubId)
+    .eq("persona_id", personaId);
+  if (errorListas) throw errorListas;
+
   const anioIds = [
     ...new Set([
       ...(plantel ?? []).map((fila) => fila.division_anio_id),
       ...(historial ?? []).map((fila) => fila.division_anio_id),
     ]),
   ];
-  if (anioIds.length === 0) return [];
+  const deListas = (listas ?? []).map((fila) => fila.deporte_id);
+  if (anioIds.length === 0) return [...new Set(deListas)];
 
   const { data: anios, error } = await supabase
     .from("division_anio")
@@ -146,7 +166,7 @@ export async function deportesDondeJugoLaPersona(
     .eq("club_id", clubId)
     .in("id", anioIds);
   if (error) throw error;
-  return [...new Set((anios ?? []).map((fila) => fila.deporte_id))];
+  return [...new Set([...(anios ?? []).map((fila) => fila.deporte_id), ...deListas])];
 }
 
 export async function plantelesActualesDelDeporte(params: {

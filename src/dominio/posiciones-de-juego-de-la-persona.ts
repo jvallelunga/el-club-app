@@ -3,8 +3,19 @@
  * Es plana y opcional: no hay principal ni alternativas.
  */
 
+import type { PosicionDeJuego } from "./posiciones-de-juego";
+
 export const PERMISO_GESTIONAR_POSICIONES_DE_JUEGO =
   "divisiones_anio.gestionar_posiciones_de_juego";
+
+/** Un deporte en la ficha: lista actual, catálogo y si se puede editar. */
+export type DeporteConPosiciones = {
+  deporteId: string;
+  nombre: string;
+  posiciones: PosicionDeJuego[];
+  catalogo: PosicionDeJuego[];
+  puedeEditar: boolean;
+};
 
 const SIN_PLANTEL =
   "Solo se cargan posiciones de juego a quien alguna vez estuvo en un plantel de ese deporte.";

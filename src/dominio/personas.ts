@@ -154,7 +154,7 @@ export function rutaFotoPersona(
 export const SECCIONES_FICHA = [
   "Datos",
   "Divisiones",
-  "Posiciones",
+  "Posiciones de juego",
   "Staff",
   "Roles",
   "Lesiones",

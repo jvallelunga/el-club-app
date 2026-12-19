@@ -25,10 +25,8 @@ import {
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { Rol } from "@/dominio/roles";
 import { SeccionRoles } from "./seccion-roles";
-import {
-  PosicionesEnFicha,
-  type DeporteConPosiciones,
-} from "./posiciones-en-ficha";
+import { PosicionesEnFicha } from "./posiciones-en-ficha";
+import type { DeporteConPosiciones } from "@/dominio/posiciones-de-juego-de-la-persona";
 import {
   LesionesDeLaPersona,
   type FichaCargada,
@@ -426,7 +424,7 @@ export function PersonasMasterDetail({
                 />
               ) : null}
 
-              {seccion === "Posiciones" ? (
+              {seccion === "Posiciones de juego" ? (
                 <PosicionesEnFicha
                   deportes={posicionesPorPersona[sel.id] ?? []}
                   sumar={(deporteId, posicionId) =>

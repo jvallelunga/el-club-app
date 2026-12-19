@@ -41,7 +41,7 @@ import {
   mapaPuedeEditarListas,
   PERMISO_GESTIONAR_POSICIONES_DE_JUEGO,
 } from "@/dominio/posiciones-de-juego-de-la-persona";
-import type { DeporteConPosiciones } from "@/ui/features/personas/posiciones-en-ficha";
+import type { DeporteConPosiciones } from "@/dominio/posiciones-de-juego-de-la-persona";
 import { fechaHoyIso } from "@/dominio/asignacion-roles";
 import { vinculosDelAnioEnCurso } from "@/dominio/lista-personas";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";

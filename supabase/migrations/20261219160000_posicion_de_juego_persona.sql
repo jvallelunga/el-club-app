@@ -39,6 +39,30 @@ as $$
   );
 $$;
 
+do $$
+declare
+  v_clave text;
+  v_codigo text;
+  v_permisos text[];
+begin
+  if not interno.codigo_permiso_conocido('divisiones_anio.gestionar_posiciones_de_juego') then
+    raise exception 'El catálogo SQL no reconoce divisiones_anio.gestionar_posiciones_de_juego.';
+  end if;
+
+  for v_clave, v_permisos in
+    select clave, permisos
+    from public.rol
+    where clave in ('admin_club', 'dt')
+      and not fijo
+  loop
+    foreach v_codigo in array v_permisos loop
+      if not interno.codigo_permiso_conocido(v_codigo) then
+        raise exception 'Permiso desconocido en %: %', v_clave, v_codigo;
+      end if;
+    end loop;
+  end loop;
+end $$;
+
 update public.rol
 set permisos = array(
   select distinct unnest(permisos || array['divisiones_anio.gestionar_posiciones_de_juego']::text[])
@@ -130,6 +154,13 @@ as $$
         and h.persona_id = p_persona_id
         and da.deporte_id = p_deporte_id
         and h.tipo in ('alta_plantel', 'reincorporacion')
+    )
+    or exists (
+      select 1
+      from public.posicion_de_juego_persona p
+      where p.club_id = p_club_id
+        and p.persona_id = p_persona_id
+        and p.deporte_id = p_deporte_id
     );
 $$;
 
