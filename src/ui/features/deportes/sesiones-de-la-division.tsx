@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { textoConteos, type ConteosAsistencia } from "@/dominio/asistencia";
 import { textoComparteCancha, textoHorario, type SedeParaEsquema } from "@/dominio/esquema-semanal";
+import type { PlanDeLaSesion } from "@/dominio/plan-del-dia";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
   TEXTO_SIN_SESIONES,
@@ -138,6 +139,8 @@ export function SesionesDeLaDivision({
   suspender,
   reactivar,
   agregarExtra,
+  planesPorSesion = {},
+  slugClub,
 }: {
   anio: number;
   hoy: string;
@@ -153,6 +156,8 @@ export function SesionesDeLaDivision({
   suspender: (sesionId: string, motivo: string) => Promise<ResultadoSimple>;
   reactivar: (sesionId: string) => Promise<ResultadoSimple>;
   agregarExtra: (entrada: EntradaSesionPuntual) => Promise<ResultadoConId>;
+  planesPorSesion?: Record<string, PlanDeLaSesion>;
+  slugClub?: string;
 }) {
   const router = useRouter();
   const [filtro, setFiltro] = useState<FiltroSesiones>(() => filtroInicial(anio, hoy));
@@ -348,6 +353,14 @@ export function SesionesDeLaDivision({
                   >
                     Asistencia
                   </Link>
+                  {planesPorSesion[sesion.id] && slugClub ? (
+                    <Link
+                      href={`/c/${slugClub}/planes/${planesPorSesion[sesion.id]?.id}`}
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      Plan del día
+                    </Link>
+                  ) : null}
                   <div className="flex flex-wrap gap-1">
                     {sesion.origen === "extra" ? <Badge variant="outline">Extra</Badge> : null}
                     {sesion.modificada ? <Badge variant="outline">Modificada</Badge> : null}

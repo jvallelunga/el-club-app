@@ -23,7 +23,7 @@ Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y ent
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:
-Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Personas y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
+Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Contenidos, Planes, Rutinas, Personas, Lesionados y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
 _Avoid_: dashboard, admin del club, modo club
 
 **Persona**:
@@ -175,6 +175,18 @@ _Avoid_: estadística, reporte
 **Entrenamiento extra**:
 Una sesión de la división-año que no sale del esquema semanal.
 _Avoid_: sesión suelta, amistoso
+
+**Contenido**:
+Un ítem de la base del club: un link (Instagram, TikTok, YouTube u otra plataforma) con título, descripción, tags libres y quién lo subió. Se muestra embebido; no se descarga el video. La base es del club y la ven y amplían quienes tienen `entrenamientos.ver_contenidos` / `entrenamientos.gestionar_contenidos`.
+_Avoid_: ejercicio (cuando se habla del link guardado), video descargado
+
+**Plan del día**:
+La planificación de un entrenamiento en una fecha: objetivos del día y filas con bloque, minutos, intensidad, objetivo, actividad y puntos a tener en cuenta. No lleva tiempo acumulado. Puede abarcar varias divisiones; se vincula a la sesión de cada división-año en esa fecha, sin crear una sesión compartida. Una actividad puede asociarse o no a un contenido de la base. Se ve y se arma con `entrenamientos.ver_plan` / `entrenamientos.gestionar_plan`.
+_Avoid_: rutina (cuando se habla del plan de la sesión), sesión compartida
+
+**Rutina para ratos libres**:
+Trabajo que un grupo de jugadores, o quienes tienen una posición de juego o varias, hace a su tiempo, fuera de la sesión. El grupo o las posiciones de juego se eligen en el momento; no hay entidad grupo ni grupos de posiciones. Puede abarcar varias divisiones; si es por posición de juego, esas divisiones son del mismo deporte. El cuerpo es el mismo que el plan del día. No lleva fecha ni se vincula a una sesión. Se ve y se arma con los mismos permisos del plan.
+_Avoid_: plan del día, grupo guardado, puesto, grupos de puestos
 
 **Archivado** (deporte del club o división):
 Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.

@@ -220,10 +220,45 @@ describe("seccionesNavDelClub", () => {
       "club",
       "sedes",
       "deportes-club",
+      "contenidos",
+      "planes",
+      "rutinas",
       "personas",
       "lesiones",
       "admins",
     ]);
+  });
+
+  it("Planes del día aparece con ver_plan en cualquier alcance y no sin él", () => {
+    const conVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        { ...entrenadorM17, permisos: [...entrenadorM17.permisos, "entrenamientos.ver_plan"] },
+      ],
+    });
+    expect(seccionesNavDelClub(conVer)).toContain("planes");
+    expect(seccionesNavDelClub(conVer)).toContain("rutinas");
+    const sinVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [entrenadorM17],
+    });
+    expect(seccionesNavDelClub(sinVer)).not.toContain("planes");
+    expect(seccionesNavDelClub(sinVer)).not.toContain("rutinas");
+  });
+
+  it("Contenidos aparece con ver_contenidos en cualquier alcance y no sin él", () => {
+    const conVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        { ...entrenadorM17, permisos: [...entrenadorM17.permisos, "entrenamientos.ver_contenidos"] },
+      ],
+    });
+    expect(seccionesNavDelClub(conVer)).toContain("contenidos");
+    const sinVer = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [entrenadorM17],
+    });
+    expect(seccionesNavDelClub(sinVer)).not.toContain("contenidos");
   });
 
   it("Lesionados activos aparece con lesiones.ver en cualquier alcance y no sin él", () => {

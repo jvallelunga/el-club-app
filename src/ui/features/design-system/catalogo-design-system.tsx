@@ -1,11 +1,33 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ConteosAsistencia } from "@/dominio/asistencia";
+import type { ContenidoEnLista } from "@/dominio/contenidos";
+import type { SedeParaEsquema } from "@/dominio/esquema-semanal";
 import { derivarPaleta } from "@/dominio/paleta";
+import type {
+  DivisionParaArmarPlan,
+  FilaPlanInput,
+  PlanDeLaSesion,
+  SesionParaArmarPlan,
+} from "@/dominio/plan-del-dia";
+import {
+  textoFechaSesion,
+  type SesionEnLista,
+} from "@/dominio/sesion-entrenamiento";
+import type { JugadorParaArmarRutina } from "@/dominio/rutina-ratos-libres";
+import type {
+  DivisionParaArmarRutinaPorPosicion,
+  JugadorParaArmarRutinaPorPosicion,
+  PosicionParaArmarRutina,
+} from "@/dominio/rutina-por-posicion-de-juego";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { Select } from "@/ui/nativos/select";
+import { Textarea } from "@/ui/nativos/textarea";
 import { Badge } from "@/ui/nativos/badge";
+import { Casilla } from "@/ui/compartidos/casilla";
 import {
   Card,
   CardContent,
@@ -37,6 +59,20 @@ import {
 } from "@/ui/compartidos/estetica";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { InicioClub } from "@/ui/features/club/inicio-club";
+import { BaseContenidos } from "@/ui/features/contenidos/base-contenidos";
+import { SesionesDeLaDivision } from "@/ui/features/deportes/sesiones-de-la-division";
+import {
+  CuerpoPlanCampos,
+  filaVacia,
+} from "@/ui/features/planes/cuerpo-plan-campos";
+import { FormularioPlanDelDia } from "@/ui/features/planes/formulario-plan-del-dia";
+import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
+import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
+import { FormularioRutina } from "@/ui/features/rutinas/formulario-rutina";
+import { FormularioRutinaPorPosicion } from "@/ui/features/rutinas/formulario-rutina-por-posicion";
+import { ListaRutinas } from "@/ui/features/rutinas/lista-rutinas";
+import { VistaRutina } from "@/ui/features/rutinas/vista-rutina";
+import { VistaRutinaPorPosicion } from "@/ui/features/rutinas/vista-rutina-por-posicion";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -54,9 +90,180 @@ const PALETAS = {
 
 type ClavePaleta = keyof typeof PALETAS;
 
+const CONTENIDOS_CATALOGO: ContenidoEnLista[] = [
+  {
+    id: "demo-yt",
+    link: "https://www.youtube.com/shorts/dRda4rEClw4",
+    titulo: "Pase corto",
+    descripcion: "Trabajo de manos.",
+    plataforma: "youtube",
+    tags: ["pase"],
+    subidoPorUsuarioId: "u1",
+    subidoPorNombre: "Ana Pérez",
+  },
+  {
+    id: "demo-otra",
+    link: "https://vimeo.com/123456",
+    titulo: "Charla técnica",
+    descripcion: null,
+    plataforma: "otra",
+    tags: ["charla"],
+    subidoPorUsuarioId: "u2",
+    subidoPorNombre: "Leo Díaz",
+  },
+];
+
+function fechaLocalHoy(): string {
+  const hoy = new Date();
+  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+}
+
+const DIVISIONES_PLAN_CATALOGO: DivisionParaArmarPlan[] = [
+  { id: "m17", nombre: "M17", deporteNombre: "Rugby" },
+  { id: "m19", nombre: "M19", deporteNombre: "Rugby" },
+];
+
+function sesionesPlanCatalogo(fecha: string): SesionParaArmarPlan[] {
+  return [
+    {
+      id: "ses-m17",
+      divisionId: "m17",
+      fecha,
+      horaInicio: "19:00",
+      horaFin: "20:30",
+    },
+    {
+      id: "ses-m19",
+      divisionId: "m19",
+      fecha,
+      horaInicio: "19:00",
+      horaFin: "20:30",
+    },
+  ];
+}
+
+const JUGADORES_RUTINA_CATALOGO: JugadorParaArmarRutina[] = [
+  {
+    personaId: "p1",
+    divisionAnioId: "da-m17",
+    nombre: "Ana Pérez",
+    divisionNombre: "M17",
+  },
+  {
+    personaId: "p2",
+    divisionAnioId: "da-m19",
+    nombre: "Leo Díaz",
+    divisionNombre: "M19",
+  },
+];
+
+const DIVISIONES_POSICION_CATALOGO: DivisionParaArmarRutinaPorPosicion[] = [
+  {
+    divisionAnioId: "da-m17",
+    nombre: "M17",
+    deporteId: "rugby",
+    deporteNombre: "Rugby",
+  },
+  {
+    divisionAnioId: "da-m19",
+    nombre: "M19",
+    deporteId: "rugby",
+    deporteNombre: "Rugby",
+  },
+];
+
+const POSICIONES_CATALOGO: PosicionParaArmarRutina[] = [
+  { id: "wing", nombre: "Wing", deporteId: "rugby" },
+  { id: "centro", nombre: "Centro", deporteId: "rugby" },
+];
+
+const JUGADORES_POSICION_CATALOGO: JugadorParaArmarRutinaPorPosicion[] = [
+  {
+    personaId: "p1",
+    divisionAnioId: "da-m17",
+    nombre: "Ana Pérez",
+    divisionNombre: "M17",
+    posicionesIds: ["wing"],
+  },
+  {
+    personaId: "p2",
+    divisionAnioId: "da-m19",
+    nombre: "Leo Díaz",
+    divisionNombre: "M19",
+    posicionesIds: ["centro"],
+  },
+];
+
+async function guardarCatalogo() {
+  return { ok: false as const, error: "El catálogo no guarda datos." };
+}
+
+function sesionCatalogo(parcial: Pick<SesionEnLista, "id" | "fecha" | "lugarTexto">): SesionEnLista {
+  return {
+    fechaTexto: textoFechaSesion(parcial.fecha),
+    horaInicio: "19:00",
+    horaFin: "20:30",
+    origen: "esquema",
+    suspendida: false,
+    motivoSuspension: null,
+    modificada: false,
+    aviso: null,
+    instalacionId: "cancha-1",
+    nota: null,
+    lugarExterno: null,
+    lugarExternoMapsUrl: null,
+    sedeId: "sede-1",
+    ...parcial,
+  };
+}
+
+const SESIONES_CATALOGO: SesionEnLista[] = [
+  sesionCatalogo({
+    id: "ses-con-plan",
+    fecha: "2026-12-08",
+    lugarTexto: "Cancha 1",
+  }),
+  sesionCatalogo({
+    id: "ses-sin-plan",
+    fecha: "2026-12-15",
+    lugarTexto: "Cancha 2",
+  }),
+];
+
+const CONTEOS_SESIONES_CATALOGO: Record<string, ConteosAsistencia> = {
+  "ses-con-plan": {
+    presentes: 12,
+    normales: 10,
+    diferenciados: 2,
+    noEntreno: 0,
+    ausentes: 1,
+    justificados: 1,
+    sinJustificar: 0,
+    sinCargar: 0,
+  },
+};
+
+const PLANES_POR_SESION_CATALOGO: Record<string, PlanDeLaSesion> = {
+  "ses-con-plan": { id: "plan-demo", fecha: "2026-12-08" },
+};
+
+const SEDES_SESIONES_CATALOGO: SedeParaEsquema[] = [
+  {
+    id: "sede-1",
+    nombre: "Sede Ejemplo",
+    instalaciones: [
+      { id: "cancha-1", nombre: "Cancha 1" },
+      { id: "cancha-2", nombre: "Cancha 2" },
+    ],
+  },
+];
+
 export function CatalogoDesignSystem() {
   const [clave, setClave] = useState<ClavePaleta>("producto");
   const paleta = useMemo(() => PALETAS[clave].paleta, [clave]);
+  const [objetivosDemo, setObjetivosDemo] = useState(["Salir jugando"]);
+  const [filasDemo, setFilasDemo] = useState<FilaPlanInput[]>([filaVacia()]);
+  const fechaHoy = useMemo(() => fechaLocalHoy(), []);
 
   return (
     <ProveedorPaleta paleta={paleta} className="min-h-svh bg-background px-6 py-10">
@@ -74,8 +281,8 @@ export function CatalogoDesignSystem() {
             <SelectorTema />
             <label className="flex items-center gap-2 text-sm">
               Paleta
-              <select
-                className="h-8 rounded-md border border-border bg-background px-2"
+              <Select
+                className="w-auto"
                 value={clave}
                 onChange={(evento) =>
                   setClave(evento.target.value as ClavePaleta)
@@ -86,7 +293,7 @@ export function CatalogoDesignSystem() {
                     {item.etiqueta}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
         </header>
@@ -188,6 +395,17 @@ export function CatalogoDesignSystem() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="catalogo-input">Campo</Label>
               <Input id="catalogo-input" placeholder="Club Atlético Ejemplo" />
+              <Label htmlFor="catalogo-select">Lista</Label>
+              <Select id="catalogo-select" defaultValue="pase">
+                <option value="pase">Pase</option>
+                <option value="tacle">Tacle</option>
+              </Select>
+              <Label htmlFor="catalogo-area">Texto largo</Label>
+              <Textarea id="catalogo-area" placeholder="Actividad del bloque" />
+              <label className="flex items-center gap-2 text-sm">
+                <Casilla defaultChecked />
+                Casilla
+              </label>
             </div>
             <Card>
               <CardHeader>
@@ -256,6 +474,176 @@ export function CatalogoDesignSystem() {
                   horaFin: "19:30",
                   lugar: "Cancha 1",
                   suspendida: false,
+                },
+              ],
+            }}
+          />
+          <BaseContenidos
+            contenidos={CONTENIDOS_CATALOGO}
+            puedeGestionar
+            cargar={async () => ({ ok: true, id: "demo" })}
+          />
+          <ListaPlanesDelDia
+            slug="club-atletico-ejemplo"
+            puedeGestionar
+            planes={[
+              {
+                id: "plan-demo",
+                fecha: "2026-12-21",
+                divisiones: [
+                  { divisionAnioId: "da-m17", nombre: "M17" },
+                  { divisionAnioId: "da-m19", nombre: "M19" },
+                ],
+                objetivos: ["Salir jugando", "Defender el breakdown"],
+              },
+            ]}
+          />
+          <p className="text-sm text-muted-foreground">
+            Sesiones de la división: una con plan del día y otra sin plan.
+          </p>
+          <SesionesDeLaDivision
+            anio={2026}
+            hoy="2026-12-01"
+            divisionAnioId="da-m17"
+            soloLectura={false}
+            sesiones={SESIONES_CATALOGO}
+            conteos={CONTEOS_SESIONES_CATALOGO}
+            rutaAsistencia="/c/club-atletico-ejemplo/sesiones"
+            otras={[]}
+            sedes={SEDES_SESIONES_CATALOGO}
+            reprogramar={guardarCatalogo}
+            suspender={guardarCatalogo}
+            reactivar={guardarCatalogo}
+            agregarExtra={guardarCatalogo}
+            planesPorSesion={PLANES_POR_SESION_CATALOGO}
+            slugClub="club-atletico-ejemplo"
+          />
+          <FormularioPlanDelDia
+            slug="club-atletico-ejemplo"
+            divisiones={DIVISIONES_PLAN_CATALOGO}
+            sesiones={sesionesPlanCatalogo(fechaHoy)}
+            contenidos={CONTENIDOS_CATALOGO.map((c) => ({
+              id: c.id,
+              titulo: c.titulo,
+            }))}
+            guardar={guardarCatalogo}
+          />
+          <ListaRutinas
+            slug="club-atletico-ejemplo"
+            puedeGestionar
+            rutinasGrupo={[
+              {
+                id: "rutina-grupo",
+                jugadores: [
+                  { personaId: "p1", nombre: "Ana Pérez", divisionNombre: "M17" },
+                  { personaId: "p2", nombre: "Leo Díaz", divisionNombre: "M19" },
+                ],
+                objetivos: ["Mejorar el pase"],
+              },
+            ]}
+            rutinasPosicion={[
+              {
+                id: "rutina-posicion",
+                posiciones: ["Wing", "Centro"],
+                divisiones: ["M17", "M19"],
+                objetivos: ["Mejorar el pase"],
+              },
+            ]}
+          />
+          <FormularioRutina
+            slug="club-atletico-ejemplo"
+            jugadores={JUGADORES_RUTINA_CATALOGO}
+            contenidos={CONTENIDOS_CATALOGO.map((c) => ({
+              id: c.id,
+              titulo: c.titulo,
+            }))}
+            guardar={guardarCatalogo}
+          />
+          <FormularioRutinaPorPosicion
+            slug="club-atletico-ejemplo"
+            divisiones={DIVISIONES_POSICION_CATALOGO}
+            posiciones={POSICIONES_CATALOGO}
+            jugadores={JUGADORES_POSICION_CATALOGO}
+            contenidos={CONTENIDOS_CATALOGO.map((c) => ({
+              id: c.id,
+              titulo: c.titulo,
+            }))}
+            guardar={guardarCatalogo}
+          />
+          <CuerpoPlanCampos
+            objetivos={objetivosDemo}
+            filas={filasDemo}
+            contenidos={CONTENIDOS_CATALOGO.map((c) => ({
+              id: c.id,
+              titulo: c.titulo,
+            }))}
+            onObjetivos={setObjetivosDemo}
+            onFilas={setFilasDemo}
+          />
+          <VistaPlanDelDia
+            fecha="2026-12-21"
+            divisiones={["M17 19:00–20:30", "M19 19:00–20:30"]}
+            cuerpo={{
+              objetivos: ["Salir jugando", "Defender el breakdown"],
+              filas: [
+                {
+                  bloque: "JUEGO",
+                  minutos: 20,
+                  intensidad: "MEDIA",
+                  objetivo: "Ocupar el espacio",
+                  actividad: "Juego reducido 7 vs 7",
+                  puntos: "Mirar al compañero",
+                  contenidoId: null,
+                },
+              ],
+            }}
+          />
+          <VistaRutina
+            jugadores={[
+              { nombre: "Ana Pérez", divisionNombre: "M17" },
+              { nombre: "Leo Díaz", divisionNombre: "M19" },
+            ]}
+            cuerpo={{
+              objetivos: ["Mejorar el pase"],
+              filas: [
+                {
+                  bloque: "HÁBITOS",
+                  minutos: 15,
+                  intensidad: "MEDIA",
+                  objetivo: "Pasar con precisión",
+                  actividad: "Pases cortos",
+                  puntos: "Mirar al receptor",
+                  contenidoId: null,
+                },
+              ],
+            }}
+          />
+          <VistaRutinaPorPosicion
+            posiciones={["Wing", "Centro"]}
+            divisiones={["M17", "M19"]}
+            jugadores={[
+              {
+                nombre: "Ana Pérez",
+                divisionNombre: "M17",
+                posicionesQueCorresponden: ["Wing", "Centro"],
+              },
+              {
+                nombre: "Leo Díaz",
+                divisionNombre: "M19",
+                posicionesQueCorresponden: ["Wing"],
+              },
+            ]}
+            cuerpo={{
+              objetivos: ["Mejorar el pase"],
+              filas: [
+                {
+                  bloque: "HÁBITOS",
+                  minutos: 15,
+                  intensidad: "MEDIA",
+                  objetivo: "Pasar con precisión",
+                  actividad: "Pases cortos",
+                  puntos: "Mirar al receptor",
+                  contenidoId: null,
                 },
               ],
             }}

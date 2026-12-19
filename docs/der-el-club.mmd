@@ -6,7 +6,15 @@
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
 %% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso),
-%% lesion y lesion_evolucion (historial de lesiones de la Persona, #146).
+%% lesion y lesion_evolucion (historial de lesiones de la Persona, #146),
+%% contenido, contenido_tag y contenido_tag_asignado (base de contenidos, #183),
+%% plan_del_dia, plan_del_dia_objetivo, plan_del_dia_fila y plan_del_dia_sesion
+%% (plan del día vinculado a las sesiones, #184),
+%% rutina_ratos_libres, rutina_ratos_libres_objetivo, rutina_ratos_libres_fila
+%% y rutina_ratos_libres_jugador (rutinas para ratos libres, #185);
+%% rutina_ratos_libres_division, rutina_ratos_libres_posicion,
+%% rutina_ratos_libres_alcanzado y rutina_ratos_libres_jugador_posicion
+%% (rutinas por posición de juego, #186).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -372,6 +380,113 @@ erDiagram
         string estado_nuevo
         string nota
     }
+    CONTENIDO {
+        uuid id PK
+        uuid club_id FK
+        string link
+        string titulo
+        string descripcion
+        string plataforma
+        uuid subido_por_usuario_id FK
+        timestamptz creado_en
+    }
+    CONTENIDO_TAG {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        timestamptz creado_en
+    }
+    CONTENIDO_TAG_ASIGNADO {
+        uuid contenido_id FK
+        uuid tag_id FK
+        uuid club_id FK
+    }
+    PLAN_DEL_DIA {
+        uuid id PK
+        uuid club_id FK
+        date fecha
+        timestamptz creado_en
+    }
+    PLAN_DEL_DIA_OBJETIVO {
+        uuid id PK
+        uuid plan_id FK
+        uuid club_id FK
+        int orden
+        string texto
+    }
+    PLAN_DEL_DIA_FILA {
+        uuid id PK
+        uuid plan_id FK
+        uuid club_id FK
+        int orden
+        string bloque
+        int minutos
+        string intensidad
+        string objetivo
+        string actividad
+        string puntos
+        uuid contenido_id FK
+    }
+    PLAN_DEL_DIA_SESION {
+        uuid plan_id PK,FK
+        uuid sesion_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id FK
+    }
+    RUTINA_RATOS_LIBRES {
+        uuid id PK
+        uuid club_id FK
+        string tipo
+        timestamptz creado_en
+    }
+    RUTINA_RATOS_LIBRES_OBJETIVO {
+        uuid id PK
+        uuid rutina_id FK
+        uuid club_id FK
+        int orden
+        string texto
+    }
+    RUTINA_RATOS_LIBRES_FILA {
+        uuid id PK
+        uuid rutina_id FK
+        uuid club_id FK
+        int orden
+        string bloque
+        int minutos
+        string intensidad
+        string objetivo
+        string actividad
+        string puntos
+        uuid contenido_id FK
+    }
+    RUTINA_RATOS_LIBRES_JUGADOR {
+        uuid rutina_id PK,FK
+        uuid persona_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id FK
+    }
+    RUTINA_RATOS_LIBRES_DIVISION {
+        uuid rutina_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id PK,FK
+    }
+    RUTINA_RATOS_LIBRES_POSICION {
+        uuid rutina_id PK,FK
+        uuid club_id FK
+        uuid posicion_id PK,FK
+    }
+    RUTINA_RATOS_LIBRES_ALCANZADO {
+        uuid rutina_id PK,FK
+        uuid persona_id PK,FK
+        uuid club_id FK
+        uuid division_anio_id PK,FK
+    }
+    RUTINA_RATOS_LIBRES_JUGADOR_POSICION {
+        uuid rutina_id PK,FK
+        uuid persona_id PK,FK
+        uuid club_id FK
+        uuid posicion_id PK,FK
+    }
     PERSONA {
         uuid id PK
         uuid club_id FK
@@ -478,6 +593,35 @@ erDiagram
     PERSONA ||--o{ LESION : "se lesiona"
     LESION ||--o{ LESION_EVOLUCION : "se registra en"
     USUARIO |o--o{ LESION_EVOLUCION : "autor"
+    CLUB ||--o{ CONTENIDO : "guarda"
+    USUARIO ||--o{ CONTENIDO : "sube"
+    CLUB ||--o{ CONTENIDO_TAG : "etiqueta"
+    CONTENIDO ||--o{ CONTENIDO_TAG_ASIGNADO : "lleva"
+    CONTENIDO_TAG ||--o{ CONTENIDO_TAG_ASIGNADO : "marca"
+    CLUB ||--o{ PLAN_DEL_DIA : "planifica"
+    PLAN_DEL_DIA ||--o{ PLAN_DEL_DIA_OBJETIVO : "tiene"
+    PLAN_DEL_DIA ||--o{ PLAN_DEL_DIA_FILA : "arma"
+    CONTENIDO |o--o{ PLAN_DEL_DIA_FILA : "puede ilustrar"
+    PLAN_DEL_DIA ||--o{ PLAN_DEL_DIA_SESION : "se vincula a"
+    SESION_ENTRENAMIENTO ||--o| PLAN_DEL_DIA_SESION : "lleva"
+    DIVISION_ANIO ||--o{ PLAN_DEL_DIA_SESION : "entrena"
+    CLUB ||--o{ RUTINA_RATOS_LIBRES : "arma"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_OBJETIVO : "tiene"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_FILA : "arma"
+    CONTENIDO |o--o{ RUTINA_RATOS_LIBRES_FILA : "puede ilustrar"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "se arma para"
+    PERSONA ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "recibe"
+    DIVISION_ANIO ||--o{ RUTINA_RATOS_LIBRES_JUGADOR : "aporta"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_DIVISION : "alcanza"
+    DIVISION_ANIO ||--o{ RUTINA_RATOS_LIBRES_DIVISION : "entra"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_POSICION : "elige"
+    POSICION_DE_JUEGO ||--o{ RUTINA_RATOS_LIBRES_POSICION : "figura"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_ALCANZADO : "llega a"
+    PERSONA ||--o{ RUTINA_RATOS_LIBRES_ALCANZADO : "recibe"
+    DIVISION_ANIO ||--o{ RUTINA_RATOS_LIBRES_ALCANZADO : "aporta"
+    RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "corresponde"
+    PERSONA ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "suya"
+    POSICION_DE_JUEGO ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "coincide"
     ROL ||--o{ ASIGNACION_ROL : "se asigna en"
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"
