@@ -36,7 +36,9 @@ import {
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
+import { ListaPosicionesDeJuego } from "./lista-posiciones-de-juego";
 import { Etiqueta } from "@/ui/compartidos/estetica";
+import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 
 /** Lo que se edita en el panel: un deporte existente o uno nuevo (sin id). */
 type Edicion = Omit<Deporte, "id" | "borradoEn"> & { id: string | null };
@@ -55,6 +57,12 @@ export function CatalogoDeportes({
   crear,
   editar,
   borrar,
+  posicionesPorDeporte,
+  crearPosicion,
+  renombrarPosicion,
+  reordenarPosicion,
+  ofrecerPosicion,
+  borrarPosicion,
 }: {
   deportes: Deporte[];
   clubesPorDeporte: ClubesPorDeporte;
@@ -62,6 +70,12 @@ export function CatalogoDeportes({
   crear: (formData: FormData) => Promise<ResultadoConId>;
   editar: (deporteId: string, formData: FormData) => Promise<ResultadoSimple>;
   borrar: (deporteId: string) => Promise<ResultadoSimple>;
+  posicionesPorDeporte: Record<string, PosicionDeJuego[]>;
+  crearPosicion: (deporteId: string, nombre: string) => Promise<ResultadoSimple>;
+  renombrarPosicion: (posicionId: string, nombre: string) => Promise<ResultadoSimple>;
+  reordenarPosicion: (posicionId: string, hacia: number) => Promise<ResultadoSimple>;
+  ofrecerPosicion: (posicionId: string, ofrecida: boolean) => Promise<ResultadoSimple>;
+  borrarPosicion: (posicionId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const { activos, borrados } = separarBorrados(deportes);
@@ -133,7 +147,8 @@ export function CatalogoDeportes({
             <span className="w-9" />
           </li>
           {activos.map((deporte) => (
-            <li key={deporte.id} className="flex items-center gap-3 px-4 py-3">
+            <li key={deporte.id} className="flex flex-col">
+            <div className="flex items-center gap-3 px-4 py-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
                 <IconoDeporte clave={deporte.icono} className="size-5" />
               </span>
@@ -179,6 +194,17 @@ export function CatalogoDeportes({
               >
                 <Trash2 className="size-4" />
               </Button>
+            </div>
+              <ListaPosicionesDeJuego
+                deporteId={deporte.id}
+                nombreDeporte={deporte.nombre}
+                posiciones={posicionesPorDeporte[deporte.id] ?? []}
+                crear={crearPosicion}
+                renombrar={renombrarPosicion}
+                reordenar={reordenarPosicion}
+                ofrecer={ofrecerPosicion}
+                borrar={borrarPosicion}
+              />
             </li>
           ))}
         </ul>

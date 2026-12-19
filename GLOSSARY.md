@@ -122,6 +122,10 @@ _Avoid_: inscripción al deporte
 Una Persona que participa en el plantel de al menos una división-año de un deporte. Es jugador **de ese deporte en un año** si está en alguna división-año de ese deporte en ese año; el historial lo hace jugador de años anteriores, no del año en curso. Dejar el plantel no lo saca del padrón: sigue siendo Persona del club. No hay inscripción explícita al deporte aparte del plantel. La pantalla «Jugadores del deporte» es la unión de planteles de ese deporte en el año seleccionado.
 _Avoid_: deportista, atleta, inscripción al deporte
 
+**Posición de juego**:
+Lugar nombrado que un deporte distingue en el juego, por ejemplo pilar o apertura en rugby. Las define el Super Admin en el catálogo de ese deporte, iguales para todos los clubes, con un orden. En un deporte el nombre no se repite.
+_Avoid_: puesto, puesto de juego, posición (a secas: en el predio es el lugar en metros de un elemento), posición sugerida
+
 **Chequeo**:
 Una pregunta de una condición sobre un dato de la persona: el sexo, la edad que cumple en el año evaluado (año de la división-año menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
 

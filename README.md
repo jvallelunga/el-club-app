@@ -74,6 +74,10 @@ bash scripts/der-png.sh
 
 Agrupadas por feature. El detalle y la fecha están en el issue.
 
+### Posiciones de juego
+
+El Super Admin arma el catálogo de posiciones de juego de cada deporte, iguales para todos los clubes, con orden y nombre único. Rugby se precarga: pilar, hooker, segunda línea, ala, octavo, medio scrum, apertura, centro, wing, fullback. Una posición sin uso se borra; si está en una lista o en el historial, se deja de ofrecer y se puede volver a ofrecer (#191 / #92, 19/12/2026).
+
 ### Design system
 
 La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en portada, ingreso y Super Admin; el color principal del club adentro. El secundario del club solo aparece en detalles y gráficos; si no está cargado, gris. Se eliminan `color_3` y `color_claro`. Tipografía: Oswald en titulares destacados y Barlow en el resto. Modo claro/oscuro según el sistema, con selector Claro / Oscuro / Sistema. Radios: todas las superficies rectangulares a 4px; círculo solo en avatares y puntos. Los paneles (Super Admin y club) usan todo el ancho del área principal. El catálogo vive en `/design-system`. Todo componente nuevo o modificado se suma al catálogo en el mismo cambio y usa tokens (#170 / #168, 18/12/2026).

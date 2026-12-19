@@ -682,6 +682,44 @@ export type Database = {
           },
         ];
       };
+      posicion_de_juego: {
+        Row: {
+          id: string;
+          deporte_id: string;
+          nombre: string;
+          orden: number;
+          ofrecida: boolean;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          deporte_id: string;
+          nombre: string;
+          orden: number;
+          ofrecida?: boolean;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          deporte_id?: string;
+          nombre?: string;
+          orden?: number;
+          ofrecida?: boolean;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "posicion_de_juego_deporte_id_fkey";
+            columns: ["deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "deporte";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       deporte: {
         Row: {
           id: string;
