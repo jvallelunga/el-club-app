@@ -16,6 +16,7 @@
 - [Elegir los deportes del club](Elegir-los-deportes-del-club)
 - [Gestionar divisiones de un deporte](Gestionar-divisiones-de-un-deporte)
 - [Armar el plantel de una división](Armar-el-plantel-de-una-division)
+- [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego)
 - [Configurar el inicio y fin de actividades](Configurar-inicio-y-fin-de-actividades)
 - [Configurar el esquema semanal](Configurar-el-esquema-semanal)
 - [Ver las sesiones de entrenamiento](Ver-las-sesiones-de-entrenamiento)
@@ -30,6 +31,7 @@
 - [Entrar con un rol](Entrar-con-un-rol)
 - [Ver el inicio del club](Ver-el-inicio-del-club)
 - [Elegir el modo de color](Elegir-el-modo-de-color)
+- [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego)
 
 **Público**
 

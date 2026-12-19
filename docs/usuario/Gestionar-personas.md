@@ -30,10 +30,11 @@ Si el documento ya existe en tu club, la app avisa y no duplica: abrí la ficha 
 
 ## Ficha
 
-La ficha tiene **Datos**, **Divisiones**, **Staff**, **Roles** y, si tenés permiso para ver lesiones, **Lesiones**.
+La ficha tiene **Datos**, **Divisiones**, **Posiciones de juego**, **Staff**, **Roles** y, si tenés permiso para ver lesiones, **Lesiones**.
 
 - **Datos**: documento, nacimiento, sexo, email y teléfono.
 - **Divisiones**: las división-año en las que jugó.
+- **Posiciones de juego**: la lista actual de cada deporte en el que alguna vez jugó, y el historial de altas y bajas. El paso a paso está en [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego).
 - **Staff**: los roles de división-año, con el período.
 - **Roles**: roles del club, roles en división-año y el acceso a la app.
 
@@ -47,7 +48,7 @@ En **Acciones ▾** podés anotar a la persona como jugador o como parte del sta
 
 ## Historial
 
-En la ficha, **Historial** es una sola línea temporal: jugador, staff y roles, con fecha y tipo. Si todavía no hay eventos, dice «Todavía no hay eventos. Usá el menú Acciones para anotar algo.»
+En la ficha, **Historial** es una sola línea temporal: jugador, staff, roles y posiciones de juego, con fecha y tipo. Si todavía no hay eventos, dice «Todavía no hay eventos. Usá el menú Acciones para anotar algo.»
 
 Los roles del club y el acceso a la app están en [Asignar roles y habilitar acceso](Asignar-roles-y-habilitar-acceso).
 
