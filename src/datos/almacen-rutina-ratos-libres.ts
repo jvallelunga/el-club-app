@@ -145,6 +145,7 @@ export function almacenRutinaRatosLibres(supabase: Cliente): AlmacenRutinaRatosL
       const { error: errorRutina } = await supabase.from("rutina_ratos_libres").insert({
         id,
         club_id: rutina.clubId,
+        tipo: "grupo",
       });
       if (errorRutina) throw errorRutina;
 
@@ -200,6 +201,7 @@ export function almacenRutinaRatosLibres(supabase: Cliente): AlmacenRutinaRatosL
         .from("rutina_ratos_libres")
         .select("id")
         .eq("club_id", clubId)
+        .eq("tipo", "grupo")
         .order("creado_en", { ascending: false });
       if (error) throw error;
       return armarRutinas(clubId, data ?? []);
@@ -211,6 +213,7 @@ export function almacenRutinaRatosLibres(supabase: Cliente): AlmacenRutinaRatosL
         .select("id")
         .eq("club_id", clubId)
         .eq("id", id)
+        .eq("tipo", "grupo")
         .maybeSingle();
       if (error) throw error;
       if (!data) return null;

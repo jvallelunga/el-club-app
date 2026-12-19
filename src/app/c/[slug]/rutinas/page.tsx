@@ -8,6 +8,7 @@ import {
   salirDeSimulacionDelClub,
 } from "@/datos/comandos/simulacion";
 import { rutinasDelClubParaUsuario } from "@/datos/consultas/rutina-ratos-libres";
+import { rutinasPorPosicionDelClubParaUsuario } from "@/datos/consultas/rutina-por-posicion-de-juego";
 import { PERMISO_GESTIONAR_PLAN, PERMISO_VER_PLAN } from "@/dominio/plan-del-dia";
 import { tienePermisoEnAlgunAlcance } from "@/dominio/permisos-efectivos";
 import { ListaRutinas } from "@/ui/features/rutinas/lista-rutinas";
@@ -30,7 +31,10 @@ export default async function PaginaRutinas({
         enAlgunAlcance: true,
       },
     });
-  const resultado = await rutinasDelClubParaUsuario(club.id);
+  const [resultado, porPosicion] = await Promise.all([
+    rutinasDelClubParaUsuario(club.id),
+    rutinasPorPosicionDelClubParaUsuario(club.id),
+  ]);
 
   return (
     <ShellAdmin
@@ -59,19 +63,20 @@ export default async function PaginaRutinas({
         <div>
           <EncabezadoPanel etiqueta="Entrenamientos" titulo="Rutinas para ratos libres" />
           <p className="mt-2 text-sm text-muted-foreground">
-            Rutinas de un grupo de jugadores, elegido en el momento. No llevan
-            fecha ni se vinculan a una sesión.
+            Rutinas de un grupo de jugadores o por posición de juego, elegidos
+            en el momento. No llevan fecha ni se vinculan a una sesión.
           </p>
         </div>
-        {resultado.ok ? (
+        {resultado.ok && porPosicion.ok ? (
           <ListaRutinas
             slug={club.slug}
-            rutinas={resultado.rutinas}
+            rutinasGrupo={resultado.rutinas}
+            rutinasPosicion={porPosicion.rutinas}
             puedeGestionar={tienePermisoEnAlgunAlcance(efectivos, PERMISO_GESTIONAR_PLAN)}
           />
         ) : (
           <p role="alert" className="text-sm text-destructive">
-            {resultado.error}
+            {!resultado.ok ? resultado.error : !porPosicion.ok ? porPosicion.error : null}
           </p>
         )}
       </div>

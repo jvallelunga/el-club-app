@@ -4,6 +4,8 @@
  * El cuerpo es el mismo que el plan del día. No lleva fecha ni sesión.
  */
 
+import type { CuerpoPlanValidado } from "./plan-del-dia";
+
 export type ResultadoPosicionesDeRutina =
   | { ok: true; posicionesIds: string[] }
   | { ok: false; error: string };
@@ -113,3 +115,44 @@ export function alcanzarJugadoresPorPosiciones(input: {
   }
   return { ok: true, jugadores };
 }
+
+export type DivisionParaArmarRutinaPorPosicion = {
+  divisionAnioId: string;
+  nombre: string;
+  deporteId: string;
+  deporteNombre: string;
+};
+
+export type PosicionParaArmarRutina = {
+  id: string;
+  nombre: string;
+  deporteId: string;
+};
+
+export type JugadorParaArmarRutinaPorPosicion = {
+  personaId: string;
+  divisionAnioId: string;
+  nombre: string;
+  divisionNombre: string;
+  posicionesIds: string[];
+};
+
+export type RutinaPorPosicionEnLista = {
+  id: string;
+  objetivos: string[];
+  posiciones: string[];
+  divisiones: string[];
+};
+
+export type RutinaPorPosicionVista = {
+  id: string;
+  cuerpo: CuerpoPlanValidado;
+  posiciones: string[];
+  divisiones: string[];
+  jugadores: {
+    personaId: string;
+    nombre: string;
+    divisionNombre: string;
+    posicionesQueCorresponden: string[];
+  }[];
+};

@@ -6,6 +6,7 @@ import {
 import type { CuerpoPlanInput } from "@/dominio/plan-del-dia";
 import {
   guardarRutinaPorPosicionDeJuego,
+  rutinasPorPosicionDelClub,
   type AlmacenRutinaPorPosicionDeJuego,
   type DivisionDelAnioParaRutina,
   type JugadorDelPlantelConPosiciones,
@@ -151,6 +152,39 @@ const admin = resolverPermisosEfectivos({
   rolesActivos: [],
 });
 
+const entrenadorM17 = resolverPermisosEfectivos({
+  esSuperAdmin: false,
+  rolesActivos: [
+    {
+      alcance: "division_anio",
+      permisos: ["entrenamientos.ver_plan", "entrenamientos.gestionar_plan"],
+      divisionAnioId: "da-m17",
+      alta: "2026-01-01",
+      baja: null,
+    },
+  ],
+});
+
+const entrenadorAmbas = resolverPermisosEfectivos({
+  esSuperAdmin: false,
+  rolesActivos: [
+    {
+      alcance: "division_anio",
+      permisos: ["entrenamientos.ver_plan", "entrenamientos.gestionar_plan"],
+      divisionAnioId: "da-m17",
+      alta: "2026-01-01",
+      baja: null,
+    },
+    {
+      alcance: "division_anio",
+      permisos: ["entrenamientos.ver_plan", "entrenamientos.gestionar_plan"],
+      divisionAnioId: "da-m19",
+      alta: "2026-01-01",
+      baja: null,
+    },
+  ],
+});
+
 describe("guardarRutinaPorPosicionDeJuego", () => {
   it("guarda una rutina de una posición con el cuerpo del plan, sin fecha ni sesión", async () => {
     const { almacen } = mundo();
@@ -181,5 +215,227 @@ describe("guardarRutinaPorPosicionDeJuego", () => {
     expect(guardada).not.toHaveProperty("fecha");
     expect(guardada).not.toHaveProperty("vinculos");
     expect(guardada).not.toHaveProperty("sesionId");
+  });
+
+  it("alcanza a quien tiene alguna de las posiciones, en varias divisiones, y guarda a qué posiciones suyas corresponde", async () => {
+    const { almacen } = mundo();
+    const resultado = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-m19"],
+        posicionesIds: ["pos-wing", "pos-centro"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(resultado.ok).toBe(true);
+    if (!resultado.ok) return;
+    const guardada = await almacen.porId(clubId, resultado.id);
+    expect(guardada?.jugadores).toEqual([
+      {
+        personaId: "p-ana",
+        divisionAnioId: "da-m17",
+        posicionesQueCorresponden: ["pos-wing", "pos-centro"],
+      },
+      {
+        personaId: "p-leo",
+        divisionAnioId: "da-m19",
+        posicionesQueCorresponden: ["pos-wing"],
+      },
+    ]);
+    expect(guardada?.jugadores[0]).not.toHaveProperty("principal");
+  });
+
+  it("no guarda si una división elegida no tiene jugadores con esas posiciones", async () => {
+    const { almacen, rutinas } = mundo();
+    const resultado = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-m19"],
+        posicionesIds: ["pos-apertura"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(resultado).toEqual({
+      ok: false,
+      error:
+        "M19 no tiene jugadores con esas posiciones de juego. La rutina no se guarda vacía.",
+    });
+    expect(rutinas).toEqual([]);
+  });
+
+  it("no alcanza a un jugador excluido ni a una división archivada", async () => {
+    const { almacen } = mundo({
+      excluidos: [{ personaId: "p-ana", divisionAnioId: "da-m17" }],
+    });
+    const excluida = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(excluida).toEqual({
+      ok: false,
+      error:
+        "M17 no tiene jugadores con esas posiciones de juego. La rutina no se guarda vacía.",
+    });
+
+    const { almacen: otro } = mundo({ archivadas: ["da-m17"] });
+    const archivada = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: admin,
+      },
+      otro,
+    );
+    expect(archivada).toEqual({
+      ok: false,
+      error: "Cada división tiene que ser del año en curso y no estar archivada.",
+    });
+  });
+
+  it("rechaza divisiones de otro año o de otro deporte, y una posición que no es de ese deporte", async () => {
+    const { almacen } = mundo();
+    const otroAnio = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso: 2025,
+        divisionAnioIds: ["da-m17"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(otroAnio).toEqual({
+      ok: false,
+      error: "Cada división tiene que ser del año en curso y no estar archivada.",
+    });
+
+    const mixto = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-hockey"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(mixto).toEqual({
+      ok: false,
+      error: "Las divisiones de la rutina tienen que ser del mismo deporte.",
+    });
+
+    const ajena = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17"],
+        posicionesIds: ["pos-delantero"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(ajena).toEqual({
+      ok: false,
+      error: "Cada posición de juego tiene que ser del deporte de esas divisiones.",
+    });
+  });
+
+  it("permite asociar una actividad a un contenido del club o dejarla sin contenido", async () => {
+    const { almacen } = mundo();
+    const resultado = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17"],
+        posicionesIds: ["pos-wing"],
+        cuerpo: {
+          objetivos: ["Mejorar el pase"],
+          filas: [
+            { ...cuerpo.filas[0]!, contenidoId: "cont-1" },
+            { ...cuerpo.filas[0]!, actividad: "Sin video", contenidoId: null },
+          ],
+        },
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(resultado.ok).toBe(true);
+    if (!resultado.ok) return;
+    const guardada = await almacen.porId(clubId, resultado.id);
+    expect(guardada?.cuerpo.filas.map((f) => f.contenidoId)).toEqual(["cont-1", null]);
+  });
+
+  it("pide gestionar_plan en cada división-año alcanzada, o a nivel club", async () => {
+    const { almacen } = mundo();
+    const parcial = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-m19"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: entrenadorM17,
+      },
+      almacen,
+    );
+    expect(parcial).toEqual({ ok: false, error: MENSAJE_SIN_PERMISO });
+
+    const ambas = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-m19"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: entrenadorAmbas,
+      },
+      almacen,
+    );
+    expect(ambas.ok).toBe(true);
+  });
+});
+
+describe("rutinasPorPosicionDelClub", () => {
+  it("lista las rutinas que la persona puede ver en todas las divisiones-año alcanzadas", async () => {
+    const { almacen } = mundo();
+    await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-m19"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(await rutinasPorPosicionDelClub({ clubId, efectivos: entrenadorM17 }, almacen)).toEqual(
+      [],
+    );
+    const visibles = await rutinasPorPosicionDelClub(
+      { clubId, efectivos: entrenadorAmbas },
+      almacen,
+    );
+    expect(visibles).toHaveLength(1);
+    expect(visibles[0]?.jugadores).toHaveLength(2);
   });
 });
