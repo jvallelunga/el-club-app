@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  esLinkCortoTiktok,
   filtrarContenidos,
+  linkTrasResolverTiktok,
   normalizarTag,
   plataformaDesdeLink,
   urlEmbedDeContenido,
@@ -48,9 +50,65 @@ describe("urlEmbedDeContenido", () => {
     ).toBe("https://www.tiktok.com/player/v1/7123456789012345678");
   });
 
+  it("embebe un reel o post de Instagram pegado con el usuario en el path", () => {
+    expect(
+      urlEmbedDeContenido("https://www.instagram.com/club.ejemplo/reel/AbCdEfGhIjK/"),
+    ).toBe("https://www.instagram.com/reel/AbCdEfGhIjK/embed");
+    expect(
+      urlEmbedDeContenido("https://www.instagram.com/club.ejemplo/p/AbCdEfGhIjK/"),
+    ).toBe("https://www.instagram.com/p/AbCdEfGhIjK/embed");
+  });
+
+  it("reescribe /reels/ de Instagram a /reel/ para el embed", () => {
+    expect(urlEmbedDeContenido("https://www.instagram.com/reels/AbCdEfGhIjK/")).toBe(
+      "https://www.instagram.com/reel/AbCdEfGhIjK/embed",
+    );
+  });
+
+  it("extrae el id numérico de un link de TikTok ya resuelto", () => {
+    expect(
+      urlEmbedDeContenido(
+        "https://www.tiktok.com/@club.ejemplo/video/7123456789012345678?_r=1&_t=abc",
+      ),
+    ).toBe("https://www.tiktok.com/player/v1/7123456789012345678");
+  });
+
   it("no inventa un embed para un link corto de TikTok ni para otra plataforma", () => {
     expect(urlEmbedDeContenido("https://vm.tiktok.com/ZMabcdef/")).toBeNull();
+    expect(urlEmbedDeContenido("https://vt.tiktok.com/ZSabcdef/")).toBeNull();
+    expect(urlEmbedDeContenido("https://www.tiktok.com/t/ZTabcdef/")).toBeNull();
     expect(urlEmbedDeContenido("https://vimeo.com/123456")).toBeNull();
+  });
+});
+
+describe("esLinkCortoTiktok", () => {
+  it("reconoce los links cortos de compartir de TikTok", () => {
+    expect(esLinkCortoTiktok("https://vm.tiktok.com/ZMabcdef/")).toBe(true);
+    expect(esLinkCortoTiktok("https://vt.tiktok.com/ZSabcdef/")).toBe(true);
+    expect(esLinkCortoTiktok("https://www.tiktok.com/t/ZTabcdef/")).toBe(true);
+    expect(
+      esLinkCortoTiktok("https://www.tiktok.com/@club/video/7123456789012345678"),
+    ).toBe(false);
+  });
+});
+
+describe("linkTrasResolverTiktok", () => {
+  it("guarda el link de TikTok resuelto sin query cuando ya tiene id", () => {
+    expect(
+      linkTrasResolverTiktok(
+        "https://vm.tiktok.com/ZMabcdef/",
+        "https://www.tiktok.com/@club/video/7123456789012345678?_r=1",
+      ),
+    ).toBe("https://www.tiktok.com/@club/video/7123456789012345678");
+  });
+
+  it("deja el link original si el redirect no llega a un video", () => {
+    expect(
+      linkTrasResolverTiktok("https://vm.tiktok.com/ZMabcdef/", "https://www.tiktok.com/"),
+    ).toBe("https://vm.tiktok.com/ZMabcdef/");
+    expect(linkTrasResolverTiktok("https://vm.tiktok.com/ZMabcdef/", null)).toBe(
+      "https://vm.tiktok.com/ZMabcdef/",
+    );
   });
 });
 

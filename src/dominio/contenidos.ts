@@ -124,14 +124,22 @@ function idYoutube(url: URL): string | null {
   return /^[\w-]{11}$/.test(v) ? v : null;
 }
 
+function tipoEmbedInstagram(segmento: string): "p" | "reel" | null {
+  if (segmento === "p") return "p";
+  if (segmento === "reel" || segmento === "reels" || segmento === "tv") return "reel";
+  return null;
+}
+
 function codigoInstagram(url: URL): { tipo: "p" | "reel"; codigo: string } | null {
   const partes = url.pathname.split("/").filter(Boolean);
-  if (partes.length < 2) return null;
-  const tipo = partes[0] === "reels" ? "reel" : partes[0];
-  if (tipo !== "p" && tipo !== "reel" && tipo !== "tv") return null;
-  const codigo = partes[1] ?? "";
-  if (!/^[\w-]+$/.test(codigo)) return null;
-  return { tipo: tipo === "p" ? "p" : "reel", codigo };
+  for (let i = 0; i < partes.length - 1; i++) {
+    const tipo = tipoEmbedInstagram(partes[i] ?? "");
+    if (!tipo) continue;
+    const codigo = partes[i + 1] ?? "";
+    if (!/^[\w-]+$/.test(codigo)) return null;
+    return { tipo, codigo };
+  }
+  return null;
 }
 
 function idTiktok(url: URL): string | null {
@@ -148,6 +156,33 @@ function idTiktok(url: URL): string | null {
     return /^\d+$/.test(id) ? id : null;
   }
   return null;
+}
+
+/** Link de compartir de TikTok: hay que seguir el redirect para obtener el id. */
+export function esLinkCortoTiktok(link: string): boolean {
+  const normalizado = normalizarLinkContenido(link);
+  if (!normalizado) return false;
+  const url = new URL(normalizado);
+  const host = hostDe(url);
+  if (host === "vm.tiktok.com" || host === "vt.tiktok.com") return true;
+  if (host !== "tiktok.com" && host !== "m.tiktok.com") return false;
+  const partes = url.pathname.split("/").filter(Boolean);
+  return partes[0] === "t" && Boolean(partes[1]);
+}
+
+/**
+ * Si el redirect de un link corto llegó a un video de TikTok, guarda esa URL
+ * sin query. Si no se pudo resolver, queda el link original.
+ */
+export function linkTrasResolverTiktok(original: string, resuelto: string | null): string {
+  if (!resuelto) return original;
+  const normalizado = normalizarLinkContenido(resuelto);
+  if (!normalizado || plataformaDesdeLink(normalizado) !== "tiktok") return original;
+  if (!urlEmbedDeContenido(normalizado)) return original;
+  const url = new URL(normalizado);
+  url.search = "";
+  url.hash = "";
+  return url.toString();
 }
 
 /**

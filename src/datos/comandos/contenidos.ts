@@ -10,6 +10,7 @@ import { almacenContenidos } from "../almacen-contenidos";
 import { registrarContenido } from "../contenidos";
 import { errorSiFaltaPermiso } from "../consultas/exigir-permiso";
 import { cargarSesion } from "../consultas/sesion";
+import { resolverLinkCortoTiktok } from "../resolver-tiktok";
 import { supabaseServidor } from "../supabase-servidor";
 
 const MENSAJE_ERROR_GENERICO = "No se pudo guardar el contenido. Probá de nuevo.";
@@ -63,11 +64,12 @@ export async function cargarContenido(
     });
     if (!validado.ok) return validado;
 
+    const link = await resolverLinkCortoTiktok(validado.datos.link);
     const supabase = await supabaseServidor();
     const id = await registrarContenido(
       {
         clubId,
-        datos: validado.datos,
+        datos: { ...validado.datos, link },
         subidoPorUsuarioId: sesion.usuarioId,
       },
       almacenContenidos(supabase),
