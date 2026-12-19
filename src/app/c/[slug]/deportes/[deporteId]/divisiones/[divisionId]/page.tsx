@@ -58,6 +58,7 @@ import {
 } from "@/dominio/posiciones-de-juego-de-la-persona";
 import { posicionesPorDeporte } from "@/datos/consultas/posiciones-de-juego";
 import {
+  listasDePosicionesAlCierre,
   listasDePosicionesDelClub,
   mapaDeListas,
   plantelesActualesDelDeporte,
@@ -179,13 +180,22 @@ export default async function PaginaDivisionAnio({
   });
   const soloLectura = soloLecturaPorAnio || sinPermisoEdicion;
   const deporteEditablePosiciones = !archivado && deporte.borradoEn === null;
-  const [listasPosiciones, catalogoPosiciones, plantelesActuales] = abierta.ok
+  const [catalogoPosiciones, plantelesActuales] = abierta.ok
     ? await Promise.all([
-        listasDePosicionesDelClub(club.id, deporteId),
         posicionesPorDeporte(),
         plantelesActualesDelDeporte({ clubId: club.id, deporteId, anio: anioEnCurso }),
       ])
-    : [[], {} as Record<string, PosicionDeJuego[]>, []];
+    : [{} as Record<string, PosicionDeJuego[]>, []];
+  const listasPosiciones = !abierta.ok
+    ? []
+    : anio < anioEnCurso
+      ? await listasDePosicionesAlCierre({
+          clubId: club.id,
+          deporteId,
+          anio,
+          catalogo: catalogoPosiciones[deporteId] ?? [],
+        })
+      : await listasDePosicionesDelClub(club.id, deporteId);
   const posicionesPorPersona = mapaDeListas(
     listasPosiciones.filter((lista) => lista.deporteId === deporteId),
   );

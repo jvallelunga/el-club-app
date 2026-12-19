@@ -8,13 +8,21 @@ import type { PosicionDeJuego } from "./posiciones-de-juego";
 export const PERMISO_GESTIONAR_POSICIONES_DE_JUEGO =
   "divisiones_anio.gestionar_posiciones_de_juego";
 
-/** Un deporte en la ficha: lista actual, catálogo y si se puede editar. */
+export type EventoHistorialPosicionVista = {
+  id: string;
+  fecha: string;
+  titulo: string;
+  detalle: string;
+};
+
+/** Un deporte en la ficha: lista actual, catálogo, historial y si se puede editar. */
 export type DeporteConPosiciones = {
   deporteId: string;
   nombre: string;
   posiciones: PosicionDeJuego[];
   catalogo: PosicionDeJuego[];
   puedeEditar: boolean;
+  historial: EventoHistorialPosicionVista[];
 };
 
 const SIN_PLANTEL =

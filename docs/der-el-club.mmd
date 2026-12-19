@@ -1,7 +1,7 @@
 %% El Club — modelo aplicado.
 %% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
-%% sede, instalacion, predio, elemento_predio, deporte, posicion_de_juego, posicion_de_juego_persona, club_deporte, division,
+%% sede, instalacion, predio, elemento_predio, deporte, posicion_de_juego, posicion_de_juego_persona, posicion_de_juego_persona_evento, club_deporte, division,
 %% division_anio, plantel_jugador, staff_division_anio,
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
@@ -224,6 +224,16 @@ erDiagram
         uuid posicion_id PK,FK
         timestamptz creado_en
     }
+    POSICION_DE_JUEGO_PERSONA_EVENTO {
+        uuid id PK
+        uuid club_id FK
+        uuid persona_id FK
+        uuid deporte_id FK
+        uuid posicion_id FK
+        string tipo
+        timestamptz ocurrido_en
+        uuid actor_usuario_id FK
+    }
     CLUB_DEPORTE {
         uuid club_id PK,FK
         uuid deporte_id PK,FK
@@ -441,6 +451,9 @@ erDiagram
     PERSONA ||--o{ POSICION_DE_JUEGO_PERSONA : "puede jugar"
     POSICION_DE_JUEGO ||--o{ POSICION_DE_JUEGO_PERSONA : "figura en"
     DEPORTE ||--o{ POSICION_DE_JUEGO_PERSONA : agrupa
+    PERSONA ||--o{ POSICION_DE_JUEGO_PERSONA_EVENTO : "historial de"
+    POSICION_DE_JUEGO ||--o{ POSICION_DE_JUEGO_PERSONA_EVENTO : registra
+    DEPORTE ||--o{ POSICION_DE_JUEGO_PERSONA_EVENTO : agrupa
     DEPORTE ||--o{ CLUB_DEPORTE : "lo eligen"
     CLUB_DEPORTE ||--o{ DIVISION : arma
     DIVISION ||--o{ DIVISION_ANIO : "se abre en"
