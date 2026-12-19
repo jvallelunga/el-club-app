@@ -1350,6 +1350,167 @@ export type Database = {
           },
         ];
       };
+      plan_del_dia: {
+        Row: {
+          id: string;
+          club_id: string;
+          fecha: string;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          fecha: string;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          fecha?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_del_dia_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      plan_del_dia_objetivo: {
+        Row: {
+          id: string;
+          plan_id: string;
+          club_id: string;
+          orden: number;
+          texto: string;
+        };
+        Insert: {
+          id?: string;
+          plan_id: string;
+          club_id: string;
+          orden: number;
+          texto: string;
+        };
+        Update: {
+          id?: string;
+          plan_id?: string;
+          club_id?: string;
+          orden?: number;
+          texto?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_del_dia_objetivo_plan_fkey";
+            columns: ["plan_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_del_dia";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      plan_del_dia_fila: {
+        Row: {
+          id: string;
+          plan_id: string;
+          club_id: string;
+          orden: number;
+          bloque: string;
+          minutos: number;
+          intensidad: string;
+          objetivo: string;
+          actividad: string;
+          puntos: string;
+          contenido_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          plan_id: string;
+          club_id: string;
+          orden: number;
+          bloque: string;
+          minutos: number;
+          intensidad: string;
+          objetivo: string;
+          actividad: string;
+          puntos: string;
+          contenido_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          plan_id?: string;
+          club_id?: string;
+          orden?: number;
+          bloque?: string;
+          minutos?: number;
+          intensidad?: string;
+          objetivo?: string;
+          actividad?: string;
+          puntos?: string;
+          contenido_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_del_dia_fila_plan_fkey";
+            columns: ["plan_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_del_dia";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "plan_del_dia_fila_contenido_fkey";
+            columns: ["contenido_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "contenido";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
+      plan_del_dia_sesion: {
+        Row: {
+          plan_id: string;
+          sesion_id: string;
+          club_id: string;
+          division_anio_id: string;
+        };
+        Insert: {
+          plan_id: string;
+          sesion_id: string;
+          club_id: string;
+          division_anio_id: string;
+        };
+        Update: {
+          plan_id?: string;
+          sesion_id?: string;
+          club_id?: string;
+          division_anio_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_del_dia_sesion_plan_fkey";
+            columns: ["plan_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_del_dia";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "plan_del_dia_sesion_sesion_fkey";
+            columns: ["sesion_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "sesion_entrenamiento";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "plan_del_dia_sesion_anio_fkey";
+            columns: ["division_anio_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

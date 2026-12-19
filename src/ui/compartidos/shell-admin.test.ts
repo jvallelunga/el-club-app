@@ -43,7 +43,7 @@ describe("itemsNav", () => {
         activo: "inicio",
         rutas: RUTAS_SHELL_APP,
       }).map((item) => item.etiqueta),
-    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Contenidos", "Personas", "Lesionados", "Admins"]);
+    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Contenidos", "Planes", "Personas", "Lesionados", "Admins"]);
   });
 
   it("en Admin de un solo club muestra Inicio, Club, Sedes, Deportes, Personas, Lesionados y Admins, sin Clubes", () => {
@@ -77,6 +77,11 @@ describe("itemsNav", () => {
       {
         etiqueta: "Contenidos",
         href: "/c/club-de-ejemplo-del-norte/contenidos",
+        activo: false,
+      },
+      {
+        etiqueta: "Planes",
+        href: "/c/club-de-ejemplo-del-norte/planes",
         activo: false,
       },
       {
@@ -117,6 +122,7 @@ describe("itemsNav", () => {
       "Sedes",
       "Deportes",
       "Contenidos",
+      "Planes",
       "Personas",
       "Lesionados",
       "Admins",
@@ -140,6 +146,7 @@ describe("itemsNav", () => {
       "Sedes",
       "Deportes",
       "Contenidos",
+      "Planes",
       "Personas",
       "Lesionados",
       "Admins",

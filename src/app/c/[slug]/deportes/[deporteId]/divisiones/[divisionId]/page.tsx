@@ -42,6 +42,7 @@ import { insigniasDeLesionDelClub } from "@/datos/consultas/lesiones";
 import { fechaHoyIso } from "@/dominio/asignacion-roles";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { entrenamientosDeLaDivision } from "@/datos/consultas/entrenamientos";
+import { planesPorSesionDeLaDivision } from "@/datos/consultas/plan-del-dia";
 import { resumenDeLaDivision } from "@/datos/consultas/asistencia";
 import { listarRolesAsignables } from "@/datos/consultas/asignacion-roles";
 import { staffDeDivisionAnio } from "@/datos/consultas/staff";
@@ -117,6 +118,10 @@ export default async function PaginaDivisionAnio({
       : Promise.resolve([]),
     abierta.ok ? resumenDeLaDivision(abierta.divisionAnio.id) : Promise.resolve(null),
   ]);
+  const planesPorSesion = await planesPorSesionDeLaDivision({
+    clubId: club.id,
+    sesionIds: entrenamientos.sesiones.sesiones.map((sesion) => sesion.id),
+  });
 
   const archivado = division.archivada === true || deporte.archivado;
   const divisionAnioId = abierta.ok ? abierta.divisionAnio.id : null;
@@ -369,6 +374,8 @@ export default async function PaginaDivisionAnio({
                   divisionId,
                   abierta.vista.anio,
                 )}
+                planesPorSesion={planesPorSesion}
+                slugClub={club.slug}
               />
             </>
           }

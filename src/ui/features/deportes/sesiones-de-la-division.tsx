@@ -138,6 +138,8 @@ export function SesionesDeLaDivision({
   suspender,
   reactivar,
   agregarExtra,
+  planesPorSesion = {},
+  slugClub,
 }: {
   anio: number;
   hoy: string;
@@ -153,6 +155,8 @@ export function SesionesDeLaDivision({
   suspender: (sesionId: string, motivo: string) => Promise<ResultadoSimple>;
   reactivar: (sesionId: string) => Promise<ResultadoSimple>;
   agregarExtra: (entrada: EntradaSesionPuntual) => Promise<ResultadoConId>;
+  planesPorSesion?: Record<string, { id: string }>;
+  slugClub?: string;
 }) {
   const router = useRouter();
   const [filtro, setFiltro] = useState<FiltroSesiones>(() => filtroInicial(anio, hoy));
@@ -348,6 +352,14 @@ export function SesionesDeLaDivision({
                   >
                     Asistencia
                   </Link>
+                  {planesPorSesion[sesion.id] && slugClub ? (
+                    <Link
+                      href={`/c/${slugClub}/planes/${planesPorSesion[sesion.id]?.id}`}
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      Plan del día
+                    </Link>
+                  ) : null}
                   <div className="flex flex-wrap gap-1">
                     {sesion.origen === "extra" ? <Badge variant="outline">Extra</Badge> : null}
                     {sesion.modificada ? <Badge variant="outline">Modificada</Badge> : null}
