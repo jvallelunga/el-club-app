@@ -86,8 +86,8 @@ export function SeccionesDeLaDivision({
               onClick={() => setSeccion(item.id)}
               className={
                 activa
-                  ? "rounded-full bg-foreground px-3 py-1.5 text-sm font-medium text-background"
-                  : "rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground"
+                  ? "rounded-md bg-foreground px-3 py-1.5 text-sm font-medium text-background"
+                  : "rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground"
               }
             >
               {item.titulo}

@@ -850,7 +850,7 @@ export function EditorPredio({
       if (u.clase !== "instalacion" && !numero && !u.nombre.trim()) return [];
       const elemento = document.createElement("span");
       elemento.className =
-        "pointer-events-none rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white";
+        "pointer-events-none rounded-md bg-foreground/80 px-2 py-0.5 text-[11px] font-semibold text-background";
       const nombre = nombreEnMapa(u, nombres);
       elemento.textContent = numero ? `${numero} · ${nombre}` : nombre;
       const { lat, lng } = dondeEsta(u);
@@ -1171,7 +1171,7 @@ export function EditorPredio({
               girarlo y cambiar sus medidas. Las instalaciones que faltan ubicar están abajo.
             </p>
             <p className="text-muted-foreground">
-              <MapPin className="mr-1 inline size-4 text-amber-500" />
+              <MapPin className="mr-1 inline size-4 text-primary" />
               El pin amarillo es el punto desde el que se ubica todo el predio. Arrastralo, o
               traelo al centro del mapa.
             </p>
@@ -1191,7 +1191,7 @@ export function EditorPredio({
             </p>
           ) : null}
           {fuente?.proveedor === "esri" ? (
-            <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-medium text-amber-900 shadow">
+            <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground shadow">
               {fuente.aviso}
             </p>
           ) : null}
@@ -1259,12 +1259,12 @@ export function EditorPredio({
             {/* eslint-disable-next-line @next/next/no-img-element -- logo de Google sin modificar */}
             <img src={LOGO_GOOGLE_MAPS} alt="Google Maps" className="h-[18px] w-auto" />
           </div>
-          <p className="absolute bottom-0 right-0 max-w-[60%] bg-white/80 px-1.5 py-0.5 text-right text-[11px] text-neutral-800">
+          <p className="absolute bottom-0 right-0 max-w-[60%] bg-background/80 px-1.5 py-0.5 text-right text-[11px] text-foreground">
             {copyright || "Google Maps"}
           </p>
         </>
       ) : fuente?.proveedor === "esri" ? (
-        <p className="absolute bottom-0 right-0 bg-white/80 px-1.5 py-0.5 text-[11px] text-neutral-800">
+        <p className="absolute bottom-0 right-0 bg-background/80 px-1.5 py-0.5 text-[11px] text-foreground">
           {ATRIBUCION_ESRI}
         </p>
       ) : null}

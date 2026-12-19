@@ -17,6 +17,7 @@ import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -134,14 +135,17 @@ export function DivisionesDelDeporte({
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
             <IconoDeporte clave={icono} className="size-5" />
           </span>
-          <p className="max-w-xl text-sm text-muted-foreground">
-            Agrupaciones de {nombreDeporte} con nombre propio. La condición sugiere
-            candidatos para cada año; el plantel se confirma en la división-año.
-          </p>
+          <div>
+            <EncabezadoPanel etiqueta={nombreDeporte} titulo="Divisiones" />
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+              Agrupaciones de {nombreDeporte} con nombre propio. La condición sugiere
+              candidatos para cada año; el plantel se confirma en la división-año.
+            </p>
+          </div>
         </div>
         {deporteArchivado ? null : (
           <Button
@@ -277,7 +281,7 @@ export function DivisionesDelDeporte({
                     {describirCondicion(division.condicion)}
                   </span>
                 </Link>
-                <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
                   Archivada
                 </span>
               </li>

@@ -40,6 +40,41 @@ export function Titular({
   );
 }
 
+/** Encabezado de una pantalla del panel: etiqueta chica y titular en Oswald. */
+export function EncabezadoPanel({
+  etiqueta,
+  titulo,
+  children,
+}: {
+  etiqueta: string;
+  titulo: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div>
+      <Etiqueta>{etiqueta}</Etiqueta>
+      <Titular className="mt-2 text-4xl md:text-5xl">{titulo}</Titular>
+      {children}
+    </div>
+  );
+}
+
+/** Número grande en el acento, con la etiqueta chica debajo. */
+export function NumeroAcento({
+  valor,
+  etiqueta,
+}: {
+  valor: string | number;
+  etiqueta: string;
+}) {
+  return (
+    <div className="rounded-md border border-border px-4 py-3">
+      <p className="font-display text-4xl leading-none text-enlace">{valor}</p>
+      <Etiqueta className="mt-2">{etiqueta}</Etiqueta>
+    </div>
+  );
+}
+
 export function FotoDecorativa({
   src,
   alt,

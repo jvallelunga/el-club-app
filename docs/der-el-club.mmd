@@ -20,8 +20,12 @@
 %% club.escudo_ruta es la ruta en el bucket público escudos
 %% (p. ej. <id>/escudo.png). La paleta tiene color_principal (obligatorio)
 %% y color_2 opcional (secundario; null = los detalles usan gris).
+%% color_principal_oscuro y color_2_oscuro son la paleta del modo oscuro;
+%% null = usa los colores del modo claro. modo_color es libre (las personas
+%% eligen claro, oscuro o sistema) o fijo-claro / fijo-oscuro / fijo-sistema.
 %% public.marca_publica_del_club(slug o dominio_base) expone nombre,
-%% escudo y paleta para el ingreso y el tema, también sin sesión.
+%% escudo, paleta por modo y modo de color para el ingreso y el tema,
+%% también sin sesión.
 %%
 %% Un Admin puede invitar y quitar Admins solo de su club
 %% (interno.es_admin_club), pero no se puede quitar a sí mismo; el
@@ -31,7 +35,7 @@
 %% (interno.es_admin_club, puede_ver_usuario y es_admin_de_algun_club no
 %% lo cuentan), no tiene marca pública y no habilita el link de ingreso.
 %% Un Admin también puede actualizar los datos estéticos de su club
-%% (nombre, escudo_ruta, paleta) y el contacto (telefono, email,
+%% (nombre, escudo_ruta, paleta, modo_color) y el contacto (telefono, email,
 %% direccion, web y club_red_social). slug y dominio_base solo los
 %% cambia el Super Admin (trigger impedir_cambio_de_rutas_del_club).
 %% Un club tiene sedes; cada sede tiene instalaciones. instalacion.tipo
@@ -133,6 +137,9 @@ erDiagram
         string escudo_ruta
         string color_principal
         string color_2
+        string color_principal_oscuro
+        string color_2_oscuro
+        string modo_color
         string telefono
         string email
         string direccion

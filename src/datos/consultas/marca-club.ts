@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { dominiosProducto, hayConfiguracionSupabase } from "@/datos/env-supabase";
 import { supabaseServidor } from "@/datos/supabase-servidor";
 import { resolverHost, slugClubEnRuta } from "@/dominio/host";
+import { modoColorClubOLibre, type ModoColorClub } from "@/dominio/estetica-club";
 
 export type MarcaPublicaClub = {
   slug: string;
@@ -11,6 +12,9 @@ export type MarcaPublicaClub = {
   escudo_ruta: string | null;
   color_principal: string;
   color_2: string | null;
+  color_principal_oscuro: string | null;
+  color_2_oscuro: string | null;
+  modo_color: ModoColorClub;
 };
 
 function filaAMarca(fila: unknown): MarcaPublicaClub | null {
@@ -26,6 +30,15 @@ function filaAMarca(fila: unknown): MarcaPublicaClub | null {
     escudo_ruta: typeof r.escudo_ruta === "string" ? r.escudo_ruta : null,
     color_principal: r.color_principal,
     color_2: typeof r.color_2 === "string" ? r.color_2 : null,
+    color_principal_oscuro:
+      typeof r.color_principal_oscuro === "string"
+        ? r.color_principal_oscuro
+        : null,
+    color_2_oscuro:
+      typeof r.color_2_oscuro === "string" ? r.color_2_oscuro : null,
+    modo_color: modoColorClubOLibre(
+      typeof r.modo_color === "string" ? r.modo_color : null,
+    ),
   };
 }
 

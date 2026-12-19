@@ -356,7 +356,10 @@ begin
   set
     nombre = 'Club RLS A editado',
     color_principal = '#334155',
-    color_2 = '#f8fafc'
+    color_2 = '#f8fafc',
+    color_principal_oscuro = '#94a3b8',
+    color_2_oscuro = null,
+    modo_color = 'fijo-oscuro'
   where id = (select id from _t where clave = 'club_a');
   get diagnostics v_n = row_count;
   if v_n <> 1 then

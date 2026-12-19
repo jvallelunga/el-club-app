@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -65,18 +66,15 @@ export default async function PaginaSedes({
       }
     >
       <div className="flex w-full flex-col gap-6">
-        <div className="flex items-start justify-between gap-3 md:hidden">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Un club puede tener varias sedes. En cada una se cargan la
-            dirección, un link de Google Maps y las instalaciones.
+        <div>
+          <EncabezadoPanel etiqueta="Club" titulo="Sedes" />
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Un club puede tener varias sedes. En cada una se cargan la dirección,
+            un link de Google Maps (con una vista previa del pin) y las
+            instalaciones: canchas, house, pileta, vestuarios y lo que el club
+            sume.
           </p>
         </div>
-        <p className="hidden max-w-2xl text-sm leading-relaxed text-muted-foreground md:block">
-          Un club puede tener varias sedes. En cada una se cargan la dirección,
-          un link de Google Maps (con una vista previa del pin) y las
-          instalaciones: canchas, house, pileta, vestuarios y lo que el club
-          sume.
-        </p>
 
         {sedes.length === 0 ? (
           <div className="flex flex-col items-start gap-4 rounded-md border border-dashed border-border px-5 py-10">

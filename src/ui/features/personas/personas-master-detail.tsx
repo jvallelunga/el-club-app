@@ -30,6 +30,7 @@ import {
   type FichaCargada,
 } from "@/ui/features/lesiones/lesiones-de-la-persona";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -154,7 +155,7 @@ export function PersonasMasterDetail({
     <div className="flex flex-col gap-3 pb-20">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Personas</h1>
+          <EncabezadoPanel etiqueta="Padrón" titulo="Personas" />
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
             Una sola lista de Personas del club. Cada fila muestra los vínculos
             deportivos del año en curso.
@@ -287,7 +288,7 @@ export function PersonasMasterDetail({
                     {etiquetasDeFila(p.vinculos, anioEnCurso).map((etiqueta) => (
                       <span
                         key={etiqueta}
-                        className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
+                        className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
                       >
                         {etiqueta}
                       </span>
@@ -324,7 +325,7 @@ export function PersonasMasterDetail({
             <div className="flex flex-col gap-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-xl font-semibold tracking-tight">
+                  <h2 className="font-display text-3xl uppercase tracking-tight">
                     {sel.apellido}, {sel.nombre}
                   </h2>
                   <p className="text-sm text-muted-foreground">
@@ -461,7 +462,7 @@ export function PersonasMasterDetail({
                           <span className="text-xs tabular-nums text-muted-foreground">
                             {fechaCorta(ev.fecha)}
                           </span>
-                          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             {etiquetaTipo(ev.tipo)}
                           </span>
                         </div>
@@ -518,9 +519,9 @@ export function PersonasMasterDetail({
 }
 
 function puntoTipo(tipo: EventoTimeline["tipo"]): string {
-  if (tipo === "jugador") return "bg-sky-600";
-  if (tipo === "rol") return "bg-violet-700";
-  return "bg-emerald-700";
+  if (tipo === "jugador") return "bg-primary";
+  if (tipo === "rol") return "bg-secundario";
+  return "bg-foreground";
 }
 
 function etiquetaTipo(tipo: EventoTimeline["tipo"]): string {

@@ -5,9 +5,10 @@ import { cn } from "@/lib/utils";
 import { ProveedorConsulta } from "@/datos/proveedor-consulta";
 import { ProveedorTema } from "@/ui/fundamentos/proveedor-tema";
 import "./globals.css";
-import { derivarPaleta } from "@/dominio/paleta";
+import { paletasDelClub, selectorTemaDelClubVisible, temaForzadoDelClub } from "@/dominio/estetica-club";
 import { marcaClubDePeticion } from "@/datos/consultas/marca-club";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
+import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 import { paletaProducto } from "@/ui/fundamentos/tema";
 
@@ -46,9 +47,23 @@ export default async function RootLayout({
     ruta.startsWith("/design-system") ||
     ruta.startsWith("/mocks/redeseno");
   const clubHost = acentoProducto ? null : await marcaClubDePeticion();
-  const paleta = clubHost
-    ? derivarPaleta(clubHost.color_principal, clubHost.color_2)
-    : paletaProducto;
+  const paletasClub = clubHost ? paletasDelClub(clubHost) : null;
+  const paleta = paletasClub?.claro ?? paletaProducto;
+  const paletaOscuro = paletasClub?.oscuro ?? paletaProducto;
+  const temaForzado = clubHost
+    ? temaForzadoDelClub(clubHost.modo_color)
+    : undefined;
+  const selectorClubVisible = clubHost
+    ? selectorTemaDelClubVisible(clubHost.modo_color)
+    : true;
+  const ocultarSelectorFlotante =
+    ruta.startsWith("/mocks/redeseno") ||
+    ruta === "/" ||
+    ruta === "/ingreso" ||
+    ruta.startsWith("/super-admin") ||
+    ruta.startsWith("/c/") ||
+    ruta === "/elegir-club" ||
+    ruta === "/sin-acceso";
 
   return (
     <html
@@ -58,21 +73,18 @@ export default async function RootLayout({
       className={cn(barlow.variable, oswald.variable, "font-sans")}
     >
       <body>
-        <ProveedorTema>
-          <ProveedorPaleta paleta={paleta}>
-            <ProveedorConsulta>
-              {ruta.startsWith("/mocks/redeseno") ||
-              ruta === "/" ||
-              ruta === "/ingreso" ||
-              ruta.startsWith("/super-admin") ||
-              ruta === "/elegir-club" ||
-              ruta === "/sin-acceso" ? null : (
-                <div className="fixed top-3 right-3 z-50">
-                  <SelectorTema />
-                </div>
-              )}
-              {children}
-            </ProveedorConsulta>
+        <ProveedorTema tema={temaForzado}>
+          <ProveedorPaleta paleta={paleta} paletaOscuro={paletaOscuro}>
+            <ProveedorAparienciaClub selectorVisible={selectorClubVisible}>
+              <ProveedorConsulta>
+                {ocultarSelectorFlotante ? null : (
+                  <div className="fixed top-3 right-3 z-50">
+                    <SelectorTema />
+                  </div>
+                )}
+                {children}
+              </ProveedorConsulta>
+            </ProveedorAparienciaClub>
           </ProveedorPaleta>
         </ProveedorTema>
       </body>

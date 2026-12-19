@@ -23,10 +23,20 @@ import {
 } from "@/ui/nativos/dialog";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
+import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
+import { SelectorTemaSiCorresponde } from "@/ui/fundamentos/selector-tema-club";
 import { paletaProducto } from "@/ui/fundamentos/tema";
 import { CLASE_FOTO_COLOR } from "@/ui/fundamentos/imagenes";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
-import { Etiqueta, FotoDecorativa, Titular } from "@/ui/compartidos/estetica";
+import {
+  EncabezadoPanel,
+  Etiqueta,
+  FotoDecorativa,
+  NumeroAcento,
+  Titular,
+} from "@/ui/compartidos/estetica";
+import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
+import { InicioClub } from "@/ui/features/club/inicio-club";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 
@@ -196,8 +206,55 @@ export function CatalogoDesignSystem() {
             slug="club-atletico-ejemplo"
             escudo={null}
             paleta={paleta}
+            paletaOscuro={paleta}
             dominioBase="clubejemplo.com.ar"
           />
+          <InicioClub
+            slug="club-atletico-ejemplo"
+            etiqueta="Panel del club"
+            resumen={{
+              jugadores: 18,
+              lesionados: 4,
+              sesionesDeLaSemana: 1,
+              proximas: [
+                {
+                  id: "s1",
+                  divisionAnioId: "da-1",
+                  divisionId: "m16",
+                  deporteId: "rugby",
+                  divisionNombre: "M16",
+                  fecha: "2026-12-18",
+                  horaInicio: "18:00",
+                  horaFin: "19:30",
+                  lugar: "Cancha 1",
+                  suspendida: false,
+                },
+              ],
+            }}
+          />
+          <EncabezadoPanel etiqueta="Panel del club" titulo="Personas" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <NumeroAcento valor="18" etiqueta="Plantel" />
+            <NumeroAcento valor="4" etiqueta="Candidatos" />
+            <NumeroAcento valor="1" etiqueta="Conflicto" />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            En el panel del club, el Admin deja el selector Claro / Oscuro /
+            Sistema o fija un modo. Si el modo está fijo, el selector no
+            aparece.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <ProveedorAparienciaClub selectorVisible>
+              <SelectorTemaSiCorresponde />
+            </ProveedorAparienciaClub>
+            <ProveedorAparienciaClub selectorVisible={false}>
+              <SelectorTemaSiCorresponde />
+              <span className="text-xs text-muted-foreground">
+                Modo fijo: sin selector
+              </span>
+            </ProveedorAparienciaClub>
+          </div>
+          <EtiquetaSoloSuperAdmin />
         </section>
 
         <section className="flex flex-col gap-3">

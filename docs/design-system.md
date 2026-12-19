@@ -23,6 +23,10 @@ El texto sobre el acento cumple contraste AA.
 
 La primera vez la app sigue el sistema. El selector **Claro / Oscuro / Sistema** guarda la elección en el navegador (`el-club-tema`).
 
+Dentro de un club, el Admin puede dejar ese selector o fijar claro, oscuro o sistema. Si el modo está fijo, el selector no aparece.
+
+El Admin también puede cargar colores distintos para el modo claro y para el modo oscuro. Si no carga los del oscuro, se usan los del claro. El acento se ajusta para leerse sobre fondo blanco o negro.
+
 ## Imágenes
 
 - Fotos decorativas o de portada: clase `foto-decorativa` o `grayscale`.
@@ -47,6 +51,10 @@ El contenido de los paneles (Super Admin y club) usa **todo el ancho** del área
 `/design-system` muestra tokens, tipografía y componentes. En producción solo entra el Super Admin; fuera de producción es público.
 
 Selectores: modo claro/oscuro/sistema, paleta de producto y dos clubes de ejemplo genéricos.
+
+## Excepciones
+
+El mapa satelital y el predio 3D usan colores propios para pasto, cancha, agua y el dibujo del área: no son acentos de la interfaz. El overlay del editor va a pantalla completa sobre el mapa.
 
 ## Mantenimiento
 

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -63,6 +64,7 @@ export default async function PaginaNuevaInstalacion({
       }
     >
       <div className="flex w-full flex-col gap-6">
+        <EncabezadoPanel etiqueta={sede.nombre} titulo="Agregar instalación" />
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Elegí un tipo de la lista. Si no está, elegí «Otra». El nombre
           distingue, por ejemplo, «Cancha 1».

@@ -30,6 +30,7 @@ import { Input } from "@/ui/nativos/input";
 
 const BOTON_BASE = "h-10 rounded-md px-3 text-sm";
 const BOTON_ACTIVO = `${BOTON_BASE} bg-foreground font-medium text-background`;
+const BOTON_PRESENTE = `${BOTON_BASE} bg-primary font-medium text-primary-foreground`;
 const BOTON_INACTIVO = `${BOTON_BASE} border border-border`;
 
 function firmaDe(filas: readonly FilaDePase[]): string {
@@ -53,11 +54,13 @@ function etiquetaPresencia(fila: FilaDePase): string {
 
 function Chip({
   activo,
+  acento = false,
   label,
   onClick,
   ariaLabel,
 }: {
   activo: boolean;
+  acento?: boolean;
   label: string;
   onClick: () => void;
   ariaLabel: string;
@@ -68,7 +71,9 @@ function Chip({
       aria-pressed={activo}
       aria-label={ariaLabel}
       onClick={onClick}
-      className={activo ? BOTON_ACTIVO : BOTON_INACTIVO}
+      className={
+        activo ? (acento ? BOTON_PRESENTE : BOTON_ACTIVO) : BOTON_INACTIVO
+      }
     >
       {label}
     </button>
@@ -207,11 +212,16 @@ export function PaseDeAsistencia({
       </Link>
       <div className="rounded-xl border border-border bg-card">
         <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
-          <h2 className="text-sm font-medium">
-            Asistencia · {divisionNombre} {anio} · {textoFechaSesion(fecha)} ·{" "}
+          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            Pase de asistencia
+          </p>
+          <h2 className="font-display text-3xl uppercase tracking-tight md:text-4xl">
+            {divisionNombre} {anio} · {textoFechaSesion(fecha)}
+          </h2>
+          <p className="text-sm text-muted-foreground">
             {textoHorario(horaInicio, horaFin)}
             {lugarTexto ? ` · ${lugarTexto}` : ""}
-          </h2>
+          </p>
           <p className="text-sm">{conteos}</p>
           {editable && borrador.length > 0 ? (
             <div>
@@ -275,6 +285,7 @@ export function PaseDeAsistencia({
                       >
                         <Chip
                           activo={fila.presencia === "presente"}
+                          acento
                           label="Presente"
                           ariaLabel={`Presente, ${fila.nombre}`}
                           onClick={() => elegirPresencia(fila.personaId, "presente")}

@@ -122,12 +122,12 @@ export function BarraInstalaciones({
                 : `${instalacion.nombre}: sin ubicar. Tocá para ubicarla en el centro del mapa.`
             }
             onClick={() => (ubicada ? onElegir(instalacion.id) : onUbicar(instalacion.id))}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm ${
               elegida
                 ? "border-foreground bg-foreground text-background"
                 : ubicada
                   ? "border-border hover:bg-muted"
-                  : "border-dashed border-amber-500 text-amber-800 hover:bg-amber-50"
+                  : "border-dashed border-border text-muted-foreground hover:bg-muted"
             }`}
           >
             {ubicada ? (

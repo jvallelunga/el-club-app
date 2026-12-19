@@ -23,6 +23,9 @@ export type Database = {
           escudo_ruta: string | null;
           color_principal: string;
           color_2: string | null;
+          color_principal_oscuro: string | null;
+          color_2_oscuro: string | null;
+          modo_color: string;
           telefono: string | null;
           email: string | null;
           direccion: string | null;
@@ -38,6 +41,9 @@ export type Database = {
           escudo_ruta?: string | null;
           color_principal: string;
           color_2?: string | null;
+          color_principal_oscuro?: string | null;
+          color_2_oscuro?: string | null;
+          modo_color?: string;
           telefono?: string | null;
           email?: string | null;
           direccion?: string | null;
@@ -53,6 +59,9 @@ export type Database = {
           escudo_ruta?: string | null;
           color_principal?: string;
           color_2?: string | null;
+          color_principal_oscuro?: string | null;
+          color_2_oscuro?: string | null;
+          modo_color?: string;
           telefono?: string | null;
           email?: string | null;
           direccion?: string | null;
@@ -1298,6 +1307,9 @@ export type Database = {
           escudo_ruta: string | null;
           color_principal: string;
           color_2: string | null;
+          color_principal_oscuro: string | null;
+          color_2_oscuro: string | null;
+          modo_color: string;
         }[];
       };
     };
