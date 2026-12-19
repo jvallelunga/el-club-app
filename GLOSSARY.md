@@ -126,6 +126,10 @@ _Avoid_: deportista, atleta, inscripción al deporte
 Lugar nombrado que un deporte distingue en el juego, por ejemplo pilar o apertura en rugby. Las define el Super Admin en el catálogo de ese deporte, iguales para todos los clubes, con un orden. En un deporte el nombre no se repite.
 _Avoid_: puesto, puesto de juego, posición (a secas: en el predio es el lugar en metros de un elemento), posición sugerida
 
+**Posiciones de juego de la Persona**:
+Lista plana, por deporte, de las posiciones de juego en las que esa Persona podría jugar. Es opcional. No hay principal ni alternativas. Solo se carga si alguna vez estuvo en un plantel de ese deporte, y sigue aunque este año no esté. La lista no restringe en qué posición juega un partido. En la interfaz se dice «posiciones de juego».
+_Avoid_: puestos sugeridos, posición principal, posiciones alternativas
+
 **Chequeo**:
 Una pregunta de una condición sobre un dato de la persona: el sexo, la edad que cumple en el año evaluado (año de la división-año menos año de nacimiento) o el año de nacimiento. La edad y el año llevan desde, hasta o los dos.
 

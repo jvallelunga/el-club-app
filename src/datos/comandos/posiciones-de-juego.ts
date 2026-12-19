@@ -165,8 +165,19 @@ export async function borrarPosicionDeJuego(
   const error = await errorDePermiso();
   if (error) return { ok: false, error };
 
-  // En #191 todavía no hay listas ni historial: enUso y enHistorial quedan en false.
-  const bloqueo = errorAlBorrarPosicion({ enUso: false, enHistorial: false });
+  const supabaseUso = await supabaseServidor();
+  const { count, error: errorUso } = await supabaseUso
+    .from("posicion_de_juego_persona")
+    .select("posicion_id", { count: "exact", head: true })
+    .eq("posicion_id", posicionId);
+  if (errorUso) {
+    return { ok: false, error: "No se pudo borrar la posición. Probá de nuevo." };
+  }
+  // El historial de altas y bajas llega en #193.
+  const bloqueo = errorAlBorrarPosicion({
+    enUso: (count ?? 0) > 0,
+    enHistorial: false,
+  });
   if (bloqueo) return { ok: false, error: bloqueo };
 
   const supabase = await supabaseServidor();
