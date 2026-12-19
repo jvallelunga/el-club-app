@@ -248,6 +248,57 @@ describe("guardarRutinaPorPosicionDeJuego", () => {
     expect(guardada?.jugadores[0]).not.toHaveProperty("principal");
   });
 
+  it("si el mismo jugador está en dos divisiones, le llega en cada una", async () => {
+    const { almacen } = mundo();
+    const original = almacen.plantelActualConPosiciones.bind(almacen);
+    almacen.plantelActualConPosiciones = async (club, divisionAnioId, deporteId, anio) => {
+      const filas = await original(club, divisionAnioId, deporteId, anio);
+      if (divisionAnioId !== "da-m19") return filas;
+      return [
+        ...filas,
+        {
+          personaId: "p-ana",
+          divisionAnioId: "da-m19",
+          nombre: "Ana Pérez",
+          divisionNombre: "M19",
+          posicionesIds: ["pos-wing", "pos-centro"],
+          deporteId,
+        },
+      ];
+    };
+    const resultado = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-m19"],
+        posicionesIds: ["pos-wing"],
+        cuerpo,
+        efectivos: admin,
+      },
+      almacen,
+    );
+    expect(resultado.ok).toBe(true);
+    if (!resultado.ok) return;
+    const guardada = await almacen.porId(clubId, resultado.id);
+    expect(guardada?.jugadores).toEqual([
+      {
+        personaId: "p-ana",
+        divisionAnioId: "da-m17",
+        posicionesQueCorresponden: ["pos-wing"],
+      },
+      {
+        personaId: "p-leo",
+        divisionAnioId: "da-m19",
+        posicionesQueCorresponden: ["pos-wing"],
+      },
+      {
+        personaId: "p-ana",
+        divisionAnioId: "da-m19",
+        posicionesQueCorresponden: ["pos-wing"],
+      },
+    ]);
+  });
+
   it("no guarda si una división elegida no tiene jugadores con esas posiciones", async () => {
     const { almacen, rutinas } = mundo();
     const resultado = await guardarRutinaPorPosicionDeJuego(
@@ -398,6 +449,19 @@ describe("guardarRutinaPorPosicionDeJuego", () => {
       almacen,
     );
     expect(parcial).toEqual({ ok: false, error: MENSAJE_SIN_PERMISO });
+
+    const sinPermisoAunqueVacia = await guardarRutinaPorPosicionDeJuego(
+      {
+        clubId,
+        anioEnCurso,
+        divisionAnioIds: ["da-m17", "da-m19"],
+        posicionesIds: ["pos-apertura"],
+        cuerpo,
+        efectivos: entrenadorM17,
+      },
+      almacen,
+    );
+    expect(sinPermisoAunqueVacia).toEqual({ ok: false, error: MENSAJE_SIN_PERMISO });
 
     const ambas = await guardarRutinaPorPosicionDeJuego(
       {

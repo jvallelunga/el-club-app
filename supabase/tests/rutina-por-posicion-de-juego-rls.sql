@@ -535,6 +535,69 @@ begin
 end $$;
 select pg_temp.salir();
 
+-- Quien no gestiona M19 no puede sumar posiciones ni coincidencias a la rutina conjunta.
+select pg_temp.entrar('m17');
+do $$
+begin
+  begin
+    insert into public.rutina_ratos_libres_posicion (rutina_id, club_id, posicion_id)
+    values (pg_temp.id('rutina_ambas'), pg_temp.id('club'), pg_temp.id('pos_centro'));
+    raise exception 'Sin permiso en M19 no debería sumar una posición a la rutina conjunta';
+  exception
+    when insufficient_privilege then null;
+    when others then
+      if sqlerrm not like '%row-level security%' then
+        raise;
+      end if;
+  end;
+  begin
+    insert into public.rutina_ratos_libres_jugador_posicion (rutina_id, persona_id, club_id, posicion_id)
+    values (
+      pg_temp.id('rutina_ambas'),
+      pg_temp.id('p_ana'),
+      pg_temp.id('club'),
+      pg_temp.id('pos_wing')
+    );
+    raise exception 'Sin permiso en M19 no debería sumar una coincidencia a la rutina conjunta';
+  exception
+    when unique_violation then
+      raise exception 'Sin permiso en M19 debería frenar por RLS, no por unicidad';
+    when insufficient_privilege then null;
+    when others then
+      if sqlerrm not like '%row-level security%' then
+        raise;
+      end if;
+  end;
+end $$;
+select pg_temp.salir();
+
+-- El mismo jugador en dos divisiones: una fila de coincidencia por posición.
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_rutina uuid;
+  v_n integer;
+begin
+  insert into public.plantel_jugador (division_anio_id, club_id, persona_id)
+  values (pg_temp.id('da19'), pg_temp.id('club'), pg_temp.id('p_ana'));
+
+  v_rutina := pg_temp.armar_rutina_posicion(true);
+  insert into public.rutina_ratos_libres_alcanzado (rutina_id, persona_id, club_id, division_anio_id)
+  values (v_rutina, pg_temp.id('p_ana'), pg_temp.id('club'), pg_temp.id('da19'));
+  select count(*) into v_n
+  from public.rutina_ratos_libres_jugador_posicion
+  where rutina_id = v_rutina and persona_id = pg_temp.id('p_ana')
+    and posicion_id = pg_temp.id('pos_wing');
+  if v_n <> 1 then
+    raise exception 'La coincidencia de Ana tiene que quedar una sola vez, vio %', v_n;
+  end if;
+  delete from public.rutina_ratos_libres where id = v_rutina;
+  delete from public.plantel_jugador
+  where division_anio_id = pg_temp.id('da19')
+    and persona_id = pg_temp.id('p_ana');
+end $$;
+select pg_temp.salir();
+
 select 'ok: rutina-por-posicion-de-juego-rls';
 
 rollback;

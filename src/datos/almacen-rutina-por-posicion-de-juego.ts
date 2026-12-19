@@ -99,9 +99,13 @@ export function almacenRutinaPorPosicionDeJuego(
         .map((j) => ({
           personaId: j.persona_id,
           divisionAnioId: j.division_anio_id,
-          posicionesQueCorresponden: (coincidencias.data ?? [])
-            .filter((c) => c.rutina_id === rutina.id && c.persona_id === j.persona_id)
-            .map((c) => c.posicion_id),
+          posicionesQueCorresponden: [
+            ...new Set(
+              (coincidencias.data ?? [])
+                .filter((c) => c.rutina_id === rutina.id && c.persona_id === j.persona_id)
+                .map((c) => c.posicion_id),
+            ),
+          ],
         })),
     }));
   }
@@ -288,14 +292,26 @@ export function almacenRutinaPorPosicionDeJuego(
           );
         if (errorAlcanzados) throw errorAlcanzados;
 
-        const coincidencias = rutina.jugadores.flatMap((j) =>
-          j.posicionesQueCorresponden.map((posicionId) => ({
-            rutina_id: id,
-            persona_id: j.personaId,
-            club_id: rutina.clubId,
-            posicion_id: posicionId,
-          })),
-        );
+        const coincidenciasVistas = new Set<string>();
+        const coincidencias: {
+          rutina_id: string;
+          persona_id: string;
+          club_id: string;
+          posicion_id: string;
+        }[] = [];
+        for (const jugador of rutina.jugadores) {
+          for (const posicionId of jugador.posicionesQueCorresponden) {
+            const clave = `${jugador.personaId}:${posicionId}`;
+            if (coincidenciasVistas.has(clave)) continue;
+            coincidenciasVistas.add(clave);
+            coincidencias.push({
+              rutina_id: id,
+              persona_id: jugador.personaId,
+              club_id: rutina.clubId,
+              posicion_id: posicionId,
+            });
+          }
+        }
         if (coincidencias.length > 0) {
           const { error: errorCoincidencias } = await supabase
             .from("rutina_ratos_libres_jugador_posicion")

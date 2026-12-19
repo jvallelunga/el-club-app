@@ -152,6 +152,16 @@ export async function guardarRutinaPorPosicionDeJuego(
   const cuerpo = validarCuerpoPlan(input.cuerpo);
   if (!cuerpo.ok) return cuerpo;
 
+  if (
+    faltaPermisoEnCadaDivision(
+      input.efectivos,
+      PERMISO_GESTIONAR_PLAN,
+      divisiones.divisiones.map((d) => d.divisionAnioId),
+    )
+  ) {
+    return { ok: false, error: MENSAJE_SIN_PERMISO };
+  }
+
   const plantel = [];
   for (const division of divisionesCargadas) {
     const jugadores = await almacen.plantelActualConPosiciones(
@@ -168,16 +178,6 @@ export async function guardarRutinaPorPosicionDeJuego(
     plantel,
   });
   if (!alcance.ok) return alcance;
-
-  if (
-    faltaPermisoEnCadaDivision(
-      input.efectivos,
-      PERMISO_GESTIONAR_PLAN,
-      divisiones.divisiones.map((d) => d.divisionAnioId),
-    )
-  ) {
-    return { ok: false, error: MENSAJE_SIN_PERMISO };
-  }
 
   for (const fila of cuerpo.datos.filas) {
     if (!fila.contenidoId) continue;
