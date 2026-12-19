@@ -10,6 +10,7 @@ import {
   type JugadorParaArmarRutinaPorPosicion,
   type PosicionParaArmarRutina,
 } from "@/dominio/rutina-por-posicion-de-juego";
+import { Casilla } from "@/ui/compartidos/casilla";
 import { Button } from "@/ui/nativos/button";
 import {
   CuerpoPlanCampos,
@@ -115,15 +116,16 @@ export function FormularioRutinaPorPosicion({
           </p>
         ) : (
           divisiones.map((division) => (
-            <label key={division.divisionAnioId} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={divisionesElegidas.includes(division.divisionAnioId)}
-                onChange={() => toggleDivision(division.divisionAnioId)}
-              />
-              {division.nombre}
-              <span className="text-muted-foreground">{division.deporteNombre}</span>
-            </label>
+            <div key={division.divisionAnioId} className="rounded-md border border-border px-3 py-2">
+              <label className="flex items-center gap-2 text-sm">
+                <Casilla
+                  checked={divisionesElegidas.includes(division.divisionAnioId)}
+                  onChange={() => toggleDivision(division.divisionAnioId)}
+                />
+                {division.nombre}
+                <span className="text-muted-foreground">{division.deporteNombre}</span>
+              </label>
+            </div>
           ))
         )}
         {deportesMezclados ? (
@@ -149,21 +151,24 @@ export function FormularioRutinaPorPosicion({
             Ese deporte todavía no tiene posiciones de juego.
           </p>
         ) : (
-          posicionesDelDeporte.map((posicion) => (
-            <label key={posicion.id} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={posicionesElegidas.includes(posicion.id)}
-                onChange={() => togglePosicion(posicion.id)}
-              />
-              {posicion.nombre}
-            </label>
-          ))
+          <div className="flex flex-col gap-2">
+            {posicionesDelDeporte.map((posicion) => (
+              <div key={posicion.id} className="rounded-md border border-border px-3 py-2">
+                <label className="flex items-center gap-2 text-sm">
+                  <Casilla
+                    checked={posicionesElegidas.includes(posicion.id)}
+                    onChange={() => togglePosicion(posicion.id)}
+                  />
+                  {posicion.nombre}
+                </label>
+              </div>
+            ))}
+          </div>
         )}
       </fieldset>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">A quiénes les llega</h2>
+        <h2 className="font-display text-lg uppercase">A quiénes les llega</h2>
         {!alcance ? (
           <p className="text-sm text-muted-foreground">
             Cuando elijas divisiones y posiciones de juego, vas a ver a qué
@@ -174,7 +179,7 @@ export function FormularioRutinaPorPosicion({
             {alcance.error}
           </p>
         ) : (
-          <ul className="flex flex-col gap-1 text-sm">
+          <ul className="flex flex-col gap-1 rounded-md border border-border bg-card px-3 py-2 text-sm">
             {alcance.jugadores.map((jugador) => (
               <li key={`${jugador.personaId}:${jugador.divisionAnioId}`}>
                 {jugador.nombre}

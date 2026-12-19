@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { RutinaRatosLibresEnLista } from "@/dominio/rutina-ratos-libres";
 import type { RutinaPorPosicionEnLista } from "@/dominio/rutina-por-posicion-de-juego";
+import { Button } from "@/ui/nativos/button";
 
 export function ListaRutinas({
   slug,
@@ -18,18 +19,14 @@ export function ListaRutinas({
     <div className="flex w-full flex-col gap-4">
       {puedeGestionar ? (
         <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/c/${slug}/rutinas/nueva`}
-            className="inline-flex h-9 w-fit items-center rounded-md bg-primary px-3 text-sm text-primary-foreground"
-          >
-            Armar rutina de un grupo
-          </Link>
-          <Link
-            href={`/c/${slug}/rutinas/nueva-por-posicion`}
-            className="inline-flex h-9 w-fit items-center rounded-md border border-border px-3 text-sm"
-          >
-            Armar rutina por posición de juego
-          </Link>
+          <Button asChild>
+            <Link href={`/c/${slug}/rutinas/nueva`}>Armar rutina de un grupo</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={`/c/${slug}/rutinas/nueva-por-posicion`}>
+              Armar rutina por posición de juego
+            </Link>
+          </Button>
         </div>
       ) : null}
       {vacia ? (

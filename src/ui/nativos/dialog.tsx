@@ -19,10 +19,25 @@ function DialogTrigger({
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
+/** El portal sale del árbol; se ancla a la paleta más interna para no perder el acento del club. */
+function contenedorPaletaDialogo(): HTMLElement | undefined {
+  if (typeof document === "undefined") return undefined
+  const paletas = document.querySelectorAll("[data-paleta]")
+  const ultima = paletas[paletas.length - 1]
+  return ultima instanceof HTMLElement ? ultima : undefined
+}
+
 function DialogPortal({
+  container,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  return (
+    <DialogPrimitive.Portal
+      data-slot="dialog-portal"
+      container={container ?? contenedorPaletaDialogo()}
+      {...props}
+    />
+  )
 }
 
 function DialogClose({

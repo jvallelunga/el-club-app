@@ -1,13 +1,12 @@
 "use client";
 
+import { useId } from "react";
 import { INTENSIDADES_PLAN, type FilaPlanInput } from "@/dominio/plan-del-dia";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
-
-const SELECT = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
-const AREA =
-  "min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm";
+import { Select } from "@/ui/nativos/select";
+import { Textarea } from "@/ui/nativos/textarea";
 
 export type ContenidoParaPlan = { id: string; titulo: string };
 
@@ -39,6 +38,8 @@ export function CuerpoPlanCampos({
   onFilas: (filas: FilaPlanInput[]) => void;
   etiquetaObjetivos?: string;
 }) {
+  const prefijo = useId();
+
   function cambiarFila(indice: number, parcial: Partial<FilaPlanInput>) {
     onFilas(filas.map((fila, i) => (i === indice ? { ...fila, ...parcial } : fila)));
   }
@@ -48,7 +49,7 @@ export function CuerpoPlanCampos({
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">{etiquetaObjetivos}</legend>
         {objetivos.map((objetivo, i) => (
-          <div key={i} className="flex gap-2">
+          <div key={i} className="flex flex-wrap gap-2">
             <Input
               name="objetivoDia"
               value={objetivo}
@@ -78,9 +79,9 @@ export function CuerpoPlanCampos({
         {filas.map((fila, i) => (
           <div key={i} className="grid gap-3 rounded-md border border-border p-3 md:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`fila-bloque-${i}`}>Bloque</Label>
+              <Label htmlFor={`${prefijo}-bloque-${i}`}>Bloque</Label>
               <Input
-                id={`fila-bloque-${i}`}
+                id={`${prefijo}-bloque-${i}`}
                 name="filaBloque"
                 value={fila.bloque}
                 onChange={(e) => cambiarFila(i, { bloque: e.target.value })}
@@ -88,9 +89,9 @@ export function CuerpoPlanCampos({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`fila-minutos-${i}`}>Minutos</Label>
+                <Label htmlFor={`${prefijo}-minutos-${i}`}>Minutos</Label>
                 <Input
-                  id={`fila-minutos-${i}`}
+                  id={`${prefijo}-minutos-${i}`}
                   name="filaMinutos"
                   type="number"
                   min={1}
@@ -99,11 +100,10 @@ export function CuerpoPlanCampos({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`fila-intensidad-${i}`}>Intensidad</Label>
-                <select
-                  id={`fila-intensidad-${i}`}
+                <Label htmlFor={`${prefijo}-intensidad-${i}`}>Intensidad</Label>
+                <Select
+                  id={`${prefijo}-intensidad-${i}`}
                   name="filaIntensidad"
-                  className={SELECT}
                   value={fila.intensidad}
                   onChange={(e) => cambiarFila(i, { intensidad: e.target.value })}
                 >
@@ -112,44 +112,41 @@ export function CuerpoPlanCampos({
                       {valor}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
             <div className="flex flex-col gap-1.5 md:col-span-2">
-              <Label htmlFor={`fila-objetivo-${i}`}>Objetivo</Label>
+              <Label htmlFor={`${prefijo}-objetivo-${i}`}>Objetivo</Label>
               <Input
-                id={`fila-objetivo-${i}`}
+                id={`${prefijo}-objetivo-${i}`}
                 name="filaObjetivo"
                 value={fila.objetivo}
                 onChange={(e) => cambiarFila(i, { objetivo: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-1.5 md:col-span-2">
-              <Label htmlFor={`fila-actividad-${i}`}>Actividad</Label>
-              <textarea
-                id={`fila-actividad-${i}`}
+              <Label htmlFor={`${prefijo}-actividad-${i}`}>Actividad</Label>
+              <Textarea
+                id={`${prefijo}-actividad-${i}`}
                 name="filaActividad"
-                className={AREA}
                 value={fila.actividad}
                 onChange={(e) => cambiarFila(i, { actividad: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-1.5 md:col-span-2">
-              <Label htmlFor={`fila-puntos-${i}`}>Puntos a tener en cuenta</Label>
-              <textarea
-                id={`fila-puntos-${i}`}
+              <Label htmlFor={`${prefijo}-puntos-${i}`}>Puntos a tener en cuenta</Label>
+              <Textarea
+                id={`${prefijo}-puntos-${i}`}
                 name="filaPuntos"
-                className={AREA}
                 value={fila.puntos}
                 onChange={(e) => cambiarFila(i, { puntos: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-1.5 md:col-span-2">
-              <Label htmlFor={`fila-contenido-${i}`}>Contenido de la base</Label>
-              <select
-                id={`fila-contenido-${i}`}
+              <Label htmlFor={`${prefijo}-contenido-${i}`}>Contenido de la base</Label>
+              <Select
+                id={`${prefijo}-contenido-${i}`}
                 name="filaContenido"
-                className={SELECT}
                 value={fila.contenidoId ?? ""}
                 onChange={(e) =>
                   cambiarFila(i, { contenidoId: e.target.value ? e.target.value : null })
@@ -161,7 +158,7 @@ export function CuerpoPlanCampos({
                     {contenido.titulo}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             {filas.length > 1 ? (
               <Button

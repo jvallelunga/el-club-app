@@ -8,12 +8,12 @@ import type {
   FilaPlanInput,
   SesionParaArmarPlan,
 } from "@/dominio/plan-del-dia";
+import { Casilla } from "@/ui/compartidos/casilla";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { Select } from "@/ui/nativos/select";
 import { CuerpoPlanCampos, filaVacia, type ContenidoParaPlan } from "./cuerpo-plan-campos";
-
-const SELECT = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 
 export function FormularioPlanDelDia({
   slug,
@@ -93,8 +93,7 @@ export function FormularioPlanDelDia({
           return (
             <div key={division.id} className="rounded-md border border-border px-3 py-2">
               <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+                <Casilla
                   name="divisionId"
                   value={division.id}
                   checked={marcada}
@@ -116,10 +115,9 @@ export function FormularioPlanDelDia({
               {marcada && delDia.length > 1 ? (
                 <div className="mt-2 flex flex-col gap-1.5">
                   <Label htmlFor={`sesion-${division.id}`}>Sesión de {division.nombre}</Label>
-                  <select
+                  <Select
                     id={`sesion-${division.id}`}
                     name={`sesion-${division.id}`}
-                    className={SELECT}
                     value={sesionesElegidas[division.id] ?? ""}
                     onChange={(e) =>
                       setSesionesElegidas((actual) => ({
@@ -135,7 +133,7 @@ export function FormularioPlanDelDia({
                         {sesion.horaInicio}–{sesion.horaFin}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               ) : null}
             </div>

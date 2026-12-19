@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { PlanDelDiaEnLista } from "@/dominio/plan-del-dia";
+import { Button } from "@/ui/nativos/button";
 
 export function ListaPlanesDelDia({
   slug,
@@ -13,12 +14,9 @@ export function ListaPlanesDelDia({
   return (
     <div className="flex w-full flex-col gap-4">
       {puedeGestionar ? (
-        <Link
-          href={`/c/${slug}/planes/nuevo`}
-          className="inline-flex h-9 w-fit items-center rounded-md bg-primary px-3 text-sm text-primary-foreground"
-        >
-          Armar plan
-        </Link>
+        <Button asChild className="w-fit">
+          <Link href={`/c/${slug}/planes/nuevo`}>Armar plan</Link>
+        </Button>
       ) : null}
       {planes.length === 0 ? (
         <p className="text-sm text-muted-foreground">Todavía no hay planes del día.</p>

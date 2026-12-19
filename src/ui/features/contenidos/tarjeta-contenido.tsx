@@ -7,7 +7,7 @@ import { IconoPlataforma } from "./icono-plataforma";
 export function TarjetaContenido({ contenido }: { contenido: ContenidoEnLista }) {
   const embed = urlEmbedDeContenido(contenido.link);
   return (
-    <article className="flex flex-col overflow-hidden rounded-md border border-border bg-card">
+    <article className="flex h-full flex-col overflow-hidden rounded-md border border-border bg-card text-card-foreground">
       <div className="relative aspect-[9/16] w-full bg-muted">
         {embed ? (
           <iframe
@@ -24,20 +24,19 @@ export function TarjetaContenido({ contenido }: { contenido: ContenidoEnLista })
             href={contenido.link}
             target="_blank"
             rel="noreferrer"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-sm text-muted-foreground hover:text-foreground"
+            className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-muted-foreground hover:text-foreground"
           >
-            <IconoPlataforma plataforma={contenido.plataforma} className="size-8" />
             Abrir el link
           </a>
         )}
-        <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-md border border-border bg-background/90 p-1.5">
+        <span className="pointer-events-none absolute top-2 left-2 z-10 rounded-md border border-border bg-background/90 p-1.5">
           <IconoPlataforma plataforma={contenido.plataforma} />
         </span>
       </div>
-      <div className="flex flex-col gap-2 p-3">
+      <div className="flex flex-1 flex-col gap-2 p-3">
         <h2 className="font-medium leading-snug">{contenido.titulo}</h2>
         {contenido.descripcion ? (
-          <p className="text-sm text-muted-foreground">{contenido.descripcion}</p>
+          <p className="line-clamp-3 text-sm text-muted-foreground">{contenido.descripcion}</p>
         ) : null}
         {contenido.tags.length > 0 ? (
           <div className="flex flex-wrap gap-1">
@@ -48,7 +47,7 @@ export function TarjetaContenido({ contenido }: { contenido: ContenidoEnLista })
             ))}
           </div>
         ) : null}
-        <p className="text-xs text-muted-foreground">Subió {contenido.subidoPorNombre}</p>
+        <p className="mt-auto text-xs text-muted-foreground">Subió {contenido.subidoPorNombre}</p>
       </div>
     </article>
   );
