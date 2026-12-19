@@ -147,42 +147,47 @@ export function almacenPlanDelDia(supabase: Cliente): AlmacenPlanDelDia {
       });
       if (errorPlan) throw errorPlan;
 
-      const { error: errorObj } = await supabase.from("plan_del_dia_objetivo").insert(
-        plan.cuerpo.objetivos.map((texto, i) => ({
-          plan_id: id,
-          club_id: plan.clubId,
-          orden: i + 1,
-          texto,
-        })),
-      );
-      if (errorObj) throw errorObj;
+      try {
+        const { error: errorObj } = await supabase.from("plan_del_dia_objetivo").insert(
+          plan.cuerpo.objetivos.map((texto, i) => ({
+            plan_id: id,
+            club_id: plan.clubId,
+            orden: i + 1,
+            texto,
+          })),
+        );
+        if (errorObj) throw errorObj;
 
-      const { error: errorFilas } = await supabase.from("plan_del_dia_fila").insert(
-        plan.cuerpo.filas.map((fila, i) => ({
-          plan_id: id,
-          club_id: plan.clubId,
-          orden: i + 1,
-          bloque: fila.bloque,
-          minutos: fila.minutos,
-          intensidad: fila.intensidad,
-          objetivo: fila.objetivo,
-          actividad: fila.actividad,
-          puntos: fila.puntos,
-          contenido_id: fila.contenidoId,
-        })),
-      );
-      if (errorFilas) throw errorFilas;
+        const { error: errorFilas } = await supabase.from("plan_del_dia_fila").insert(
+          plan.cuerpo.filas.map((fila, i) => ({
+            plan_id: id,
+            club_id: plan.clubId,
+            orden: i + 1,
+            bloque: fila.bloque,
+            minutos: fila.minutos,
+            intensidad: fila.intensidad,
+            objetivo: fila.objetivo,
+            actividad: fila.actividad,
+            puntos: fila.puntos,
+            contenido_id: fila.contenidoId,
+          })),
+        );
+        if (errorFilas) throw errorFilas;
 
-      const { error: errorVinculos } = await supabase.from("plan_del_dia_sesion").insert(
-        plan.vinculos.map((v) => ({
-          plan_id: id,
-          sesion_id: v.sesionId,
-          club_id: plan.clubId,
-          division_anio_id: v.divisionAnioId,
-        })),
-      );
-      if (errorVinculos) throw errorVinculos;
-      return id;
+        const { error: errorVinculos } = await supabase.from("plan_del_dia_sesion").insert(
+          plan.vinculos.map((v) => ({
+            plan_id: id,
+            sesion_id: v.sesionId,
+            club_id: plan.clubId,
+            division_anio_id: v.divisionAnioId,
+          })),
+        );
+        if (errorVinculos) throw errorVinculos;
+        return id;
+      } catch (error) {
+        await supabase.from("plan_del_dia").delete().eq("id", id).eq("club_id", plan.clubId);
+        throw error;
+      }
     },
 
     async listar(clubId) {

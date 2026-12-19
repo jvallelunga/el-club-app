@@ -3,27 +3,17 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ResultadoConId } from "@/dominio/resultado";
-import type { FilaPlanInput } from "@/dominio/plan-del-dia";
+import type {
+  DivisionParaArmarPlan,
+  FilaPlanInput,
+  SesionParaArmarPlan,
+} from "@/dominio/plan-del-dia";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { CuerpoPlanCampos, filaVacia, type ContenidoParaPlan } from "./cuerpo-plan-campos";
 
 const SELECT = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
-
-export type DivisionOpcionPlan = {
-  id: string;
-  nombre: string;
-  deporteNombre: string;
-};
-
-export type SesionOpcionPlan = {
-  id: string;
-  divisionId: string;
-  fecha: string;
-  horaInicio: string;
-  horaFin: string;
-};
 
 export function FormularioPlanDelDia({
   slug,
@@ -33,8 +23,8 @@ export function FormularioPlanDelDia({
   guardar,
 }: {
   slug: string;
-  divisiones: readonly DivisionOpcionPlan[];
-  sesiones: readonly SesionOpcionPlan[];
+  divisiones: readonly DivisionParaArmarPlan[];
+  sesiones: readonly SesionParaArmarPlan[];
   contenidos: readonly ContenidoParaPlan[];
   guardar: (formData: FormData) => Promise<ResultadoConId>;
 }) {
@@ -50,7 +40,7 @@ export function FormularioPlanDelDia({
   const [pendiente, startTransition] = useTransition();
 
   const sesionesPorDivision = useMemo(() => {
-    const mapa = new Map<string, SesionOpcionPlan[]>();
+    const mapa = new Map<string, SesionParaArmarPlan[]>();
     for (const sesion of sesiones) {
       if (sesion.fecha !== fecha) continue;
       const lista = mapa.get(sesion.divisionId) ?? [];
