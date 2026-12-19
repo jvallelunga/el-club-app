@@ -60,7 +60,7 @@ export default async function PaginaContenidos({
         <div>
           <EncabezadoPanel etiqueta="Entrenamientos" titulo="Contenidos" />
           <p className="mt-2 text-sm text-muted-foreground">
-            Base del club: links de ejercicios para entrenadores y preparadores
+            Base del club: contenidos para entrenadores y preparadores
             físicos. Se muestran embebidos; no se descarga el video.
           </p>
         </div>

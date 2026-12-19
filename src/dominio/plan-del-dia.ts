@@ -250,3 +250,15 @@ export type SesionParaArmarPlan = {
   horaInicio: string;
   horaFin: string;
 };
+
+/** Contenido de la base, para asociarlo a una fila del plan o de la rutina. */
+export type ContenidoParaPlan = {
+  id: string;
+  titulo: string;
+};
+
+/** Plan del día vinculado a una sesión. */
+export type PlanDeLaSesion = {
+  id: string;
+  fecha: string;
+};

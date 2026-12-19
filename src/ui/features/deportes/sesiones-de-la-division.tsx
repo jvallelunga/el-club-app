@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { textoConteos, type ConteosAsistencia } from "@/dominio/asistencia";
 import { textoComparteCancha, textoHorario, type SedeParaEsquema } from "@/dominio/esquema-semanal";
+import type { PlanDeLaSesion } from "@/dominio/plan-del-dia";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
   TEXTO_SIN_SESIONES,
@@ -155,7 +156,7 @@ export function SesionesDeLaDivision({
   suspender: (sesionId: string, motivo: string) => Promise<ResultadoSimple>;
   reactivar: (sesionId: string) => Promise<ResultadoSimple>;
   agregarExtra: (entrada: EntradaSesionPuntual) => Promise<ResultadoConId>;
-  planesPorSesion?: Record<string, { id: string }>;
+  planesPorSesion?: Record<string, PlanDeLaSesion>;
   slugClub?: string;
 }) {
   const router = useRouter();

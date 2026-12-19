@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ResultadoConId } from "@/dominio/resultado";
 import type {
+  ContenidoParaPlan,
   DivisionParaArmarPlan,
   FilaPlanInput,
   SesionParaArmarPlan,
@@ -13,7 +14,7 @@ import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
-import { CuerpoPlanCampos, filaVacia, type ContenidoParaPlan } from "./cuerpo-plan-campos";
+import { CuerpoPlanCampos, filaVacia } from "./cuerpo-plan-campos";
 
 export function FormularioPlanDelDia({
   slug,

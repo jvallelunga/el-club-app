@@ -1,13 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ConteosAsistencia } from "@/dominio/asistencia";
 import type { ContenidoEnLista } from "@/dominio/contenidos";
+import type { SedeParaEsquema } from "@/dominio/esquema-semanal";
 import { derivarPaleta } from "@/dominio/paleta";
 import type {
   DivisionParaArmarPlan,
   FilaPlanInput,
+  PlanDeLaSesion,
   SesionParaArmarPlan,
 } from "@/dominio/plan-del-dia";
+import {
+  textoFechaSesion,
+  type SesionEnLista,
+} from "@/dominio/sesion-entrenamiento";
 import type { JugadorParaArmarRutina } from "@/dominio/rutina-ratos-libres";
 import type {
   DivisionParaArmarRutinaPorPosicion,
@@ -53,6 +60,7 @@ import {
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { InicioClub } from "@/ui/features/club/inicio-club";
 import { BaseContenidos } from "@/ui/features/contenidos/base-contenidos";
+import { SesionesDeLaDivision } from "@/ui/features/deportes/sesiones-de-la-division";
 import {
   CuerpoPlanCampos,
   filaVacia,
@@ -189,6 +197,66 @@ const JUGADORES_POSICION_CATALOGO: JugadorParaArmarRutinaPorPosicion[] = [
 async function guardarCatalogo() {
   return { ok: false as const, error: "El catálogo no guarda datos." };
 }
+
+function sesionCatalogo(parcial: Pick<SesionEnLista, "id" | "fecha" | "lugarTexto">): SesionEnLista {
+  return {
+    fechaTexto: textoFechaSesion(parcial.fecha),
+    horaInicio: "19:00",
+    horaFin: "20:30",
+    origen: "esquema",
+    suspendida: false,
+    motivoSuspension: null,
+    modificada: false,
+    aviso: null,
+    instalacionId: "cancha-1",
+    nota: null,
+    lugarExterno: null,
+    lugarExternoMapsUrl: null,
+    sedeId: "sede-1",
+    ...parcial,
+  };
+}
+
+const SESIONES_CATALOGO: SesionEnLista[] = [
+  sesionCatalogo({
+    id: "ses-con-plan",
+    fecha: "2026-12-08",
+    lugarTexto: "Cancha 1",
+  }),
+  sesionCatalogo({
+    id: "ses-sin-plan",
+    fecha: "2026-12-15",
+    lugarTexto: "Cancha 2",
+  }),
+];
+
+const CONTEOS_SESIONES_CATALOGO: Record<string, ConteosAsistencia> = {
+  "ses-con-plan": {
+    presentes: 12,
+    normales: 10,
+    diferenciados: 2,
+    noEntreno: 0,
+    ausentes: 1,
+    justificados: 1,
+    sinJustificar: 0,
+    sinCargar: 0,
+  },
+};
+
+const PLANES_POR_SESION_CATALOGO: Record<string, PlanDeLaSesion> = {
+  "ses-con-plan": { id: "plan-demo", fecha: "2026-12-08" },
+};
+
+const SEDES_SESIONES_CATALOGO: SedeParaEsquema[] = [
+  {
+    id: "sede-1",
+    nombre: "Sede Ejemplo",
+    instalaciones: [
+      { id: "cancha-1", nombre: "Cancha 1" },
+      { id: "cancha-2", nombre: "Cancha 2" },
+    ],
+  },
+];
 
 export function CatalogoDesignSystem() {
   const [clave, setClave] = useState<ClavePaleta>("producto");
@@ -429,6 +497,26 @@ export function CatalogoDesignSystem() {
                 objetivos: ["Salir jugando", "Defender el breakdown"],
               },
             ]}
+          />
+          <p className="text-sm text-muted-foreground">
+            Sesiones de la división: una con plan del día y otra sin plan.
+          </p>
+          <SesionesDeLaDivision
+            anio={2026}
+            hoy="2026-12-01"
+            divisionAnioId="da-m17"
+            soloLectura={false}
+            sesiones={SESIONES_CATALOGO}
+            conteos={CONTEOS_SESIONES_CATALOGO}
+            rutaAsistencia="/c/club-atletico-ejemplo/sesiones"
+            otras={[]}
+            sedes={SEDES_SESIONES_CATALOGO}
+            reprogramar={guardarCatalogo}
+            suspender={guardarCatalogo}
+            reactivar={guardarCatalogo}
+            agregarExtra={guardarCatalogo}
+            planesPorSesion={PLANES_POR_SESION_CATALOGO}
+            slugClub="club-atletico-ejemplo"
           />
           <FormularioPlanDelDia
             slug="club-atletico-ejemplo"

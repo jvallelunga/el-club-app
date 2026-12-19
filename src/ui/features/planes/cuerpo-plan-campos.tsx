@@ -1,14 +1,16 @@
 "use client";
 
 import { useId } from "react";
-import { INTENSIDADES_PLAN, type FilaPlanInput } from "@/dominio/plan-del-dia";
+import {
+  INTENSIDADES_PLAN,
+  type ContenidoParaPlan,
+  type FilaPlanInput,
+} from "@/dominio/plan-del-dia";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
 import { Textarea } from "@/ui/nativos/textarea";
-
-export type ContenidoParaPlan = { id: string; titulo: string };
 
 export function filaVacia(): FilaPlanInput {
   return {

@@ -5,6 +5,7 @@ import { PERMISO_VER_CONTENIDOS } from "@/dominio/contenidos";
 import {
   PERMISO_VER_PLAN,
   type DivisionParaArmarPlan,
+  type PlanDeLaSesion,
   type PlanDelDiaEnLista,
   type PlanDelDiaVista,
   type SesionParaArmarPlan,
@@ -217,7 +218,7 @@ export async function datosParaArmarPlan(
 export async function planesPorSesionDeLaDivision(input: {
   clubId: string;
   sesionIds: readonly string[];
-}): Promise<Record<string, { id: string; fecha: string }>> {
+}): Promise<Record<string, PlanDeLaSesion>> {
   const { error, efectivos } = await errorSiFaltaPermiso({
     clubId: input.clubId,
     codigo: PERMISO_VER_PLAN,
@@ -225,7 +226,7 @@ export async function planesPorSesionDeLaDivision(input: {
   });
   if (error || !efectivos || input.sesionIds.length === 0) return {};
   const almacen = almacenPlanDelDia(await supabaseServidor());
-  const mapa: Record<string, { id: string; fecha: string }> = {};
+  const mapa: Record<string, PlanDeLaSesion> = {};
   for (const sesionId of input.sesionIds) {
     const plan = await planDeLaSesion(
       { clubId: input.clubId, sesionId, efectivos },

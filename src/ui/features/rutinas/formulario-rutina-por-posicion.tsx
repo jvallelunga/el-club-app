@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { FilaPlanInput } from "@/dominio/plan-del-dia";
+import type { ContenidoParaPlan, FilaPlanInput } from "@/dominio/plan-del-dia";
 import type { ResultadoConId } from "@/dominio/resultado";
 import {
   alcanzarJugadoresPorPosiciones,
@@ -15,7 +15,6 @@ import { Button } from "@/ui/nativos/button";
 import {
   CuerpoPlanCampos,
   filaVacia,
-  type ContenidoParaPlan,
 } from "@/ui/features/planes/cuerpo-plan-campos";
 
 export function FormularioRutinaPorPosicion({

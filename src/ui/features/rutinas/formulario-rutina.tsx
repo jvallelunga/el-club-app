@@ -2,17 +2,13 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { FilaPlanInput } from "@/dominio/plan-del-dia";
+import type { ContenidoParaPlan, FilaPlanInput } from "@/dominio/plan-del-dia";
 import type { ResultadoConId } from "@/dominio/resultado";
 import type { JugadorParaArmarRutina } from "@/dominio/rutina-ratos-libres";
 import { Casilla } from "@/ui/compartidos/casilla";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
-import {
-  CuerpoPlanCampos,
-  filaVacia,
-  type ContenidoParaPlan,
-} from "@/ui/features/planes/cuerpo-plan-campos";
+import { CuerpoPlanCampos, filaVacia } from "@/ui/features/planes/cuerpo-plan-campos";
 
 function claveJugador(jugador: JugadorParaArmarRutina): string {
   return `${jugador.personaId}:${jugador.divisionAnioId}`;
