@@ -14,6 +14,7 @@ export function CampoColor({
   opcional,
   sugerido,
   onQuitar,
+  disabled,
 }: {
   id: string;
   etiqueta: string;
@@ -24,6 +25,7 @@ export function CampoColor({
   opcional?: boolean;
   sugerido?: string;
   onQuitar?: () => void;
+  disabled?: boolean;
 }) {
   const paraPicker =
     normalizarHex(valor) ?? normalizarHex(sugerido ?? "") ?? COLOR_CLARO_DEFAULT;
@@ -51,11 +53,13 @@ export function CampoColor({
           id={id}
           type="color"
           value={paraPicker}
+          disabled={disabled}
           onChange={(evento) => onChange(evento.target.value)}
           className="size-11 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1"
         />
         <Input
           value={valor}
+          disabled={disabled}
           onChange={(evento) => onChange(evento.target.value)}
           placeholder={sugerido ?? "#ffffff"}
           spellCheck={false}

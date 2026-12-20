@@ -1923,6 +1923,135 @@ export type Database = {
           },
         ];
       };
+      rival_externo: {
+        Row: {
+          id: string;
+          nombre: string;
+          logo_ruta: string | null;
+          color_principal: string | null;
+          color_2: string | null;
+          telefono: string | null;
+          email: string | null;
+          direccion: string | null;
+          web: string | null;
+          club_id: string | null;
+          creado_por_club_id: string | null;
+          creado_por_usuario_id: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          nombre: string;
+          logo_ruta?: string | null;
+          color_principal?: string | null;
+          color_2?: string | null;
+          telefono?: string | null;
+          email?: string | null;
+          direccion?: string | null;
+          web?: string | null;
+          club_id?: string | null;
+          creado_por_club_id?: string | null;
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          nombre?: string;
+          logo_ruta?: string | null;
+          color_principal?: string | null;
+          color_2?: string | null;
+          telefono?: string | null;
+          email?: string | null;
+          direccion?: string | null;
+          web?: string | null;
+          club_id?: string | null;
+          creado_por_club_id?: string | null;
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rival_externo_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rival_externo_red_social: {
+        Row: {
+          id: string;
+          rival_id: string;
+          red: string;
+          etiqueta: string | null;
+          valor: string;
+          orden: number;
+        };
+        Insert: {
+          id?: string;
+          rival_id: string;
+          red: string;
+          etiqueta?: string | null;
+          valor: string;
+          orden?: number;
+        };
+        Update: {
+          id?: string;
+          rival_id?: string;
+          red?: string;
+          etiqueta?: string | null;
+          valor?: string;
+          orden?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rival_externo_red_social_rival_id_fkey";
+            columns: ["rival_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rival_externo_sede: {
+        Row: {
+          id: string;
+          rival_id: string;
+          nombre: string;
+          direccion: string | null;
+          maps_url: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          rival_id: string;
+          nombre: string;
+          direccion?: string | null;
+          maps_url?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          rival_id?: string;
+          nombre?: string;
+          direccion?: string | null;
+          maps_url?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rival_externo_sede_rival_id_fkey";
+            columns: ["rival_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       torneo: {
         Row: {
           id: string;
