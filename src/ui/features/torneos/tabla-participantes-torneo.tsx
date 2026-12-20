@@ -33,6 +33,7 @@ export function TablaParticipantesTorneo({
   divisionesPorClub,
   rivalesDisponibles,
   planteles,
+  idsConPartido,
   invitar,
   retirar,
   aceptar,
@@ -52,6 +53,7 @@ export function TablaParticipantesTorneo({
   divisionesPorClub: Record<string, DivisionAnioParaTorneo[]>;
   rivalesDisponibles: readonly RivalParaSumar[];
   planteles: Record<string, JugadorMarcadoTorneo[]>;
+  idsConPartido: readonly string[];
   invitar: (formData: FormData) => Promise<ResultadoSimple>;
   retirar: (invitacionId: string) => Promise<ResultadoSimple>;
   aceptar: (invitacionId: string, formData: FormData) => Promise<ResultadoSimple>;
@@ -210,6 +212,7 @@ export function TablaParticipantesTorneo({
                       rechazar={rechazar}
                       renombrar={renombrar}
                       sacarEquipo={sacarEquipo}
+                      tienePartidos={idsConPartido.includes(item.id)}
                       correr={correr}
                     />
                   </td>
@@ -225,7 +228,7 @@ export function TablaParticipantesTorneo({
                       </td>
                       <td className="px-3 py-2">—</td>
                       <td className="px-3 py-2">
-                        {edita ? (
+                        {edita && !idsConPartido.includes(rival.id) ? (
                           <Button
                             type="button"
                             variant="outline"
@@ -268,6 +271,7 @@ function AccionesInvitacion({
   rechazar,
   renombrar,
   sacarEquipo,
+  tienePartidos,
   correr,
 }: {
   item: InvitacionEnTabla;
@@ -281,6 +285,7 @@ function AccionesInvitacion({
   rechazar: (invitacionId: string) => Promise<ResultadoSimple>;
   renombrar: (invitacionId: string, formData: FormData) => Promise<ResultadoSimple>;
   sacarEquipo: (invitacionId: string) => Promise<ResultadoSimple>;
+  tienePartidos: boolean;
   correr: (accion: () => Promise<ResultadoSimple>) => void;
 }) {
   const rol = esCreador ? "creador" : "club";
@@ -361,7 +366,7 @@ function AccionesInvitacion({
       ) : null}
       {edita &&
       (esCreador || esSuClub) &&
-      puedeSacarEquipo(item.estado, false) ? (
+      puedeSacarEquipo(item.estado, tienePartidos) ? (
         <Button
           type="button"
           variant="outline"

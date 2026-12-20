@@ -70,6 +70,7 @@ import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
 import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
+import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
 import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
 import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
 import { CONDICION_VACIA } from "@/dominio/condicion";
@@ -612,6 +613,7 @@ export function CatalogoDesignSystem() {
                 },
               ],
             }}
+            idsConPartido={["inv-demo"]}
             invitar={async () => ({ ok: true })}
             retirar={async () => ({ ok: true })}
             aceptar={async () => ({ ok: true })}
@@ -620,6 +622,85 @@ export function CatalogoDesignSystem() {
             sacarEquipo={async () => ({ ok: true })}
             sumarRival={async () => ({ ok: true })}
             sacarRival={async () => ({ ok: true })}
+          />
+          <PartidosTorneo
+            esCreador
+            clubId="club-demo"
+            puedeGestionar
+            soloLectura={false}
+            rugby
+            participantes={[
+              { id: "inv-demo", nombre: "Los Cardos A", clubId: "club-demo" },
+              { id: "inv-otro", nombre: "Pueyrredón", clubId: "club-otro" },
+              { id: "rival-torneo", nombre: "Once Unidos", clubId: null },
+            ]}
+            lugares={[
+              {
+                tipo: "sede_club",
+                id: "sede-demo",
+                nombre: "Sede Los Cardos",
+                detalle: "Club Atlético Ejemplo",
+              },
+            ]}
+            partidos={[
+              {
+                id: "partido-demo",
+                fecha: "2026-09-12",
+                hora: "15:00",
+                localId: "inv-demo",
+                visitanteId: "inv-otro",
+                lugar: {
+                  tipo: "sede_club",
+                  sedeId: "sede-demo",
+                  rivalSedeId: null,
+                  texto: "Sede Los Cardos",
+                },
+                resultado: {
+                  puntosLocal: 27,
+                  puntosVisitante: 20,
+                  triesLocal: 4,
+                  triesVisitante: 2,
+                },
+                noPresentado: null,
+                propuestas: [],
+              },
+            ]}
+            tabla={[
+              {
+                id: "inv-demo",
+                nombre: "Los Cardos A",
+                pj: 1,
+                pg: 1,
+                pe: 0,
+                pp: 0,
+                tf: 27,
+                tc: 20,
+                tries: 4,
+                bonus: 1,
+                pts: 5,
+              },
+              {
+                id: "inv-otro",
+                nombre: "Pueyrredón",
+                pj: 1,
+                pg: 0,
+                pe: 0,
+                pp: 1,
+                tf: 20,
+                tc: 27,
+                tries: 2,
+                bonus: 1,
+                pts: 1,
+              },
+            ]}
+            cargar={async () => ({ ok: true })}
+            editar={async () => ({ ok: true })}
+            borrar={async () => ({ ok: true })}
+            enviar={async () => ({ ok: true })}
+            confirmar={async () => ({ ok: true })}
+            borrarResultado={async () => ({ ok: true })}
+            descartar={async () => ({ ok: true })}
+            marcarNoPresentacion={async () => ({ ok: true })}
           />
           <ListaPlanesDelDia
             slug="club-atletico-ejemplo"

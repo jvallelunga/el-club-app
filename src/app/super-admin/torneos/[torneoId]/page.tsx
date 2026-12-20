@@ -14,9 +14,21 @@ import {
   sacarRivalDelTorneo,
   sumarRivalAlTorneo,
 } from "@/datos/comandos/participantes-torneo";
+import {
+  borrarPartidoTorneo,
+  borrarResultadoTorneo,
+  cargarPartidoTorneo,
+  confirmarResultadoTorneo,
+  descartarPropuestasTorneo,
+  editarPartidoTorneo,
+  marcarNoPresentacionTorneo,
+} from "@/datos/comandos/partidos-torneo";
 import { participantesDelTorneo } from "@/datos/consultas/participantes-torneo";
+import { partidosDelTorneo } from "@/datos/consultas/partidos-torneo";
 import { deportesParaTorneoExterno, torneoExterno } from "@/datos/consultas/torneos";
+import { deporteRecibeReglasDeRugby } from "@/dominio/torneo";
 import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
+import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
 import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +51,13 @@ export default async function PaginaTorneoExterno({
     esCreador: true,
     condicion: torneo.condicion,
     anio: torneo.anio,
+  });
+  const partidos = await partidosDelTorneo({
+    torneoId: torneo.id,
+    clubId: null,
+    esCreador: true,
+    puntuacion: torneo.puntuacion,
+    desempate: torneo.desempate,
   });
 
   return (
@@ -75,6 +94,7 @@ export default async function PaginaTorneoExterno({
           divisionesPorClub={participantes.divisionesPorClub}
           rivalesDisponibles={participantes.rivalesDisponibles}
           planteles={participantes.planteles}
+          idsConPartido={partidos.idsConPartido}
           invitar={invitarClubAlTorneo.bind(null, null, torneo.id)}
           retirar={retirarInvitacion.bind(null, null, torneo.id)}
           aceptar={aceptarInvitacion.bind(null, "", torneo.id)}
@@ -83,6 +103,24 @@ export default async function PaginaTorneoExterno({
           sacarEquipo={sacarEquipoDelTorneo.bind(null, null, torneo.id, true)}
           sumarRival={sumarRivalAlTorneo.bind(null, null, torneo.id)}
           sacarRival={sacarRivalDelTorneo.bind(null, null, torneo.id)}
+        />
+        <PartidosTorneo
+          esCreador
+          clubId={null}
+          puedeGestionar
+          soloLectura={torneo.soloLectura}
+          rugby={deporteRecibeReglasDeRugby(torneo.deporteNombre)}
+          participantes={partidos.participantes}
+          lugares={partidos.lugares}
+          partidos={partidos.partidos}
+          tabla={partidos.tabla}
+          cargar={cargarPartidoTorneo.bind(null, null, torneo.id)}
+          editar={editarPartidoTorneo.bind(null, null, torneo.id)}
+          borrar={borrarPartidoTorneo.bind(null, null, torneo.id)}
+          confirmar={confirmarResultadoTorneo.bind(null, null, torneo.id)}
+          borrarResultado={borrarResultadoTorneo.bind(null, null, torneo.id)}
+          descartar={descartarPropuestasTorneo.bind(null, null, torneo.id)}
+          marcarNoPresentacion={marcarNoPresentacionTorneo.bind(null, null, torneo.id)}
         />
       </div>
     </ShellAdmin>

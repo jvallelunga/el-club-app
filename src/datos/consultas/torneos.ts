@@ -99,9 +99,23 @@ async function detalleDeFila(fila: FilaTorneo, anioEnCurso: number): Promise<Tor
     .eq("torneo_id", fila.id)
     .eq("estado", "aceptada");
   if (error) throw error;
-  // Los resultados llegan con #204. La base igual bloquea el borrado.
   const divisionesAnioAnotadas = count ?? 0;
-  const hayResultadoOPropuesta = false;
+  const [{ count: confirmados, error: errorConfirmados }, { count: propuestas, error: errorPropuestas }] =
+    await Promise.all([
+      supabase
+        .from("partido_torneo")
+        .select("id", { count: "exact", head: true })
+        .eq("torneo_id", fila.id)
+        .not("confirmado_en", "is", null),
+      supabase
+        .from("propuesta_resultado")
+        .select("id, partido_torneo!inner(torneo_id)", { count: "exact", head: true })
+        .eq("partido_torneo.torneo_id", fila.id),
+    ]);
+  if (errorConfirmados) throw errorConfirmados;
+  if (errorPropuestas) throw errorPropuestas;
+  const hayResultadoConfirmado = (confirmados ?? 0) > 0;
+  const hayPropuestaPendiente = (propuestas ?? 0) > 0;
   const soloLectura = torneoSoloLectura(fila.anio, anioEnCurso);
   return {
     id: fila.id,
@@ -120,8 +134,8 @@ async function detalleDeFila(fila: FilaTorneo, anioEnCurso: number): Promise<Tor
     puedeBorrar:
       !soloLectura &&
       puedeBorrarTorneo({
-        hayResultadoConfirmado: hayResultadoOPropuesta,
-        hayPropuestaPendiente: false,
+        hayResultadoConfirmado,
+        hayPropuestaPendiente,
       }),
   };
 }
