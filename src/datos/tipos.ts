@@ -1923,6 +1923,97 @@ export type Database = {
           },
         ];
       };
+      invitacion_torneo: {
+        Row: {
+          id: string;
+          torneo_id: string;
+          club_id: string;
+          nombre_visible: string;
+          estado: string;
+          division_anio_id: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          torneo_id: string;
+          club_id: string;
+          nombre_visible: string;
+          estado?: string;
+          division_anio_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          torneo_id?: string;
+          club_id?: string;
+          nombre_visible?: string;
+          estado?: string;
+          division_anio_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invitacion_torneo_torneo_id_fkey";
+            columns: ["torneo_id"];
+            isOneToOne: false;
+            referencedRelation: "torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invitacion_torneo_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invitacion_torneo_division_anio_id_fkey";
+            columns: ["division_anio_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      torneo_rival_externo: {
+        Row: {
+          id: string;
+          torneo_id: string;
+          rival_externo_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          torneo_id: string;
+          rival_externo_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          torneo_id?: string;
+          rival_externo_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "torneo_rival_externo_torneo_id_fkey";
+            columns: ["torneo_id"];
+            isOneToOne: false;
+            referencedRelation: "torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "torneo_rival_externo_rival_externo_id_fkey";
+            columns: ["rival_externo_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rival_externo: {
         Row: {
           id: string;
@@ -2238,6 +2329,28 @@ export type Database = {
       puede_solicitar_ingreso_email: {
         Args: { p_email: string };
         Returns: boolean;
+      };
+      clubes_para_invitar_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { id: string; nombre: string }[];
+      };
+      divisiones_anio_de_club_en_torneo: {
+        Args: { p_torneo_id: string; p_club_id: string };
+        Returns: { id: string; nombre: string }[];
+      };
+      nombres_de_clubes_del_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { id: string; nombre: string }[];
+      };
+      plantel_de_invitacion: {
+        Args: { p_invitacion_id: string };
+        Returns: {
+          persona_id: string;
+          nombre: string;
+          apellido: string;
+          nacimiento: string;
+          sexo: string;
+        }[];
       };
       marca_publica_del_club: {
         Args: { p_slug?: string | null; p_dominio_base?: string | null };

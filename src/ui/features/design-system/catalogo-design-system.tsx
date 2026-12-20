@@ -70,6 +70,7 @@ import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
 import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
+import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
 import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
 import { CONDICION_VACIA } from "@/dominio/condicion";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
@@ -559,6 +560,66 @@ export function CatalogoDesignSystem() {
             puedeBorrar={false}
             volverHref="/design-system"
             guardar={guardarCatalogo}
+          />
+          <TablaParticipantesTorneo
+            esCreador
+            clubId="club-demo"
+            puedeGestionar
+            soloLectura={false}
+            invitaciones={[
+              {
+                id: "inv-demo",
+                clubId: "club-demo",
+                clubNombre: "Club Atlético Ejemplo",
+                nombreVisible: "Los Cardos A",
+                estado: "aceptada",
+                divisionAnioId: "da-demo",
+                divisionNombre: "M17",
+              },
+              {
+                id: "inv-pendiente",
+                clubId: "club-otro",
+                clubNombre: "Pueyrredón",
+                nombreVisible: "Pueyrredón",
+                estado: "pendiente",
+                divisionAnioId: null,
+                divisionNombre: null,
+              },
+            ]}
+            rivales={[{ id: "rival-torneo", rivalId: "rival-demo", nombre: "Once Unidos" }]}
+            clubes={[
+              { id: "club-demo", nombre: "Club Atlético Ejemplo" },
+              { id: "club-otro", nombre: "Pueyrredón" },
+            ]}
+            divisionesPorClub={{
+              "club-demo": [{ id: "da-demo", nombre: "M17" }],
+              "club-otro": [{ id: "da-otro", nombre: "M17" }],
+            }}
+            rivalesDisponibles={[]}
+            planteles={{
+              "inv-demo": [
+                {
+                  personaId: "p1",
+                  nombre: "Juan",
+                  apellido: "Ruiz",
+                  cumple: true,
+                },
+                {
+                  personaId: "p2",
+                  nombre: "Leo",
+                  apellido: "Díaz",
+                  cumple: false,
+                },
+              ],
+            }}
+            invitar={async () => ({ ok: true })}
+            retirar={async () => ({ ok: true })}
+            aceptar={async () => ({ ok: true })}
+            rechazar={async () => ({ ok: true })}
+            renombrar={async () => ({ ok: true })}
+            sacarEquipo={async () => ({ ok: true })}
+            sumarRival={async () => ({ ok: true })}
+            sacarRival={async () => ({ ok: true })}
           />
           <ListaPlanesDelDia
             slug="club-atletico-ejemplo"

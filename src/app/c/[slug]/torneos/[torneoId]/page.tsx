@@ -9,10 +9,22 @@ import {
   salirDeSimulacionDelClub,
 } from "@/datos/comandos/simulacion";
 import { borrarTorneoDelClub, editarTorneoDelClub } from "@/datos/comandos/torneos";
+import {
+  aceptarInvitacion,
+  invitarClubAlTorneo,
+  rechazarInvitacion,
+  renombrarInvitacion,
+  retirarInvitacion,
+  sacarEquipoDelTorneo,
+  sacarRivalDelTorneo,
+  sumarRivalAlTorneo,
+} from "@/datos/comandos/participantes-torneo";
+import { participantesDelTorneo } from "@/datos/consultas/participantes-torneo";
 import { deportesParaTorneoDelClub, torneoDelClub } from "@/datos/consultas/torneos";
 import { PERMISO_GESTIONAR_TORNEOS, PERMISO_VER_TORNEOS } from "@/dominio/torneo";
 import { permisoEsClubWide } from "@/dominio/permisos-efectivos";
 import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
+import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +47,17 @@ export default async function PaginaTorneo({
   const torneo = await torneoDelClub(club.id, torneoId, anioEnCurso);
   if (!torneo) notFound();
   const puedeGestionar = permisoEsClubWide(efectivos, PERMISO_GESTIONAR_TORNEOS);
-  const deportes = await deportesParaTorneoDelClub(club.id, torneo.deporteId);
+  const esCreador = torneo.clubId === club.id;
+  const deportes = esCreador
+    ? await deportesParaTorneoDelClub(club.id, torneo.deporteId)
+    : [];
+  const participantes = await participantesDelTorneo({
+    torneoId: torneo.id,
+    clubId: club.id,
+    esCreador,
+    condicion: torneo.condicion,
+    anio: torneo.anio,
+  });
 
   return (
     <ShellAdmin
@@ -62,16 +84,42 @@ export default async function PaginaTorneo({
     >
       <div className="flex w-full flex-col gap-4">
         <EncabezadoPanel etiqueta="Torneos" titulo={torneo.nombre} />
-        <FormularioTorneo
-          deportes={deportes}
-          anioEnCurso={anioEnCurso}
-          inicial={torneo}
-          soloLectura={torneo.soloLectura || !puedeGestionar}
-          deporteYAnioFijos={torneo.deporteYAnioFijos}
-          puedeBorrar={puedeGestionar && torneo.puedeBorrar}
-          volverHref={`/c/${club.slug}/torneos`}
-          guardar={editarTorneoDelClub.bind(null, club.id, torneo.id)}
-          borrar={borrarTorneoDelClub.bind(null, club.id, torneo.id)}
+        {esCreador ? (
+          <FormularioTorneo
+            deportes={deportes}
+            anioEnCurso={anioEnCurso}
+            inicial={torneo}
+            soloLectura={torneo.soloLectura || !puedeGestionar}
+            deporteYAnioFijos={torneo.deporteYAnioFijos}
+            puedeBorrar={puedeGestionar && torneo.puedeBorrar}
+            volverHref={`/c/${club.slug}/torneos`}
+            guardar={editarTorneoDelClub.bind(null, club.id, torneo.id)}
+            borrar={borrarTorneoDelClub.bind(null, club.id, torneo.id)}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {torneo.deporteNombre} · {torneo.anio}
+          </p>
+        )}
+        <TablaParticipantesTorneo
+          esCreador={esCreador}
+          clubId={club.id}
+          puedeGestionar={puedeGestionar}
+          soloLectura={torneo.soloLectura}
+          invitaciones={participantes.invitaciones}
+          rivales={participantes.rivales}
+          clubes={participantes.clubes}
+          divisionesPorClub={participantes.divisionesPorClub}
+          rivalesDisponibles={participantes.rivalesDisponibles}
+          planteles={participantes.planteles}
+          invitar={invitarClubAlTorneo.bind(null, club.id, torneo.id)}
+          retirar={retirarInvitacion.bind(null, club.id, torneo.id)}
+          aceptar={aceptarInvitacion.bind(null, club.id, torneo.id)}
+          rechazar={rechazarInvitacion.bind(null, club.id, torneo.id)}
+          renombrar={renombrarInvitacion.bind(null, club.id, torneo.id, esCreador)}
+          sacarEquipo={sacarEquipoDelTorneo.bind(null, club.id, torneo.id, esCreador)}
+          sumarRival={sumarRivalAlTorneo.bind(null, club.id, torneo.id)}
+          sacarRival={sacarRivalDelTorneo.bind(null, club.id, torneo.id)}
         />
       </div>
     </ShellAdmin>
