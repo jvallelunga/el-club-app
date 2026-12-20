@@ -69,6 +69,8 @@ import { FormularioPlanDelDia } from "@/ui/features/planes/formulario-plan-del-d
 import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
 import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
+import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
+import { VinculoRivalExterno } from "@/ui/features/torneos/vinculo-rival-externo";
 import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
 import { CONDICION_VACIA } from "@/dominio/condicion";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
@@ -500,6 +502,50 @@ export function CatalogoDesignSystem() {
             hrefNuevo="/design-system"
             hrefTorneo={() => "/design-system"}
             puedeGestionar
+          />
+          <PanelRivalesExternos
+            rivales={[
+              {
+                id: "rival-demo",
+                nombre: "Once Unidos",
+                logoUrl: null,
+                colorPrincipal: "#1d4ed8",
+                color2: "#ffffff",
+              },
+            ]}
+            elegido={{
+              id: "rival-demo",
+              nombre: "Once Unidos",
+              logoUrl: null,
+              logoRuta: null,
+              colorPrincipal: "#1d4ed8",
+              color2: "#ffffff",
+              telefono: "",
+              email: "",
+              direccion: "",
+              web: "",
+              redes: [],
+              sedes: [
+                {
+                  nombre: "Predio",
+                  direccion: "Ruta 226",
+                  mapsUrl: "",
+                },
+              ],
+              clubId: null,
+              clubNombre: null,
+              creadoPorClubId: null,
+            }}
+            hrefLista="/design-system"
+            hrefRival={() => "/design-system"}
+            hrefNuevo="/design-system"
+            puedeEditar
+            guardar={async () => ({ ok: true })}
+          />
+          <VinculoRivalExterno
+            clubId={null}
+            clubes={[{ id: "club-demo", nombre: "Los Cardos" }]}
+            vincular={async () => ({ ok: true })}
           />
           <FormularioTorneo
             deportes={[

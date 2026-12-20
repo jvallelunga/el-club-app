@@ -15,7 +15,8 @@
 %% rutina_ratos_libres_division, rutina_ratos_libres_posicion,
 %% rutina_ratos_libres_alcanzado y rutina_ratos_libres_jugador_posicion
 %% (rutinas por posición de juego, #186);
-%% torneo (condición, puntuación y desempate, #201).
+%% torneo (condición, puntuación y desempate, #201);
+%% rival_externo, rival_externo_red_social y rival_externo_sede (#202).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -246,6 +247,38 @@ erDiagram
         uuid creado_por_usuario_id FK
         timestamptz creado_en
         timestamptz actualizado_en
+    }
+    RIVAL_EXTERNO {
+        uuid id PK
+        string nombre
+        string logo_ruta
+        string color_principal
+        string color_2
+        string telefono
+        string email
+        string direccion
+        string web
+        uuid club_id FK
+        uuid creado_por_club_id FK
+        uuid creado_por_usuario_id FK
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    RIVAL_EXTERNO_RED_SOCIAL {
+        uuid id PK
+        uuid rival_id FK
+        string red
+        string etiqueta
+        string valor
+        int orden
+    }
+    RIVAL_EXTERNO_SEDE {
+        uuid id PK
+        uuid rival_id FK
+        string nombre
+        string direccion
+        string maps_url
+        timestamptz creado_en
     }
     POSICION_DE_JUEGO_PERSONA {
         uuid club_id FK
@@ -652,3 +685,7 @@ erDiagram
     CLUB |o--o{ TORNEO : "arma"
     DEPORTE ||--o{ TORNEO : "es de"
     USUARIO |o--o{ TORNEO : "crea"
+    CLUB |o--o{ RIVAL_EXTERNO : "queda vinculado"
+    USUARIO |o--o{ RIVAL_EXTERNO : "crea"
+    RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_RED_SOCIAL : "tiene"
+    RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_SEDE : "tiene"

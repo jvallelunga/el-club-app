@@ -10,6 +10,7 @@ import {
 import { torneosDelClub } from "@/datos/consultas/torneos";
 import { PERMISO_GESTIONAR_TORNEOS, PERMISO_VER_TORNEOS } from "@/dominio/torneo";
 import { permisoEsClubWide } from "@/dominio/permisos-efectivos";
+import Link from "next/link";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,12 @@ export default async function PaginaTorneos({
     >
       <div className="flex w-full flex-col gap-4">
         <EncabezadoPanel etiqueta="Torneos" titulo="Torneos del club" />
+        <Link
+          href={`/c/${club.slug}/rivales-externos`}
+          className="w-fit text-sm font-medium hover:underline"
+        >
+          Rivales externos
+        </Link>
         <ListaTorneos
           torneos={torneos}
           hrefNuevo={`/c/${club.slug}/torneos/nuevo`}
