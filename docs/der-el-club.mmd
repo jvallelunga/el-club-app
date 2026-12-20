@@ -258,7 +258,6 @@ erDiagram
         string email
         string direccion
         string web
-        uuid club_id FK
         uuid creado_por_club_id FK
         uuid creado_por_usuario_id FK
         timestamptz creado_en
@@ -685,7 +684,7 @@ erDiagram
     CLUB |o--o{ TORNEO : "arma"
     DEPORTE ||--o{ TORNEO : "es de"
     USUARIO |o--o{ TORNEO : "crea"
-    CLUB |o--o{ RIVAL_EXTERNO : "queda vinculado"
+    CLUB |o--o{ RIVAL_EXTERNO : "carga"
     USUARIO |o--o{ RIVAL_EXTERNO : "crea"
     RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_RED_SOCIAL : "tiene"
     RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_SEDE : "tiene"

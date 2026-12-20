@@ -1,6 +1,6 @@
 -- RLS del rival externo (#202).
 -- La lista es compartida: otro club ve el rival y no lo edita.
--- Quien no gestiona torneos no escribe. Solo el Super Admin vincula un club.
+-- Quien no gestiona torneos no escribe.
 -- Corre dentro de una transacción que hace rollback. No deja datos atrás.
 
 begin;
@@ -22,7 +22,6 @@ select
   jsonb_build_object('full_name', nombre), now(), now(), '', '', '', ''
 from (
   values
-    ('rival-super@ejemplo.test', 'Super'),
     ('rival-admin@ejemplo.test', 'Admin Uno'),
     ('rival-otro@ejemplo.test', 'Admin Otro'),
     ('rival-nadie@ejemplo.test', 'Sin Rol')
@@ -34,12 +33,9 @@ from auth.users u
 where u.email like 'rival-%@ejemplo.test'
 on conflict (id) do nothing;
 
-insert into _t select 'super', id from public.usuario where email = 'rival-super@ejemplo.test';
 insert into _t select 'admin', id from public.usuario where email = 'rival-admin@ejemplo.test';
 insert into _t select 'otro', id from public.usuario where email = 'rival-otro@ejemplo.test';
 insert into _t select 'nadie', id from public.usuario where email = 'rival-nadie@ejemplo.test';
-
-insert into public.super_admin (usuario_id) select id from _t where clave = 'super';
 
 insert into public.club (slug, nombre, color_principal)
 values
@@ -140,37 +136,6 @@ begin
   exception
     when insufficient_privilege then null;
   end;
-end;
-$$;
-
--- El Admin no vincula el rival a un club.
-select pg_temp.entrar('admin');
-do $$
-begin
-  begin
-    update public.rival_externo
-    set club_id = pg_temp.id('club')
-    where id = pg_temp.id('rival');
-    raise exception 'El Admin vinculó el rival a un club';
-  exception
-    when insufficient_privilege then null;
-  end;
-end;
-$$;
-
--- El Super Admin sí lo vincula.
-select pg_temp.entrar('super');
-do $$
-begin
-  update public.rival_externo
-  set club_id = pg_temp.id('club')
-  where id = pg_temp.id('rival');
-  if not exists (
-    select 1 from public.rival_externo
-    where id = pg_temp.id('rival') and club_id = pg_temp.id('club')
-  ) then
-    raise exception 'El Super Admin no pudo vincular el rival';
-  end if;
 end;
 $$;
 

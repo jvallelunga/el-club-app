@@ -243,7 +243,7 @@ Un equipo del torneo: el de un club, atado a una división-año, o un rival exte
 _Avoid_: inscripto, equipo anotado
 
 **Rival externo**:
-Participante que no usa la app. Vive en una lista compartida entre los clubes, se reusa en otros torneos y puede tener los mismos datos que un club; solo el nombre es obligatorio. Si después usa la app, el Super Admin lo vincula a su club.
+Participante que no usa la app. Vive en una lista compartida entre los clubes, se reusa en otros torneos y puede tener los mismos datos que un club; solo el nombre es obligatorio.
 _Avoid_: club externo, rival a secas
 
 **Resultado corto**:

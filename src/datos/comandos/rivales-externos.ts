@@ -20,7 +20,6 @@ import { supabaseServidor } from "../supabase-servidor";
 
 const MENSAJE_GUARDAR = "No se pudo guardar el rival. Probá de nuevo.";
 const MENSAJE_SUPER = "Solo el Super Admin hace esto desde su panel.";
-const MENSAJE_VINCULO = "Solo el Super Admin vincula un rival externo a un club.";
 
 function texto(form: FormData, campo: string): string {
   const valor = form.get(campo);
@@ -281,21 +280,4 @@ export async function editarRivalExternoSuperAdmin(
   const permiso = await exigirSuperAdmin();
   if (permiso) return { ok: false, error: permiso };
   return editar(rivalId, formData);
-}
-
-export async function vincularRivalExterno(
-  rivalId: string,
-  clubId: string | null,
-): Promise<ResultadoSimple> {
-  const sesion = await cargarSesion();
-  if (!sesion) return { ok: false, error: "Tenés que ingresar de nuevo." };
-  if (!sesion.esSuperAdmin) return { ok: false, error: MENSAJE_VINCULO };
-  const supabase = await supabaseServidor();
-  const { error } = await supabase
-    .from("rival_externo")
-    .update({ club_id: clubId })
-    .eq("id", rivalId);
-  if (error) return { ok: false, error: MENSAJE_GUARDAR };
-  revalidar(rivalId);
-  return { ok: true };
 }

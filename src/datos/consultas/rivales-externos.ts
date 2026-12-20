@@ -2,11 +2,9 @@ import "server-only";
 
 import {
   urlLogoRival,
-  type ClubParaVincular,
   type RivalExternoDetalle,
   type RivalExternoEnLista,
 } from "@/dominio/rival-externo";
-import { listarClubes } from "./clubes";
 import { urlYClaveAnon } from "../env-supabase";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -36,7 +34,7 @@ export async function rivalExterno(
   const { data, error } = await supabase
     .from("rival_externo")
     .select(
-      "id, nombre, logo_ruta, color_principal, color_2, telefono, email, direccion, web, club_id, creado_por_club_id",
+      "id, nombre, logo_ruta, color_principal, color_2, telefono, email, direccion, web, creado_por_club_id",
     )
     .eq("id", rivalId)
     .maybeSingle();
@@ -59,16 +57,6 @@ export async function rivalExterno(
   if (errorRedes) throw new Error(errorRedes.message);
   if (errorSedes) throw new Error(errorSedes.message);
 
-  let clubNombre: string | null = null;
-  if (data.club_id) {
-    const { data: club } = await supabase
-      .from("club")
-      .select("nombre")
-      .eq("id", data.club_id)
-      .maybeSingle();
-    clubNombre = club?.nombre ?? null;
-  }
-
   return {
     id: data.id,
     nombre: data.nombre,
@@ -90,13 +78,6 @@ export async function rivalExterno(
       direccion: sede.direccion ?? "",
       mapsUrl: sede.maps_url ?? "",
     })),
-    clubId: data.club_id,
-    clubNombre,
     creadoPorClubId: data.creado_por_club_id,
   };
-}
-
-export async function clubesParaVincularRival(): Promise<ClubParaVincular[]> {
-  const clubes = await listarClubes();
-  return clubes.map((club) => ({ id: club.id, nombre: club.nombre }));
 }

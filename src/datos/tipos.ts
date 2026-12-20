@@ -1934,7 +1934,6 @@ export type Database = {
           email: string | null;
           direccion: string | null;
           web: string | null;
-          club_id: string | null;
           creado_por_club_id: string | null;
           creado_por_usuario_id: string | null;
           creado_en: string;
@@ -1950,7 +1949,6 @@ export type Database = {
           email?: string | null;
           direccion?: string | null;
           web?: string | null;
-          club_id?: string | null;
           creado_por_club_id?: string | null;
           creado_por_usuario_id?: string | null;
           creado_en?: string;
@@ -1966,7 +1964,6 @@ export type Database = {
           email?: string | null;
           direccion?: string | null;
           web?: string | null;
-          club_id?: string | null;
           creado_por_club_id?: string | null;
           creado_por_usuario_id?: string | null;
           creado_en?: string;
@@ -1974,8 +1971,8 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "rival_externo_club_id_fkey";
-            columns: ["club_id"];
+            foreignKeyName: "rival_externo_creado_por_club_id_fkey";
+            columns: ["creado_por_club_id"];
             isOneToOne: false;
             referencedRelation: "club";
             referencedColumns: ["id"];
