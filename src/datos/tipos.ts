@@ -1978,6 +1978,142 @@ export type Database = {
           },
         ];
       };
+      partido_torneo: {
+        Row: {
+          id: string;
+          torneo_id: string;
+          local_id: string;
+          visitante_id: string;
+          fecha: string;
+          hora: string;
+          lugar_tipo: string;
+          sede_id: string | null;
+          rival_sede_id: string | null;
+          lugar_texto: string;
+          puntos_local: number | null;
+          puntos_visitante: number | null;
+          tries_local: number | null;
+          tries_visitante: number | null;
+          no_presentado: string | null;
+          confirmado_en: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          torneo_id: string;
+          local_id: string;
+          visitante_id: string;
+          fecha: string;
+          hora: string;
+          lugar_tipo: string;
+          sede_id?: string | null;
+          rival_sede_id?: string | null;
+          lugar_texto: string;
+          puntos_local?: number | null;
+          puntos_visitante?: number | null;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          no_presentado?: string | null;
+          confirmado_en?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          torneo_id?: string;
+          local_id?: string;
+          visitante_id?: string;
+          fecha?: string;
+          hora?: string;
+          lugar_tipo?: string;
+          sede_id?: string | null;
+          rival_sede_id?: string | null;
+          lugar_texto?: string;
+          puntos_local?: number | null;
+          puntos_visitante?: number | null;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          no_presentado?: string | null;
+          confirmado_en?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "partido_torneo_torneo_id_fkey";
+            columns: ["torneo_id"];
+            isOneToOne: false;
+            referencedRelation: "torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "partido_torneo_sede_id_fkey";
+            columns: ["sede_id"];
+            isOneToOne: false;
+            referencedRelation: "sede";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "partido_torneo_rival_sede_id_fkey";
+            columns: ["rival_sede_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo_sede";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      propuesta_resultado: {
+        Row: {
+          id: string;
+          partido_id: string;
+          club_id: string;
+          puntos_local: number;
+          puntos_visitante: number;
+          tries_local: number | null;
+          tries_visitante: number | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          partido_id: string;
+          club_id: string;
+          puntos_local: number;
+          puntos_visitante: number;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          partido_id?: string;
+          club_id?: string;
+          puntos_local?: number;
+          puntos_visitante?: number;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "propuesta_resultado_partido_id_fkey";
+            columns: ["partido_id"];
+            isOneToOne: false;
+            referencedRelation: "partido_torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "propuesta_resultado_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       torneo_rival_externo: {
         Row: {
           id: string;
@@ -2351,6 +2487,14 @@ export type Database = {
           nacimiento: string;
           sexo: string;
         }[];
+      };
+      participantes_del_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { id: string; nombre: string; club_id: string | null }[];
+      };
+      lugares_para_partido_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { tipo: string; id: string; nombre: string; detalle: string }[];
       };
       marca_publica_del_club: {
         Args: { p_slug?: string | null; p_dominio_base?: string | null };

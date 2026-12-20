@@ -17,7 +17,8 @@
 %% (rutinas por posición de juego, #186);
 %% torneo (condición, puntuación y desempate, #201);
 %% rival_externo, rival_externo_red_social y rival_externo_sede (#202);
-%% invitacion_torneo y torneo_rival_externo (#203).
+%% invitacion_torneo y torneo_rival_externo (#203);
+%% partido_torneo y propuesta_resultado (#204).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -295,6 +296,37 @@ erDiagram
         uuid torneo_id FK
         uuid rival_externo_id FK
         timestamptz creado_en
+    }
+    PARTIDO_TORNEO {
+        uuid id PK
+        uuid torneo_id FK
+        uuid local_id
+        uuid visitante_id
+        date fecha
+        time hora
+        string lugar_tipo
+        uuid sede_id FK
+        uuid rival_sede_id FK
+        string lugar_texto
+        int puntos_local
+        int puntos_visitante
+        int tries_local
+        int tries_visitante
+        string no_presentado
+        timestamptz confirmado_en
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    PROPUESTA_RESULTADO {
+        uuid id PK
+        uuid partido_id FK
+        uuid club_id FK
+        int puntos_local
+        int puntos_visitante
+        int tries_local
+        int tries_visitante
+        timestamptz creado_en
+        timestamptz actualizado_en
     }
     POSICION_DE_JUEGO_PERSONA {
         uuid club_id FK
@@ -710,3 +742,8 @@ erDiagram
     DIVISION_ANIO |o--o{ INVITACION_TORNEO : "anota"
     TORNEO ||--o{ TORNEO_RIVAL_EXTERNO : "suma"
     RIVAL_EXTERNO ||--o{ TORNEO_RIVAL_EXTERNO : "participa"
+    TORNEO ||--o{ PARTIDO_TORNEO : "programa"
+    SEDE |o--o{ PARTIDO_TORNEO : "puede ser el lugar"
+    RIVAL_EXTERNO_SEDE |o--o{ PARTIDO_TORNEO : "puede ser el lugar"
+    PARTIDO_TORNEO ||--o{ PROPUESTA_RESULTADO : "recibe"
+    CLUB ||--o{ PROPUESTA_RESULTADO : "envía"
