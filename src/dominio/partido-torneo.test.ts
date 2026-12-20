@@ -281,6 +281,28 @@ describe("tabla de posiciones", () => {
     expect(tabla.find((fila) => fila.id === "c")).toMatchObject({ pts: 0, pp: 1 });
   });
 
+  it("la no presentación de rugby suma el bonus ofensivo aunque el umbral no sea 4 tries", () => {
+    const tabla = tablaDePosiciones({
+      participantes,
+      partidos: [
+        partido({
+          visitanteId: "c",
+          puntosLocal: 28,
+          puntosVisitante: 0,
+          triesLocal: 4,
+          triesVisitante: 0,
+          noPresentado: "visitante",
+        }),
+      ],
+      puntuacion: {
+        ...rugby,
+        bonusOfensivo: { tipo: "tries", n: 6, puntos: 1 },
+      },
+      desempate: desempateRugby,
+    });
+    expect(tabla.find((fila) => fila.id === "a")).toMatchObject({ pts: 5, bonus: 1 });
+  });
+
   it("en otro deporte la no presentación da los puntos de ganado y el 0 a 0", () => {
     const tabla = tablaDePosiciones({
       participantes: participantes.slice(0, 2),

@@ -184,13 +184,6 @@ export function clubJuegaPartido(
   return local.clubId === clubId || visitante.clubId === clubId;
 }
 
-export function ningunClubDeLaAppJuega(
-  local: ParticipanteParaPartido,
-  visitante: ParticipanteParaPartido,
-): boolean {
-  return local.clubId === null && visitante.clubId === null;
-}
-
 export function puedeEnviarResultado(params: {
   soloLectura: boolean;
   puedeGestionar: boolean;
@@ -277,11 +270,15 @@ function puntosDelLado(
   let bonus = 0;
 
   const ofensivo = puntuacion.bonusOfensivo;
-  if (ofensivo && triesPropios !== null) {
+  if (ofensivo) {
+    const ganoPorNoPresentacionRugby =
+      ganoPorNoPresentacion && triesPropios !== null;
     const alcanza =
-      ofensivo.tipo === "tries"
-        ? triesPropios >= ofensivo.n
-        : triesAjenos !== null && triesPropios - triesAjenos >= ofensivo.n;
+      ganoPorNoPresentacionRugby ||
+      (triesPropios !== null &&
+        (ofensivo.tipo === "tries"
+          ? triesPropios >= ofensivo.n
+          : triesAjenos !== null && triesPropios - triesAjenos >= ofensivo.n));
     if (alcanza) {
       bonus += ofensivo.puntos;
       puntos += ofensivo.puntos;

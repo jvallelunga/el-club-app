@@ -198,13 +198,26 @@ export async function editarPartidoTorneo(
     .maybeSingle();
   if (errorActual || !actual) return { ok: false, error: MENSAJE };
   if (
-    actual.confirmado_en &&
-    (actual.local_id !== input.localId || actual.visitante_id !== input.visitanteId)
+    actual.local_id !== input.localId ||
+    actual.visitante_id !== input.visitanteId
   ) {
-    return {
-      ok: false,
-      error: "Para cambiar los participantes hay que borrar antes el resultado.",
-    };
+    if (actual.confirmado_en) {
+      return {
+        ok: false,
+        error: "Para cambiar los participantes hay que borrar antes el resultado.",
+      };
+    }
+    const { count, error: errorPropuestas } = await supabase
+      .from("propuesta_resultado")
+      .select("id", { count: "exact", head: true })
+      .eq("partido_id", partidoId);
+    if (errorPropuestas) return { ok: false, error: errorPropuestas.message || MENSAJE };
+    if ((count ?? 0) > 0) {
+      return {
+        ok: false,
+        error: "Para cambiar los participantes hay que descartar antes las propuestas.",
+      };
+    }
   }
   const { data, error } = await supabase
     .from("partido_torneo")
@@ -291,6 +304,13 @@ export async function confirmarResultadoTorneo(
   const errorMarcador = validarMarcador(marcador, contexto.rugby);
   if (errorMarcador) return { ok: false, error: errorMarcador };
   const supabase = await supabaseServidor();
+  const { data: actual, error: errorActual } = await supabase
+    .from("partido_torneo")
+    .select("no_presentado")
+    .eq("id", partidoId)
+    .eq("torneo_id", torneoId)
+    .maybeSingle();
+  if (errorActual || !actual) return { ok: false, error: MENSAJE };
   const { data, error } = await supabase
     .from("partido_torneo")
     .update({
@@ -298,7 +318,7 @@ export async function confirmarResultadoTorneo(
       puntos_visitante: marcador.puntosVisitante,
       tries_local: marcador.triesLocal,
       tries_visitante: marcador.triesVisitante,
-      no_presentado: null,
+      no_presentado: actual.no_presentado,
       confirmado_en: new Date().toISOString(),
     })
     .eq("id", partidoId)

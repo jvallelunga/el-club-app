@@ -10,7 +10,9 @@ import {
   puedeEnviarResultado,
   textoMarcador,
   type FilaTablaPosiciones,
+  type LadoNoPresentado,
   type LugarDisponible,
+  type MarcadorCorto,
   type ParticipanteParaPartido,
   type PartidoEnFicha,
   type TipoLugarPartido,
@@ -142,6 +144,7 @@ export function PartidosTorneo({
         <div className="rounded-md border border-border p-4">
           {actual ? (
             <FichaPartido
+              key={actual.id}
               partido={actual}
               esCreador={esCreador}
               clubId={clubId}
@@ -480,12 +483,16 @@ function FichaPartido({
           titulo="Editar partido"
           boton="Guardar partido"
           inicial={partido}
-          participantesFijos={!puedeCambiarParticipantes({ confirmado })}
+          participantesFijos={
+            !puedeCambiarParticipantes({ confirmado }) ||
+            partido.propuestas.length > 0
+          }
         />
       ) : null}
 
-      {puedeEnviar || (edita && !partido.noPresentado) ? (
+      {puedeEnviar || edita ? (
         <FormularioMarcador
+          key={`${partido.id}-${partido.resultado?.puntosLocal ?? "x"}-${partido.propuestas.length}`}
           partidoId={partido.id}
           rugby={rugby}
           local={nombre(partido.localId)}
@@ -600,12 +607,7 @@ function FormularioMarcador({
   rugby: boolean;
   local: string;
   visitante: string;
-  inicial: {
-    puntosLocal: number;
-    puntosVisitante: number;
-    triesLocal: number | null;
-    triesVisitante: number | null;
-  } | null;
+  inicial: MarcadorCorto | null;
   pendiente: boolean;
   puedeEnviar: boolean;
   puedeConfirmar: boolean;
@@ -688,7 +690,7 @@ function BotonNoPresentacion({
   marcar,
   partidoId,
 }: {
-  lado: "local" | "visitante" | "ambos";
+  lado: LadoNoPresentado;
   etiqueta: string;
   rugby: boolean;
   pendiente: boolean;

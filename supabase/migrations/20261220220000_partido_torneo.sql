@@ -277,11 +277,18 @@ begin
   end if;
 
   if tg_op = 'UPDATE'
-     and old.confirmado_en is not null
      and (new.local_id is distinct from old.local_id
           or new.visitante_id is distinct from old.visitante_id) then
-    raise exception 'Para cambiar los participantes hay que borrar antes el resultado'
-      using errcode = 'P0001';
+    if old.confirmado_en is not null then
+      raise exception 'Para cambiar los participantes hay que borrar antes el resultado'
+        using errcode = 'P0001';
+    end if;
+    if exists (
+      select 1 from public.propuesta_resultado where partido_id = old.id
+    ) then
+      raise exception 'Para cambiar los participantes hay que descartar antes las propuestas'
+        using errcode = 'P0001';
+    end if;
   end if;
 
   if new.confirmado_en is not null then
@@ -540,18 +547,11 @@ begin
     select 'sede_club'::text, s.id, s.nombre, c.nombre
     from public.sede s
     join public.club c on c.id = s.club_id
-    where s.club_id in (
-      select i.club_id
-      from public.invitacion_torneo i
-      where i.torneo_id = p_torneo_id
-        and i.estado = 'aceptada'
-    )
+    where c.borrado_en is null
     union all
     select 'sede_rival'::text, rs.id, rs.nombre, re.nombre
     from public.rival_externo_sede rs
     join public.rival_externo re on re.id = rs.rival_id
-    join public.torneo_rival_externo tr on tr.rival_externo_id = re.id
-    where tr.torneo_id = p_torneo_id
     order by 1, 4, 3;
 end;
 $$;
