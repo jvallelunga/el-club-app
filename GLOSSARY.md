@@ -220,9 +220,47 @@ _Avoid_: lesionado como estado del pase de asistencia
 Badge de una Persona en una fecha según sus lesiones activas: Reposo total (gana sobre Diferenciado), Diferenciado o ninguno. Se puede consultar sin acceso al diagnóstico.
 _Avoid_: estado de salud
 
-**Categoría**:
-Agrupación que define un torneo para presentar equipos (por ejemplo «M18»). Tiene su propia condición; no es de un club.
-_Avoid_: división (para lo del torneo)
+## Torneos
+
+**Torneo**:
+Competencia de un solo deporte y un año calendario, con nombre, logo opcional, condición de jugadores, puntuación y desempate. Lo arma su creador. No tiene categorías.
+_Avoid_: categoría, campeonato
+
+**Creador del torneo**:
+Quien arma y edita el torneo en la app: el Admin del club si el torneo es propio, el Super Admin si es de una entidad externa.
+_Avoid_: organizador (si se usa para otra cosa), dueño
+
+**Condición del torneo**:
+Lo que tiene que cumplir un jugador para poder jugar ese torneo. Tiene la misma forma que la condición de una división y se evalúa con el año del torneo. Sin chequeos, la cumple cualquier jugador de ese deporte en ese año. Es la única regla para poder jugar.
+_Avoid_: categoría, categoría superior
+
+**Invitación**:
+Pedido del creador a un club para presentar un equipo, con un nombre visible. El club la acepta anotando una división-año del año del torneo, o la rechaza. El creador también se invita a sí mismo.
+_Avoid_: inscripción
+
+**Participante**:
+Un equipo del torneo: el de un club, atado a una división-año, o un rival externo. Una misma división-año puede dar más de un participante, por ejemplo M17 A y M17 B, con el mismo plantel y el mismo DT.
+_Avoid_: inscripto, equipo anotado
+
+**Rival externo**:
+Participante que no usa la app. Vive en una lista compartida entre los clubes, se reusa en otros torneos y puede tener los mismos datos que un club; solo el nombre es obligatorio. Si después usa la app, el Super Admin lo vincula a su club.
+_Avoid_: club externo, rival a secas
+
+**Resultado corto**:
+Marcador confirmado de un partido: los puntos de cada participante y, en rugby, los tries de cada lado. Lo envía el club y lo confirma el creador. El detalle de incidencias queda para #93.
+_Avoid_: planilla, incidencias (cuando se habla de este resultado)
+
+**No presentación**:
+Partido en el que un participante no se presentó. Lo marca el creador. En rugby, el marcador de tabla es 28 a 0 y 4 tries para el que se presentó.
+_Avoid_: walkover, ausencia
+
+**Punto bonus**:
+Punto extra de la tabla. El torneo define la condición y cuántos puntos da. En rugby, por defecto, 1 por al menos 4 tries y 1 por perder por 7 o menos.
+_Avoid_: bonus a secas
+
+**Tabla de posiciones**:
+Orden de los participantes según la puntuación y el desempate del torneo, calculado con los resultados confirmados y las no presentaciones.
+_Avoid_: ranking, clasificación
 
 **Puesto del staff**:
 Antes, función fija en la división-año (entrenador, manager, director técnico, preparador físico). Desde #143 el staff se asigna con roles de alcance `division_anio` del catálogo; esos cuatro viven como roles seed.
