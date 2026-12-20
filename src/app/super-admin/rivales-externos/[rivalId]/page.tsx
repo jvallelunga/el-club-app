@@ -3,12 +3,8 @@ import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { editarRivalExternoSuperAdmin } from "@/datos/comandos/rivales-externos";
 import {
-  editarRivalExternoSuperAdmin,
-  vincularRivalExterno,
-} from "@/datos/comandos/rivales-externos";
-import {
-  clubesParaVincularRival,
   listarRivalesExternos,
   rivalExterno,
 } from "@/datos/consultas/rivales-externos";
@@ -24,10 +20,9 @@ export default async function PaginaRivalSuperAdmin({
   const { rivalId } = await params;
   const sesion = await superAdminRequerido(`/super-admin/rivales-externos/${rivalId}`);
   const paneles = await panelesDeLaSesion(sesion);
-  const [rivales, elegido, clubes] = await Promise.all([
+  const [rivales, elegido] = await Promise.all([
     listarRivalesExternos(),
     rivalExterno(rivalId),
-    clubesParaVincularRival(),
   ]);
   if (!elegido) notFound();
   const lista = "/super-admin/rivales-externos";
@@ -51,10 +46,6 @@ export default async function PaginaRivalSuperAdmin({
           hrefNuevo={`${lista}/nuevo`}
           puedeEditar
           guardar={editarRivalExternoSuperAdmin.bind(null, elegido.id)}
-          vinculo={{
-            clubes,
-            vincular: vincularRivalExterno.bind(null, elegido.id),
-          }}
         />
       </div>
     </ShellAdmin>

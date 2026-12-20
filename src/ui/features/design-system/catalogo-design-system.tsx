@@ -70,7 +70,6 @@ import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
 import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
-import { VinculoRivalExterno } from "@/ui/features/torneos/vinculo-rival-externo";
 import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
 import { CONDICION_VACIA } from "@/dominio/condicion";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
@@ -532,8 +531,6 @@ export function CatalogoDesignSystem() {
                   mapsUrl: "",
                 },
               ],
-              clubId: null,
-              clubNombre: null,
               creadoPorClubId: null,
             }}
             hrefLista="/design-system"
@@ -541,11 +538,6 @@ export function CatalogoDesignSystem() {
             hrefNuevo="/design-system"
             puedeEditar
             guardar={async () => ({ ok: true })}
-          />
-          <VinculoRivalExterno
-            clubId={null}
-            clubes={[{ id: "club-demo", nombre: "Los Cardos" }]}
-            vincular={async () => ({ ok: true })}
           />
           <FormularioTorneo
             deportes={[

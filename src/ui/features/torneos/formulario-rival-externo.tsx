@@ -108,25 +108,27 @@ export function FormularioRivalExterno({
         ) : null}
       </div>
 
-      <CampoColor
-        id="rival-color-1"
-        etiqueta="Color principal"
-        valor={colorPrincipal}
-        onChange={setColorPrincipal}
-        ayuda="Opcional. El selector o el hexadecimal."
-        opcional
-        disabled={!puedeEditar || pendiente}
-      />
-      <CampoColor
-        id="rival-color-2"
-        etiqueta="Segundo color"
-        valor={color2}
-        onChange={setColor2}
-        ayuda="Opcional. El selector o el hexadecimal."
-        opcional
-        disabled={!puedeEditar || pendiente}
-        onQuitar={puedeEditar && color2 ? () => setColor2("") : undefined}
-      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CampoColor
+          id="rival-color-1"
+          etiqueta="Color principal"
+          valor={colorPrincipal}
+          onChange={setColorPrincipal}
+          ayuda="Opcional. El selector o el hexadecimal."
+          opcional
+          disabled={!puedeEditar || pendiente}
+        />
+        <CampoColor
+          id="rival-color-2"
+          etiqueta="Segundo color"
+          valor={color2}
+          onChange={setColor2}
+          ayuda="Opcional. El selector o el hexadecimal."
+          opcional
+          disabled={!puedeEditar || pendiente}
+          onQuitar={puedeEditar && color2 ? () => setColor2("") : undefined}
+        />
+      </div>
 
       <Campo id="rival-telefono" etiqueta="Teléfono" valor={telefono} onChange={setTelefono} disabled={!puedeEditar || pendiente} />
       <Campo id="rival-email" etiqueta="Email" valor={email} onChange={setEmail} disabled={!puedeEditar || pendiente} />

@@ -61,11 +61,6 @@ export type RivalExternoEnLista = {
   color2: string | null;
 };
 
-export type ClubParaVincular = {
-  id: string;
-  nombre: string;
-};
-
 export type RivalExternoDetalle = RivalExternoEnLista & {
   logoRuta: string | null;
   telefono: string;
@@ -74,8 +69,6 @@ export type RivalExternoDetalle = RivalExternoEnLista & {
   web: string;
   redes: { red: string; etiqueta: string; valor: string }[];
   sedes: SedeInput[];
-  clubId: string | null;
-  clubNombre: string | null;
   creadoPorClubId: string | null;
 };
 

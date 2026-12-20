@@ -1,13 +1,11 @@
 import Link from "next/link";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type {
-  ClubParaVincular,
   RivalExternoDetalle,
   RivalExternoEnLista,
 } from "@/dominio/rival-externo";
 import { Button } from "@/ui/nativos/button";
 import { FormularioRivalExterno } from "./formulario-rival-externo";
-import { VinculoRivalExterno } from "./vinculo-rival-externo";
 
 export function PanelRivalesExternos({
   rivales,
@@ -17,7 +15,6 @@ export function PanelRivalesExternos({
   hrefNuevo,
   puedeEditar,
   guardar,
-  vinculo,
 }: {
   rivales: readonly RivalExternoEnLista[];
   elegido: RivalExternoDetalle | null;
@@ -26,10 +23,6 @@ export function PanelRivalesExternos({
   hrefNuevo: string;
   puedeEditar: boolean;
   guardar: (formData: FormData) => Promise<ResultadoConId | ResultadoSimple>;
-  vinculo?: {
-    clubes: readonly ClubParaVincular[];
-    vincular: (clubId: string | null) => Promise<ResultadoSimple>;
-  };
 }) {
   const creando = elegido === null && hrefNuevo.endsWith("/nuevo");
 
@@ -73,22 +66,13 @@ export function PanelRivalesExternos({
       <div className="flex flex-col gap-4">
         {elegido || creando || hrefLista ? (
           elegido || puedeEditar ? (
-            <>
-              <FormularioRivalExterno
-                key={elegido?.id ?? "nuevo"}
-                inicial={elegido ?? undefined}
-                puedeEditar={puedeEditar}
-                volverHref={hrefLista}
-                guardar={guardar}
-              />
-              {vinculo && elegido ? (
-                <VinculoRivalExterno
-                  clubId={elegido.clubId}
-                  clubes={vinculo.clubes}
-                  vincular={vinculo.vincular}
-                />
-              ) : null}
-            </>
+            <FormularioRivalExterno
+              key={elegido?.id ?? "nuevo"}
+              inicial={elegido ?? undefined}
+              puedeEditar={puedeEditar}
+              volverHref={hrefLista}
+              guardar={guardar}
+            />
           ) : (
             <p className="text-sm text-muted-foreground">Elegí un rival de la lista.</p>
           )
