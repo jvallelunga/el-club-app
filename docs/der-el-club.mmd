@@ -16,7 +16,8 @@
 %% rutina_ratos_libres_alcanzado y rutina_ratos_libres_jugador_posicion
 %% (rutinas por posición de juego, #186);
 %% torneo (condición, puntuación y desempate, #201);
-%% rival_externo, rival_externo_red_social y rival_externo_sede (#202).
+%% rival_externo, rival_externo_red_social y rival_externo_sede (#202);
+%% invitacion_torneo y torneo_rival_externo (#203).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -277,6 +278,22 @@ erDiagram
         string nombre
         string direccion
         string maps_url
+        timestamptz creado_en
+    }
+    INVITACION_TORNEO {
+        uuid id PK
+        uuid torneo_id FK
+        uuid club_id FK
+        string nombre_visible
+        string estado
+        uuid division_anio_id FK
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    TORNEO_RIVAL_EXTERNO {
+        uuid id PK
+        uuid torneo_id FK
+        uuid rival_externo_id FK
         timestamptz creado_en
     }
     POSICION_DE_JUEGO_PERSONA {
@@ -688,3 +705,8 @@ erDiagram
     USUARIO |o--o{ RIVAL_EXTERNO : "crea"
     RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_RED_SOCIAL : "tiene"
     RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_SEDE : "tiene"
+    TORNEO ||--o{ INVITACION_TORNEO : "invita"
+    CLUB ||--o{ INVITACION_TORNEO : "recibe"
+    DIVISION_ANIO |o--o{ INVITACION_TORNEO : "anota"
+    TORNEO ||--o{ TORNEO_RIVAL_EXTERNO : "suma"
+    RIVAL_EXTERNO ||--o{ TORNEO_RIVAL_EXTERNO : "participa"

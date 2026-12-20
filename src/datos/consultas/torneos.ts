@@ -92,9 +92,15 @@ function nombreDeporte(fila: FilaTorneo): string {
 }
 
 async function detalleDeFila(fila: FilaTorneo, anioEnCurso: number): Promise<TorneoDetalle> {
-  // El conteo real llega con #203 y #204. Hasta entonces no hay anotados ni resultados.
-  // La base igual bloquea el borrado y el cambio de deporte y año con esas funciones.
-  const divisionesAnioAnotadas = 0;
+  const supabase = await supabaseServidor();
+  const { count, error } = await supabase
+    .from("invitacion_torneo")
+    .select("id", { count: "exact", head: true })
+    .eq("torneo_id", fila.id)
+    .eq("estado", "aceptada");
+  if (error) throw error;
+  // Los resultados llegan con #204. La base igual bloquea el borrado.
+  const divisionesAnioAnotadas = count ?? 0;
   const hayResultadoOPropuesta = false;
   const soloLectura = torneoSoloLectura(fila.anio, anioEnCurso);
   return {
@@ -124,20 +130,45 @@ export async function torneosDelClub(
   clubId: string,
 ): Promise<TorneoEnLista[]> {
   const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("torneo")
-    .select(COLUMNAS)
-    .eq("club_id", clubId)
-    .order("anio", { ascending: false })
-    .order("nombre", { ascending: true });
+  const [{ data, error }, { data: invitaciones, error: errorInvitaciones }] =
+    await Promise.all([
+      supabase
+        .from("torneo")
+        .select(COLUMNAS)
+        .eq("club_id", clubId)
+        .order("anio", { ascending: false })
+        .order("nombre", { ascending: true }),
+      supabase.from("invitacion_torneo").select("torneo_id").eq("club_id", clubId),
+    ]);
   if (error) throw error;
-  return ((data ?? []) as FilaTorneo[]).map((fila) => ({
-    id: fila.id,
-    nombre: fila.nombre,
-    anio: fila.anio,
-    deporteNombre: nombreDeporte(fila),
-    logoUrl: urlLogoTorneo(fila.logo_ruta),
-  }));
+  if (errorInvitaciones) throw errorInvitaciones;
+  const propios = (data ?? []) as FilaTorneo[];
+  const idsPropios = new Set(propios.map((fila) => fila.id));
+  const idsInvitados = [
+    ...new Set(
+      (invitaciones ?? [])
+        .map((fila) => fila.torneo_id)
+        .filter((id) => !idsPropios.has(id)),
+    ),
+  ];
+  let invitados: FilaTorneo[] = [];
+  if (idsInvitados.length > 0) {
+    const { data: filas, error: errorInvitados } = await supabase
+      .from("torneo")
+      .select(COLUMNAS)
+      .in("id", idsInvitados);
+    if (errorInvitados) throw errorInvitados;
+    invitados = (filas ?? []) as FilaTorneo[];
+  }
+  return [...propios, ...invitados]
+    .sort((a, b) => b.anio - a.anio || a.nombre.localeCompare(b.nombre, "es"))
+    .map((fila) => ({
+      id: fila.id,
+      nombre: fila.nombre,
+      anio: fila.anio,
+      deporteNombre: nombreDeporte(fila),
+      logoUrl: urlLogoTorneo(fila.logo_ruta),
+    }));
 }
 
 export async function torneosExternos(): Promise<TorneoEnLista[]> {
@@ -168,11 +199,22 @@ export async function torneoDelClub(
     .from("torneo")
     .select(COLUMNAS)
     .eq("id", torneoId)
-    .eq("club_id", clubId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  return detalleDeFila(data as FilaTorneo, anioEnCurso);
+  const fila = data as FilaTorneo;
+  if (fila.club_id !== clubId) {
+    const { data: invitacion, error: errorInvitacion } = await supabase
+      .from("invitacion_torneo")
+      .select("id")
+      .eq("torneo_id", torneoId)
+      .eq("club_id", clubId)
+      .limit(1)
+      .maybeSingle();
+    if (errorInvitacion) throw errorInvitacion;
+    if (!invitacion) return null;
+  }
+  return detalleDeFila(fila, anioEnCurso);
 }
 
 export async function torneoExterno(
