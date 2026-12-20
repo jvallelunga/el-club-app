@@ -8,7 +8,7 @@ const CLUB = {
 };
 
 describe("itemsNav", () => {
-  it("sin club muestra el Panel del Super Admin: Inicio, Clubes, Deportes y Roles y permisos", () => {
+  it("sin club muestra el Panel del Super Admin: Inicio, Clubes, Deportes, Torneos y Roles y permisos", () => {
     expect(
       itemsNav({
         activo: "clubes",
@@ -18,6 +18,7 @@ describe("itemsNav", () => {
       { etiqueta: "Inicio", href: "/super-admin", activo: false },
       { etiqueta: "Clubes", href: "/super-admin/clubes", activo: true },
       { etiqueta: "Deportes", href: "/super-admin/deportes", activo: false },
+      { etiqueta: "Torneos", href: "/super-admin/torneos", activo: false },
       {
         etiqueta: "Roles y permisos",
         href: "/super-admin/roles",
@@ -43,7 +44,7 @@ describe("itemsNav", () => {
         activo: "inicio",
         rutas: RUTAS_SHELL_APP,
       }).map((item) => item.etiqueta),
-    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Contenidos", "Planes", "Rutinas", "Personas", "Lesionados", "Admins"]);
+    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Torneos", "Contenidos", "Planes", "Rutinas", "Personas", "Lesionados", "Admins"]);
   });
 
   it("en Admin de un solo club muestra Inicio, Club, Sedes, Deportes, Personas, Lesionados y Admins, sin Clubes", () => {
@@ -72,6 +73,11 @@ describe("itemsNav", () => {
       {
         etiqueta: "Deportes",
         href: "/c/club-de-ejemplo-del-norte/deportes",
+        activo: false,
+      },
+      {
+        etiqueta: "Torneos",
+        href: "/c/club-de-ejemplo-del-norte/torneos",
         activo: false,
       },
       {
@@ -126,6 +132,7 @@ describe("itemsNav", () => {
       "Club",
       "Sedes",
       "Deportes",
+      "Torneos",
       "Contenidos",
       "Planes",
       "Rutinas",
@@ -151,6 +158,7 @@ describe("itemsNav", () => {
       "Club",
       "Sedes",
       "Deportes",
+      "Torneos",
       "Contenidos",
       "Planes",
       "Rutinas",

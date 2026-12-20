@@ -27,10 +27,10 @@ export default async function PaginaSuperAdmin() {
           </Titular>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Este es el inicio del Panel del Super Admin. Desde acá se administran
-            los clubes, el catálogo de deportes y los roles y permisos.
+            los clubes, el catálogo de deportes, los torneos de una entidad externa y los roles y permisos.
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href="/super-admin/clubes"
             className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
@@ -42,6 +42,12 @@ export default async function PaginaSuperAdmin() {
             className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
           >
             Deportes
+          </Link>
+          <Link
+            href="/super-admin/torneos"
+            className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
+          >
+            Torneos
           </Link>
           <Link
             href="/super-admin/roles"

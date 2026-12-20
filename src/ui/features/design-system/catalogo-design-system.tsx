@@ -67,6 +67,10 @@ import {
 } from "@/ui/features/planes/cuerpo-plan-campos";
 import { FormularioPlanDelDia } from "@/ui/features/planes/formulario-plan-del-dia";
 import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
+import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
+import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
+import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
+import { CONDICION_VACIA } from "@/dominio/condicion";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
 import { FormularioRutina } from "@/ui/features/rutinas/formulario-rutina";
 import { FormularioRutinaPorPosicion } from "@/ui/features/rutinas/formulario-rutina-por-posicion";
@@ -482,6 +486,41 @@ export function CatalogoDesignSystem() {
             contenidos={CONTENIDOS_CATALOGO}
             puedeGestionar
             cargar={async () => ({ ok: true, id: "demo" })}
+          />
+          <ListaTorneos
+            torneos={[
+              {
+                id: "torneo-demo",
+                nombre: "Torneo del Interior",
+                anio: 2026,
+                deporteNombre: "Rugby",
+                logoUrl: null,
+              },
+            ]}
+            hrefNuevo="/design-system"
+            hrefTorneo={() => "/design-system"}
+            puedeGestionar
+          />
+          <FormularioTorneo
+            deportes={[
+              { id: "rugby", nombre: "Rugby" },
+              { id: "futbol", nombre: "Fútbol" },
+            ]}
+            anioEnCurso={2026}
+            inicial={{
+              nombre: "Torneo del Interior",
+              deporteId: "rugby",
+              anio: 2026,
+              condicion: CONDICION_VACIA,
+              puntuacion: puntuacionPorDefecto("Rugby"),
+              desempate: desempatePorDefecto("Rugby"),
+              logoUrl: null,
+            }}
+            soloLectura={false}
+            deporteYAnioFijos={false}
+            puedeBorrar={false}
+            volverHref="/design-system"
+            guardar={guardarCatalogo}
           />
           <ListaPlanesDelDia
             slug="club-atletico-ejemplo"

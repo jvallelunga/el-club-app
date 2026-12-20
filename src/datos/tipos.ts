@@ -1923,6 +1923,87 @@ export type Database = {
           },
         ];
       };
+      torneo: {
+        Row: {
+          id: string;
+          club_id: string | null;
+          nombre: string;
+          logo_ruta: string | null;
+          deporte_id: string;
+          anio: number;
+          condicion: Json;
+          puntos_ganado: number;
+          puntos_empate: number;
+          puntos_perdido: number;
+          bonus_ofensivo_tipo: string | null;
+          bonus_ofensivo_n: number | null;
+          bonus_ofensivo_puntos: number | null;
+          bonus_defensivo_margen: number | null;
+          bonus_defensivo_puntos: number | null;
+          desempate: string[];
+          creado_por_usuario_id: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id?: string | null;
+          nombre: string;
+          logo_ruta?: string | null;
+          deporte_id: string;
+          anio: number;
+          condicion?: Json;
+          puntos_ganado: number;
+          puntos_empate: number;
+          puntos_perdido: number;
+          bonus_ofensivo_tipo?: string | null;
+          bonus_ofensivo_n?: number | null;
+          bonus_ofensivo_puntos?: number | null;
+          bonus_defensivo_margen?: number | null;
+          bonus_defensivo_puntos?: number | null;
+          desempate: string[];
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string | null;
+          nombre?: string;
+          logo_ruta?: string | null;
+          deporte_id?: string;
+          anio?: number;
+          condicion?: Json;
+          puntos_ganado?: number;
+          puntos_empate?: number;
+          puntos_perdido?: number;
+          bonus_ofensivo_tipo?: string | null;
+          bonus_ofensivo_n?: number | null;
+          bonus_ofensivo_puntos?: number | null;
+          bonus_defensivo_margen?: number | null;
+          bonus_defensivo_puntos?: number | null;
+          desempate?: string[];
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "torneo_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "torneo_deporte_id_fkey";
+            columns: ["deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "deporte";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rutina_ratos_libres_jugador_posicion: {
         Row: {
           rutina_id: string;
