@@ -20,6 +20,7 @@ export type ActivoShell =
   | "club"
   | "sedes"
   | "deportes-club"
+  | "torneos"
   | "contenidos"
   | "planes"
   | "rutinas"
@@ -32,10 +33,12 @@ export type RutasShell = {
   superAdmin: string;
   clubes: string;
   deportes: string;
+  torneos: string;
   roles: string;
   club: (slug: string) => string;
   sedes: (slug: string) => string;
   deportesClub: (slug: string) => string;
+  torneosClub: (slug: string) => string;
   contenidos: (slug: string) => string;
   planes: (slug: string) => string;
   rutinas: (slug: string) => string;
@@ -49,10 +52,12 @@ export const RUTAS_SHELL_APP: RutasShell = {
   superAdmin: "/super-admin",
   clubes: "/super-admin/clubes",
   deportes: "/super-admin/deportes",
+  torneos: "/super-admin/torneos",
   roles: "/super-admin/roles",
   club: (slug) => `/c/${slug}/club`,
   sedes: (slug) => `/c/${slug}/sedes`,
   deportesClub: (slug) => `/c/${slug}/deportes`,
+  torneosClub: (slug) => `/c/${slug}/torneos`,
   contenidos: (slug) => `/c/${slug}/contenidos`,
   planes: (slug) => `/c/${slug}/planes`,
   rutinas: (slug) => `/c/${slug}/rutinas`,
@@ -101,6 +106,7 @@ export function itemsNav({
       item("Inicio", rutas.superAdmin, "inicio"),
       item("Clubes", rutas.clubes, "clubes"),
       item("Deportes", rutas.deportes, "deportes"),
+      item("Torneos", rutas.torneos, "torneos"),
       item("Roles y permisos", rutas.roles, "roles"),
     ];
   }
@@ -114,6 +120,7 @@ export function itemsNav({
       href: rutas.deportesClub(club.slug),
       clave: "deportes-club",
     },
+    { etiqueta: "Torneos", href: rutas.torneosClub(club.slug), clave: "torneos" },
     { etiqueta: "Contenidos", href: rutas.contenidos(club.slug), clave: "contenidos" },
     { etiqueta: "Planes", href: rutas.planes(club.slug), clave: "planes" },
     { etiqueta: "Rutinas", href: rutas.rutinas(club.slug), clave: "rutinas" },

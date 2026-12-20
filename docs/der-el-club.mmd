@@ -14,7 +14,8 @@
 %% y rutina_ratos_libres_jugador (rutinas para ratos libres, #185);
 %% rutina_ratos_libres_division, rutina_ratos_libres_posicion,
 %% rutina_ratos_libres_alcanzado y rutina_ratos_libres_jugador_posicion
-%% (rutinas por posición de juego, #186).
+%% (rutinas por posición de juego, #186);
+%% torneo (condición, puntuación y desempate, #201).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -222,6 +223,27 @@ erDiagram
         string nombre
         int orden
         boolean ofrecida
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    TORNEO {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        string logo_ruta
+        uuid deporte_id FK
+        int anio
+        jsonb condicion
+        int puntos_ganado
+        int puntos_empate
+        int puntos_perdido
+        string bonus_ofensivo_tipo
+        int bonus_ofensivo_n
+        int bonus_ofensivo_puntos
+        int bonus_defensivo_margen
+        int bonus_defensivo_puntos
+        string desempate
+        uuid creado_por_usuario_id FK
         timestamptz creado_en
         timestamptz actualizado_en
     }
@@ -627,3 +649,6 @@ erDiagram
     CLUB ||--o{ ASIGNACION_ROL : "en el club"
     DIVISION_ANIO |o--o{ ASIGNACION_ROL : "si es división-año"
     USUARIO |o--o{ PERSONA : "accede como"
+    CLUB |o--o{ TORNEO : "arma"
+    DEPORTE ||--o{ TORNEO : "es de"
+    USUARIO |o--o{ TORNEO : "crea"

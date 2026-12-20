@@ -185,6 +185,7 @@ export type SeccionNavClub =
   | "club"
   | "sedes"
   | "deportes-club"
+  | "torneos"
   | "contenidos"
   | "planes"
   | "rutinas"
@@ -210,6 +211,9 @@ export function seccionesNavDelClub(
     tienePermisoEnAlgunAlcance(efectivos, "entrenamientos.ver")
   ) {
     secciones.push("deportes-club");
+  }
+  if (permisoEsClubWide(efectivos, "torneos.ver")) {
+    secciones.push("torneos");
   }
   if (tienePermisoEnAlgunAlcance(efectivos, "entrenamientos.ver_contenidos")) {
     secciones.push("contenidos");
