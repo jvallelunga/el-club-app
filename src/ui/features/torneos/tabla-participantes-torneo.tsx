@@ -17,6 +17,7 @@ import {
   type RivalParaSumar,
 } from "@/dominio/invitacion-torneo";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { clubNoAfiliadoEditablePor } from "@/dominio/rival-externo";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -260,7 +261,11 @@ export function TablaParticipantesTorneo({
                       <td className="px-3 py-2">—</td>
                       <td className="px-3 py-2">
                         <div className="flex flex-wrap gap-2">
-                          {hrefClubNoAfiliado ? (
+                          {hrefClubNoAfiliado &&
+                          clubNoAfiliadoEditablePor(rival, {
+                            esSuperAdmin: false,
+                            clubId,
+                          }) ? (
                             <Button asChild variant="outline">
                               <Link href={hrefClubNoAfiliado(rival.rivalId)}>Editar</Link>
                             </Button>

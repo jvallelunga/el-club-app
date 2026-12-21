@@ -109,6 +109,7 @@ export type EleccionFusion = {
   ubicacion: LadoFusion;
   redes: LadoFusion;
   sedes: LadoFusion;
+  deportes: LadoFusion;
 };
 
 export type ClubNoAfiliadoParaFusion = {
@@ -244,7 +245,7 @@ export function clubNoAfiliadoEnPicker(
 ): boolean {
   if (!club.deporteIds.includes(params.deporteId)) return false;
   if (club.estado === "aprobado") return true;
-  if (!params.clubCreadorId) return club.estado === "propuesto";
+  if (!params.clubCreadorId) return false;
   return (
     club.creadoPorClubId === params.clubCreadorId &&
     (club.estado === "propuesto" || club.estado === "descartado")
@@ -264,9 +265,11 @@ export function fusionarClubNoAfiliado(
   existente: ClubNoAfiliadoParaFusion,
   eleccion: EleccionFusion,
 ): ClubNoAfiliadoParaFusion {
-  const deporteIds = [
-    ...new Set([...existente.deporteIds, ...propuesto.deporteIds]),
-  ];
+  const deporteIds = lado(
+    eleccion.deportes,
+    propuesto.deporteIds,
+    existente.deporteIds,
+  );
   return {
     nombre: lado(eleccion.nombre, propuesto.nombre, existente.nombre),
     logoRuta: lado(eleccion.logo, propuesto.logoRuta, existente.logoRuta),

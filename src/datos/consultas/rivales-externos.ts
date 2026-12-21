@@ -8,6 +8,7 @@ import {
   type RivalExternoDetalle,
   type RivalExternoEnLista,
 } from "@/dominio/rival-externo";
+import type { RivalParaSumar } from "@/dominio/invitacion-torneo";
 import { urlYClaveAnon } from "../env-supabase";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -60,7 +61,7 @@ export async function listarRivalesExternos(): Promise<RivalExternoEnLista[]> {
 export async function listarClubesNoAfiliadosParaTorneo(params: {
   deporteId: string;
   clubCreadorId: string | null;
-}): Promise<{ id: string; nombre: string }[]> {
+}): Promise<RivalParaSumar[]> {
   const lista = await listarRivalesExternos();
   const deportes = await deportesDeRivales(lista.map((item) => item.id));
   return lista

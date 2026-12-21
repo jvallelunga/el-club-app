@@ -249,6 +249,16 @@ describe("picker de clubes no afiliados del torneo", () => {
         { deporteId: "rugby", clubCreadorId: "club-a" },
       ),
     ).toBe(false);
+    expect(
+      clubNoAfiliadoEnPicker(
+        {
+          estado: "propuesto",
+          creadoPorClubId: "club-a",
+          deporteIds: ["rugby"],
+        },
+        { deporteId: "rugby", clubCreadorId: null },
+      ),
+    ).toBe(false);
   });
 });
 
@@ -282,7 +292,7 @@ describe("fusión de un propuesto", () => {
     deporteIds: ["hockey"],
   };
 
-  it("toma cada dato del lado elegido y une los deportes", () => {
+  it("toma cada dato del lado elegido, también los deportes", () => {
     expect(
       fusionarClubNoAfiliado(propuesto, existente, {
         nombre: "existente",
@@ -296,6 +306,7 @@ describe("fusión de un propuesto", () => {
         ubicacion: "propuesto",
         redes: "existente",
         sedes: "propuesto",
+        deportes: "existente",
       }),
     ).toEqual({
       nombre: "Once Unidos",
@@ -309,7 +320,7 @@ describe("fusión de un propuesto", () => {
       ubicacion: "https://maps.google.com/?q=p",
       redes: [{ red: "facebook", etiqueta: "", valor: "onceunidos" }],
       sedes: [{ nombre: "Predio P", direccion: "", mapsUrl: "" }],
-      deporteIds: ["hockey", "rugby"],
+      deporteIds: ["hockey"],
     });
   });
 });

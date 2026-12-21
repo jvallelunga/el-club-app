@@ -42,7 +42,7 @@ Un equipo con partidos no se saca.
 
 La fila dice **Club no afiliado** y **En el torneo**. Si todavía no tiene partidos, **Sacar** lo quita. **Editar** abre sus datos.
 
-El club invitado ve sus propias invitaciones. Los rivales y las invitaciones de otros clubes los ve el creador.
+El club invitado ve sus propias invitaciones. Los clubes no afiliados y las invitaciones de otros clubes los ve el creador.
 
 ## Notas
 

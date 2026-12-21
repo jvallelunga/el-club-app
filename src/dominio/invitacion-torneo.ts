@@ -63,6 +63,8 @@ export type RivalEnTorneo = {
   id: string;
   rivalId: string;
   nombre: string;
+  estado: "aprobado" | "propuesto" | "descartado";
+  creadoPorClubId: string | null;
 };
 
 export function esEstadoInvitacion(valor: string): valor is EstadoInvitacion {

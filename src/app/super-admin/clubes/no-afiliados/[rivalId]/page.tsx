@@ -52,7 +52,7 @@ export default async function PaginaClubNoAfiliado({
         <EncabezadoPanel etiqueta="Clubes" titulo={elegido.nombre} />
         <AccionesClubPropuesto
           club={elegido}
-          existentes={lista.filter((item) => item.estado !== "descartado")}
+          existentes={lista.filter((item) => item.estado === "aprobado")}
           aprobar={aprobarClubNoAfiliado.bind(null, elegido.id)}
           descartar={descartarClubNoAfiliado.bind(null, elegido.id)}
           fusionar={fusionarClubNoAfiliadoSuperAdmin.bind(null, elegido.id)}

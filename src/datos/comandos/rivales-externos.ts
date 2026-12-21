@@ -277,12 +277,20 @@ export async function crearRivalExternoDelClub(
 export async function crearClubNoAfiliadoEnTorneo(
   clubId: string,
   torneoId: string,
-  deporteId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
   const permiso = await exigirGestionDelClub(clubId);
   if (permiso) return { ok: false, error: permiso };
-  formData.set("deportes", JSON.stringify([deporteId]));
+  const supabaseTorneo = await supabaseServidor();
+  const { data: torneo, error: errorTorneo } = await supabaseTorneo
+    .from("torneo")
+    .select("deporte_id, club_id")
+    .eq("id", torneoId)
+    .maybeSingle();
+  if (errorTorneo || !torneo || torneo.club_id !== clubId) {
+    return { ok: false, error: "No se encontró el torneo." };
+  }
+  formData.set("deportes", JSON.stringify([torneo.deporte_id]));
   const creado = await crear(formData, clubId);
   if (!creado.ok) return creado;
   const supabase = await supabaseServidor();
@@ -383,6 +391,9 @@ export async function fusionarClubNoAfiliadoSuperAdmin(
   if (!propuesto || !existente) {
     return { ok: false, error: "No se encontró el club." };
   }
+  if (existente.estado !== "aprobado") {
+    return { ok: false, error: "Elegí un club no afiliado ya aprobado." };
+  }
   const eleccion: EleccionFusion = {
     nombre: lado(formData, "nombre"),
     logo: lado(formData, "logo"),
@@ -395,6 +406,7 @@ export async function fusionarClubNoAfiliadoSuperAdmin(
     ubicacion: lado(formData, "ubicacion"),
     redes: lado(formData, "redes"),
     sedes: lado(formData, "sedes"),
+    deportes: lado(formData, "deportes"),
   };
   fusionarClubNoAfiliado(
     {

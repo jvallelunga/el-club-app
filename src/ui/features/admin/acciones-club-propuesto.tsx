@@ -20,6 +20,7 @@ const CAMPOS: { clave: string; etiqueta: string }[] = [
   { clave: "ubicacion", etiqueta: "Ubicación" },
   { clave: "redes", etiqueta: "Redes" },
   { clave: "sedes", etiqueta: "Sedes" },
+  { clave: "deportes", etiqueta: "Deportes" },
 ];
 
 export function AccionesClubPropuesto({

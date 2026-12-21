@@ -74,6 +74,7 @@ import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-ad
 import { AccionesClubPropuesto } from "@/ui/features/admin/acciones-club-propuesto";
 import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
 import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
+import { FormularioRivalExterno } from "@/ui/features/torneos/formulario-rival-externo";
 import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
 import { CONDICION_VACIA } from "@/dominio/condicion";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
@@ -937,7 +938,15 @@ export function CatalogoDesignSystem() {
                 divisionNombre: null,
               },
             ]}
-            rivales={[{ id: "rival-torneo", rivalId: "rival-demo", nombre: "Once Unidos" }]}
+            rivales={[
+              {
+                id: "rival-torneo",
+                rivalId: "rival-demo",
+                nombre: "Once Unidos",
+                estado: "propuesto",
+                creadoPorClubId: "club-demo",
+              },
+            ]}
             clubes={[
               { id: "club-demo", nombre: "Club Atlético Ejemplo" },
               { id: "club-otro", nombre: "Pueyrredón" },
@@ -972,6 +981,17 @@ export function CatalogoDesignSystem() {
             sacarEquipo={async () => ({ ok: true })}
             sumarRival={async () => ({ ok: true })}
             sacarRival={async () => ({ ok: true })}
+            crearClubNoAfiliado={async () => ({ ok: true })}
+            hrefClubNoAfiliado={() => "/design-system"}
+          />
+          <FormularioRivalExterno
+            puedeEditar
+            volverHref="/design-system"
+            guardar={async () => ({ ok: true })}
+            deportes={[
+              { id: "rugby", nombre: "Rugby" },
+              { id: "hockey", nombre: "Hockey" },
+            ]}
           />
           <PartidosTorneo
             esCreador

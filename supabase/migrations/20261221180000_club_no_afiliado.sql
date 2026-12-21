@@ -443,8 +443,8 @@ begin
     raise exception 'Solo se fusiona un club propuesto.'
       using errcode = 'P0001';
   end if;
-  if v_exist.estado = 'descartado' then
-    raise exception 'No se fusiona con un club descartado.'
+  if v_exist.estado <> 'aprobado' then
+    raise exception 'Se fusiona con un club no afiliado ya aprobado.'
       using errcode = 'P0001';
   end if;
 
@@ -483,10 +483,19 @@ begin
     where rival_id = p_propuesto;
   end if;
 
+  if coalesce(p_eleccion->>'deportes', 'existente') = 'propuesto' then
+    delete from public.rival_externo_deporte where rival_id = p_existente;
+    insert into public.rival_externo_deporte (rival_id, deporte_id)
+    select p_existente, deporte_id
+    from public.rival_externo_deporte
+    where rival_id = p_propuesto;
+  end if;
+
   insert into public.rival_externo_deporte (rival_id, deporte_id)
-  select p_existente, deporte_id
-  from public.rival_externo_deporte
-  where rival_id = p_propuesto
+  select p_existente, t.deporte_id
+  from public.torneo_rival_externo tr
+  join public.torneo t on t.id = tr.torneo_id
+  where tr.rival_externo_id in (p_propuesto, p_existente)
   on conflict do nothing;
 
   for v_part_prop, v_torneo in

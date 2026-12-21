@@ -159,12 +159,7 @@ export default async function PaginaTorneo({
           sacarRival={sacarRivalDelTorneo.bind(null, club.id, torneo.id)}
           crearClubNoAfiliado={
             esCreador
-              ? crearClubNoAfiliadoEnTorneo.bind(
-                  null,
-                  club.id,
-                  torneo.id,
-                  torneo.deporteId,
-                )
+              ? crearClubNoAfiliadoEnTorneo.bind(null, club.id, torneo.id)
               : undefined
           }
           hrefClubNoAfiliado={(rivalId) =>
