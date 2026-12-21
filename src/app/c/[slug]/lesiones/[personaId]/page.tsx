@@ -15,7 +15,6 @@ import {
 } from "@/datos/comandos/lesiones";
 import { fichaDeLesiones } from "@/datos/consultas/lesiones";
 import { supabaseServidor } from "@/datos/supabase-servidor";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { LesionesDeLaPersona } from "@/ui/features/lesiones/lesiones-de-la-persona";
 
 export default async function PaginaLesionesDeLaPersona({
@@ -24,7 +23,7 @@ export default async function PaginaLesionesDeLaPersona({
   params: Promise<{ slug: string; personaId: string }>;
 }) {
   const { slug, personaId } = await params;
-  const { club, paneles, secciones, clubShell, simulacion } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/lesiones/${personaId}`,
     permiso: { codigo: "lesiones.ver", seccion: "Lesiones", enAlgunAlcance: true },
@@ -41,8 +40,8 @@ export default async function PaginaLesionesDeLaPersona({
 
   return (
     <ShellAdmin
-      titulo={`Lesiones · ${nombre}`}
-      subtitulo={club.nombre}
+      titulo={nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/lesiones`, etiqueta: "Lesionados activos" }}
       club={clubShell}
       paneles={paneles}
@@ -62,7 +61,6 @@ export default async function PaginaLesionesDeLaPersona({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Lesiones" titulo={nombre} />
         <LesionesDeLaPersona
           personaId={personaId}
           nombrePersona={nombre}

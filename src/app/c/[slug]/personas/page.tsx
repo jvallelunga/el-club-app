@@ -74,7 +74,7 @@ export default async function PaginaPersonas({
 }) {
   const { slug } = await params;
   const ruta = `/c/${slug}/personas`;
-  const { club, paneles, secciones, clubShell, simulacion, efectivos } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: {
@@ -219,7 +219,7 @@ export default async function PaginaPersonas({
   return (
     <ShellAdmin
       titulo="Personas"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}

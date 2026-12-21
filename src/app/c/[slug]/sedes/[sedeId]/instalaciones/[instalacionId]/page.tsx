@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -22,7 +21,7 @@ export default async function PaginaEditarInstalacion({
   params: Promise<{ slug: string; sedeId: string; instalacionId: string }>;
 }) {
   const { slug, sedeId, instalacionId } = await params;
-  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/sedes/${sedeId}/instalaciones/${instalacionId}`,
     permiso: { codigo: "club.editar", seccion: "Sedes e instalaciones" },
@@ -40,7 +39,7 @@ export default async function PaginaEditarInstalacion({
   return (
     <ShellAdmin
       titulo="Editar instalación"
-      subtitulo={sede.nombre}
+      subtitulo={subtitulo}
       atras={{
         href: `/c/${club.slug}/sedes/${sede.id}`,
         etiqueta: "Volver a la sede",
@@ -63,7 +62,6 @@ export default async function PaginaEditarInstalacion({
       }
     >
       <div className="flex w-full flex-col gap-6">
-        <EncabezadoPanel etiqueta={sede.nombre} titulo={instalacion.nombre} />
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Podés cambiar el tipo, el nombre y las notas.
         </p>

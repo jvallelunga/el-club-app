@@ -12,6 +12,7 @@ import type { SedeInput } from "@/dominio/sedes";
 import { Casilla } from "@/ui/compartidos/casilla";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { MapaEstatico } from "@/ui/features/sedes/mapa-estatico";
+import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -28,6 +29,7 @@ export function FormularioRivalExterno({
   deportes,
   deportesFijos,
   textoGuardar = "Guardar club",
+  usarBarra = false,
 }: {
   inicial?: RivalExternoDetalle;
   puedeEditar: boolean;
@@ -36,6 +38,7 @@ export function FormularioRivalExterno({
   deportes?: readonly { id: string; nombre: string }[];
   deportesFijos?: boolean;
   textoGuardar?: string;
+  usarBarra?: boolean;
 }) {
   const router = useRouter();
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
@@ -58,6 +61,7 @@ export function FormularioRivalExterno({
 
   return (
     <form
+      id="formulario-rival"
       className="flex w-full flex-col gap-5"
       onSubmit={(evento) => {
         evento.preventDefault();
@@ -292,9 +296,13 @@ export function FormularioRivalExterno({
       ) : null}
 
       {puedeEditar ? (
-        <Button type="submit" className="w-fit" disabled={pendiente}>
-          {textoGuardar}
-        </Button>
+        <BotoneraDeFormulario
+          formId="formulario-rival"
+          cancelarHref={volverHref}
+          etiqueta={textoGuardar}
+          pendiente={pendiente}
+          activa={usarBarra}
+        />
       ) : null}
     </form>
   );

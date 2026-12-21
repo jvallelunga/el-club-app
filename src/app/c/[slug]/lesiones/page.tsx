@@ -19,7 +19,7 @@ export default async function PaginaLesionadosActivos({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/lesiones`,
     permiso: { codigo: "lesiones.ver", seccion: "Lesionados activos", enAlgunAlcance: true },
@@ -28,8 +28,8 @@ export default async function PaginaLesionadosActivos({
 
   return (
     <ShellAdmin
-      titulo="Lesionados activos"
-      subtitulo={club.nombre}
+      titulo="Lesionados"
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
@@ -50,10 +50,9 @@ export default async function PaginaLesionadosActivos({
     >
       <div className="flex w-full flex-col gap-4">
         <div>
-          <EncabezadoPanel etiqueta="Salud" titulo="Lesionados" />
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          <EncabezadoPanel>
             Jugadores con al menos una lesión activa hoy. Se muestra el estado más restrictivo.
-          </p>
+          </EncabezadoPanel>
         </div>
         {resultado.ok ? (
           <LesionadosActivos

@@ -3,6 +3,7 @@ import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { resumenInicioClub } from "@/datos/consultas/inicio-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
+import { DESCRIPCION_INICIO_CLUB } from "@/ui/compartidos/descripciones-panel";
 import { InicioClub } from "@/ui/features/club/inicio-club";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -20,7 +21,7 @@ export default async function PaginaClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, sesion, efectivos, paneles, secciones, clubShell, simulacion } =
+  const { club, efectivos, paneles, secciones, clubShell, simulacion, subtitulo } =
     await cargarPanelClub({ slug, siguiente: `/c/${slug}` });
 
   const [predioDeLaSede, resumen] = await Promise.all([
@@ -32,10 +33,8 @@ export default async function PaginaClub({
 
   return (
     <ShellAdmin
-      titulo={club.nombre}
-      subtitulo="Inicio"
-      tituloMobile={club.nombre}
-      subtituloMobile="Inicio"
+      titulo="Inicio"
+      subtitulo={subtitulo}
       club={clubShell}
       paneles={paneles}
       secciones={secciones}
@@ -56,9 +55,7 @@ export default async function PaginaClub({
       <div className="flex w-full flex-col gap-6">
         <InicioClub
           slug={club.slug}
-          etiqueta={
-            sesion.esSuperAdmin ? "Entraste como Super Admin" : "Panel del club"
-          }
+          descripcion={DESCRIPCION_INICIO_CLUB}
           resumen={resumen}
           accesos={[
             ...(tienePermiso(efectivos, "club.ver")

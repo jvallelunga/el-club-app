@@ -39,6 +39,7 @@ import {
 } from "@/ui/features/lesiones/lesiones-de-la-persona";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -184,25 +185,32 @@ export function PersonasMasterDetail({
     (nombre) => nombre !== "Lesiones" || Boolean(lesiones),
   );
 
+  const accionAlta = useMemo(
+    () => (
+      <Button
+        type="button"
+        onClick={() => {
+          setAlta((v) => !v);
+          setEditando(false);
+        }}
+      >
+        {alta ? "Cerrar alta" : "+ Nueva persona"}
+      </Button>
+    ),
+    [alta, setAlta, setEditando],
+  );
+  const accionEnTopBar = useAccionDeLista(accionAlta);
+
   return (
     <div className="flex flex-col gap-3 pb-20">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <EncabezadoPanel etiqueta="Padrón" titulo="Personas" />
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+          <EncabezadoPanel>
             Una sola lista de Personas del club. Cada fila muestra los vínculos
             deportivos del año en curso.
-          </p>
+          </EncabezadoPanel>
         </div>
-        <Button
-          type="button"
-          onClick={() => {
-            setAlta((v) => !v);
-            setEditando(false);
-          }}
-        >
-          {alta ? "Cerrar alta" : "+ Nueva persona"}
-        </Button>
+        {accionEnTopBar ? null : accionAlta}
       </header>
 
       {alta ? (

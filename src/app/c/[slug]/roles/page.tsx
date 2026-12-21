@@ -1,3 +1,4 @@
+import { DESCRIPCION_ROLES_CLUB } from "@/ui/compartidos/descripciones-panel";
 import { CatalogoRoles } from "@/ui/features/roles/catalogo-roles";
 import { crearRol, editarRol, eliminarRol } from "@/datos/comandos/roles";
 import {
@@ -24,8 +25,7 @@ export default async function PaginaRolesDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, sesion, paneles, secciones, clubShell, simulacion } =
-    await cargarPanelClub({
+  const { club, sesion, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/roles`,
     });
@@ -59,9 +59,7 @@ export default async function PaginaRolesDelClub({
   return (
     <ShellAdmin
       titulo="Roles"
-      subtitulo={club.nombre}
-      tituloMobile="Roles"
-      subtituloMobile={club.nombre}
+      subtitulo={subtitulo}
       club={clubShell}
       paneles={paneles}
       secciones={secciones}
@@ -85,6 +83,7 @@ export default async function PaginaRolesDelClub({
         crear={crear}
         editar={editar}
         eliminar={eliminar}
+        ayuda={DESCRIPCION_ROLES_CLUB}
       />
     </ShellAdmin>
   );

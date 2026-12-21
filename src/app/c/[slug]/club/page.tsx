@@ -27,7 +27,7 @@ export default async function PaginaDatosDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, sesion, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+  const { club, sesion, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/club`,
     permiso: { codigos: ["club.ver", "club.editar"], seccion: "Datos del club" },
@@ -51,7 +51,7 @@ export default async function PaginaDatosDelClub({
   return (
     <ShellAdmin
       titulo="Club y estética"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
@@ -72,8 +72,7 @@ export default async function PaginaDatosDelClub({
     >
       <div className="flex w-full flex-col gap-6">
         <div>
-          <EncabezadoPanel etiqueta="Estética" titulo="Club y estética" />
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <EncabezadoPanel>
             {editaRutas ? (
               <>
                 El Admin elige si las personas pueden usar claro, oscuro o
@@ -88,13 +87,14 @@ export default async function PaginaDatosDelClub({
                 solo el Super Admin puede cambiarlos.
               </>
             )}
-          </p>
+          </EncabezadoPanel>
         </div>
         <FormularioNuevoClubReal
           modo="editar"
           crear={guardar}
           puedeEditarRutas={editaRutas}
           despuesDeGuardar={destino}
+          cancelarHref={`/c/${club.slug}`}
           inicial={{
             nombre: club.nombre,
             slug: club.slug,

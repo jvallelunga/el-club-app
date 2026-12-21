@@ -32,8 +32,7 @@ export default async function PaginaPaseDeAsistencia({
   const { slug, deporteId, divisionId, sesionId } = await params;
   const { anio: anioEnLaUrl } = await searchParams;
   const rutaDivision = `/c/${slug}/deportes/${deporteId}/divisiones/${divisionId}`;
-  const { club, efectivos, paneles, secciones, clubShell, simulacion } =
-    await cargarPanelClub({
+  const { club, efectivos, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `${rutaDivision}/sesiones/${sesionId}`,
       permiso: {
@@ -94,7 +93,7 @@ export default async function PaginaPaseDeAsistencia({
   return (
     <ShellAdmin
       titulo="Asistencia"
-      subtitulo={`${division.nombre} ${anio}`}
+      subtitulo={subtitulo}
       atras={{ href: volver, etiqueta: `Sesiones · ${division.nombre} ${anio}` }}
       club={clubShell}
       paneles={paneles}

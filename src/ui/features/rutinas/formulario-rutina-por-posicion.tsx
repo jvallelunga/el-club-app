@@ -11,7 +11,7 @@ import {
   type PosicionParaArmarRutina,
 } from "@/dominio/rutina-por-posicion-de-juego";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { Button } from "@/ui/nativos/button";
+import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import {
   CuerpoPlanCampos,
   filaVacia,
@@ -99,7 +99,7 @@ export function FormularioRutinaPorPosicion({
   }
 
   return (
-    <form action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-rutina-posicion" action={enviar} className="flex w-full flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">Divisiones</legend>
         <p className="text-sm text-muted-foreground">
@@ -215,9 +215,12 @@ export function FormularioRutinaPorPosicion({
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pendiente}>
-        Guardar rutina
-      </Button>
+      <BotoneraDeFormulario
+        formId="formulario-rutina-posicion"
+        cancelarHref={`/c/${slug}/rutinas`}
+        etiqueta="Guardar rutina"
+        pendiente={pendiente}
+      />
     </form>
   );
 }

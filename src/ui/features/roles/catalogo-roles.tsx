@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import {
@@ -32,7 +32,9 @@ import {
   SheetTitle,
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
-import { Etiqueta } from "@/ui/compartidos/estetica";
+import { DESCRIPCION_ROLES_CLUB } from "@/ui/compartidos/descripciones-panel";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 
 type Edicion = {
   id: string | null;
@@ -49,7 +51,7 @@ export function CatalogoRoles({
   editar,
   eliminar,
   puedeEditar = true,
-  ayuda = "Armá los roles de este club: nombre, nivel y permisos. El Super Admin es el único rol fijo del sistema.",
+  ayuda = DESCRIPCION_ROLES_CLUB,
 }: {
   roles: Rol[];
   asignacionesPorRol: Record<string, AsignacionActivaResumen[]>;
@@ -66,7 +68,7 @@ export function CatalogoRoles({
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
   const [eliminando, startEliminar] = useTransition();
 
-  function abrirNuevo() {
+  const abrirNuevo = useCallback(() => {
     setEditando({
       id: null,
       nombre: "",
@@ -74,7 +76,18 @@ export function CatalogoRoles({
       alcance: "club",
       permisos: [],
     });
-  }
+  }, [setEditando]);
+  const accionNuevo = useMemo(
+    () =>
+      puedeEditar ? (
+        <Button type="button" onClick={abrirNuevo}>
+          <Plus className="size-4" />
+          Nuevo rol
+        </Button>
+      ) : null,
+    [puedeEditar, abrirNuevo],
+  );
+  const accionEnTopBar = useAccionDeLista(accionNuevo);
 
   function abrirEditar(rol: Rol) {
     if (rol.fijo) return;
@@ -109,16 +122,8 @@ export function CatalogoRoles({
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex max-w-xl flex-col gap-2">
-          <Etiqueta>Catálogo</Etiqueta>
-          <p className="text-sm text-muted-foreground">{ayuda}</p>
-        </div>
-        {puedeEditar ? (
-          <Button type="button" className="h-10" onClick={abrirNuevo}>
-            <Plus className="size-4" />
-            Nuevo rol
-          </Button>
-        ) : null}
+        <EncabezadoPanel>{ayuda}</EncabezadoPanel>
+        {accionEnTopBar ? null : accionNuevo}
       </div>
 
       <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">

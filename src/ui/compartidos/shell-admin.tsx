@@ -1,3 +1,14 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
@@ -72,6 +83,106 @@ export const NOMBRE_PANEL_SUPER_ADMIN = "Panel del Super Admin";
 /** Cabeceras de escritorio (sidebar y barra superior): misma altura fija para que el borde inferior quede alineado. */
 const CABECERA_ESCRITORIO =
   "flex h-[72px] shrink-0 items-center border-b border-border";
+
+/**
+ * Alto del bloque del usuario al pie del menú: avatar, nombre y
+ * «Configuración de la cuenta». La barra de alta y edición usa el mismo alto.
+ */
+export const CLASE_ALTO_BLOQUE_USUARIO = "h-[4.75rem]";
+
+const AccionListaContext = createContext<((node: ReactNode | null) => void) | null>(
+  null,
+);
+const BarraFormularioContext = createContext<
+  ((node: ReactNode | null) => void) | null
+>(null);
+
+/**
+ * Publica la acción de una lista en el top bar. El nodo tiene que ser estable.
+ * Devuelve false fuera del shell (el catálogo la deja en el contenido).
+ */
+export function useAccionDeLista(node: ReactNode | null): boolean {
+  const registrar = useContext(AccionListaContext);
+  useEffect(() => {
+    if (!registrar) return;
+    registrar(node);
+    return () => registrar(null);
+  }, [registrar, node]);
+  return registrar !== null;
+}
+
+/**
+ * Publica guardar y cancelar en la barra fija de una pantalla de alta o edición.
+ * Devuelve false fuera del shell.
+ */
+export function useBarraDeFormulario(node: ReactNode | null): boolean {
+  const registrar = useContext(BarraFormularioContext);
+  useEffect(() => {
+    if (!registrar) return;
+    registrar(node);
+    return () => registrar(null);
+  }, [registrar, node]);
+  return registrar !== null;
+}
+
+/** Secundaria a la izquierda, principal a la derecha. */
+/**
+ * Guardar a la derecha y Cancelar a su izquierda. Dentro del shell van a la
+ * barra fija; fuera, quedan en el formulario (el catálogo).
+ */
+export function BotoneraDeFormulario({
+  formId,
+  cancelarHref,
+  etiqueta,
+  pendiente = false,
+  deshabilitado = false,
+  activa = true,
+}: {
+  formId: string;
+  cancelarHref?: string;
+  etiqueta: string;
+  pendiente?: boolean;
+  deshabilitado?: boolean;
+  activa?: boolean;
+}) {
+  const barra = useMemo(
+    () => (
+      <AccionesEnFila
+        secundaria={
+          cancelarHref ? (
+            <Button variant="outline" asChild>
+              <Link href={cancelarHref}>Cancelar</Link>
+            </Button>
+          ) : null
+        }
+        principal={
+          <Button type="submit" form={formId} disabled={pendiente || deshabilitado}>
+            {pendiente ? "Guardando…" : etiqueta}
+          </Button>
+        }
+      />
+    ),
+    [cancelarHref, formId, pendiente, deshabilitado, etiqueta],
+  );
+  const enBarra = useBarraDeFormulario(activa ? barra : null);
+  if (!activa || !enBarra) return barra;
+  return null;
+}
+
+export function AccionesEnFila({
+  secundaria,
+  principal,
+}: {
+  secundaria?: ReactNode;
+  principal?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {secundaria}
+      {principal}
+    </div>
+  );
+}
 
 export type ItemNav = {
   etiqueta: string;
@@ -258,8 +369,10 @@ function ContenidoBarra({
         <CabeceraBarra club={club} paneles={paneles} rutas={rutas} />
       </div>
       <NavegacionBarra items={items} panelSuperAdmin={panelSuperAdmin} />
-      <div className="border-t border-border p-3">
-        <MenuCuenta hacia="arriba" conNombre />
+      <div
+        className={`flex ${CLASE_ALTO_BLOQUE_USUARIO} shrink-0 items-center border-t border-border px-3`}
+      >
+        <MenuCuenta hacia="arriba" conNombre className="w-full min-w-0" />
       </div>
     </div>
   );
@@ -279,6 +392,7 @@ export function ShellAdmin({
   rutas = RUTAS_SHELL_APP,
   secciones,
   pie,
+  barraAcciones,
   barraSuperior,
   llenarMarco = false,
 }: {
@@ -292,16 +406,29 @@ export function ShellAdmin({
   /** A qué paneles puede ir quien está en sesión (ver `panelesDeLaSesion`). */
   paneles: PanelesSesion;
   activo?: ActivoShell;
+  /** Acciones de una lista: la principal queda a la derecha. */
   accion?: React.ReactNode;
   rutas?: RutasShell;
   /** Secciones del menú del club según permisos efectivos (#144). */
   secciones?: readonly SeccionNavClub[];
   pie?: React.ReactNode;
+  /** Barra fija de alta y edición, del mismo alto que el bloque del usuario. */
+  barraAcciones?: React.ReactNode;
   /** Barra flotante del Super Admin (simulación, #145). No ocupa alto del shell. */
   barraSuperior?: React.ReactNode;
   /** En el catálogo, el shell ocupa el marco de la demo y no la ventana. */
   llenarMarco?: boolean;
 }) {
+  const [accionRegistrada, setAccionRegistrada] = useState<ReactNode>(null);
+  const [barraRegistrada, setBarraRegistrada] = useState<ReactNode>(null);
+  const registrarAccion = useCallback((node: ReactNode | null) => {
+    setAccionRegistrada(node);
+  }, []);
+  const registrarBarra = useCallback((node: ReactNode | null) => {
+    setBarraRegistrada(node);
+  }, []);
+  const accionVisible = accion ?? accionRegistrada;
+  const barraVisible = barraAcciones ?? barraRegistrada;
   const items = itemsNav({ club, activo, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
   const descripcionMenu = textoRol(paneles);
@@ -309,6 +436,8 @@ export function ShellAdmin({
   const propsBarra = { club, paneles, rutas, items, panelSuperAdmin };
 
   return (
+    <AccionListaContext.Provider value={registrarAccion}>
+    <BarraFormularioContext.Provider value={registrarBarra}>
     <div
       className={cn(
         "relative flex flex-col bg-background",
@@ -359,7 +488,7 @@ export function ShellAdmin({
                 </p>
               ) : null}
             </div>
-            {accion ? <div className="hidden md:block">{accion}</div> : null}
+            {accionVisible ? <div className="shrink-0">{accionVisible}</div> : null}
             <MenuCuenta hacia="abajo" className="shrink-0" />
           </div>
         </header>
@@ -393,15 +522,35 @@ export function ShellAdmin({
                   </p>
                 ) : null}
               </div>
-              {accion}
+              {accionVisible}
             </div>
           </header>
-          <main className="flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8">
+          <main
+            className={cn(
+              "flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8",
+              barraVisible && "pb-[4.75rem]",
+            )}
+          >
             {children}
           </main>
+          {barraVisible ? (
+            <div
+              className={cn(
+                "flex items-center justify-end gap-2 border-t border-border bg-background px-5 md:px-8",
+                CLASE_ALTO_BLOQUE_USUARIO,
+                llenarMarco
+                  ? "absolute inset-x-0 bottom-0 z-20 lg:left-64"
+                  : "fixed inset-x-0 bottom-0 z-20 lg:left-64",
+              )}
+            >
+              {barraVisible}
+            </div>
+          ) : null}
           {pie}
         </div>
       </div>
     </div>
+    </BarraFormularioContext.Provider>
+    </AccionListaContext.Provider>
   );
 }

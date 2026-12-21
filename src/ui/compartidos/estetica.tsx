@@ -40,22 +40,12 @@ export function Titular({
   );
 }
 
-/** Encabezado de una pantalla del panel: etiqueta chica y titular en Oswald. */
-export function EncabezadoPanel({
-  etiqueta,
-  titulo,
-  children,
-}: {
-  etiqueta: string;
-  titulo: string;
-  children?: ReactNode;
-}) {
+/** Descripción de una sección del panel. El nombre de la pantalla vive en el top bar. */
+export function EncabezadoPanel({ children }: { children: ReactNode }) {
   return (
-    <div>
-      <Etiqueta>{etiqueta}</Etiqueta>
-      <Titular className="mt-2 text-4xl md:text-5xl">{titulo}</Titular>
+    <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
       {children}
-    </div>
+    </p>
   );
 }
 

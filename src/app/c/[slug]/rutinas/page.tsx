@@ -21,8 +21,7 @@ export default async function PaginaRutinas({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion, efectivos } =
-    await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/rutinas`,
       permiso: {
@@ -39,7 +38,7 @@ export default async function PaginaRutinas({
   return (
     <ShellAdmin
       titulo="Rutinas"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
@@ -60,11 +59,10 @@ export default async function PaginaRutinas({
     >
       <div className="flex w-full flex-col gap-4">
         <div>
-          <EncabezadoPanel etiqueta="Entrenamientos" titulo="Rutinas para ratos libres" />
-          <p className="mt-2 text-sm text-muted-foreground">
+          <EncabezadoPanel>
             Rutinas de un grupo de jugadores o por posición de juego, elegidos
             en el momento. No llevan fecha ni se vinculan a una sesión.
-          </p>
+          </EncabezadoPanel>
         </div>
         {resultado.ok && porPosicion.ok ? (
           <ListaRutinas

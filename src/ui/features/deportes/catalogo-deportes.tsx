@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import {
@@ -34,7 +34,9 @@ import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
 import { ListaFormatosDeDeporte } from "./lista-formatos-de-deporte";
 import { ListaPosicionesDeJuego } from "./lista-posiciones-de-juego";
-import { Etiqueta } from "@/ui/compartidos/estetica";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { DESCRIPCION_DEPORTES_CATALOGO } from "@/ui/compartidos/descripciones-panel";
+import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 
 /** Lo que se edita en el panel: un deporte existente o uno nuevo (sin id). */
@@ -95,6 +97,25 @@ export function CatalogoDeportes({
   const [errorBorrar, setErrorBorrar] = useState<string | null>(null);
   const [borrando, startBorrar] = useTransition();
   const [verBorrados, setVerBorrados] = useState(false);
+  const abrirNuevo = useCallback(() => {
+    setEditando({
+      id: null,
+      nombre: "",
+      icono: ICONO_DEPORTE_POR_DEFECTO,
+      descripcion: "",
+      tipoCancha: null,
+    });
+  }, [setEditando]);
+  const accionNuevo = useMemo(
+    () => (
+      <Button type="button" onClick={abrirNuevo}>
+        <Plus className="size-4" />
+        Nuevo deporte
+      </Button>
+    ),
+    [abrirNuevo],
+  );
+  const accionEnTopBar = useAccionDeLista(accionNuevo);
   const clubesDe = (deporte: Deporte) => clubesPorDeporte[deporte.id] ?? 0;
   const jugadoresDe = (deporte: Deporte) => jugadoresPorDeporte[deporte.id] ?? 0;
 
@@ -115,28 +136,8 @@ export function CatalogoDeportes({
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex max-w-xl flex-col gap-2">
-          <Etiqueta>Catálogo</Etiqueta>
-          <p className="text-sm text-muted-foreground">
-            El catálogo que ven todos los clubes. El Super Admin habilita los deportes de cada club.
-          </p>
-        </div>
-        <Button
-          type="button"
-          className="h-10"
-          onClick={() =>
-            setEditando({
-              id: null,
-              nombre: "",
-              icono: ICONO_DEPORTE_POR_DEFECTO,
-              descripcion: "",
-              tipoCancha: null,
-            })
-          }
-        >
-          <Plus className="size-4" />
-          Nuevo deporte
-        </Button>
+        <EncabezadoPanel>{DESCRIPCION_DEPORTES_CATALOGO}</EncabezadoPanel>
+        {accionEnTopBar ? null : accionNuevo}
       </div>
 
       {activos.length === 0 ? (

@@ -1,4 +1,3 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
@@ -25,10 +24,10 @@ export default async function PaginaNuevoClubNoAfiliado() {
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Clubes" titulo="Nuevo club no afiliado" />
         <FormularioRivalExterno
           puedeEditar
           volverHref="/super-admin/clubes/no-afiliados"
+          usarBarra
           guardar={crearRivalExternoSuperAdmin}
           deportes={activos.map((deporte) => ({
             id: deporte.id,

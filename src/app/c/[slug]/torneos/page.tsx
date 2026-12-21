@@ -1,4 +1,5 @@
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { DESCRIPCION_TORNEOS_CLUB } from "@/ui/compartidos/descripciones-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -20,8 +21,7 @@ export default async function PaginaTorneos({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion, efectivos } =
-    await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/torneos`,
       permiso: {
@@ -35,7 +35,7 @@ export default async function PaginaTorneos({
   return (
     <ShellAdmin
       titulo="Torneos"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
@@ -55,7 +55,7 @@ export default async function PaginaTorneos({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Torneos" titulo="Torneos del club" />
+        <EncabezadoPanel>{DESCRIPCION_TORNEOS_CLUB}</EncabezadoPanel>
         <ListaTorneos
           torneos={torneos}
           hrefNuevo={`/c/${club.slug}/torneos/nuevo`}

@@ -20,9 +20,12 @@ import {
   type PermisosEfectivos,
   type SeccionNavClub,
 } from "@/dominio/permisos-efectivos";
+import { hayRolActivo, fechaHoyIso } from "@/dominio/asignacion-roles";
 import { puedeAdministrarClub, type PanelesSesion, type SesionApp } from "@/dominio/permisos";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 import { inicialesDesdeNombre } from "@/dominio/slug";
+import { subtituloDelTopBar } from "@/dominio/top-bar";
+import { supabaseServidor } from "../supabase-servidor";
 
 export type ClubShell = {
   slug: string;
@@ -41,6 +44,8 @@ export type PanelClubCargado = {
   secciones: SeccionNavClub[];
   clubShell: ClubShell;
   simulacion: DatosBarraSimulacion | null;
+  /** Rol bajo el nombre de la pantalla. */
+  subtitulo: string;
 };
 
 type PermisoRequerido = {
@@ -79,10 +84,17 @@ export async function cargarPanelClub(params: {
         siguiente: params.siguiente,
       });
 
-  const paneles = await panelesDeLaSesion(sesion);
-  const simulacion = sesion.esSuperAdmin
-    ? await cargarDatosBarraSimulacion(club)
-    : null;
+  const [paneles, simulacion] = await Promise.all([
+    panelesDeLaSesion(sesion),
+    sesion.esSuperAdmin ? cargarDatosBarraSimulacion(club) : Promise.resolve(null),
+  ]);
+  const subtitulo = await subtituloParaClub({
+    sesion,
+    clubId: club.id,
+    nombresSimulados: simulacion?.estado
+      ? simulacion.estado.roles.map((rol) => rol.nombre)
+      : null,
+  });
   return {
     club,
     sesion,
@@ -99,7 +111,74 @@ export async function cargarPanelClub(params: {
       escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
     },
     simulacion,
+    subtitulo,
   };
+}
+
+export async function subtituloParaClub(params: {
+  sesion: SesionApp;
+  clubId: string;
+  nombresSimulados: readonly string[] | null;
+}): Promise<string> {
+  const nombresAsignados = await nombresAsignadosEnElClub(
+    params.sesion.usuarioId,
+    params.clubId,
+  );
+  return subtituloDelTopBar({
+    enPanelDelClub: true,
+    esSuperAdmin: params.sesion.esSuperAdmin,
+    esAdminMiembro: params.sesion.membresias.some(
+      (membresia) => membresia.clubId === params.clubId && membresia.rol === "admin",
+    ),
+    nombresAsignados,
+    nombresSimulados: params.nombresSimulados,
+  });
+}
+
+async function nombresAsignadosEnElClub(
+  usuarioId: string,
+  clubId: string,
+): Promise<string[]> {
+  const supabase = await supabaseServidor();
+  const hoy = fechaHoyIso();
+  const { data: persona, error: errorPersona } = await supabase
+    .from("persona")
+    .select("id")
+    .eq("club_id", clubId)
+    .eq("usuario_id", usuarioId)
+    .maybeSingle();
+  if (errorPersona) throw errorPersona;
+  if (!persona) return [];
+
+  const { data, error } = await supabase
+    .from("asignacion_rol")
+    .select("alta, baja, rol:rol_id (nombre)")
+    .eq("club_id", clubId)
+    .eq("persona_id", persona.id);
+  if (error) throw error;
+
+  const nombres: string[] = [];
+  for (const fila of data ?? []) {
+    const vigente = hayRolActivo(
+      [
+        {
+          id: "vigencia",
+          rolId: "rol",
+          divisionAnioId: null,
+          deporteId: null,
+          actividadId: null,
+          alta: fila.alta,
+          baja: fila.baja,
+        },
+      ],
+      hoy,
+    );
+    if (!vigente) continue;
+    const rol = fila.rol;
+    const nombre = Array.isArray(rol) ? rol[0]?.nombre : rol?.nombre;
+    if (nombre) nombres.push(nombre);
+  }
+  return nombres;
 }
 
 async function cargarDatosBarraSimulacion(club: {

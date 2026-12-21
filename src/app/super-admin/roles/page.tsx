@@ -1,3 +1,4 @@
+import { DESCRIPCION_ROLES_SUPER_ADMIN } from "@/ui/compartidos/descripciones-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { CatalogoRoles } from "@/ui/features/roles/catalogo-roles";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
@@ -27,16 +28,10 @@ export default async function PaginaRoles() {
   return (
     <ShellAdmin
       titulo="Roles y permisos"
-      subtitulo="Super Admin · sistema"
-      tituloMobile="Roles y permisos"
-      subtituloMobile="Super Admin"
+      subtitulo="Super Admin"
       paneles={paneles}
       activo="roles"
     >
-      <p className="mb-6 max-w-xl text-sm text-muted-foreground">
-        El Super Admin es el único rol fijo. Los roles de cada club se arman
-        adentro del club: entrá al club y abrí Roles.
-      </p>
       <CatalogoRoles
         roles={roles}
         asignacionesPorRol={{}}
@@ -44,7 +39,7 @@ export default async function PaginaRoles() {
         editar={noOpEditar}
         eliminar={noOpEliminar}
         puedeEditar={false}
-        ayuda="Este es el rol fijo del sistema. No se edita ni se elimina."
+        ayuda={DESCRIPCION_ROLES_SUPER_ADMIN}
       />
     </ShellAdmin>
   );

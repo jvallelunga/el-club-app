@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
@@ -93,8 +92,7 @@ export default async function PaginaDivisionAnio({
   const { slug, deporteId, divisionId } = await params;
   const { anio: anioEnLaUrl, seccion } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones/${divisionId}`;
-  const { club, efectivos, paneles, secciones, clubShell, simulacion } =
-    await cargarPanelClub({
+  const { club, efectivos, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: ruta,
       permiso: {
@@ -232,7 +230,7 @@ export default async function PaginaDivisionAnio({
   return (
     <ShellAdmin
       titulo={division.nombre}
-      subtitulo={deporte.nombre}
+      subtitulo={subtitulo}
       atras={{
         href: `/c/${club.slug}/deportes/${deporteId}/divisiones`,
         etiqueta: "Volver a divisiones",
@@ -256,10 +254,6 @@ export default async function PaginaDivisionAnio({
     >
       {abierta.ok ? (
         <div className="flex w-full flex-col gap-6">
-        <EncabezadoPanel
-          etiqueta={`${deporte.nombre} · ${abierta.vista.anio}`}
-          titulo={division.nombre}
-        />
         <SeccionesDeLaDivision
           anio={abierta.vista.anio}
           anios={abierta.vista.anios}

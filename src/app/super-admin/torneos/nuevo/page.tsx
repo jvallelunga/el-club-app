@@ -1,4 +1,3 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
@@ -17,15 +16,12 @@ export default async function PaginaNuevoTorneoExterno() {
   return (
     <ShellAdmin
       titulo="Nuevo torneo"
-      subtitulo="Super Admin · entidad externa"
-      tituloMobile="Nuevo torneo"
-      subtituloMobile="Super Admin"
+      subtitulo="Super Admin"
       paneles={paneles}
       activo="torneos"
       atras={{ href: "/super-admin/torneos", etiqueta: "Volver a torneos" }}
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Super Admin" titulo="Nuevo torneo" />
         {deportes.length === 0 ? (
           <p className="text-sm text-muted-foreground">Hace falta un deporte del catálogo.</p>
         ) : (

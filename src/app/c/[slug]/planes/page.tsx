@@ -20,8 +20,7 @@ export default async function PaginaPlanes({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion, efectivos } =
-    await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/planes`,
       permiso: {
@@ -35,7 +34,7 @@ export default async function PaginaPlanes({
   return (
     <ShellAdmin
       titulo="Planes"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
@@ -56,11 +55,10 @@ export default async function PaginaPlanes({
     >
       <div className="flex w-full flex-col gap-4">
         <div>
-          <EncabezadoPanel etiqueta="Entrenamientos" titulo="Planes del día" />
-          <p className="mt-2 text-sm text-muted-foreground">
+          <EncabezadoPanel>
             El plan de cada fecha, con objetivos, bloques y actividades. Puede
             abarcar varias divisiones; cada una conserva su sesión.
-          </p>
+          </EncabezadoPanel>
         </div>
         {resultado.ok ? (
           <ListaPlanesDelDia

@@ -2,16 +2,16 @@
 
 Un **torneo** es de un solo deporte y un año. Tiene nombre, logo opcional, la **condición del torneo**, la puntuación y el desempate. No hay categorías: la condición es la única regla para poder jugar. Lo arma el Admin del club cuando el torneo es de tu club. Si el torneo es de una entidad externa, tu club lo ve cuando recibe una invitación.
 
-En el menú, **Torneos** abre la lista. Cada fila dice el nombre, el deporte y el año. Si no hay ninguno, dice «Todavía no hay torneos.»
+En el menú, **Torneos** abre la lista. La pantalla dice: «Los torneos que organiza el club y aquellos a los que fue invitado.» Cada fila dice el nombre, el deporte y el año. Si no hay ninguno, dice «Todavía no hay torneos.»
 
 ## Crear un torneo
 
-1. En **Torneos**, tocá **Nuevo torneo**.
+1. En **Torneos**, tocá **Nuevo torneo** en la barra de arriba, a la derecha.
 2. En **Datos del torneo**, completá **Nombre**, **Deporte** y **Año**. **Logo opcional** es un archivo.
 3. En **Condición**, dejala sin chequeos o armalá los chequeos. Sin chequeos, puede jugar cualquier jugador de ese deporte en ese año. El editor es el mismo de las divisiones: **Todas (Y)**, **Alguna (O)**, **Chequeo** y **Grupo**.
 4. En **Puntuación**, completá **Ganado**, **Empate** y **Perdido**. El **Bonus ofensivo** puede ser **Sin bonus ofensivo**, **Al menos N tries** o **N tries más que el rival**, con **N** y **Puntos**. El **Bonus por perder por un margen o menos** pide **Perdió por, o menos** y **Puntos**.
 5. En **Desempate**, ordená los criterios con **Subir** y **Bajar**, sacá uno con **Sacar**, o sumá uno que falte.
-6. Tocá **Guardar**.
+6. Abajo, tocá **Guardar**. **Cancelar** vuelve a la lista.
 
 Si el club no tiene un deporte, la pantalla dice «El club necesita un deporte para armar un torneo.»
 
@@ -20,8 +20,8 @@ Un torneo nuevo de rugby, o de un deporte cuyo nombre empieza por «Rugby », ar
 ## Editar o borrar
 
 1. En **Torneos**, tocá el nombre del torneo.
-2. Cambiá lo que haga falta y tocá **Guardar**. Si hay logo, **Quitar el logo** lo saca.
-3. Para borrarlo, tocá **Borrar torneo**.
+2. Cambiá lo que haga falta y tocá **Guardar**, abajo. **Cancelar** vuelve a la lista. Si hay logo, **Quitar el logo** lo saca.
+3. Para borrarlo, tocá **Borrar torneo**, a la izquierda de **Cancelar**.
 
 Desde la primera división-año anotada, la pantalla dice «Desde la primera división-año anotada no se puede cambiar el deporte ni el año.» Nombre, logo, condición, puntuación y desempate se siguen pudiendo cambiar.
 
