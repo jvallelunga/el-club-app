@@ -4,7 +4,7 @@ El **inicio y fin de actividades** es el período de la **división-año** duran
 
 ## Ver y editar el período
 
-1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
+1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año. Al lado del selector ves el período efectivo (por ejemplo «Del 01/01/2026 al 31/12/2026»).
 4. Si el año se puede editar (en curso o futuro, y la división no está archivada), tocá **Editar período**.

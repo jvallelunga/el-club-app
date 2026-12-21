@@ -4,7 +4,7 @@ Una **división-año** es una división de tu club en un año concreto: ahí con
 
 ## Abrir un año
 
-1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
+1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año. Arranca en el año en curso, aunque todavía no lo hayas armado.
 
@@ -45,7 +45,7 @@ Quien está en el plantel y no cumple la **condición efectiva** queda marcado. 
 
 Pasa si lo agregaste sin cumplirla, o si después deja de cumplirla (cambió la condición, o cambió el sexo o el nacimiento de la persona). No sale solo.
 
-La condición efectiva junta la del deporte, la [del club](Sumar-una-condicion-del-club-a-un-deporte) y la de la división, leídas en el año de esa división-año. La edad es la que cumple en ese año.
+La condición efectiva junta la [de la actividad](Sumar-una-condicion-del-club-a-un-deporte) y la de la división, leídas en el año de esa división-año. La edad es la que cumple en ese año. Hay que cumplir las dos.
 
 ## Quitar del plantel
 
@@ -90,6 +90,6 @@ Si el año anterior no tiene jugadores en el plantel, la app dice «El año ante
 - **Excluidos** de este año, si no hay, dice «Nadie está excluido de este año.»
 - Una persona puede estar en varios planteles el mismo año, del mismo deporte o de otro.
 - En un año pasado no aparecen **Buscar persona**, **Agregar**, **Quitar**, **Excluir**, **Reincorporar** ni **Traer jugadores del año anterior**. Las listas se siguen viendo.
-- Si la división o el deporte están archivados, cualquier año dice «Archivado: se consulta en solo lectura.» Cómo archivar está en [Gestionar divisiones de un deporte](Gestionar-divisiones-de-un-deporte) y en [Elegir los deportes del club](Elegir-los-deportes-del-club).
+- Si la división o el deporte están archivados, cualquier año dice «Archivado: se consulta en solo lectura.» Cómo archivar está en [Gestionar actividades y divisiones](Gestionar-divisiones-de-un-deporte) y en [Ver los deportes del club](Elegir-los-deportes-del-club).
 - Quiénes están en algún plantel del deporte en el año elegido se listan en [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte).
 - El plantel lo arma quien tiene permiso para gestionar jugadores de esa división-año.

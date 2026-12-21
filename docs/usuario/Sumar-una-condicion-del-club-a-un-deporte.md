@@ -1,35 +1,33 @@
-# Sumar una condición del club a un deporte
+# Poner la condición de una actividad
 
-Cada deporte trae su condición del catálogo, igual para todos los clubes. Tu club le puede sumar sus propios chequeos: por ejemplo, el deporte dice «hasta 12 años» y tu club solo acepta desde los 6. Hay que cumplir las dos. Junto con la condición de la división, eso es la **condición efectiva** que sugiere candidatos y marca en conflicto en cada [división-año](Armar-el-plantel-de-una-division). La suma un Admin del club.
+El deporte ya no tiene condición. La condición está en la **actividad** y en la **división**. Para estar en una división hay que cumplir las dos. Si sumás a alguien que no cumple, queda en el plantel marcado como en conflicto, como está en [Armar el plantel de una división](Armar-el-plantel-de-una-division). La carga quien tiene permiso para crear y editar deportes y divisiones.
 
-## Sumar o cambiar la condición del club
+## Cargar o cambiar la condición
 
-1. En el menú, entrá a **Deportes**.
-2. Tocá el nombre de un deporte que tu club ya tenga encendido. Se abre un panel con:
-   - **Condición del deporte**: la del catálogo. No se puede cambiar.
-   - **Condición del club**: lo que suma tu club.
-   - **Pueden anotarse**: las dos juntas, en texto.
-3. En **Condición del club**, tocá **Chequeo** y elegí qué se chequea: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**.
+1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
+2. Tocá **Nueva actividad**, o el lápiz de una actividad que ya existe.
+3. En **Condición de la actividad**, tocá **Chequeo** y elegí qué se chequea: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**.
    - Para el sexo, elegí **Masculino** o **Femenino**.
    - Para la edad o el año, completá **desde**, **hasta** o los dos.
 4. Si sumás más de un chequeo, elegí cómo se unen: **Todas (Y)** si hay que cumplir todos, o **Alguna (O)** si alcanza con uno.
 5. Si necesitás mezclar los dos, tocá **Grupo**: es un bloque de chequeos con su propio **Todas (Y)** o **Alguna (O)**. Hay un solo grupo por condición.
-6. Mirá **Pueden anotarse** y tocá **Guardar**.
+6. Tocá **Guardar**.
 
-En la lista de **Deportes**, debajo del nombre se ve la condición del deporte y, después de «Club:», la que sumó tu club. Por ejemplo, «Hasta 12 años · Club: 6 años o más».
+La condición de la división se carga igual, en **Condición de la división**. Sin chequeos, se sugiere a quien cumpla la condición de la actividad.
 
-## Sacar la condición del club
+En la actividad se ve la condición debajo del nombre. En la división, debajo de su nombre.
 
-1. Abrí el deporte como en el paso 2.
+## Sacar la condición
+
+1. Abrí la actividad o la división.
 2. Quitá todos los chequeos con la **X** de cada uno.
-3. Tocá **Guardar**. Queda solo la condición del deporte.
+3. Tocá **Guardar**. Queda «Sin condición: puede anotarse cualquier persona».
 
 ## Notas
 
-- La condición del club solo suma chequeos: no puede hacer que la condición efectiva acepte a alguien que no cumple la del deporte.
-- Guardar esta condición no saca a nadie del plantel. Quien deja de cumplir la condición efectiva queda **en conflicto** en la división-año, hasta que lo dejes, lo quites o lo excluyas.
+- Guardar la condición no saca a nadie del plantel. Quien deja de cumplirla queda **en conflicto** en la división-año, hasta que lo dejes, lo quites o lo excluyas.
 - Si los chequeos no tienen sentido juntos (por ejemplo, la edad «desde» es mayor que la «hasta»), **Guardar** queda deshabilitado hasta que lo corrijas.
-- Si armás una condición del club que choca con la del deporte (por ejemplo, el deporte dice «hasta 12 años» y el club pide «15 años o más»), nadie cumple la condición efectiva. Igual se puede agregar al plantel a mano: entra en conflicto.
-- **Pueden anotarse**, en el panel, junta la condición del deporte y la del club. La de la división se suma al armar el plantel.
-- Para ver qué es cada chequeo y cómo se lee una condición, mirá [Elegir los deportes del club](Elegir-los-deportes-del-club).
-- Solo un Admin del club puede cambiar la condición del club.
+- Si la condición de la actividad y la de la división chocan (por ejemplo, la actividad dice «hasta 12 años» y la división pide «15 años o más»), nadie cumple las dos. Igual se puede agregar al plantel a mano: entra en conflicto.
+- Una persona puede estar en dos divisiones de la misma actividad si cumple la condición de cada una.
+- Para ver qué es cada chequeo y cómo se lee una condición, mirá [Ver los deportes del club](Elegir-los-deportes-del-club).
+- Al migrar, la condición que el club le había sumado a un deporte quedó en la actividad que se creó con el nombre de ese deporte. La condición que tenía el deporte del catálogo ya no se usa.

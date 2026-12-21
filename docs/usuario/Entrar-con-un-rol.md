@@ -1,6 +1,6 @@
 # Entrar con un rol
 
-Si te asignaron un rol en un club y te habilitaron el acceso, entrás a la app con el email que te pasaron (link de ingreso). No sos Admin del club: ves y hacés solo lo que permiten tus roles.
+Si te asignaron un rol en un club y te habilitaron el acceso, entrás a la app con el email que te pasaron (link de ingreso). El rol puede ser de todo el club, de un deporte, de una actividad o de una división-año. Ves y hacés solo lo que permiten tus roles. Un permiso que vale en todo el club alcanza a todo el club, aunque el rol sea de un deporte o de una actividad.
 
 ## Cómo entras
 
