@@ -797,7 +797,7 @@ export function CatalogoDesignSystem() {
               },
             ]}
             hrefNuevo="/design-system"
-            hrefTorneo={() => "/design-system"}
+            hrefTorneo="/design-system"
             puedeGestionar
           />
           <PanelRivalesExternos
@@ -982,7 +982,7 @@ export function CatalogoDesignSystem() {
             sumarRival={async () => ({ ok: true })}
             sacarRival={async () => ({ ok: true })}
             crearClubNoAfiliado={async () => ({ ok: true })}
-            hrefClubNoAfiliado={() => "/design-system"}
+            rutaClubNoAfiliado="/design-system"
           />
           <FormularioRivalExterno
             puedeEditar

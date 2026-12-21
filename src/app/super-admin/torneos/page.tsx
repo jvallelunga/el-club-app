@@ -25,7 +25,7 @@ export default async function PaginaTorneosExternos() {
         <ListaTorneos
           torneos={torneos}
           hrefNuevo="/super-admin/torneos/nuevo"
-          hrefTorneo={(id) => `/super-admin/torneos/${id}`}
+          hrefTorneo="/super-admin/torneos"
           puedeGestionar
         />
       </div>

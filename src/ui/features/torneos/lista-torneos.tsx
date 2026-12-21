@@ -14,7 +14,8 @@ export function ListaTorneos({
 }: {
   torneos: readonly TorneoEnLista[];
   hrefNuevo: string;
-  hrefTorneo: (id: string) => string;
+  /** Prefijo de la ficha. El link es `${hrefTorneo}/${id}`. */
+  hrefTorneo: string;
   puedeGestionar: boolean;
 }) {
   const accion = useMemo(
@@ -37,7 +38,7 @@ export function ListaTorneos({
         <ul className="flex flex-col gap-3">
           {torneos.map((torneo) => (
             <li key={torneo.id} className="rounded-md border border-border bg-card px-4 py-3">
-              <Link href={hrefTorneo(torneo.id)} className="font-medium hover:underline">
+              <Link href={`${hrefTorneo}/${torneo.id}`} className="font-medium hover:underline">
                 {torneo.nombre}
               </Link>
               <p className="mt-1 text-sm text-muted-foreground">

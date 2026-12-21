@@ -59,7 +59,7 @@ export default async function PaginaTorneos({
         <ListaTorneos
           torneos={torneos}
           hrefNuevo={`/c/${club.slug}/torneos/nuevo`}
-          hrefTorneo={(id) => `/c/${club.slug}/torneos/${id}`}
+          hrefTorneo={`/c/${club.slug}/torneos`}
           puedeGestionar={permisoEsClubWide(efectivos, PERMISO_GESTIONAR_TORNEOS)}
         />
       </div>
