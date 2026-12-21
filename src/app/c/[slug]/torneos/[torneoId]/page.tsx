@@ -159,9 +159,7 @@ export default async function PaginaTorneo({
               ? crearClubNoAfiliadoEnTorneo.bind(null, club.id, torneo.id)
               : undefined
           }
-          hrefClubNoAfiliado={(rivalId) =>
-            `/c/${club.slug}/clubes-no-afiliados/${rivalId}`
-          }
+          rutaClubNoAfiliado={`/c/${club.slug}/clubes-no-afiliados`}
         />
         <PartidosTorneo
           esCreador={esCreador}

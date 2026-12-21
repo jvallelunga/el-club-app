@@ -46,7 +46,7 @@ export function TablaParticipantesTorneo({
   sumarRival,
   sacarRival,
   crearClubNoAfiliado,
-  hrefClubNoAfiliado,
+  rutaClubNoAfiliado,
 }: {
   esCreador: boolean;
   clubId: string | null;
@@ -68,7 +68,8 @@ export function TablaParticipantesTorneo({
   sumarRival: (formData: FormData) => Promise<ResultadoSimple>;
   sacarRival: (participanteId: string) => Promise<ResultadoSimple>;
   crearClubNoAfiliado?: (formData: FormData) => Promise<ResultadoSimple>;
-  hrefClubNoAfiliado?: (rivalId: string) => string;
+  /** Prefijo de la ficha. El link es `${rutaClubNoAfiliado}/${rivalId}`. */
+  rutaClubNoAfiliado?: string;
 }) {
   const [creandoClub, setCreandoClub] = useState(false);
   const router = useRouter();
@@ -261,13 +262,13 @@ export function TablaParticipantesTorneo({
                       <td className="px-3 py-2">—</td>
                       <td className="px-3 py-2">
                         <div className="flex flex-wrap gap-2">
-                          {hrefClubNoAfiliado &&
+                          {rutaClubNoAfiliado &&
                           clubNoAfiliadoEditablePor(rival, {
                             esSuperAdmin: false,
                             clubId,
                           }) ? (
                             <Button asChild variant="outline">
-                              <Link href={hrefClubNoAfiliado(rival.rivalId)}>Editar</Link>
+                              <Link href={`${rutaClubNoAfiliado}/${rival.rivalId}`}>Editar</Link>
                             </Button>
                           ) : null}
                           {edita && !idsConPartido.includes(rival.id) ? (
