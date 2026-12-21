@@ -189,6 +189,21 @@ export function errorSiNoPuedeAdministrarRoles(sesion: SesionApp | null): string
   return null;
 }
 
+/**
+ * Los roles de un club los crean y los cambian su Admin y el Super Admin.
+ * Quien solo tiene acceso (aunque gestione asignaciones) no los crea ni los cambia.
+ */
+export function errorSiNoPuedeAdministrarRolesDelClub(
+  sesion: SesionApp | null,
+  clubId: string,
+): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!puedeAdministrarClub(sesion, clubId)) {
+    return "Solo el Admin del club y el Super Admin pueden crear o cambiar los roles de este club.";
+  }
+  return null;
+}
+
 /** Mensaje si no puede asignar roles o accesos de un club: su Admin o Super Admin. */
 export function errorSiNoPuedeAsignarRoles(
   sesion: SesionApp | null,

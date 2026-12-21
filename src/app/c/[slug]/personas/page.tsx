@@ -93,7 +93,7 @@ export default async function PaginaPersonas({
       personasDelClub(club.id),
       historialesDelClub(club.id),
       asignacionesDelClub(club.id),
-      listarRolesAsignables(),
+      listarRolesAsignables(club.id),
       divisionesAnioParaAsignar(club.id),
       hechosVinculosDelAnio(club.id, anioEnCurso),
       listarDeportes(),

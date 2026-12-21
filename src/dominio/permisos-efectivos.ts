@@ -191,7 +191,8 @@ export type SeccionNavClub =
   | "rutinas"
   | "personas"
   | "lesiones"
-  | "admins";
+  | "admins"
+  | "roles";
 
 /**
  * Secciones del menú del club según permisos efectivos.

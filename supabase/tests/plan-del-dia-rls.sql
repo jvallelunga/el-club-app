@@ -116,11 +116,11 @@ insert into _t select 'p_m17', id from public.persona where documento = 'plan-m1
 insert into _t select 'p_ambas', id from public.persona where documento = 'plan-ambas';
 insert into _t select 'p_ver', id from public.persona where documento = 'plan-ver';
 
-insert into public.rol (nombre, descripcion, alcance, permisos)
+insert into public.rol (club_id, nombre, descripcion, alcance, permisos)
 values
-  ('Plan Entrenador', 'Plan de su división-año.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Plan Entrenador', 'Plan de su división-año.', 'division_anio',
    array['entrenamientos.ver_plan', 'entrenamientos.gestionar_plan']::text[]),
-  ('Plan Solo ver', 'Ve el plan, no arma.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Plan Solo ver', 'Ve el plan, no arma.', 'division_anio',
    array['entrenamientos.ver_plan']::text[]);
 insert into _t select 'rol_plan', id from public.rol where nombre = 'Plan Entrenador';
 insert into _t select 'rol_ver', id from public.rol where nombre = 'Plan Solo ver';

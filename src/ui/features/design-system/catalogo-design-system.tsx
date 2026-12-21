@@ -85,6 +85,7 @@ import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import { CatalogoRoles } from "@/ui/features/roles/catalogo-roles";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 
 const PALETAS = {
@@ -537,6 +538,34 @@ export function CatalogoDesignSystem() {
             contenidos={CONTENIDOS_CATALOGO}
             puedeGestionar
             cargar={async () => ({ ok: true, id: "demo" })}
+          />
+          <CatalogoRoles
+            roles={[
+              {
+                id: "rol-admin",
+                nombre: "Admin de Club",
+                descripcion: "Gestión completa del club.",
+                alcance: "club",
+                permisos: ["club.ver", "club.editar"],
+                fijo: false,
+                clave: "admin_club",
+                clubId: "club-ejemplo",
+              },
+              {
+                id: "rol-coord",
+                nombre: "Coordinador de rugby",
+                descripcion: "Todo el rugby del club.",
+                alcance: "deporte_club",
+                permisos: ["deportes.ver", "torneos.gestionar"],
+                fijo: false,
+                clave: null,
+                clubId: "club-ejemplo",
+              },
+            ]}
+            asignacionesPorRol={{}}
+            crear={async () => ({ ok: true, id: "rol-nuevo" })}
+            editar={async () => ({ ok: true })}
+            eliminar={async () => ({ ok: true })}
           />
           <ListaTorneos
             torneos={[

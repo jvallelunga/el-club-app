@@ -17,6 +17,7 @@ type FilaRol = {
   permisos: string[] | null;
   fijo: boolean;
   clave: string | null;
+  club_id: string | null;
 };
 
 function mapearRol(fila: FilaRol): Rol {
@@ -33,16 +34,27 @@ function mapearRol(fila: FilaRol): Rol {
     }),
     fijo: fila.fijo,
     clave: fila.clave,
+    clubId: fila.club_id,
   };
 }
 
-/** Roles del catálogo para el Panel del Super Admin. Super Admin primero. */
-export async function listarRoles(): Promise<Rol[]> {
+const SELECT_ROL =
+  "id, nombre, descripcion, alcance, permisos, fijo, clave, club_id";
+
+/** El rol fijo del sistema, para el Panel del Super Admin. */
+export async function listarRolSuperAdmin(): Promise<Rol[]> {
+  const roles = await listarRoles();
+  return roles.filter((rol) => rol.fijo);
+}
+
+/** Roles del catálogo. Super Admin primero. Si hay clubId, solo ese club. */
+export async function listarRoles(clubId?: string): Promise<Rol[]> {
   const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("rol")
-    .select("id, nombre, descripcion, alcance, permisos, fijo, clave")
-    .order("nombre", { ascending: true });
+  let consulta = supabase.from("rol").select(SELECT_ROL);
+  if (clubId) {
+    consulta = consulta.eq("club_id", clubId);
+  }
+  const { data, error } = await consulta.order("nombre", { ascending: true });
   if (error) throw error;
   const roles = (data ?? []).map((fila) => mapearRol(fila as FilaRol));
   return roles.sort((a, b) => {

@@ -1,7 +1,7 @@
 /**
- * Roles armables por el Super Admin (#142 / #67).
- * El Super Admin del sistema es el único rol fijo; el resto se configura
- * eligiendo permisos del catálogo en código.
+ * Roles de cada club (#220 / #206).
+ * El Super Admin del sistema es el único rol fijo; cada club arma el resto
+ * eligiendo nivel y permisos del catálogo en código.
  */
 
 import {
@@ -13,7 +13,14 @@ import {
 export const NOMBRE_SUPER_ADMIN = "Super Admin";
 export const CLAVE_SUPER_ADMIN = "super_admin";
 
-export type AlcanceRol = "club" | "division_anio";
+export type AlcanceRol = "club" | "deporte_club" | "actividad" | "division_anio";
+
+export const ALCANCES_ROL: readonly AlcanceRol[] = [
+  "club",
+  "deporte_club",
+  "actividad",
+  "division_anio",
+];
 
 export type Rol = {
   id: string;
@@ -25,6 +32,8 @@ export type Rol = {
   fijo: boolean;
   /** Clave estable del seed (Super Admin y roles iniciales). */
   clave: string | null;
+  /** Null solo en el Super Admin del sistema. */
+  clubId: string | null;
 };
 
 export type RolInput = {
@@ -48,11 +57,19 @@ export const MENSAJE_ROL_FIJO =
   "El Super Admin es un rol fijo: no se puede editar ni eliminar.";
 
 export function esAlcanceRol(valor: string): valor is AlcanceRol {
-  return valor === "club" || valor === "division_anio";
+  return (ALCANCES_ROL as readonly string[]).includes(valor);
 }
 
 export function textoAlcanceRol(alcance: AlcanceRol): string {
-  return alcance === "club" ? "club" : "división-año";
+  if (alcance === "club") return "club";
+  if (alcance === "deporte_club") return "deporte del club";
+  if (alcance === "actividad") return "actividad";
+  return "división-año";
+}
+
+/** Los permisos solo-club no entran en un rol de división-año. */
+export function alcanceAdmitePermisosSoloClub(alcance: AlcanceRol): boolean {
+  return alcance !== "division_anio";
 }
 
 export function validarRol(
@@ -84,7 +101,7 @@ export function validarRol(
   }
 
   if (!esAlcanceRol(input.alcance)) {
-    errores.alcance = "Elegí el alcance del rol.";
+    errores.alcance = "Elegí el nivel del rol.";
   }
 
   const permisos = [...new Set(input.permisos.map((p) => p.trim()).filter(Boolean))];
@@ -94,7 +111,7 @@ export function validarRol(
     const desconocidos = permisos.filter((codigo) => !codigoPerteneceAlCatalogo(codigo));
     if (desconocidos.length > 0) {
       errores.permisos = "Hay permisos que no existen en el catálogo.";
-    } else if (input.alcance === "division_anio") {
+    } else if (!alcanceAdmitePermisosSoloClub(input.alcance)) {
       const incompatibles = permisos.filter((codigo) => permisoEsSoloClub(codigo));
       if (incompatibles.length > 0) {
         errores.permisos =
@@ -197,6 +214,7 @@ export const PERMISOS_SEED_ROLES: Record<string, readonly string[]> = {
     "entrenamientos.gestionar_contenidos",
     "entrenamientos.ver_plan",
     "entrenamientos.gestionar_plan",
+    "torneos.elegir_jugadores",
   ],
   manager: [
     "deportes.ver",
@@ -261,3 +279,26 @@ export const ROLES_SEED: readonly {
     alcance: "division_anio",
   },
 ];
+
+export type RolSeedDelClub = {
+  clubId: string;
+  clave: string;
+  nombre: string;
+  descripcion: string;
+  alcance: AlcanceRol;
+  permisos: string[];
+  fijo: false;
+};
+
+/** Roles iniciales que el Super Admin deja en cada club; el club puede cambiarlos. */
+export function rolesSeedParaClub(clubId: string): RolSeedDelClub[] {
+  return ROLES_SEED.map((rol) => ({
+    clubId,
+    clave: rol.clave,
+    nombre: rol.nombre,
+    descripcion: rol.descripcion,
+    alcance: rol.alcance,
+    permisos: [...(PERMISOS_SEED_ROLES[rol.clave] ?? [])],
+    fijo: false as const,
+  }));
+}

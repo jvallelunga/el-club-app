@@ -47,12 +47,14 @@ export function CatalogoRoles({
   crear,
   editar,
   eliminar,
+  puedeEditar = true,
 }: {
   roles: Rol[];
   asignacionesPorRol: Record<string, AsignacionActivaResumen[]>;
   crear: (formData: FormData) => Promise<ResultadoConId>;
   editar: (rolId: string, formData: FormData) => Promise<ResultadoSimple>;
   eliminar: (rolId: string) => Promise<ResultadoSimple>;
+  puedeEditar?: boolean;
 }) {
   const router = useRouter();
   const [editando, setEditando] = useState<Edicion | null>(null);
@@ -107,14 +109,16 @@ export function CatalogoRoles({
         <div className="flex max-w-xl flex-col gap-2">
           <Etiqueta>Catálogo</Etiqueta>
           <p className="text-sm text-muted-foreground">
-            Armá los roles eligiendo permisos del catálogo. El Super Admin es fijo
-            y tiene todos los permisos.
+            Armá los roles de este club: nombre, nivel y permisos. El Super
+            Admin es el único rol fijo del sistema.
           </p>
         </div>
-        <Button type="button" className="h-10" onClick={abrirNuevo}>
-          <Plus className="size-4" />
-          Nuevo rol
-        </Button>
+        {puedeEditar ? (
+          <Button type="button" className="h-10" onClick={abrirNuevo}>
+            <Plus className="size-4" />
+            Nuevo rol
+          </Button>
+        ) : null}
       </div>
 
       <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
@@ -137,7 +141,7 @@ export function CatalogoRoles({
                     </span>
                   ) : (
                     <span className="text-xs text-muted-foreground">
-                      Alcance: {textoAlcanceRol(rol.alcance)}
+                      Nivel: {textoAlcanceRol(rol.alcance)}
                       {" · "}
                       {cantidad} {cantidad === 1 ? "permiso" : "permisos"}
                     </span>
@@ -149,7 +153,7 @@ export function CatalogoRoles({
                   </p>
                 ) : null}
               </div>
-              {!rol.fijo ? (
+              {!rol.fijo && puedeEditar ? (
                 <div className="relative shrink-0">
                   <Button
                     type="button"
@@ -246,7 +250,7 @@ export function CatalogoRoles({
             </ul>
           </div>
         ) : (
-          <p>Se elimina del catálogo. Esta acción no se puede deshacer.</p>
+          <p>Se elimina de los roles de este club. Esta acción no se puede deshacer.</p>
         )}
       </DialogoConfirmar>
     </div>
@@ -339,7 +343,7 @@ function FormularioRol({
         <SheetHeader>
           <SheetTitle>{esNuevo ? "Nuevo rol" : "Editar rol"}</SheetTitle>
           <SheetDescription>
-            Nombre, alcance y permisos del catálogo agrupados por módulo.
+            Nombre, nivel y permisos del catálogo agrupados por módulo.
           </SheetDescription>
         </SheetHeader>
 
@@ -365,25 +369,25 @@ function FormularioRol({
             />
           </div>
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Alcance</legend>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="alcance"
-                checked={alcance === "club"}
-                onChange={() => alCambiarAlcance("club")}
-              />
-              Todo el club
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="alcance"
-                checked={alcance === "division_anio"}
-                onChange={() => alCambiarAlcance("division_anio")}
-              />
-              División-año
-            </label>
+            <legend className="text-sm font-medium">Nivel</legend>
+            {(
+              [
+                ["club", "Club"],
+                ["deporte_club", "Deporte del club"],
+                ["actividad", "Actividad"],
+                ["division_anio", "División-año"],
+              ] as const
+            ).map(([valor, etiqueta]) => (
+              <label key={valor} className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="alcance"
+                  checked={alcance === valor}
+                  onChange={() => alCambiarAlcance(valor)}
+                />
+                {etiqueta}
+              </label>
+            ))}
           </fieldset>
 
           <div className="space-y-3">

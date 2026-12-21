@@ -15,11 +15,13 @@ export type PlantelDelAnio = {
   division: string;
 };
 
+import type { AlcanceRol } from "./roles";
+
 export type AsignacionDelAnio = {
   id: string;
   personaId: string;
   nombreRol: string;
-  alcance: "club" | "division_anio";
+  alcance: AlcanceRol;
   divisionAnioId: string | null;
   anio: number | null;
   deporteId: string | null;

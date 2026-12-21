@@ -8,8 +8,13 @@ import { CLAVE_SUPER_ADMIN, type AlcanceRol, type Rol } from "@/dominio/roles";
 import { supabaseServidor } from "../supabase-servidor";
 import { listarRoles } from "./roles";
 
-export async function listarRolesAsignables(): Promise<Rol[]> {
-  return (await listarRoles()).filter((rol) => !rol.fijo && rol.clave !== CLAVE_SUPER_ADMIN);
+export async function listarRolesAsignables(clubId: string): Promise<Rol[]> {
+  return (await listarRoles(clubId)).filter(
+    (rol) =>
+      !rol.fijo &&
+      rol.clave !== CLAVE_SUPER_ADMIN &&
+      (rol.alcance === "club" || rol.alcance === "division_anio"),
+  );
 }
 
 export async function asignacionesDelClub(

@@ -80,7 +80,7 @@ values
    (select id from _t where clave = 'entrenador'));
 insert into _t select 'persona_ent', id from public.persona where documento = 'pe-ent';
 
-insert into _t select 'rol_entrenador', id from public.rol where clave = 'entrenador';
+insert into _t select 'rol_entrenador', id from public.rol where clave = 'entrenador' and club_id = (select id from _t where clave = 'club');
 
 insert into public.asignacion_rol (
   club_id, persona_id, rol_id, division_anio_id, alta, baja
