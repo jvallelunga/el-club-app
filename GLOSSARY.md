@@ -30,6 +30,14 @@ _Avoid_: dashboard, admin del club, modo club
 Entidad base del club (#141): nombre, apellido, documento, fecha de nacimiento, sexo; email, teléfono y foto opcionales. El documento no se repite dentro del club. El historial (jugador, staff, roles y lesiones) cuelga de la Persona.
 _Avoid_: usuario, miembro, socio, socia (como sinónimo de Persona)
 
+**Cuenta**:
+El acceso con el email dado de alta. Puede estar vinculada a una Persona de un club, o no. El avatar de la sesión es el de la cuenta.
+_Avoid_: usuario (cuando se habla de la Persona)
+
+**Configuración de la cuenta**:
+El menú de la cuenta conectada. Se abre desde el avatar de la cuenta y reúne lo de esa cuenta, empezando por el modo de color cuando se puede elegir, y salir.
+_Avoid_: settings, configuración del club
+
 **Selector de panel**:
 Está en la cabecera del menú y sirve para cambiar de panel, como los perfiles de un navegador. Al Super Admin le muestra el Panel del Super Admin y todos los clubes; al Admin, sus clubes. Si alguien tiene un solo panel, la cabecera solo lo muestra.
 _Avoid_: selector de club, switch

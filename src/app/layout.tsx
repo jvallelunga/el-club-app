@@ -58,6 +58,7 @@ export default async function RootLayout({
     : true;
   const ocultarSelectorFlotante =
     ruta.startsWith("/mocks/redeseno") ||
+    ruta.startsWith("/mocks/cuenta") ||
     ruta === "/" ||
     ruta === "/ingreso" ||
     ruta.startsWith("/super-admin") ||
