@@ -259,11 +259,18 @@ create trigger club_sembrar_roles
   for each row
   execute function interno.club_sembrar_roles();
 
+-- Solo clubes que todavía no tienen roles: reaplicar no restaura un seed borrado.
 do $$
 declare
   v_club uuid;
 begin
-  for v_club in select id from public.club loop
+  for v_club in
+    select c.id
+    from public.club c
+    where not exists (
+      select 1 from public.rol r where r.club_id = c.id
+    )
+  loop
     perform interno.sembrar_roles_del_club(v_club);
   end loop;
 end

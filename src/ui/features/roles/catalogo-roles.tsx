@@ -13,6 +13,7 @@ import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
   LARGO_MAXIMO_DESCRIPCION_ROL,
   LARGO_MAXIMO_NOMBRE_ROL,
+  alcanceAdmitePermisosSoloClub,
   textoAlcanceRol,
   type AlcanceRol,
   type AsignacionActivaResumen,
@@ -48,6 +49,7 @@ export function CatalogoRoles({
   editar,
   eliminar,
   puedeEditar = true,
+  ayuda = "Armá los roles de este club: nombre, nivel y permisos. El Super Admin es el único rol fijo del sistema.",
 }: {
   roles: Rol[];
   asignacionesPorRol: Record<string, AsignacionActivaResumen[]>;
@@ -55,6 +57,7 @@ export function CatalogoRoles({
   editar: (rolId: string, formData: FormData) => Promise<ResultadoSimple>;
   eliminar: (rolId: string) => Promise<ResultadoSimple>;
   puedeEditar?: boolean;
+  ayuda?: string;
 }) {
   const router = useRouter();
   const [editando, setEditando] = useState<Edicion | null>(null);
@@ -108,10 +111,7 @@ export function CatalogoRoles({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex max-w-xl flex-col gap-2">
           <Etiqueta>Catálogo</Etiqueta>
-          <p className="text-sm text-muted-foreground">
-            Armá los roles de este club: nombre, nivel y permisos. El Super
-            Admin es el único rol fijo del sistema.
-          </p>
+          <p className="text-sm text-muted-foreground">{ayuda}</p>
         </div>
         {puedeEditar ? (
           <Button type="button" className="h-10" onClick={abrirNuevo}>
@@ -284,7 +284,8 @@ function FormularioRol({
   const permisosVisibles = useMemo(() => {
     return CATALOGO_PERMISOS.map((p) => ({
       ...p,
-      deshabilitado: alcance === "division_anio" && permisoEsSoloClub(p.codigo),
+      deshabilitado:
+        !alcanceAdmitePermisosSoloClub(alcance) && permisoEsSoloClub(p.codigo),
     }));
   }, [alcance]);
 
@@ -310,7 +311,7 @@ function FormularioRol({
 
   function alCambiarAlcance(nuevo: AlcanceRol) {
     setAlcance(nuevo);
-    if (nuevo === "division_anio") {
+    if (!alcanceAdmitePermisosSoloClub(nuevo)) {
       setPermisos((actual) => actual.filter((c) => !permisoEsSoloClub(c)));
     }
   }

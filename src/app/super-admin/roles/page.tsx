@@ -44,6 +44,7 @@ export default async function PaginaRoles() {
         editar={noOpEditar}
         eliminar={noOpEliminar}
         puedeEditar={false}
+        ayuda="Este es el rol fijo del sistema. No se edita ni se elimina."
       />
     </ShellAdmin>
   );

@@ -8,6 +8,7 @@ import {
   errorSiActuaSobreSiMismo,
   fechaHoyIso,
   hayRolActivo,
+  MENSAJE_ASIGNACION_NIVEL_PENDIENTE,
   puestoStaffDesdeClaveRol,
   validarAltaAsignacion,
   validarHabilitarAcceso,
@@ -101,7 +102,7 @@ export async function asignarRolPersona(
   }
 
   if (rol.alcance !== "club" && rol.alcance !== "division_anio") {
-    return { ok: false, error: "La asignación de este nivel se hace después." };
+    return { ok: false, error: MENSAJE_ASIGNACION_NIVEL_PENDIENTE };
   }
 
   if (rol.alcance === "division_anio") {
