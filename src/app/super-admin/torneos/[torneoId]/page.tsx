@@ -51,6 +51,7 @@ export default async function PaginaTorneoExterno({
     esCreador: true,
     condicion: torneo.condicion,
     anio: torneo.anio,
+    deporteId: torneo.deporteId,
   });
   const partidos = await partidosDelTorneo({
     torneoId: torneo.id,

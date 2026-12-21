@@ -16,6 +16,7 @@ import {
   type RivalParaSumar,
 } from "@/dominio/invitacion-torneo";
 import { supabaseServidor } from "../supabase-servidor";
+import { listarClubesNoAfiliadosParaTorneo } from "./rivales-externos";
 import { sexoGuardado } from "./socios";
 
 export type ParticipantesDelTorneo = {
@@ -38,6 +39,7 @@ export async function participantesDelTorneo(params: {
   esCreador: boolean;
   condicion: unknown;
   anio: number;
+  deporteId: string;
 }): Promise<ParticipantesDelTorneo> {
   const supabase = await supabaseServidor();
   let consulta = supabase
@@ -92,7 +94,9 @@ export async function participantesDelTorneo(params: {
 
   const { data: rivalesTorneo, error: errorRivales } = await supabase
     .from("torneo_rival_externo")
-    .select("id, rival_externo_id, rival:rival_externo_id (nombre)")
+    .select(
+      "id, rival_externo_id, rival:rival_externo_id (nombre, estado, creado_por_club_id)",
+    )
     .eq("torneo_id", params.torneoId)
     .order("creado_en", { ascending: true });
   if (errorRivales) throw errorRivales;
@@ -103,6 +107,11 @@ export async function participantesDelTorneo(params: {
       id: fila.id,
       rivalId: fila.rival_externo_id,
       nombre: rival?.nombre ?? "",
+      estado:
+        rival?.estado === "propuesto" || rival?.estado === "descartado"
+          ? rival.estado
+          : "aprobado",
+      creadoPorClubId: rival?.creado_por_club_id ?? null,
     };
   });
 
@@ -125,12 +134,11 @@ export async function participantesDelTorneo(params: {
       divisionesPorClub[club.id] = data ?? [];
     }
     const ya = new Set(rivales.map((rival) => rival.rivalId));
-    const { data: listaRivales, error: errorLista } = await supabase
-      .from("rival_externo")
-      .select("id, nombre")
-      .order("nombre");
-    if (errorLista) throw errorLista;
-    rivalesDisponibles = (listaRivales ?? []).filter((rival) => !ya.has(rival.id));
+    const listaRivales = await listarClubesNoAfiliadosParaTorneo({
+      deporteId: params.deporteId,
+      clubCreadorId: params.clubId,
+    });
+    rivalesDisponibles = listaRivales.filter((rival) => !ya.has(rival.id));
   }
 
   const planteles: Record<string, JugadorMarcadoTorneo[]> = {};

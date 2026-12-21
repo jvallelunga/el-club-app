@@ -2328,6 +2328,8 @@ export type Database = {
           email: string | null;
           direccion: string | null;
           web: string | null;
+          ubicacion: string | null;
+          estado: string;
           creado_por_club_id: string | null;
           creado_por_usuario_id: string | null;
           creado_en: string;
@@ -2343,6 +2345,8 @@ export type Database = {
           email?: string | null;
           direccion?: string | null;
           web?: string | null;
+          ubicacion?: string | null;
+          estado?: string;
           creado_por_club_id?: string | null;
           creado_por_usuario_id?: string | null;
           creado_en?: string;
@@ -2358,6 +2362,8 @@ export type Database = {
           email?: string | null;
           direccion?: string | null;
           web?: string | null;
+          ubicacion?: string | null;
+          estado?: string;
           creado_por_club_id?: string | null;
           creado_por_usuario_id?: string | null;
           creado_en?: string;
@@ -2404,6 +2410,36 @@ export type Database = {
             columns: ["rival_id"];
             isOneToOne: false;
             referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rival_externo_deporte: {
+        Row: {
+          rival_id: string;
+          deporte_id: string;
+        };
+        Insert: {
+          rival_id: string;
+          deporte_id: string;
+        };
+        Update: {
+          rival_id?: string;
+          deporte_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rival_externo_deporte_rival_id_fkey";
+            columns: ["rival_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rival_externo_deporte_deporte_id_fkey";
+            columns: ["deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "deporte";
             referencedColumns: ["id"];
           },
         ];
@@ -2644,6 +2680,18 @@ export type Database = {
       nombres_de_clubes_del_torneo: {
         Args: { p_torneo_id: string };
         Returns: { id: string; nombre: string }[];
+      };
+      fusionar_club_no_afiliado: {
+        Args: {
+          p_propuesto: string;
+          p_existente: string;
+          p_eleccion: Json;
+        };
+        Returns: undefined;
+      };
+      descartar_club_no_afiliado: {
+        Args: { p_rival: string };
+        Returns: undefined;
       };
       plantel_de_invitacion: {
         Args: { p_invitacion_id: string };

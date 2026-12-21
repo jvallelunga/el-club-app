@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   etiquetaEstadoInvitacion,
@@ -16,11 +17,13 @@ import {
   type RivalParaSumar,
 } from "@/dominio/invitacion-torneo";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { clubNoAfiliadoEditablePor } from "@/dominio/rival-externo";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
+import { FormularioRivalExterno } from "./formulario-rival-externo";
 
 export function TablaParticipantesTorneo({
   esCreador,
@@ -42,6 +45,8 @@ export function TablaParticipantesTorneo({
   sacarEquipo,
   sumarRival,
   sacarRival,
+  crearClubNoAfiliado,
+  hrefClubNoAfiliado,
 }: {
   esCreador: boolean;
   clubId: string | null;
@@ -62,7 +67,10 @@ export function TablaParticipantesTorneo({
   sacarEquipo: (invitacionId: string) => Promise<ResultadoSimple>;
   sumarRival: (formData: FormData) => Promise<ResultadoSimple>;
   sacarRival: (participanteId: string) => Promise<ResultadoSimple>;
+  crearClubNoAfiliado?: (formData: FormData) => Promise<ResultadoSimple>;
+  hrefClubNoAfiliado?: (rivalId: string) => string;
 }) {
+  const [creandoClub, setCreandoClub] = useState(false);
   const router = useRouter();
   const [pendiente, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -150,11 +158,11 @@ export function TablaParticipantesTorneo({
               correr(() => sumarRival(new FormData(evento.currentTarget)));
             }}
           >
-            <Label htmlFor="rival-sumar">Sumar un rival externo</Label>
+            <Label htmlFor="rival-sumar">Sumar un club no afiliado</Label>
             <div className="flex flex-wrap gap-2">
               <Select id="rival-sumar" name="rivalId" className="max-w-xs" defaultValue="">
                 <option value="" disabled>
-                  Elegí un rival
+                  Elegí un club
                 </option>
                 {rivalesDisponibles.map((rival) => (
                   <option key={rival.id} value={rival.id}>
@@ -171,6 +179,30 @@ export function TablaParticipantesTorneo({
               </Button>
             </div>
           </form>
+          {crearClubNoAfiliado ? (
+            <div className="flex flex-col gap-3 border-t border-border pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-fit"
+                onClick={() => setCreandoClub((valor) => !valor)}
+              >
+                {creandoClub ? "Cancelar" : "Crear un club no afiliado"}
+              </Button>
+              {creandoClub ? (
+                <FormularioRivalExterno
+                  puedeEditar
+                  volverHref=""
+                  textoGuardar="Crear y sumar al torneo"
+                  guardar={async (formData) => {
+                    const resultado = await crearClubNoAfiliado(formData);
+                    if (resultado.ok) setCreandoClub(false);
+                    return resultado;
+                  }}
+                />
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -222,22 +254,33 @@ export function TablaParticipantesTorneo({
                 ? rivales.map((rival) => (
                     <tr key={rival.id} className="border-t border-border">
                       <td className="px-3 py-2">{rival.nombre}</td>
-                      <td className="px-3 py-2">Rival externo</td>
+                      <td className="px-3 py-2">Club no afiliado</td>
                       <td className="px-3 py-2">
                         <Badge variant="outline">En el torneo</Badge>
                       </td>
                       <td className="px-3 py-2">—</td>
                       <td className="px-3 py-2">
-                        {edita && !idsConPartido.includes(rival.id) ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            disabled={pendiente}
-                            onClick={() => correr(() => sacarRival(rival.id))}
-                          >
-                            Sacar
-                          </Button>
-                        ) : null}
+                        <div className="flex flex-wrap gap-2">
+                          {hrefClubNoAfiliado &&
+                          clubNoAfiliadoEditablePor(rival, {
+                            esSuperAdmin: false,
+                            clubId,
+                          }) ? (
+                            <Button asChild variant="outline">
+                              <Link href={hrefClubNoAfiliado(rival.rivalId)}>Editar</Link>
+                            </Button>
+                          ) : null}
+                          {edita && !idsConPartido.includes(rival.id) ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={pendiente}
+                              onClick={() => correr(() => sacarRival(rival.id))}
+                            >
+                              Sacar
+                            </Button>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   ))

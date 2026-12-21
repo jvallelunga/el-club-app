@@ -3,7 +3,6 @@ import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { torneosExternos } from "@/datos/consultas/torneos";
-import Link from "next/link";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 
 export const dynamic = "force-dynamic";
@@ -24,12 +23,6 @@ export default async function PaginaTorneosExternos() {
     >
       <div className="flex w-full flex-col gap-4">
         <EncabezadoPanel etiqueta="Super Admin" titulo="Torneos de una entidad externa" />
-        <Link
-          href="/super-admin/rivales-externos"
-          className="w-fit text-sm font-medium hover:underline"
-        >
-          Rivales externos
-        </Link>
         <ListaTorneos
           torneos={torneos}
           hrefNuevo="/super-admin/torneos/nuevo"

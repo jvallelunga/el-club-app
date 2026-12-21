@@ -13,9 +13,11 @@ import {
   listarClubes,
   listarClubesEliminados,
 } from "@/datos/consultas/clubes";
+import { listarRivalesExternos } from "@/datos/consultas/rivales-externos";
 import { eliminarClub, restaurarClub } from "@/datos/comandos/clubes";
 import type { Club } from "@/datos/tipos";
-import { ListaClubes, type ClubDeLaLista } from "@/ui/features/admin/lista-clubes";
+import { type ClubDeLaLista } from "@/ui/features/admin/lista-clubes";
+import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
 import { Titular } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
@@ -27,20 +29,29 @@ function textoAdmins(cantidad: number): string {
 }
 
 const botonCrear = (
-  <Button asChild className="h-10 px-3 text-sm tracking-wide uppercase">
-    <Link href="/super-admin/nuevo-club">
-      <Plus className="size-4" />
-      Crear club
-    </Link>
-  </Button>
+  <div className="flex flex-wrap gap-2">
+    <Button asChild className="h-10 px-3 text-sm tracking-wide uppercase">
+      <Link href="/super-admin/nuevo-club">
+        <Plus className="size-4" />
+        Crear club
+      </Link>
+    </Button>
+    <Button asChild variant="outline" className="h-10 px-3 text-sm tracking-wide uppercase">
+      <Link href="/super-admin/clubes/no-afiliados/nuevo">
+        <Plus className="size-4" />
+        Club no afiliado
+      </Link>
+    </Button>
+  </div>
 );
 
 export default async function PaginaClubes() {
   const sesion = await superAdminRequerido("/super-admin/clubes");
   const paneles = await panelesDeLaSesion(sesion);
-  const [clubes, eliminados] = await Promise.all([
+  const [clubes, eliminados, noAfiliados] = await Promise.all([
     listarClubes(),
     listarClubesEliminados(),
+    listarRivalesExternos(),
   ]);
   const conteo = await cantidadAdminsPorClub(clubes.map((club) => club.id));
   const supabaseUrl = urlYClaveAnon().url;
@@ -68,23 +79,29 @@ export default async function PaginaClubes() {
           <div className="flex flex-col gap-1">
             <Titular className="text-3xl lg:hidden">Clubes</Titular>
             <p className="text-sm text-muted-foreground">
-              {clubes.length === 1 ? "1 club" : `${clubes.length} clubes`}
+              Afiliados, no afiliados y propuestos
             </p>
           </div>
         </div>
 
-        <div className="md:hidden">
+        <div className="flex flex-col gap-2 md:hidden">
           <BotonPrincipal asChild className="tracking-wide uppercase">
             <Link href="/super-admin/nuevo-club">
               <Plus className="size-4" />
               Crear club
             </Link>
           </BotonPrincipal>
+          <Button asChild variant="outline">
+            <Link href="/super-admin/clubes/no-afiliados/nuevo">
+              Crear club no afiliado
+            </Link>
+          </Button>
         </div>
 
-        <ListaClubes
-          clubes={clubes.map(clubDeLaLista)}
+        <ListaClubesSuperAdmin
+          afiliados={clubes.map(clubDeLaLista)}
           eliminados={eliminados.map(clubDeLaLista)}
+          noAfiliados={noAfiliados}
           eliminar={eliminarClub}
           restaurar={restaurarClub}
         />

@@ -70,8 +70,11 @@ import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
 import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
+import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
+import { AccionesClubPropuesto } from "@/ui/features/admin/acciones-club-propuesto";
 import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
 import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
+import { FormularioRivalExterno } from "@/ui/features/torneos/formulario-rival-externo";
 import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
 import { CONDICION_VACIA } from "@/dominio/condicion";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
@@ -805,6 +808,8 @@ export function CatalogoDesignSystem() {
                 logoUrl: null,
                 colorPrincipal: "#1d4ed8",
                 color2: "#ffffff",
+                estado: "aprobado",
+                creadoPorClubId: null,
               },
             ]}
             elegido={{
@@ -818,6 +823,9 @@ export function CatalogoDesignSystem() {
               email: "",
               direccion: "",
               web: "",
+              ubicacion: "",
+              estado: "aprobado",
+              deporteIds: ["rugby"],
               redes: [],
               sedes: [
                 {
@@ -833,6 +841,56 @@ export function CatalogoDesignSystem() {
             hrefNuevo="/design-system"
             puedeEditar
             guardar={async () => ({ ok: true })}
+          />
+          <ListaClubesSuperAdmin
+            afiliados={[
+              {
+                id: "club-demo",
+                slug: "club-ejemplo",
+                nombre: "Club Atlético Ejemplo",
+                iniciales: "CA",
+                escudo: null,
+                textoAdmins: "1 Admin",
+              },
+            ]}
+            eliminados={[]}
+            noAfiliados={[
+              {
+                id: "rival-demo",
+                nombre: "Once Unidos",
+                logoUrl: null,
+                colorPrincipal: "#1d4ed8",
+                color2: "#ffffff",
+                estado: "propuesto",
+                creadoPorClubId: "club-demo",
+              },
+            ]}
+            eliminar={async () => ({ ok: true })}
+            restaurar={async () => ({ ok: true })}
+          />
+          <AccionesClubPropuesto
+            club={{
+              id: "rival-demo",
+              nombre: "Once Unidos",
+              logoUrl: null,
+              logoRuta: null,
+              colorPrincipal: "#1d4ed8",
+              color2: "#ffffff",
+              telefono: "",
+              email: "",
+              direccion: "",
+              web: "",
+              ubicacion: "",
+              estado: "propuesto",
+              deporteIds: ["rugby"],
+              redes: [],
+              sedes: [],
+              creadoPorClubId: "club-demo",
+            }}
+            existentes={[]}
+            aprobar={async () => ({ ok: true })}
+            descartar={async () => ({ ok: true })}
+            fusionar={async () => ({ ok: true })}
           />
           <FormularioTorneo
             deportes={[
@@ -880,7 +938,15 @@ export function CatalogoDesignSystem() {
                 divisionNombre: null,
               },
             ]}
-            rivales={[{ id: "rival-torneo", rivalId: "rival-demo", nombre: "Once Unidos" }]}
+            rivales={[
+              {
+                id: "rival-torneo",
+                rivalId: "rival-demo",
+                nombre: "Once Unidos",
+                estado: "propuesto",
+                creadoPorClubId: "club-demo",
+              },
+            ]}
             clubes={[
               { id: "club-demo", nombre: "Club Atlético Ejemplo" },
               { id: "club-otro", nombre: "Pueyrredón" },
@@ -915,6 +981,17 @@ export function CatalogoDesignSystem() {
             sacarEquipo={async () => ({ ok: true })}
             sumarRival={async () => ({ ok: true })}
             sacarRival={async () => ({ ok: true })}
+            crearClubNoAfiliado={async () => ({ ok: true })}
+            hrefClubNoAfiliado={() => "/design-system"}
+          />
+          <FormularioRivalExterno
+            puedeEditar
+            volverHref="/design-system"
+            guardar={async () => ({ ok: true })}
+            deportes={[
+              { id: "rugby", nombre: "Rugby" },
+              { id: "hockey", nombre: "Hockey" },
+            ]}
           />
           <PartidosTorneo
             esCreador

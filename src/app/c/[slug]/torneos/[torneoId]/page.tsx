@@ -19,6 +19,7 @@ import {
   sacarRivalDelTorneo,
   sumarRivalAlTorneo,
 } from "@/datos/comandos/participantes-torneo";
+import { crearClubNoAfiliadoEnTorneo } from "@/datos/comandos/rivales-externos";
 import {
   borrarPartidoTorneo,
   borrarResultadoTorneo,
@@ -80,6 +81,7 @@ export default async function PaginaTorneo({
     esCreador,
     condicion: torneo.condicion,
     anio: torneo.anio,
+    deporteId: torneo.deporteId,
   });
   const partidos = await partidosDelTorneo({
     torneoId: torneo.id,
@@ -155,6 +157,14 @@ export default async function PaginaTorneo({
           sacarEquipo={sacarEquipoDelTorneo.bind(null, club.id, torneo.id, esCreador)}
           sumarRival={sumarRivalAlTorneo.bind(null, club.id, torneo.id)}
           sacarRival={sacarRivalDelTorneo.bind(null, club.id, torneo.id)}
+          crearClubNoAfiliado={
+            esCreador
+              ? crearClubNoAfiliadoEnTorneo.bind(null, club.id, torneo.id)
+              : undefined
+          }
+          hrefClubNoAfiliado={(rivalId) =>
+            `/c/${club.slug}/clubes-no-afiliados/${rivalId}`
+          }
         />
         <PartidosTorneo
           esCreador={esCreador}

@@ -17,7 +17,8 @@
 %% rutina_ratos_libres_alcanzado y rutina_ratos_libres_jugador_posicion
 %% (rutinas por posición de juego, #186);
 %% torneo (condición, puntuación y desempate, #201);
-%% rival_externo, rival_externo_red_social y rival_externo_sede (#202);
+%% rival_externo, rival_externo_red_social, rival_externo_sede
+%% y rival_externo_deporte (club no afiliado, #202/#228);
 %% invitacion_torneo y torneo_rival_externo (#203);
 %% partido_torneo y propuesta_resultado (#204);
 %% jugador_partido_torneo (#205).
@@ -277,10 +278,16 @@ erDiagram
         string email
         string direccion
         string web
+        string ubicacion
+        string estado
         uuid creado_por_club_id FK
         uuid creado_por_usuario_id FK
         timestamptz creado_en
         timestamptz actualizado_en
+    }
+    RIVAL_EXTERNO_DEPORTE {
+        uuid rival_id PK,FK
+        uuid deporte_id PK,FK
     }
     RIVAL_EXTERNO_RED_SOCIAL {
         uuid id PK
@@ -780,6 +787,8 @@ erDiagram
     USUARIO |o--o{ RIVAL_EXTERNO : "crea"
     RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_RED_SOCIAL : "tiene"
     RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_SEDE : "tiene"
+    RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_DEPORTE : "juega"
+    DEPORTE ||--o{ RIVAL_EXTERNO_DEPORTE : "tiene"
     TORNEO ||--o{ INVITACION_TORNEO : "invita"
     CLUB ||--o{ INVITACION_TORNEO : "recibe"
     DIVISION_ANIO |o--o{ INVITACION_TORNEO : "anota"

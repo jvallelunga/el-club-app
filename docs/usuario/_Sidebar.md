@@ -29,7 +29,7 @@
 - [Quitar un Admin](Quitar-un-Admin)
 - [Poner la condición de una actividad](Sumar-una-condicion-del-club-a-un-deporte)
 - [Armar un torneo](Armar-un-torneo)
-- [Cargar un rival externo](Cargar-un-rival-externo)
+- [Cargar un club no afiliado](Cargar-un-club-no-afiliado)
 - [Invitar y anotar equipos](Invitar-y-anotar-equipos)
 - [Cargar partidos y resultados](Cargar-partidos-y-resultados)
 - [Elegir los jugadores de un partido](Elegir-los-jugadores-de-un-partido)

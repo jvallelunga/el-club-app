@@ -333,7 +333,7 @@ function FormularioPartido({
             onChange={(evento) => elegirTipo(evento.target.value as TipoLugarPartido)}
           >
             <option value="sede_club">Sede de un club de la app</option>
-            <option value="sede_rival">Sede de un rival externo</option>
+            <option value="sede_rival">Sede de un club no afiliado</option>
             <option value="escrito">Lugar escrito a mano</option>
           </Select>
         </div>

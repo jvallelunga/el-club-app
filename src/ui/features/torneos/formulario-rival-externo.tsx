@@ -9,6 +9,7 @@ import {
   type RivalExternoDetalle,
 } from "@/dominio/rival-externo";
 import type { SedeInput } from "@/dominio/sedes";
+import { Casilla } from "@/ui/compartidos/casilla";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { MapaEstatico } from "@/ui/features/sedes/mapa-estatico";
 import { Button } from "@/ui/nativos/button";
@@ -24,11 +25,17 @@ export function FormularioRivalExterno({
   puedeEditar,
   volverHref,
   guardar,
+  deportes,
+  deportesFijos,
+  textoGuardar = "Guardar club",
 }: {
   inicial?: RivalExternoDetalle;
   puedeEditar: boolean;
   volverHref: string;
   guardar: (formData: FormData) => Promise<ResultadoConId | ResultadoSimple>;
+  deportes?: readonly { id: string; nombre: string }[];
+  deportesFijos?: boolean;
+  textoGuardar?: string;
 }) {
   const router = useRouter();
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
@@ -38,12 +45,14 @@ export function FormularioRivalExterno({
   const [email, setEmail] = useState(inicial?.email ?? "");
   const [direccion, setDireccion] = useState(inicial?.direccion ?? "");
   const [web, setWeb] = useState(inicial?.web ?? "");
+  const [ubicacion, setUbicacion] = useState(inicial?.ubicacion ?? "");
   const [redes, setRedes] = useState<RedSocialInput[]>(
     inicial?.redes.length ? inicial.redes : [],
   );
   const [sedes, setSedes] = useState<SedeInput[]>(
     inicial?.sedes.length ? inicial.sedes : [],
   );
+  const [deporteIds, setDeporteIds] = useState<string[]>(inicial?.deporteIds ?? []);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
 
@@ -62,8 +71,10 @@ export function FormularioRivalExterno({
         form.set("email", email);
         form.set("direccion", direccion);
         form.set("web", web);
+        form.set("ubicacion", ubicacion);
         form.set("redes", JSON.stringify(redes));
         form.set("sedes", JSON.stringify(sedes));
+        form.set("deportes", JSON.stringify(deporteIds));
         startTransition(async () => {
           const resultado = await guardar(form);
           if (!resultado.ok) {
@@ -88,7 +99,7 @@ export function FormularioRivalExterno({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="logo">Logo opcional</Label>
+        <Label htmlFor="logo">Escudo opcional</Label>
         {inicial?.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={inicial.logoUrl} alt="" className="h-16 w-16 rounded-md object-contain" />
@@ -103,7 +114,7 @@ export function FormularioRivalExterno({
         {inicial?.logoUrl && puedeEditar ? (
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="quitarLogo" value="si" disabled={pendiente} />
-            Quitar el logo
+            Quitar el escudo
           </label>
         ) : null}
       </div>
@@ -134,6 +145,29 @@ export function FormularioRivalExterno({
       <Campo id="rival-email" etiqueta="Email" valor={email} onChange={setEmail} disabled={!puedeEditar || pendiente} />
       <Campo id="rival-direccion" etiqueta="Dirección" valor={direccion} onChange={setDireccion} disabled={!puedeEditar || pendiente} />
       <Campo id="rival-web" etiqueta="Web" valor={web} onChange={setWeb} disabled={!puedeEditar || pendiente} />
+      <Campo id="rival-ubicacion" etiqueta="Ubicación" valor={ubicacion} onChange={setUbicacion} disabled={!puedeEditar || pendiente} />
+
+      {deportes && deportes.length > 0 ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium">Deportes</legend>
+          {deportes.map((deporte) => (
+            <label key={deporte.id} className="flex items-center gap-2 text-sm">
+              <Casilla
+                checked={deporteIds.includes(deporte.id)}
+                disabled={!puedeEditar || pendiente || deportesFijos}
+                onChange={(evento) =>
+                  setDeporteIds((lista) =>
+                    evento.target.checked
+                      ? [...lista, deporte.id]
+                      : lista.filter((id) => id !== deporte.id),
+                  )
+                }
+              />
+              {deporte.nombre}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
 
       <fieldset className="flex flex-col gap-3">
         <legend className="text-sm font-medium">Redes</legend>
@@ -259,7 +293,7 @@ export function FormularioRivalExterno({
 
       {puedeEditar ? (
         <Button type="submit" className="w-fit" disabled={pendiente}>
-          Guardar rival
+          {textoGuardar}
         </Button>
       ) : null}
     </form>
