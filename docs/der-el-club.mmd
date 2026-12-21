@@ -18,7 +18,8 @@
 %% torneo (condición, puntuación y desempate, #201);
 %% rival_externo, rival_externo_red_social y rival_externo_sede (#202);
 %% invitacion_torneo y torneo_rival_externo (#203);
-%% partido_torneo y propuesta_resultado (#204).
+%% partido_torneo y propuesta_resultado (#204);
+%% jugador_partido_torneo (#205).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -327,6 +328,12 @@ erDiagram
         int tries_visitante
         timestamptz creado_en
         timestamptz actualizado_en
+    }
+    JUGADOR_PARTIDO_TORNEO {
+        uuid partido_id PK,FK
+        uuid invitacion_id PK,FK
+        uuid persona_id PK,FK
+        timestamptz creado_en
     }
     POSICION_DE_JUEGO_PERSONA {
         uuid club_id FK
@@ -747,3 +754,6 @@ erDiagram
     RIVAL_EXTERNO_SEDE |o--o{ PARTIDO_TORNEO : "puede ser el lugar"
     PARTIDO_TORNEO ||--o{ PROPUESTA_RESULTADO : "recibe"
     CLUB ||--o{ PROPUESTA_RESULTADO : "envía"
+    PARTIDO_TORNEO ||--o{ JUGADOR_PARTIDO_TORNEO : "elige"
+    INVITACION_TORNEO ||--o{ JUGADOR_PARTIDO_TORNEO : "alinea"
+    PERSONA ||--o{ JUGADOR_PARTIDO_TORNEO : "juega"

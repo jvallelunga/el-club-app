@@ -17,6 +17,15 @@ import {
   type PartidoEnFicha,
   type TipoLugarPartido,
 } from "@/dominio/partido-torneo";
+import type { Condicion } from "@/dominio/condicion";
+import {
+  claveJugadoresDelPartido,
+  equipoOcupadoEseDia,
+  jugadoresParaElPartido,
+  puedeElegirJugadores,
+  type JugadorEnLista,
+  type JugadoresDePartidos,
+} from "@/dominio/jugador-partido-torneo";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
@@ -42,6 +51,12 @@ export function PartidosTorneo({
   borrarResultado,
   descartar,
   marcarNoPresentacion,
+  jugadores,
+  divisionesDondeElige = [],
+  condicion,
+  anio,
+  elegirJugador,
+  sacarJugador,
 }: {
   esCreador: boolean;
   clubId: string | null;
@@ -62,6 +77,20 @@ export function PartidosTorneo({
   marcarNoPresentacion: (
     partidoId: string,
     formData: FormData,
+  ) => Promise<ResultadoSimple>;
+  jugadores?: JugadoresDePartidos;
+  divisionesDondeElige?: readonly string[];
+  condicion?: Condicion;
+  anio?: number;
+  elegirJugador?: (
+    partidoId: string,
+    invitacionId: string,
+    personaId: string,
+  ) => Promise<ResultadoSimple>;
+  sacarJugador?: (
+    partidoId: string,
+    invitacionId: string,
+    personaId: string,
   ) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
@@ -165,6 +194,13 @@ export function PartidosTorneo({
               borrarResultado={borrarResultado}
               descartar={descartar}
               marcarNoPresentacion={marcarNoPresentacion}
+              jugadores={jugadores}
+              divisionesDondeElige={divisionesDondeElige}
+              condicion={condicion}
+              anio={anio}
+              partidos={partidos}
+              elegirJugador={elegirJugador}
+              sacarJugador={sacarJugador}
             />
           ) : (
             <p className="text-sm text-muted-foreground">Elegí un partido.</p>
@@ -393,6 +429,13 @@ function FichaPartido({
   borrarResultado,
   descartar,
   marcarNoPresentacion,
+  jugadores,
+  divisionesDondeElige,
+  condicion,
+  anio,
+  partidos,
+  elegirJugador,
+  sacarJugador,
 }: {
   partido: PartidoEnFicha;
   esCreador: boolean;
@@ -416,6 +459,21 @@ function FichaPartido({
   marcarNoPresentacion: (
     partidoId: string,
     formData: FormData,
+  ) => Promise<ResultadoSimple>;
+  jugadores?: JugadoresDePartidos;
+  divisionesDondeElige: readonly string[];
+  condicion?: Condicion;
+  anio?: number;
+  partidos: readonly PartidoEnFicha[];
+  elegirJugador?: (
+    partidoId: string,
+    invitacionId: string,
+    personaId: string,
+  ) => Promise<ResultadoSimple>;
+  sacarJugador?: (
+    partidoId: string,
+    invitacionId: string,
+    personaId: string,
   ) => Promise<ResultadoSimple>;
 }) {
   const confirmado = partido.resultado !== null;
@@ -586,6 +644,234 @@ function FichaPartido({
       !confirmado ? (
         <Badge variant="outline">Sin confirmar</Badge>
       ) : null}
+
+      {jugadores && condicion && anio ? (
+        <JugadoresDelPartido
+          partido={partido}
+          partidos={partidos}
+          jugadores={jugadores}
+          divisionesDondeElige={divisionesDondeElige}
+          condicion={condicion}
+          anio={anio}
+          soloLectura={soloLectura}
+          pendiente={pendiente}
+          correr={correr}
+          elegirJugador={elegirJugador}
+          sacarJugador={sacarJugador}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function JugadoresDelPartido({
+  partido,
+  partidos,
+  jugadores,
+  divisionesDondeElige,
+  condicion,
+  anio,
+  soloLectura,
+  pendiente,
+  correr,
+  elegirJugador,
+  sacarJugador,
+}: {
+  partido: PartidoEnFicha;
+  partidos: readonly PartidoEnFicha[];
+  jugadores: JugadoresDePartidos;
+  divisionesDondeElige: readonly string[];
+  condicion: Condicion;
+  anio: number;
+  soloLectura: boolean;
+  pendiente: boolean;
+  correr: (accion: () => Promise<ResultadoSimple>) => void;
+  elegirJugador?: (
+    partidoId: string,
+    invitacionId: string,
+    personaId: string,
+  ) => Promise<ResultadoSimple>;
+  sacarJugador?: (
+    partidoId: string,
+    invitacionId: string,
+    personaId: string,
+  ) => Promise<ResultadoSimple>;
+}) {
+  const equipos = jugadores.equipos.filter(
+    (equipo) =>
+      equipo.invitacionId === partido.localId ||
+      equipo.invitacionId === partido.visitanteId,
+  );
+  if (equipos.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Este partido no lleva jugadores: el club no juega.
+      </p>
+    );
+  }
+
+  const ocupaciones = partidos.flatMap((otro) =>
+    jugadores.equipos.flatMap((equipo) => {
+      if (otro.fecha !== partido.fecha) return [];
+      const ids =
+        jugadores.elegidos[claveJugadoresDelPartido(otro.id, equipo.invitacionId)] ?? [];
+      return ids.map((personaId) => ({
+        personaId,
+        fecha: otro.fecha,
+        participanteId: equipo.invitacionId,
+        participanteNombre: equipo.nombre,
+      }));
+    }),
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {equipos.map((equipo) => {
+        const elegidos =
+          jugadores.elegidos[claveJugadoresDelPartido(partido.id, equipo.invitacionId)] ??
+          [];
+        const lista = jugadoresParaElPartido({
+          jugadores: jugadores.jugadoresPorEquipo[equipo.invitacionId] ?? [],
+          divisionAnioId: equipo.divisionAnioId,
+          condicion,
+          anio,
+          elegidos,
+        });
+        const puede = puedeElegirJugadores({
+          divisionAnioId: equipo.divisionAnioId,
+          divisionesDondeElige,
+          soloLectura,
+        });
+        return (
+          <div key={equipo.invitacionId} className="flex flex-col gap-3">
+            <h3 className="text-sm font-medium">Jugadores de {equipo.nombre}</h3>
+            <GrupoJugadores
+              titulo={`De ${equipo.divisionNombre}`}
+              jugadores={lista.deLaDivision}
+              elegidos={elegidos}
+              puede={puede}
+              pendiente={pendiente}
+              ocupado={(personaId) =>
+                equipoOcupadoEseDia({
+                  personaId,
+                  fecha: partido.fecha,
+                  participanteId: equipo.invitacionId,
+                  ocupaciones,
+                })
+              }
+              onElegir={(personaId) => {
+                if (!elegirJugador) return;
+                correr(() => elegirJugador(partido.id, equipo.invitacionId, personaId));
+              }}
+              onSacar={(personaId) => {
+                if (!sacarJugador) return;
+                correr(() => sacarJugador(partido.id, equipo.invitacionId, personaId));
+              }}
+            />
+            <GrupoJugadores
+              titulo="También del deporte este año"
+              jugadores={lista.delDeporte}
+              elegidos={elegidos}
+              puede={puede}
+              pendiente={pendiente}
+              ocupado={(personaId) =>
+                equipoOcupadoEseDia({
+                  personaId,
+                  fecha: partido.fecha,
+                  participanteId: equipo.invitacionId,
+                  ocupaciones,
+                })
+              }
+              onElegir={(personaId) => {
+                if (!elegirJugador) return;
+                correr(() => elegirJugador(partido.id, equipo.invitacionId, personaId));
+              }}
+              onSacar={(personaId) => {
+                if (!sacarJugador) return;
+                correr(() => sacarJugador(partido.id, equipo.invitacionId, personaId));
+              }}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function GrupoJugadores({
+  titulo,
+  jugadores,
+  elegidos,
+  puede,
+  pendiente,
+  ocupado,
+  onElegir,
+  onSacar,
+}: {
+  titulo: string;
+  jugadores: readonly JugadorEnLista[];
+  elegidos: readonly string[];
+  puede: boolean;
+  pendiente: boolean;
+  ocupado: (personaId: string) => string | null;
+  onElegir: (personaId: string) => void;
+  onSacar: (personaId: string) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-muted-foreground">{titulo}</p>
+      {jugadores.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nadie en este grupo.</p>
+      ) : (
+        <ul className="flex flex-col gap-1">
+          {jugadores.map((jugador) => {
+            const elegido = elegidos.includes(jugador.personaId);
+            const ocupadoEn = elegido ? null : ocupado(jugador.personaId);
+            const bloqueado =
+              !puede || (!elegido && (!jugador.cumpleCondicion || ocupadoEn !== null));
+            return (
+              <li
+                key={jugador.personaId}
+                className="flex items-center justify-between gap-2 rounded-md px-2 py-1"
+              >
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className="text-sm">
+                    {jugador.apellido}, {jugador.nombre}
+                  </span>
+                  <span className="flex flex-wrap gap-1">
+                    {jugador.enConflicto ? (
+                      <Badge variant="outline">En conflicto</Badge>
+                    ) : null}
+                    {jugador.yaNoCumple ? (
+                      <Badge variant="destructive">Ya no cumple</Badge>
+                    ) : null}
+                    {!jugador.cumpleCondicion && !elegido ? (
+                      <Badge variant="outline">No cumple la condición</Badge>
+                    ) : null}
+                  </span>
+                  {ocupadoEn ? (
+                    <span className="text-xs text-muted-foreground">
+                      Ya está en {ocupadoEn}
+                    </span>
+                  ) : null}
+                </span>
+                {puede ? (
+                  <Button
+                    type="button"
+                    variant={elegido ? "outline" : "default"}
+                    disabled={pendiente || bloqueado}
+                    onClick={() =>
+                      elegido ? onSacar(jugador.personaId) : onElegir(jugador.personaId)
+                    }
+                  >
+                    {elegido ? "Sacar" : "Elegir"}
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

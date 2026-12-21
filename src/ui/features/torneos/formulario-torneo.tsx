@@ -134,7 +134,7 @@ export function FormularioTorneo({
         });
       }}
     >
-      {soloLectura ? (
+      {soloLectura && inicial && inicial.anio < anioEnCurso ? (
         <p className="text-sm text-muted-foreground">
           Un torneo de un año anterior se ve y no se edita.
         </p>

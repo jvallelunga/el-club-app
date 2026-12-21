@@ -701,6 +701,56 @@ export function CatalogoDesignSystem() {
             borrarResultado={async () => ({ ok: true })}
             descartar={async () => ({ ok: true })}
             marcarNoPresentacion={async () => ({ ok: true })}
+            jugadores={{
+              equipos: [
+                {
+                  invitacionId: "inv-demo",
+                  nombre: "Los Cardos A",
+                  divisionAnioId: "da-m19",
+                  divisionNombre: "M19",
+                },
+              ],
+              jugadoresPorEquipo: {
+                "inv-demo": [
+                  {
+                    personaId: "p1",
+                    nombre: "Juan",
+                    apellido: "Ruiz",
+                    nacimiento: "2008-03-01",
+                    sexo: "M",
+                    divisionAnioIds: ["da-m19"],
+                    divisionNombres: ["M19"],
+                    enConflicto: false,
+                  },
+                  {
+                    personaId: "p2",
+                    nombre: "Leo",
+                    apellido: "Díaz",
+                    nacimiento: "2008-04-01",
+                    sexo: "M",
+                    divisionAnioIds: ["da-m19"],
+                    divisionNombres: ["M19"],
+                    enConflicto: true,
+                  },
+                  {
+                    personaId: "p3",
+                    nombre: "Nico",
+                    apellido: "Sosa",
+                    nacimiento: "2007-02-01",
+                    sexo: "M",
+                    divisionAnioIds: ["da-m17"],
+                    divisionNombres: ["M17"],
+                    enConflicto: false,
+                  },
+                ],
+              },
+              elegidos: { "partido-demo:inv-demo": ["p1"] },
+            }}
+            divisionesDondeElige={["da-m19"]}
+            condicion={CONDICION_VACIA}
+            anio={2026}
+            elegirJugador={async () => ({ ok: true })}
+            sacarJugador={async () => ({ ok: true })}
           />
           <ListaPlanesDelDia
             slug="club-atletico-ejemplo"

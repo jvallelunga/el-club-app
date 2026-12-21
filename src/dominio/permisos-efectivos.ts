@@ -212,7 +212,10 @@ export function seccionesNavDelClub(
   ) {
     secciones.push("deportes-club");
   }
-  if (permisoEsClubWide(efectivos, "torneos.ver")) {
+  if (
+    permisoEsClubWide(efectivos, "torneos.ver") ||
+    tienePermisoEnAlgunAlcance(efectivos, "torneos.elegir_jugadores")
+  ) {
     secciones.push("torneos");
   }
   if (tienePermisoEnAlgunAlcance(efectivos, "entrenamientos.ver_contenidos")) {
