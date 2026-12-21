@@ -1,6 +1,10 @@
+"use client";
+
+import { useMemo } from "react";
 import Link from "next/link";
 import type { PlanDelDiaEnLista } from "@/dominio/plan-del-dia";
 import { Button } from "@/ui/nativos/button";
+import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 
 export function ListaPlanesDelDia({
   slug,
@@ -11,13 +15,20 @@ export function ListaPlanesDelDia({
   planes: readonly PlanDelDiaEnLista[];
   puedeGestionar: boolean;
 }) {
-  return (
-    <div className="flex w-full flex-col gap-4">
-      {puedeGestionar ? (
-        <Button asChild className="w-fit">
+  const accion = useMemo(
+    () =>
+      puedeGestionar ? (
+        <Button asChild>
           <Link href={`/c/${slug}/planes/nuevo`}>Armar plan</Link>
         </Button>
-      ) : null}
+      ) : null,
+    [puedeGestionar, slug],
+  );
+  const enTopBar = useAccionDeLista(accion);
+
+  return (
+    <div className="flex w-full flex-col gap-4">
+      {enTopBar ? null : accion}
       {planes.length === 0 ? (
         <p className="text-sm text-muted-foreground">Todavía no hay planes del día.</p>
       ) : (

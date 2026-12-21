@@ -1,6 +1,10 @@
+"use client";
+
+import { useMemo } from "react";
 import Link from "next/link";
 import type { TorneoEnLista } from "@/dominio/torneo";
 import { Button } from "@/ui/nativos/button";
+import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 
 export function ListaTorneos({
   torneos,
@@ -13,13 +17,20 @@ export function ListaTorneos({
   hrefTorneo: (id: string) => string;
   puedeGestionar: boolean;
 }) {
-  return (
-    <div className="flex w-full flex-col gap-4">
-      {puedeGestionar ? (
-        <Button asChild className="w-fit">
+  const accion = useMemo(
+    () =>
+      puedeGestionar ? (
+        <Button asChild>
           <Link href={hrefNuevo}>Nuevo torneo</Link>
         </Button>
-      ) : null}
+      ) : null,
+    [puedeGestionar, hrefNuevo],
+  );
+  const enTopBar = useAccionDeLista(accion);
+
+  return (
+    <div className="flex w-full flex-col gap-4">
+      {enTopBar ? null : accion}
       {torneos.length === 0 ? (
         <p className="text-sm text-muted-foreground">Todavía no hay torneos.</p>
       ) : (

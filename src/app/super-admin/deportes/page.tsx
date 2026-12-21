@@ -37,9 +37,7 @@ export default async function PaginaDeportes() {
   return (
     <ShellAdmin
       titulo="Deportes"
-      subtitulo="Super Admin · catálogo"
-      tituloMobile="Deportes"
-      subtituloMobile="Super Admin"
+      subtitulo="Super Admin"
       paneles={paneles}
       activo="deportes"
     >

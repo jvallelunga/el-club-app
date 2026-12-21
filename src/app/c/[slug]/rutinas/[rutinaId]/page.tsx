@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -25,8 +24,7 @@ export default async function PaginaRutina({
   params: Promise<{ slug: string; rutinaId: string }>;
 }) {
   const { slug, rutinaId } = await params;
-  const { club, paneles, secciones, clubShell, simulacion, efectivos } =
-    await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/rutinas/${rutinaId}`,
       permiso: {
@@ -57,7 +55,7 @@ export default async function PaginaRutina({
   return (
     <ShellAdmin
       titulo="Rutina"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/rutinas`, etiqueta: "Volver a rutinas" }}
       club={clubShell}
       paneles={paneles}
@@ -77,7 +75,6 @@ export default async function PaginaRutina({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Entrenamientos" titulo="Rutina para ratos libres" />
         {resultado.ok ? (
           <VistaRutina
             jugadores={resultado.rutina.jugadores}

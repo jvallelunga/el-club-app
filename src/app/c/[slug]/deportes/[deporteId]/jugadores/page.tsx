@@ -44,7 +44,7 @@ export default async function PaginaJugadoresDelDeporte({
   const { slug, deporteId } = await params;
   const { anio: anioEnLaUrl } = await searchParams;
   const ruta = `/c/${slug}/deportes/${deporteId}/jugadores`;
-  const { club, efectivos, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+  const { club, efectivos, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: {
@@ -95,8 +95,8 @@ export default async function PaginaJugadoresDelDeporte({
 
   return (
     <ShellAdmin
-      titulo={deporte.nombre}
-      subtitulo="Jugadores del deporte"
+      titulo="Jugadores del deporte"
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/deportes`, etiqueta: "Volver a Deportes" }}
       club={clubShell}
       paneles={paneles}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
@@ -22,6 +22,7 @@ import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -193,6 +194,26 @@ export function DivisionesDelDeporte({
     });
   }
 
+  const abrirNuevaActividad = useCallback(() => {
+    setEditandoActividad({
+      id: null,
+      nombre: "",
+      condicion: CONDICION_VACIA,
+      formatoId: null,
+    });
+  }, [setEditandoActividad]);
+  const accionNueva = useMemo(
+    () =>
+      deporteArchivado ? null : (
+        <Button type="button" onClick={abrirNuevaActividad}>
+          <Plus className="size-4" />
+          Nueva actividad
+        </Button>
+      ),
+    [deporteArchivado, abrirNuevaActividad],
+  );
+  const accionEnTopBar = useAccionDeLista(accionNueva);
+
   function formatoDe(actividad: Actividad) {
     return formatos.find((formato) => formato.id === actividad.formatoId)?.nombre ?? null;
   }
@@ -204,31 +225,12 @@ export function DivisionesDelDeporte({
           <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
             <IconoDeporte clave={icono} className="size-5" />
           </span>
-          <div>
-            <EncabezadoPanel etiqueta={nombreDeporte} titulo="Actividades" />
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Cada actividad agrupa las divisiones de {nombreDeporte}. Para estar en una
-              división hay que cumplir la condición de la actividad y la de la división.
-            </p>
-          </div>
+          <EncabezadoPanel>
+            Cada actividad agrupa las divisiones de {nombreDeporte}. Para estar en una
+            división hay que cumplir la condición de la actividad y la de la división.
+          </EncabezadoPanel>
         </div>
-        {deporteArchivado ? null : (
-          <Button
-            type="button"
-            className="h-10"
-            onClick={() =>
-              setEditandoActividad({
-                id: null,
-                nombre: "",
-                condicion: CONDICION_VACIA,
-                formatoId: null,
-              })
-            }
-          >
-            <Plus className="size-4" />
-            Nueva actividad
-          </Button>
-        )}
+        {accionEnTopBar ? null : accionNueva}
       </div>
 
       {errorLista ? (

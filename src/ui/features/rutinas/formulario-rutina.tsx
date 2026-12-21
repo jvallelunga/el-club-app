@@ -6,7 +6,7 @@ import type { ContenidoParaPlan, FilaPlanInput } from "@/dominio/plan-del-dia";
 import type { ResultadoConId } from "@/dominio/resultado";
 import type { JugadorParaArmarRutina } from "@/dominio/rutina-ratos-libres";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { Button } from "@/ui/nativos/button";
+import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { Input } from "@/ui/nativos/input";
 import { CuerpoPlanCampos, filaVacia } from "@/ui/features/planes/cuerpo-plan-campos";
 
@@ -84,7 +84,7 @@ export function FormularioRutina({
   }
 
   return (
-    <form action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-rutina" action={enviar} className="flex w-full flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">Jugadores</legend>
         <p className="text-sm text-muted-foreground">
@@ -172,9 +172,12 @@ export function FormularioRutina({
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pendiente}>
-        Guardar rutina
-      </Button>
+      <BotoneraDeFormulario
+        formId="formulario-rutina"
+        cancelarHref={`/c/${slug}/rutinas`}
+        etiqueta="Guardar rutina"
+        pendiente={pendiente}
+      />
     </form>
   );
 }

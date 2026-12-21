@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
-import { BotonPrincipal } from "@/ui/compartidos/marco";
+import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
 import { slugDesdeNombre } from "@/dominio/slug";
@@ -45,6 +45,7 @@ export function FormularioNuevoClubReal({
   modo = "crear",
   puedeEditarRutas = true,
   despuesDeGuardar = "/super-admin/clubes",
+  cancelarHref,
   deportesCatalogo = [],
 }: {
   crear: (formData: FormData) => Promise<ResultadoCrearClubCliente>;
@@ -52,6 +53,7 @@ export function FormularioNuevoClubReal({
   modo?: "crear" | "editar";
   puedeEditarRutas?: boolean;
   despuesDeGuardar?: string;
+  cancelarHref?: string;
   deportesCatalogo?: readonly Pick<Deporte, "id" | "nombre">[];
 }) {
   const esEdicion = modo === "editar";
@@ -193,6 +195,7 @@ export function FormularioNuevoClubReal({
 
   return (
     <form
+      id="formulario-club"
       onSubmit={enviar}
       className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
       noValidate
@@ -579,15 +582,12 @@ export function FormularioNuevoClubReal({
             {errorServidor}
           </p>
         ) : null}
-        <BotonPrincipal type="submit" disabled={pending} className="tracking-wide uppercase">
-          {esEdicion
-            ? pending
-              ? "Guardando…"
-              : "Guardar cambios"
-            : pending
-              ? "Creando…"
-              : "Crear club"}
-        </BotonPrincipal>
+        <BotoneraDeFormulario
+          formId="formulario-club"
+          cancelarHref={cancelarHref}
+          etiqueta={esEdicion ? "Guardar cambios" : "Crear club"}
+          pendiente={pending}
+        />
       </div>
     </form>
   );

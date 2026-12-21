@@ -1,4 +1,3 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -20,7 +19,7 @@ export default async function PaginaNuevoTorneo({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/torneos/nuevo`,
     permiso: {
@@ -34,7 +33,7 @@ export default async function PaginaNuevoTorneo({
   return (
     <ShellAdmin
       titulo="Nuevo torneo"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/torneos`, etiqueta: "Volver a torneos" }}
       club={clubShell}
       paneles={paneles}
@@ -54,7 +53,6 @@ export default async function PaginaNuevoTorneo({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Torneos" titulo="Nuevo torneo" />
         {deportes.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             El club necesita un deporte para armar un torneo.

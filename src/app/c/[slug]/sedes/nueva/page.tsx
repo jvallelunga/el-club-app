@@ -1,4 +1,3 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -20,7 +19,7 @@ export default async function PaginaNuevaSede({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/sedes/nueva`,
     permiso: { codigo: "club.editar", seccion: "Sedes e instalaciones" },
@@ -37,7 +36,7 @@ export default async function PaginaNuevaSede({
   return (
     <ShellAdmin
       titulo="Nueva sede"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{
         href: `/c/${club.slug}/sedes`,
         etiqueta: "Volver a sedes",
@@ -60,7 +59,6 @@ export default async function PaginaNuevaSede({
       }
     >
       <div className="flex w-full flex-col gap-6">
-        <EncabezadoPanel etiqueta="Sedes" titulo="Nueva sede" />
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           El nombre identifica la sede. La dirección y el link de Google Maps
           son opcionales; si el link trae coordenadas, se muestra una vista
@@ -69,6 +67,7 @@ export default async function PaginaNuevaSede({
         <FormularioSede
           destino={`/c/${slugClub}/sedes`}
           rutaSedes={`/c/${slugClub}/sedes`}
+          cancelarHref={`/c/${slugClub}/sedes`}
           guardar={guardar}
         />
       </div>

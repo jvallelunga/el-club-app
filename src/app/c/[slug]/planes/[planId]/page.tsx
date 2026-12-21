@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -23,8 +22,7 @@ export default async function PaginaPlanDelDia({
   params: Promise<{ slug: string; planId: string }>;
 }) {
   const { slug, planId } = await params;
-  const { club, paneles, secciones, clubShell, simulacion, efectivos } =
-    await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/planes/${planId}`,
       permiso: {
@@ -47,7 +45,7 @@ export default async function PaginaPlanDelDia({
   return (
     <ShellAdmin
       titulo="Plan del día"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/planes`, etiqueta: "Volver a planes" }}
       club={clubShell}
       paneles={paneles}
@@ -67,7 +65,6 @@ export default async function PaginaPlanDelDia({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Entrenamientos" titulo="Plan del día" />
         {resultado.ok ? (
           <VistaPlanDelDia
             fecha={resultado.plan.fecha}

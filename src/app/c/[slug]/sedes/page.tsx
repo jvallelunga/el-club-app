@@ -23,8 +23,7 @@ export default async function PaginaSedes({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, efectivos, paneles, secciones, clubShell, simulacion } =
-    await cargarPanelClub({
+  const { club, efectivos, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/sedes`,
       permiso: { codigos: ["club.ver", "club.editar"], seccion: "Sedes e instalaciones" },
@@ -35,7 +34,7 @@ export default async function PaginaSedes({
   return (
     <ShellAdmin
       titulo="Sedes"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
@@ -66,13 +65,12 @@ export default async function PaginaSedes({
     >
       <div className="flex w-full flex-col gap-6">
         <div>
-          <EncabezadoPanel etiqueta="Club" titulo="Sedes" />
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <EncabezadoPanel>
             Un club puede tener varias sedes. En cada una se cargan la dirección,
             un link de Google Maps (con una vista previa del pin) y las
             instalaciones: canchas, house, pileta, vestuarios y lo que el club
             sume.
-          </p>
+          </EncabezadoPanel>
         </div>
 
         {sedes.length === 0 ? (

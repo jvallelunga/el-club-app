@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -32,7 +31,7 @@ export default async function PaginaSede({
   params: Promise<{ slug: string; sedeId: string }>;
 }) {
   const { slug, sedeId } = await params;
-  const { club, sesion, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+  const { club, sesion, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/sedes/${sedeId}`,
     permiso: { codigos: ["club.ver", "club.editar"], seccion: "Sedes e instalaciones" },
@@ -76,7 +75,7 @@ export default async function PaginaSede({
   return (
     <ShellAdmin
       titulo={sede.nombre}
-      subtitulo="Sede"
+      subtitulo={subtitulo}
       atras={{
         href: `/c/${club.slug}/sedes`,
         etiqueta: "Volver a sedes",
@@ -85,6 +84,14 @@ export default async function PaginaSede({
       paneles={paneles}
       secciones={secciones}
       activo="sedes"
+      accion={
+        <Button asChild>
+          <Link href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/nueva`}>
+            <Plus className="size-4" />
+            Agregar instalación
+          </Link>
+        </Button>
+      }
       barraSuperior={
         simulacion ? (
           <BarraSimulacion
@@ -99,7 +106,6 @@ export default async function PaginaSede({
       }
     >
       <div className="flex w-full flex-col gap-10">
-        <EncabezadoPanel etiqueta="Sede" titulo={sede.nombre} />
         <FormularioSede
           inicial={{
             nombre: sede.nombre,
@@ -107,6 +113,7 @@ export default async function PaginaSede({
             mapsUrl: sede.maps_url ?? "",
           }}
           destino={`/c/${slugClub}/sedes/${sedeId}`}
+          cancelarHref={`/c/${slugClub}/sedes`}
           guardar={guardar}
         />
 
@@ -121,14 +128,6 @@ export default async function PaginaSede({
                 tipo, un nombre (por ejemplo «Cancha 1») y notas opcionales.
               </p>
             </div>
-            <Button asChild className="h-11 shrink-0 rounded-xl px-4">
-              <Link
-                href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/nueva`}
-              >
-                <Plus className="size-4" />
-                Agregar instalación
-              </Link>
-            </Button>
           </div>
 
           {sede.instalaciones.length === 0 ? (

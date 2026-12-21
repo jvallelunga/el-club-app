@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CONDICION_VACIA, describirCondicion, type Condicion } from "@/dominio/condicion";
 import { aniosDelSelector } from "@/dominio/division-anio";
@@ -19,10 +20,13 @@ import {
   type TorneoParaFormulario,
 } from "@/dominio/torneo";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
+import { AccionesEnFila, useBarraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
+
+const ID_FORMULARIO_TORNEO = "formulario-torneo";
 
 export function FormularioTorneo({
   deportes,
@@ -111,8 +115,51 @@ export function FormularioTorneo({
     (criterio) => !desempate.includes(criterio),
   );
 
+  const borrarTorneo = useCallback(() => {
+    if (!borrar) return;
+    setError(null);
+    startTransition(async () => {
+      const resultado = await borrar();
+      if (!resultado.ok) {
+        setError(resultado.error);
+        return;
+      }
+      router.push(volverHref);
+      router.refresh();
+    });
+  }, [borrar, router, volverHref]);
+
+  const barra = useMemo(() => {
+    if (soloLectura && !(puedeBorrar && borrar)) return null;
+    return (
+      <AccionesEnFila
+        secundaria={
+          <>
+            {puedeBorrar && borrar ? (
+              <Button type="button" variant="outline" disabled={pendiente} onClick={borrarTorneo}>
+                Borrar torneo
+              </Button>
+            ) : null}
+            <Button variant="outline" asChild>
+              <Link href={volverHref}>Cancelar</Link>
+            </Button>
+          </>
+        }
+        principal={
+          soloLectura ? undefined : (
+            <Button type="submit" form={ID_FORMULARIO_TORNEO} disabled={pendiente || deportes.length === 0}>
+              {pendiente ? "Guardando…" : "Guardar"}
+            </Button>
+          )
+        }
+      />
+    );
+  }, [soloLectura, puedeBorrar, borrar, pendiente, borrarTorneo, volverHref, deportes.length]);
+  const enBarra = useBarraDeFormulario(barra);
+
   return (
     <form
+      id={ID_FORMULARIO_TORNEO}
       className="flex w-full flex-col gap-6"
       onSubmit={(evento) => {
         evento.preventDefault();
@@ -435,34 +482,7 @@ export function FormularioTorneo({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        {soloLectura ? null : (
-          <Button type="submit" disabled={pendiente || deportes.length === 0}>
-            Guardar
-          </Button>
-        )}
-        {puedeBorrar && borrar ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pendiente}
-            onClick={() => {
-              setError(null);
-              startTransition(async () => {
-                const resultado = await borrar();
-                if (!resultado.ok) {
-                  setError(resultado.error);
-                  return;
-                }
-                router.push(volverHref);
-                router.refresh();
-              });
-            }}
-          >
-            Borrar torneo
-          </Button>
-        ) : null}
-      </div>
+      {enBarra ? null : barra}
     </form>
   );
 }

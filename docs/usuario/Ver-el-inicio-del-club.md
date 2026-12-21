@@ -3,13 +3,14 @@
 El **Inicio** es la primera pantalla del panel de tu club. Muestra un resumen del día a día, según lo que tus permisos te dejan ver.
 
 1. En el menú, entrá a **Inicio**.
-2. Arriba ves los números que te corresponden:
+2. La barra de arriba dice **Inicio**. Debajo está tu rol en ese club. Si tenés más de uno, van separados por « · ».
+3. En el contenido ves los números que te corresponden:
    - **Jugadores**: Personas en algún plantel del año en curso. Quien está en dos planteles cuenta una sola vez.
    - **Lesionados**: Personas con al menos una lesión activa hoy.
    - **Sesiones**: entrenamientos de hoy al domingo de esta semana que todavía no terminaron.
-3. En **Próximas sesiones**, con la marca **Semana**, ves esas sesiones: la división, **Entrenamiento**, el lugar y cuándo son (**Hoy 18:00**, **Mañana 19:30** o, por ejemplo, **Sáb 10:00**). Tocá una para abrirla. Si no hay, dice **No hay sesiones esta semana.**
-4. Si tenés permiso, aparecen los atajos **Club y estética** y **Admins**.
-5. Si tu club tiene una sola sede y el predio está armado, abajo está el predio. Cómo se mira está en [Ver el predio 3D](Ver-el-predio-3D).
+4. En **Próximas sesiones**, con la marca **Semana**, ves esas sesiones: la división, **Entrenamiento**, el lugar y cuándo son (**Hoy 18:00**, **Mañana 19:30** o, por ejemplo, **Sáb 10:00**). Tocá una para abrirla. Si no hay, dice **No hay sesiones esta semana.**
+5. Si tenés permiso, aparecen los atajos **Club y estética** y **Admins**.
+6. Si tu club tiene una sola sede y el predio está armado, abajo está el predio. Cómo se mira está en [Ver el predio 3D](Ver-el-predio-3D).
 
 ## Notas
 

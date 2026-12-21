@@ -5,7 +5,7 @@ El deporte ya no tiene condición. La condición está en la **actividad** y en 
 ## Cargar o cambiar la condición
 
 1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
-2. Tocá **Nueva actividad**, o el lápiz de una actividad que ya existe.
+2. Tocá **Nueva actividad** en la barra de arriba, o el lápiz de una actividad que ya existe.
 3. En **Condición de la actividad**, tocá **Chequeo** y elegí qué se chequea: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**.
    - Para el sexo, elegí **Masculino** o **Femenino**.
    - Para la edad o el año, completá **desde**, **hasta** o los dos.

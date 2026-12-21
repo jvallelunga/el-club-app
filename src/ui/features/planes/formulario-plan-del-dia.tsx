@@ -10,7 +10,7 @@ import type {
   SesionParaArmarPlan,
 } from "@/dominio/plan-del-dia";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { Button } from "@/ui/nativos/button";
+import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
@@ -71,7 +71,7 @@ export function FormularioPlanDelDia({
   }
 
   return (
-    <form action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-plan" action={enviar} className="flex w-full flex-col gap-4">
       <div className="flex max-w-xs flex-col gap-1.5">
         <Label htmlFor="plan-fecha">Fecha</Label>
         <Input
@@ -156,9 +156,12 @@ export function FormularioPlanDelDia({
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pendiente}>
-        Guardar plan
-      </Button>
+      <BotoneraDeFormulario
+        formId="formulario-plan"
+        cancelarHref={`/c/${slug}/planes`}
+        etiqueta="Guardar plan"
+        pendiente={pendiente}
+      />
     </form>
   );
 }

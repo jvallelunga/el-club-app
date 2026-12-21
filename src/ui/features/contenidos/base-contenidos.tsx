@@ -9,6 +9,7 @@ import {
   type ContenidoEnLista,
 } from "@/dominio/contenidos";
 import type { ResultadoConId } from "@/dominio/resultado";
+import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
 import {
   Dialog,
@@ -16,7 +17,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/ui/nativos/dialog";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -51,6 +51,16 @@ export function BaseContenidos({
       }),
     [contenidos, tag, subidoPor],
   );
+  const accionCargar = useMemo(
+    () =>
+      puedeGestionar ? (
+        <Button type="button" onClick={() => setAbierto(true)}>
+          Cargar contenido
+        </Button>
+      ) : null,
+    [puedeGestionar, setAbierto],
+  );
+  const enTopBar = useAccionDeLista(accionCargar);
 
   function enviar(formData: FormData) {
     setError(null);
@@ -102,11 +112,11 @@ export function BaseContenidos({
         </div>
         {puedeGestionar ? (
           <Dialog open={abierto} onOpenChange={setAbierto}>
-            <DialogTrigger asChild>
-              <Button type="button" className="w-full sm:w-auto">
+            {enTopBar ? null : (
+              <Button type="button" className="w-full sm:w-auto" onClick={() => setAbierto(true)}>
                 Cargar contenido
               </Button>
-            </DialogTrigger>
+            )}
             <DialogContent className="sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>Cargar contenido</DialogTitle>

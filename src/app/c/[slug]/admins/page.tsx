@@ -24,7 +24,7 @@ export default async function PaginaAdminsDelClub({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, sesion, paneles, secciones, simulacion } = await cargarPanelClub({
+  const { club, sesion, paneles, secciones, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/admins`,
     permiso: { codigo: "roles.ver", seccion: "Roles y accesos" },
@@ -81,6 +81,7 @@ export default async function PaginaAdminsDelClub({
         ) : null
       }
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
+      subtitulo={subtitulo}
       invitar={invitar}
       quitar={quitar}
       cancelar={cancelar}

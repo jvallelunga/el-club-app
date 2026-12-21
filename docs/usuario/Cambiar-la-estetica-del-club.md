@@ -13,7 +13,7 @@ En **Club y estética** cambiás el nombre, el escudo, el modo de color y los co
 5. En **Colores**, dejá tildado **Usar los mismos colores en claro y oscuro**, o destildalo para cargar por separado **Principal · modo claro**, **Secundario · modo claro**, **Principal · modo oscuro** y **Secundario · modo oscuro**.
 6. Completá el color principal (obligatorio) y, si querés, el secundario. Si el secundario queda vacío, los detalles usan un gris.
 7. En el celular, **Ver vista previa** muestra cómo queda. Al costado, en la computadora, la **Vista previa** muestra el modo **Claro** y el **Oscuro**.
-8. Tocá **Guardar cambios**.
+8. Abajo, tocá **Guardar cambios**. **Cancelar** vuelve al inicio del club.
 
 ## Notas
 

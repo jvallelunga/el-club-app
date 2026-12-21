@@ -15,7 +15,7 @@ Si la base está vacía, dice «Todavía no hay contenidos en la base del club.�
 
 ## Cargar un contenido
 
-1. En **Contenidos**, tocá **Cargar contenido**.
+1. En **Contenidos**, tocá **Cargar contenido** en la barra de arriba, a la derecha.
 2. El diálogo dice «Pegá el link. El video se muestra embebido; no se descarga.»
 3. Completá **Link** y **Título**. **Descripción** es opcional.
 4. En **Tags**, la ayuda dice «Separados por coma. Podés crear tags nuevos.»

@@ -5,16 +5,16 @@ Las instalaciones son lo que tu club usa en una sede: canchas, house, pileta, ve
 ## Agregar una instalación
 
 1. En el menú, entrá a **Sedes** y elegí la sede.
-2. En **Instalaciones**, tocá **Agregar instalación**.
+2. Tocá **Agregar instalación** en la barra de arriba, a la derecha.
 3. En **Tipo**, elegí qué es: Cancha de rugby, Cancha de hockey, Cancha de tenis, Cancha de fútbol, House, Pileta, Gym, Vestuario, Quincho, Salón u Otra.
 4. En **Nombre**, poné cómo la distinguen, por ejemplo «Cancha 1».
 5. Si querés, agregá **Notas**, por ejemplo «Césped natural, con iluminación».
-6. Tocá **Agregar instalación**.
+6. Abajo, tocá **Agregar instalación**. **Cancelar** vuelve a la sede.
 
 ## Editar o eliminar una instalación
 
 1. En la pantalla de la sede, buscá la instalación en **Instalaciones**.
-2. Tocá **Editar** para cambiar el tipo, el nombre o las notas, y después **Guardar instalación**.
+2. Tocá **Editar** para cambiar el tipo, el nombre o las notas. Abajo, tocá **Guardar instalación**. **Cancelar** vuelve a la sede.
 3. Tocá **Eliminar** para borrarla. Te pide confirmar antes. Si estaba en el [predio 3D](Ver-el-predio-3D), también sale de ahí.
 
 ## Notas

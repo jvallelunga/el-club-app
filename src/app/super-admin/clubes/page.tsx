@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { BotonPrincipal } from "@/ui/compartidos/marco";
-import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { AccionesEnFila, ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { DESCRIPCION_CLUBES } from "@/ui/compartidos/descripciones-panel";
 import { Button } from "@/ui/nativos/button";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
@@ -18,7 +19,6 @@ import { eliminarClub, restaurarClub } from "@/datos/comandos/clubes";
 import type { Club } from "@/datos/tipos";
 import { type ClubDeLaLista } from "@/ui/features/admin/lista-clubes";
 import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
-import { Titular } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
 
@@ -29,20 +29,24 @@ function textoAdmins(cantidad: number): string {
 }
 
 const botonCrear = (
-  <div className="flex flex-wrap gap-2">
-    <Button asChild className="h-10 px-3 text-sm tracking-wide uppercase">
-      <Link href="/super-admin/nuevo-club">
-        <Plus className="size-4" />
-        Crear club
-      </Link>
-    </Button>
-    <Button asChild variant="outline" className="h-10 px-3 text-sm tracking-wide uppercase">
-      <Link href="/super-admin/clubes/no-afiliados/nuevo">
-        <Plus className="size-4" />
-        Club no afiliado
-      </Link>
-    </Button>
-  </div>
+  <AccionesEnFila
+    secundaria={
+      <Button asChild variant="outline">
+        <Link href="/super-admin/clubes/no-afiliados/nuevo">
+          <Plus className="size-4" />
+          Club no afiliado
+        </Link>
+      </Button>
+    }
+    principal={
+      <Button asChild>
+        <Link href="/super-admin/nuevo-club">
+          <Plus className="size-4" />
+          Crear club
+        </Link>
+      </Button>
+    }
+  />
 );
 
 export default async function PaginaClubes() {
@@ -68,35 +72,12 @@ export default async function PaginaClubes() {
     <ShellAdmin
       titulo="Clubes"
       subtitulo="Super Admin"
-      tituloMobile="Super Admin"
-      subtituloMobile="Todos los clubes"
       paneles={paneles}
       activo="clubes"
       accion={botonCrear}
     >
       <div className="flex flex-col gap-6">
-        <div className="flex items-end justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <Titular className="text-3xl lg:hidden">Clubes</Titular>
-            <p className="text-sm text-muted-foreground">
-              Afiliados, no afiliados y propuestos
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 md:hidden">
-          <BotonPrincipal asChild className="tracking-wide uppercase">
-            <Link href="/super-admin/nuevo-club">
-              <Plus className="size-4" />
-              Crear club
-            </Link>
-          </BotonPrincipal>
-          <Button asChild variant="outline">
-            <Link href="/super-admin/clubes/no-afiliados/nuevo">
-              Crear club no afiliado
-            </Link>
-          </Button>
-        </div>
+        <EncabezadoPanel>{DESCRIPCION_CLUBES}</EncabezadoPanel>
 
         <ListaClubesSuperAdmin
           afiliados={clubes.map(clubDeLaLista)}

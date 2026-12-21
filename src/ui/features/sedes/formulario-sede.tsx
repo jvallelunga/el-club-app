@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
-import { BotonPrincipal } from "@/ui/compartidos/marco";
+import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { MapaEstatico } from "./mapa-estatico";
 
 const CAMPO = "h-12 rounded-xl px-3 text-base";
@@ -17,12 +17,14 @@ export function FormularioSede({
   inicial,
   destino,
   rutaSedes,
+  cancelarHref,
   guardar,
 }: {
   inicial?: { nombre: string; direccion: string; mapsUrl: string };
   destino: string;
   /** Al crear, se va a `${rutaSedes}/${id}`. Es texto y no una función porque la página es un Server Component. */
   rutaSedes?: string;
+  cancelarHref?: string;
   guardar: (formData: FormData) => Promise<ResultadoGuardarSede>;
 }) {
   const router = useRouter();
@@ -41,6 +43,7 @@ export function FormularioSede({
 
   return (
     <form
+      id="formulario-sede"
       className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8"
       onSubmit={(evento) => {
         evento.preventDefault();
@@ -129,13 +132,12 @@ export function FormularioSede({
         <div className="lg:hidden">
           <MapaEstatico link={preview.link} direccion={preview.direccion} />
         </div>
-        <BotonPrincipal type="submit" disabled={pending}>
-          {pending
-            ? "Guardando…"
-            : inicial
-              ? "Guardar sede"
-              : "Crear sede"}
-        </BotonPrincipal>
+        <BotoneraDeFormulario
+          formId="formulario-sede"
+          cancelarHref={cancelarHref}
+          etiqueta={inicial ? "Guardar sede" : "Crear sede"}
+          pendiente={pending}
+        />
       </div>
       <div className="hidden lg:sticky lg:top-6 lg:block">
         <MapaEstatico link={preview.link} direccion={preview.direccion} />

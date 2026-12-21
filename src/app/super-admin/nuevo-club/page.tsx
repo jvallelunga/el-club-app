@@ -7,7 +7,6 @@ import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { separarBorrados } from "@/dominio/deportes";
-import { Etiqueta } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +24,6 @@ export default async function PaginaNuevoClub() {
       activo="clubes"
     >
       <div className="flex w-full flex-col gap-6">
-        <Etiqueta>Alta</Etiqueta>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Nombre, identificador, escudo, modo de color, paleta por modo y, si
           ya lo tiene, el dominio del sitio web. Si no cargás el secundario,
@@ -33,6 +31,7 @@ export default async function PaginaNuevoClub() {
         </p>
         <FormularioNuevoClubReal
           crear={crearClub}
+          cancelarHref="/super-admin/clubes"
           deportesCatalogo={activos.map((deporte) => ({
             id: deporte.id,
             nombre: deporte.nombre,

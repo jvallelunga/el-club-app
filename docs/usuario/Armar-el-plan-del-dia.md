@@ -15,14 +15,14 @@ Si podés ver planes y esa sesión ya tiene uno, en las [sesiones de la divisió
 
 ## Armar uno
 
-1. En **Planes**, tocá **Armar plan**. La pantalla se llama **Armar plan del día**.
+1. En **Planes**, tocá **Armar plan** en la barra de arriba, a la derecha. La pantalla se llama **Armar plan del día**.
 2. Elegí la **Fecha**.
 3. En **Divisiones**, marcá una o varias. La ayuda dice: «Un plan puede abarcar varias divisiones. Cada una se vincula a su sesión de esa fecha.»
 4. Si la división tiene una sola sesión ese día, la pantalla dice «Se vincula a la sesión de» y el horario. Si tiene más de una, en **Sesión de** y el nombre de la división elegí el horario, o dejá **Elegí la sesión** hasta elegirla.
 5. En **Objetivos del día**, escribí al menos uno. **Sumar objetivo** agrega otro. **Quitar** saca uno si hay más de uno.
 6. En **Actividades**, completá **Bloque**, **Minutos**, **Intensidad** (**MEDIA**, **ALTA** o **POR DIVISIÓN**), **Objetivo**, **Actividad** y **Puntos a tener en cuenta**. En **Contenido de la base** podés dejar **Sin contenido** o elegir un contenido ya cargado.
 7. **Sumar actividad** agrega otra fila. **Quitar actividad** saca una si hay más de una.
-8. Tocá **Guardar plan**.
+8. Abajo, tocá **Guardar plan**. **Cancelar** vuelve a la lista.
 
 ## Notas
 

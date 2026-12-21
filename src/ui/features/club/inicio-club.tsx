@@ -9,12 +9,12 @@ import { EncabezadoPanel, Etiqueta, NumeroAcento } from "@/ui/compartidos/esteti
 
 export function InicioClub({
   slug,
-  etiqueta,
+  descripcion,
   resumen,
   accesos,
 }: {
   slug: string;
-  etiqueta: string;
+  descripcion: string;
   resumen: ResumenInicioClub;
   accesos?: { href: string; etiqueta: string }[];
 }) {
@@ -33,7 +33,7 @@ export function InicioClub({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <EncabezadoPanel etiqueta={etiqueta} titulo="Inicio" />
+      <EncabezadoPanel>{descripcion}</EncabezadoPanel>
 
       {metricas.length > 0 ? (
         <div

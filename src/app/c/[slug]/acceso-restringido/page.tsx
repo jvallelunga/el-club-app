@@ -5,6 +5,7 @@ import { Button } from "@/ui/nativos/button";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
+import { subtituloParaClub } from "@/datos/consultas/panel-club";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { permisosDelClubDelPedido } from "@/datos/consultas/permisos-efectivos";
 import {
@@ -22,7 +23,6 @@ import {
 } from "@/dominio/permisos-efectivos";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
-import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 import {
   simularCombinacionDeRoles,
   simularPersonaDelClub,
@@ -72,10 +72,18 @@ export default async function PaginaAccesoRestringido({
       }
     : null;
 
+  const subtitulo = await subtituloParaClub({
+    sesion,
+    clubId: club.id,
+    nombresSimulados: simulacion?.estado
+      ? simulacion.estado.roles.map((rol) => rol.nombre)
+      : null,
+  });
+
   return (
     <ShellAdmin
       titulo="Acceso restringido"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       club={clubShell}
       paneles={paneles}
       secciones={secciones}
@@ -97,8 +105,6 @@ export default async function PaginaAccesoRestringido({
           <ShieldOff className="size-6 text-muted-foreground" aria-hidden />
         </div>
         <div className="flex flex-col gap-3">
-          <Etiqueta>Permisos</Etiqueta>
-          <Titular className="text-4xl">Acceso restringido</Titular>
           <p className="text-sm leading-relaxed text-muted-foreground">
             {mensajeAccesoRestringido({
               seccion: nombreSeccion,

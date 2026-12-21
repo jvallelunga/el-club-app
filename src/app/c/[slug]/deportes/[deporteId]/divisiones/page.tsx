@@ -36,7 +36,7 @@ export default async function PaginaDivisionesDelDeporte({
 }) {
   const { slug, deporteId } = await params;
   const ruta = `/c/${slug}/deportes/${deporteId}/divisiones`;
-  const { club, paneles, secciones, clubShell, simulacion } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: {
@@ -62,8 +62,8 @@ export default async function PaginaDivisionesDelDeporte({
 
   return (
     <ShellAdmin
-      titulo={deporte.nombre}
-      subtitulo="Actividades"
+      titulo="Actividades"
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/deportes`, etiqueta: "Volver a Deportes" }}
       club={clubShell}
       paneles={paneles}

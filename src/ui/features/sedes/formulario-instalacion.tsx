@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
-import { BotonPrincipal } from "@/ui/compartidos/marco";
+import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { cn } from "@/lib/utils";
 import {
   TIPOS_INSTALACION,
@@ -53,7 +53,7 @@ export function FormularioInstalacion({
     etiquetaBoton ?? (inicial ? "Guardar instalación" : "Agregar instalación");
 
   return (
-    <form
+    <form id="formulario-instalacion"
       className="flex w-full flex-col gap-5"
       onSubmit={(evento) => {
         evento.preventDefault();
@@ -141,9 +141,12 @@ export function FormularioInstalacion({
         </p>
       ) : null}
 
-      <BotonPrincipal type="submit" disabled={pending}>
-        {pending ? "Guardando…" : textoBoton}
-      </BotonPrincipal>
+      <BotoneraDeFormulario
+        formId="formulario-instalacion"
+        cancelarHref={destino}
+        etiqueta={textoBoton}
+        pendiente={pending}
+      />
     </form>
   );
 }

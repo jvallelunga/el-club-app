@@ -9,11 +9,11 @@ Asignar un rol a una persona está en [Asignar roles y habilitar acceso](Asignar
 1. En el menú, entrá a **Roles**.
 2. Cada fila muestra el nombre, el nivel y cuántos permisos tiene.
 
-La pantalla dice: «Armá los roles de este club: nombre, nivel y permisos. El Super Admin es el único rol fijo del sistema.»
+La pantalla dice: «Los roles del club, con su nivel y sus permisos. Los crean y los cambian el Admin del club y el Super Admin.»
 
 ## Crear un rol
 
-1. Tocá **Nuevo rol**.
+1. Tocá **Nuevo rol** en la barra de arriba, a la derecha.
 2. Completá el **Nombre**. La **Descripción** es opcional.
 3. Elegí el **Nivel**: **Club**, **Deporte del club**, **Actividad** o **División-año**.
 4. En **Permisos**, abrí cada módulo y marcá lo que ese rol puede hacer. **Seleccionar todo el módulo** marca los de ese módulo. **Limpiar** los saca.

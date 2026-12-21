@@ -5,7 +5,7 @@ Un **jugador** de un deporte de tu club, en un año, es una Persona que está en
 ## Abrir la lista
 
 1. En el menú, entrá a **Deportes**.
-2. En un deporte habilitado, tocá **Jugadores** con el número del año en curso (por ejemplo **Jugadores (3)**).
+2. En un deporte habilitado, tocá **Jugadores** con el número del año en curso (por ejemplo **Jugadores (3)**). La pantalla se llama **Jugadores del deporte**.
 
 ## Ver otro año
 

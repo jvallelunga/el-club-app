@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
@@ -49,7 +48,6 @@ export default async function PaginaClubNoAfiliado({
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Clubes" titulo={elegido.nombre} />
         <AccionesClubPropuesto
           club={elegido}
           existentes={lista.filter((item) => item.estado === "aprobado")}
@@ -61,6 +59,8 @@ export default async function PaginaClubNoAfiliado({
           inicial={elegido}
           puedeEditar
           volverHref="/super-admin/clubes/no-afiliados"
+          cancelarHref="/super-admin/clubes"
+          usarBarra
           guardar={editarRivalExternoSuperAdmin.bind(null, elegido.id)}
           deportes={activos.map((deporte) => ({
             id: deporte.id,

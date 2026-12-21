@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -22,8 +21,7 @@ export default async function PaginaClubNoAfiliadoDelClub({
   params: Promise<{ slug: string; rivalId: string }>;
 }) {
   const { slug, rivalId } = await params;
-  const { club, paneles, secciones, clubShell, simulacion } =
-    await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/clubes-no-afiliados/${rivalId}`,
       permiso: { codigo: PERMISO_VER_TORNEOS, seccion: "Torneos" },
@@ -38,7 +36,7 @@ export default async function PaginaClubNoAfiliadoDelClub({
   return (
     <ShellAdmin
       titulo={elegido.nombre}
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/torneos`, etiqueta: "Volver a torneos" }}
       club={clubShell}
       paneles={paneles}
@@ -58,11 +56,11 @@ export default async function PaginaClubNoAfiliadoDelClub({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Torneos" titulo={elegido.nombre} />
         <FormularioRivalExterno
           inicial={elegido}
           puedeEditar={puedeEditar}
           volverHref={`/c/${club.slug}/torneos`}
+          usarBarra
           guardar={editarRivalExternoDelClub.bind(null, club.id, elegido.id)}
         />
       </div>

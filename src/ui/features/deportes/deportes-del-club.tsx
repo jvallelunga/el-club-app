@@ -115,12 +115,11 @@ export function DeportesDelClub({
   return (
     <div className="flex w-full flex-col gap-6">
       <div>
-        <EncabezadoPanel etiqueta="Club" titulo="Deportes" />
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+        <EncabezadoPanel>
           {puedeHabilitar
             ? `Habilitá los deportes de ${nombreClub}. El Admin arma las actividades y las divisiones.`
             : `Los deportes habilitados en ${nombreClub}. En cada uno se arman las actividades y las divisiones.`}
-        </p>
+        </EncabezadoPanel>
         {puedeHabilitar ? (
           <div className="mt-2">
             <EtiquetaSoloSuperAdmin />

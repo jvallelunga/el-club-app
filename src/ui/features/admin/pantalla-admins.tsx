@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/ui/nativos/dialog";
 import { BotonPrincipal } from "@/ui/compartidos/marco";
+import { DESCRIPCION_ADMINS } from "@/ui/compartidos/descripciones-panel";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
@@ -66,6 +67,7 @@ export function PantallaAdminsReal({
   secciones,
   barraSuperior,
   atras,
+  subtitulo,
   invitar,
   quitar,
   cancelar,
@@ -79,6 +81,7 @@ export function PantallaAdminsReal({
   secciones?: readonly SeccionNavClub[];
   barraSuperior?: React.ReactNode;
   atras: { href: string; etiqueta: string };
+  subtitulo: string;
   invitar: (
     email: string,
   ) => Promise<
@@ -224,7 +227,7 @@ export function PantallaAdminsReal({
   return (
     <ShellAdmin
       titulo="Admins"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={atras}
       club={clubShell}
       paneles={paneles}
@@ -236,7 +239,7 @@ export function PantallaAdminsReal({
         <div className="flex items-center gap-3">
           <EscudoClub club={clubShell} />
           <div className="min-w-0">
-            <EncabezadoPanel etiqueta="Accesos" titulo="Admins" />
+            <EncabezadoPanel>{DESCRIPCION_ADMINS}</EncabezadoPanel>
             <p className="mt-2 text-sm text-muted-foreground">
               {textoCantidadAdmins(admins.length, invitaciones.length)}
             </p>

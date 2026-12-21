@@ -21,8 +21,7 @@ export default async function PaginaContenidos({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion, efectivos } =
-    await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, efectivos, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/contenidos`,
       permiso: {
@@ -36,7 +35,7 @@ export default async function PaginaContenidos({
   return (
     <ShellAdmin
       titulo="Contenidos"
-      subtitulo={club.nombre}
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}`, etiqueta: "Volver al inicio" }}
       club={clubShell}
       paneles={paneles}
@@ -57,11 +56,10 @@ export default async function PaginaContenidos({
     >
       <div className="flex w-full flex-col gap-4">
         <div>
-          <EncabezadoPanel etiqueta="Entrenamientos" titulo="Contenidos" />
-          <p className="mt-2 text-sm text-muted-foreground">
+          <EncabezadoPanel>
             Base del club: contenidos para entrenadores y preparadores
             físicos. Se muestran embebidos; no se descarga el video.
-          </p>
+          </EncabezadoPanel>
         </div>
         {resultado.ok ? (
           <BaseContenidos

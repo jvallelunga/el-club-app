@@ -5,7 +5,6 @@ import type { JugadorDelDeporteEnAnio } from "@/dominio/jugadores";
 import { textoCantidadJugadores, type ClaveIconoDeporte } from "@/dominio/deportes";
 import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 import type { ResultadoSimple } from "@/dominio/resultado";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Label } from "@/ui/nativos/label";
 import { IconoDeporte } from "./icono-deporte";
 import { PosicionesDeLaPersona } from "./posiciones-de-la-persona";
@@ -54,8 +53,8 @@ export function JugadoresDelDeporte({
             <IconoDeporte clave={icono} className="size-5" />
           </span>
           <div className="min-w-0">
-            <EncabezadoPanel etiqueta="Jugadores" titulo={nombreDeporte} />
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="truncate text-sm font-medium">{nombreDeporte}</p>
+            <p className="text-sm text-muted-foreground">
               {textoCantidadJugadores(jugadores.length)} en {anio}
             </p>
           </div>

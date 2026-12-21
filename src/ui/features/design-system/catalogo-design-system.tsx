@@ -84,7 +84,7 @@ import { ListaRutinas } from "@/ui/features/rutinas/lista-rutinas";
 import { VistaRutina } from "@/ui/features/rutinas/vista-rutina";
 import { VistaRutinaPorPosicion } from "@/ui/features/rutinas/vista-rutina-por-posicion";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
-import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { AccionesEnFila, BotoneraDeFormulario, ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -642,7 +642,7 @@ export function CatalogoDesignSystem() {
           />
           <InicioClub
             slug="club-atletico-ejemplo"
-            etiqueta="Panel del club"
+            descripcion="El inicio del club, con un resumen y los accesos a sus secciones."
             resumen={{
               jugadores: 18,
               lesionados: 4,
@@ -1287,7 +1287,10 @@ export function CatalogoDesignSystem() {
               ],
             }}
           />
-          <EncabezadoPanel etiqueta="Panel del club" titulo="Personas" />
+          <EncabezadoPanel>
+            Una sola lista de Personas del club. Cada fila muestra los vínculos
+            deportivos del año en curso.
+          </EncabezadoPanel>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <NumeroAcento valor="18" etiqueta="Plantel" />
             <NumeroAcento valor="4" etiqueta="Candidatos" />
@@ -1342,6 +1345,9 @@ export function CatalogoDesignSystem() {
               <ShellAdmin
                 titulo="Inicio"
                 subtitulo="Super Admin"
+                accion={
+                  <Button type="button">Nuevo deporte</Button>
+                }
                 paneles={{ esSuperAdmin: true, clubes: [] }}
                 activo="inicio"
                 llenarMarco
@@ -1368,7 +1374,13 @@ export function CatalogoDesignSystem() {
             >
               <ShellAdmin
                 titulo="Inicio"
-                subtitulo="Club Ejemplo"
+                subtitulo="Admin de Club"
+                barraAcciones={
+                  <AccionesEnFila
+                    secundaria={<Button variant="outline">Cancelar</Button>}
+                    principal={<Button>Guardar</Button>}
+                  />
+                }
                 club={{ slug: "club-ejemplo", nombre: "Club Ejemplo" }}
                 paneles={{
                   esSuperAdmin: true,
@@ -1391,11 +1403,17 @@ export function CatalogoDesignSystem() {
                 }
               >
                 <p className="text-sm text-muted-foreground">
-                  Panel del club, visto por el Super Admin.
+                  Panel del club, visto por el Super Admin. La barra de abajo
+                  usa el mismo alto que el bloque de la cuenta.
                 </p>
               </ShellAdmin>
             </ProveedorCuenta>
           </div>
+          <BotoneraDeFormulario
+            formId="catalogo-formulario"
+            cancelarHref="/design-system"
+            etiqueta="Guardar"
+          />
           <div className="flex flex-wrap items-start gap-6">
             <ProveedorCuenta
               cuenta={{

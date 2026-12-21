@@ -13,7 +13,7 @@ La pantalla se llama **Actividades**. Dice que cada actividad agrupa las divisio
 
 ## Crear una actividad
 
-1. Tocá **Nueva actividad**.
+1. Tocá **Nueva actividad** en la barra de arriba, a la derecha.
 2. Completá el **Nombre** (no se puede repetir en ese deporte de tu club).
 3. Si el deporte tiene formatos, elegí el **Formato (opcional)**. Podés dejar **Sin formato**.
 4. En **Condición**, armá la **Condición de la actividad** con **Chequeo**: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**. Sin chequeos, la cumple cualquier persona. Cómo se lee una condición está en [Ver los deportes del club](Elegir-los-deportes-del-club).

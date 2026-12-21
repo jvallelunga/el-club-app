@@ -23,7 +23,6 @@ import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { modoColorClubOLibre } from "@/dominio/estetica-club";
 import { deportesParaHabilitar } from "@/dominio/deportes";
 import { cantidadJugadoresPorDeporteEnElAnio } from "@/dominio/jugadores";
-import { Etiqueta } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
 
@@ -58,13 +57,12 @@ export default async function PaginaEditarClub({
   return (
     <ShellAdmin
       titulo="Editar club"
-      subtitulo={club.nombre}
+      subtitulo="Super Admin"
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
       paneles={paneles}
       activo="clubes"
     >
       <div className="flex w-full flex-col gap-6">
-        <Etiqueta>Edición</Etiqueta>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Podés cambiar el nombre, el escudo, el modo de color, la paleta por
           modo y el dominio del sitio web. El identificador no se modifica. Si
@@ -73,6 +71,7 @@ export default async function PaginaEditarClub({
         <FormularioNuevoClubReal
           modo="editar"
           crear={guardar}
+          cancelarHref="/super-admin/clubes"
           inicial={{
             nombre: club.nombre,
             slug: club.slug,

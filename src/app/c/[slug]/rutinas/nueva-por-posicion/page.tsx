@@ -1,4 +1,3 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -20,7 +19,7 @@ export default async function PaginaNuevaRutinaPorPosicion({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, paneles, secciones, clubShell, simulacion } = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/rutinas/nueva-por-posicion`,
     permiso: {
@@ -33,8 +32,8 @@ export default async function PaginaNuevaRutinaPorPosicion({
 
   return (
     <ShellAdmin
-      titulo="Armar rutina"
-      subtitulo={club.nombre}
+      titulo="Armar rutina por posición de juego"
+      subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/rutinas`, etiqueta: "Volver a rutinas" }}
       club={clubShell}
       paneles={paneles}
@@ -54,7 +53,6 @@ export default async function PaginaNuevaRutinaPorPosicion({
       }
     >
       <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel etiqueta="Entrenamientos" titulo="Armar rutina por posición de juego" />
         {resultado.ok ? (
           <FormularioRutinaPorPosicion
             slug={club.slug}
