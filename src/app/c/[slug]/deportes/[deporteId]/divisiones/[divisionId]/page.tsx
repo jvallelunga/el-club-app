@@ -238,7 +238,6 @@ export default async function PaginaDivisionAnio({
       paneles={paneles}
       secciones={secciones}
       activo="deportes-club"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

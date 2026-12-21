@@ -75,6 +75,8 @@ import { VistaRutina } from "@/ui/features/rutinas/vista-rutina";
 import { VistaRutinaPorPosicion } from "@/ui/features/rutinas/vista-rutina-por-posicion";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
+import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 
 const PALETAS = {
   producto: { etiqueta: "Producto", paleta: paletaProducto },
@@ -655,9 +657,9 @@ export function CatalogoDesignSystem() {
             <NumeroAcento valor="1" etiqueta="Conflicto" />
           </div>
           <p className="text-sm text-muted-foreground">
-            En el panel del club, el Admin deja el selector Claro / Oscuro /
+            En el panel del club, el Admin deja elegir Claro / Oscuro /
             Sistema o fija un modo. Si el modo está fijo, el selector no
-            aparece.
+            aparece en la configuración de la cuenta.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <ProveedorAparienciaClub selectorVisible>
@@ -692,17 +694,52 @@ export function CatalogoDesignSystem() {
               </p>
             </MarcoAcceso>
           </div>
-          <div className="h-[28rem] overflow-hidden border border-border">
-            <ShellAdmin
-              titulo="Inicio"
-              subtitulo="Super Admin"
-              paneles={{ esSuperAdmin: true, clubes: [] }}
-              activo="inicio"
+          <div className="h-[40rem] overflow-auto border border-border">
+            <ProveedorCuenta
+              cuenta={{
+                nombre: "Cuenta Ejemplo",
+                email: "cuenta@ejemplo.com",
+                fotoUrl: null,
+              }}
             >
-              <p className="text-sm text-muted-foreground">
-                Panel del Super Admin.
+              <ShellAdmin
+                titulo="Inicio"
+                subtitulo="Super Admin"
+                paneles={{ esSuperAdmin: true, clubes: [] }}
+                activo="inicio"
+                llenarMarco
+              >
+                <p className="text-sm text-muted-foreground">
+                  Panel del Super Admin. El avatar abre la configuración de la
+                  cuenta.
+                </p>
+              </ShellAdmin>
+            </ProveedorCuenta>
+          </div>
+          <div className="flex flex-wrap items-start gap-6">
+            <ProveedorCuenta
+              cuenta={{
+                nombre: "Cuenta Ejemplo",
+                email: "cuenta@ejemplo.com",
+                fotoUrl: null,
+              }}
+            >
+              <MenuCuenta hacia="abajo" alinear="izquierda" conNombre />
+            </ProveedorCuenta>
+            <ProveedorAparienciaClub selectorVisible={false}>
+              <ProveedorCuenta
+                cuenta={{
+                  nombre: "Cuenta Ejemplo",
+                  email: "cuenta@ejemplo.com",
+                  fotoUrl: null,
+                }}
+              >
+                <MenuCuenta hacia="abajo" alinear="izquierda" conNombre />
+              </ProveedorCuenta>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Modo fijo: el menú no muestra el selector
               </p>
-            </ShellAdmin>
+            </ProveedorAparienciaClub>
           </div>
         </section>
 

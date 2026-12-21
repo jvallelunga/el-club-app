@@ -16,7 +16,7 @@ Si sos DT, en el [plantel](Armar-el-plantel-de-una-division) y en [Jugadores de 
 
 Con permiso para ver contenidos, el menú muestra **Contenidos**: [Usar la base de contenidos](Usar-la-base-de-contenidos). Con permiso para ver planes, muestra **Planes** y **Rutinas**: [Armar el plan del día](Armar-el-plan-del-dia) y [Armar rutinas para ratos libres](Armar-rutinas-para-ratos-libres). En Entrenador, DT y PF esos permisos vienen incluidos.
 
-Si el club deja elegir, podés cambiar el modo de color: [Elegir el modo de color](Elegir-el-modo-de-color).
+Si el club deja elegir, podés cambiar el modo de color desde el avatar de tu cuenta: [Elegir el modo de color](Elegir-el-modo-de-color).
 
 Si intentás abrir algo que no te corresponde, la app muestra **Acceso restringido** y te explica que no tenés permiso para esa sección.
 

@@ -230,7 +230,6 @@ export function PantallaAdminsReal({
       paneles={paneles}
       secciones={secciones}
       activo="admins"
-      salirEnMobile={false}
       barraSuperior={barraSuperior}
     >
       <div className="flex w-full flex-col gap-6">

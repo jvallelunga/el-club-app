@@ -79,7 +79,6 @@ export default async function PaginaAccesoRestringido({
       club={clubShell}
       paneles={paneles}
       secciones={secciones}
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

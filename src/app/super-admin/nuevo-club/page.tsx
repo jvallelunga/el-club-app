@@ -20,7 +20,6 @@ export default async function PaginaNuevoClub() {
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
       paneles={paneles}
       activo="clubes"
-      salirEnMobile={false}
     >
       <div className="flex w-full flex-col gap-6">
         <Etiqueta>Alta</Etiqueta>

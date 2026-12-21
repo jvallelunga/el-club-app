@@ -7,8 +7,11 @@ import { ProveedorTema } from "@/ui/fundamentos/proveedor-tema";
 import "./globals.css";
 import { paletasDelClub, selectorTemaDelClubVisible, temaForzadoDelClub } from "@/dominio/estetica-club";
 import { marcaClubDePeticion } from "@/datos/consultas/marca-club";
+import { hayConfiguracionSupabase } from "@/datos/env-supabase";
+import { sesionDelPedido } from "@/datos/consultas/sesion";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
+import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 import { paletaProducto } from "@/ui/fundamentos/tema";
 
@@ -56,9 +59,16 @@ export default async function RootLayout({
   const selectorClubVisible = clubHost
     ? selectorTemaDelClubVisible(clubHost.modo_color)
     : true;
+  const sesion = hayConfiguracionSupabase() ? await sesionDelPedido() : null;
+  const cuenta = sesion
+    ? {
+        nombre: sesion.nombre,
+        email: sesion.email,
+        fotoUrl: sesion.fotoUrl ?? null,
+      }
+    : null;
   const ocultarSelectorFlotante =
     ruta.startsWith("/mocks/redeseno") ||
-    ruta.startsWith("/mocks/cuenta") ||
     ruta === "/" ||
     ruta === "/ingreso" ||
     ruta.startsWith("/super-admin") ||
@@ -77,14 +87,16 @@ export default async function RootLayout({
         <ProveedorTema tema={temaForzado}>
           <ProveedorPaleta paleta={paleta} paletaOscuro={paletaOscuro}>
             <ProveedorAparienciaClub selectorVisible={selectorClubVisible}>
-              <ProveedorConsulta>
-                {ocultarSelectorFlotante ? null : (
-                  <div className="fixed top-3 right-3 z-50">
-                    <SelectorTema />
-                  </div>
-                )}
-                {children}
-              </ProveedorConsulta>
+              <ProveedorCuenta cuenta={cuenta}>
+                <ProveedorConsulta>
+                  {ocultarSelectorFlotante ? null : (
+                    <div className="fixed top-3 right-3 z-50">
+                      <SelectorTema />
+                    </div>
+                  )}
+                  {children}
+                </ProveedorConsulta>
+              </ProveedorCuenta>
             </ProveedorAparienciaClub>
           </ProveedorPaleta>
         </ProveedorTema>

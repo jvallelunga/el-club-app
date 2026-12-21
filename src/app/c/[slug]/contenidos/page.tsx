@@ -42,7 +42,6 @@ export default async function PaginaContenidos({
       paneles={paneles}
       secciones={secciones}
       activo="contenidos"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

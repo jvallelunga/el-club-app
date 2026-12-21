@@ -39,7 +39,6 @@ export default async function PaginaEditarClub({
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
       paneles={paneles}
       activo="clubes"
-      salirEnMobile={false}
     >
       <div className="flex w-full flex-col gap-6">
         <Etiqueta>Edición</Etiqueta>

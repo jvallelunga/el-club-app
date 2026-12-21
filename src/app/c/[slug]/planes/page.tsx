@@ -41,7 +41,6 @@ export default async function PaginaPlanes({
       paneles={paneles}
       secciones={secciones}
       activo="planes"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

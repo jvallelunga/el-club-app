@@ -15,6 +15,8 @@ export type SesionApp = {
   usuarioId: string;
   email: string;
   nombre: string;
+  /** Foto https de la cuenta, si el ingreso la trajo. */
+  fotoUrl?: string | null;
   esSuperAdmin: boolean;
   membresias: MembresiaClub[];
 };
