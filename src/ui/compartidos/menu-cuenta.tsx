@@ -17,7 +17,9 @@ export function AvatarCuenta({
   fotoUrl: string | null;
   className?: string;
 }) {
-  if (fotoUrl) {
+  const [fotoRota, setFotoRota] = useState(false);
+
+  if (fotoUrl && !fotoRota) {
     return (
       // La foto viene del ingreso (Google) y no pasa por el optimizador de Next.
       // eslint-disable-next-line @next/next/no-img-element
@@ -26,6 +28,7 @@ export function AvatarCuenta({
         alt=""
         referrerPolicy="no-referrer"
         className={cn("size-9 shrink-0 rounded-full object-cover", className)}
+        onError={() => setFotoRota(true)}
       />
     );
   }
@@ -42,7 +45,7 @@ export function AvatarCuenta({
   );
 }
 
-/** Variante A: menú compacto junto al avatar. */
+/** Menú compacto junto al avatar de la cuenta. */
 export function MenuCuenta({
   hacia = "arriba",
   alinear,

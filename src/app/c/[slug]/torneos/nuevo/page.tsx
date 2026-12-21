@@ -40,7 +40,6 @@ export default async function PaginaNuevoTorneo({
       paneles={paneles}
       secciones={secciones}
       activo="torneos"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion
