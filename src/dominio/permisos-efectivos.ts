@@ -281,7 +281,10 @@ export function seccionesNavDelClub(
     secciones.push("planes");
     secciones.push("rutinas");
   }
-  if (permisoEsClubWide(efectivos, "personas.ver")) {
+  if (
+    permisoEsClubWide(efectivos, "personas.ver") ||
+    permisoEsClubWide(efectivos, "roles.asignar_revocar")
+  ) {
     secciones.push("personas");
   }
   if (tienePermisoEnAlgunAlcance(efectivos, "lesiones.ver")) {

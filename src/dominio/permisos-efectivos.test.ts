@@ -410,4 +410,22 @@ describe("seccionesNavDelClub", () => {
     });
     expect(seccionesNavDelClub(efectivos)).toEqual(["inicio", "deportes-club"]);
   });
+
+  it("quien gestiona accesos ve Personas aunque el rol no sea de club", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "deporte_club",
+          permisos: ["roles.asignar_revocar"],
+          divisionAnioId: null,
+          deporteId: "rugby",
+          alta: "2026-01-01",
+          baja: null,
+        },
+      ],
+    });
+    expect([...efectivos.club]).toContain("roles.asignar_revocar");
+    expect(seccionesNavDelClub(efectivos)).toContain("personas");
+  });
 });

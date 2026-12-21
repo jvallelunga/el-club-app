@@ -77,7 +77,10 @@ export default async function PaginaPersonas({
   const { club, paneles, secciones, clubShell, simulacion, efectivos } = await cargarPanelClub({
     slug,
     siguiente: ruta,
-    permiso: { codigo: "personas.ver", seccion: "Personas" },
+    permiso: {
+      codigos: ["personas.ver", "roles.asignar_revocar"],
+      seccion: "Personas",
+    },
   });
 
   const anioEnCurso = new Date().getFullYear();

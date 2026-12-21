@@ -455,6 +455,42 @@ grant execute on function interno.ambito_cubre_asignacion(text, uuid, uuid, uuid
 revoke all on function interno.puede_asignar_en_nivel(uuid, text, uuid, uuid, uuid) from public, anon;
 grant execute on function interno.puede_asignar_en_nivel(uuid, text, uuid, uuid, uuid) to authenticated, service_role;
 
+-- Quien asigna roles necesita ver personas, el catálogo y los destinos.
+create or replace function interno.lee_estructura_deportiva_del_club(p_club_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $$
+  select
+    interno.tiene_permiso_en_algun_alcance(p_club_id, 'deportes.ver')
+    or interno.tiene_permiso_en_algun_alcance(p_club_id, 'divisiones_anio.ver')
+    or interno.tiene_permiso_en_algun_alcance(p_club_id, 'entrenamientos.ver')
+    or interno.tiene_permiso_en_algun_alcance(p_club_id, 'personas.ver')
+    or interno.tiene_permiso(p_club_id, 'roles.asignar_revocar');
+$$;
+
+drop policy if exists persona_select on public.persona;
+create policy persona_select on public.persona
+  for select
+  to authenticated
+  using (
+    usuario_id = auth.uid()
+    or interno.tiene_permiso(club_id, 'personas.ver')
+    or interno.tiene_permiso_en_algun_alcance(club_id, 'personas.ver')
+    or interno.tiene_permiso(club_id, 'roles.asignar_revocar')
+  );
+
+drop policy if exists division_anio_select on public.division_anio;
+create policy division_anio_select on public.division_anio
+  for select
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'divisiones_anio.ver', id)
+    or interno.tiene_permiso(club_id, 'roles.asignar_revocar')
+  );
+
 -- Quien asigna roles necesita leer el catálogo y las asignaciones del club.
 drop policy if exists rol_select on public.rol;
 create policy rol_select on public.rol

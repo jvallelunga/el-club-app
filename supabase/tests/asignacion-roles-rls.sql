@@ -541,7 +541,20 @@ values (
 
 select pg_temp.entrar('nadie');
 do $$
+declare
+  v_n int;
 begin
+  select count(*) into v_n from public.persona
+  where club_id = pg_temp.id('club');
+  if v_n = 0 then
+    raise exception 'Quien gestiona accesos debería ver las personas del club';
+  end if;
+  if not exists (
+    select 1 from public.division_anio where id = pg_temp.id('anio')
+  ) then
+    raise exception 'Quien gestiona accesos debería ver las divisiones-año';
+  end if;
+
   insert into public.asignacion_rol (
     rol_id, club_id, persona_id, division_anio_id, alta
   )
