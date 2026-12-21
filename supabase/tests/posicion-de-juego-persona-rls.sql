@@ -129,8 +129,8 @@ values
   ((select id from _t where clave = 'da19'), (select id from _t where clave = 'club'), (select id from _t where clave = 'beto')),
   ((select id from _t where clave = 'da17pasado'), (select id from _t where clave = 'club'), (select id from _t where clave = 'cora'));
 
-insert into _t select 'rol_dt', id from public.rol where clave = 'dt';
-insert into _t select 'rol_ent', id from public.rol where clave = 'entrenador';
+insert into _t select 'rol_dt', id from public.rol where clave = 'dt' and club_id = (select id from _t where clave = 'club');
+insert into _t select 'rol_ent', id from public.rol where clave = 'entrenador' and club_id = (select id from _t where clave = 'club');
 
 insert into public.asignacion_rol (club_id, persona_id, rol_id, division_anio_id, alta, baja)
 values

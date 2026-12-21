@@ -5,7 +5,8 @@
 %% division_anio, plantel_jugador, staff_division_anio,
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
-%% rol y asignacion_rol (períodos Persona↔Rol; usuario_id en Persona es el acceso),
+%% rol (de cada club; Super Admin fijo con club_id null) y asignacion_rol
+%% (períodos Persona↔Rol; usuario_id en Persona es el acceso),
 %% lesion y lesion_evolucion (historial de lesiones de la Persona, #146),
 %% contenido, contenido_tag y contenido_tag_asignado (base de contenidos, #183),
 %% plan_del_dia, plan_del_dia_objetivo, plan_del_dia_fila y plan_del_dia_sesion
@@ -142,6 +143,11 @@
 %% Escriben Admin y Super Admin. La membresía de Socio (#165) ya no existe.
 %% El email del Super Admin no se guarda en el repo: el alta se hace
 %% directo en la base (ver scripts/sembrar-super-admin.sql).
+%% rol (#220) es de cada club: nombre único en el club, nivel
+%% (club, deporte_club, actividad, division_anio) y permisos. club_id es
+%% null solo en el Super Admin fijo. Al crear un club se siembran Admin de
+%% Club, Secretaría, Entrenador, DT, Manager y PF, sin asignaciones.
+%% Escriben el Admin de ese club y el Super Admin.
 erDiagram
     CLUB {
         uuid id PK
@@ -640,13 +646,15 @@ erDiagram
     }
     ROL {
         uuid id PK
-        string nombre UK
+        uuid club_id FK
+        string nombre
         string descripcion
         string alcance
         string[] permisos
         boolean fijo
-        string clave UK
+        string clave
         timestamptz creado_en
+        timestamptz actualizado_en
     }
     ASIGNACION_ROL {
         uuid id PK
@@ -755,6 +763,7 @@ erDiagram
     RUTINA_RATOS_LIBRES ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "corresponde"
     PERSONA ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "suya"
     POSICION_DE_JUEGO ||--o{ RUTINA_RATOS_LIBRES_JUGADOR_POSICION : "coincide"
+    CLUB ||--o{ ROL : "arma"
     ROL ||--o{ ASIGNACION_ROL : "se asigna en"
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"

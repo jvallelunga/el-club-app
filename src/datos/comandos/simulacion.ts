@@ -47,7 +47,7 @@ export async function simularCombinacionDeRoles(input: {
 }): Promise<ResultadoSimple> {
   const sesion = await cargarSesion();
   const [catalogo, etiquetasDa] = await Promise.all([
-    rolesParaSimular(),
+    rolesParaSimular(input.clubId),
     etiquetasDaDelClub(input.clubId),
   ]);
   const porId = new Map(catalogo.map((r) => [r.id, r]));

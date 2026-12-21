@@ -8,6 +8,7 @@ import {
   errorSiActuaSobreSiMismo,
   fechaHoyIso,
   hayRolActivo,
+  MENSAJE_ASIGNACION_NIVEL_PENDIENTE,
   puestoStaffDesdeClaveRol,
   validarAltaAsignacion,
   validarHabilitarAcceso,
@@ -100,6 +101,10 @@ export async function asignarRolPersona(
     return { ok: false, error: "No podés asignarte roles a vos mismo." };
   }
 
+  if (rol.alcance !== "club" && rol.alcance !== "division_anio") {
+    return { ok: false, error: MENSAJE_ASIGNACION_NIVEL_PENDIENTE };
+  }
+
   if (rol.alcance === "division_anio") {
     if (!input.divisionAnioId) {
       return { ok: false, error: "Elegí la división-año para este rol." };
@@ -117,14 +122,14 @@ export async function asignarRolPersona(
     {
       alcance: rol.alcance,
       rolId: rol.id,
-      divisionAnioId: rol.alcance === "club" ? null : input.divisionAnioId,
+      divisionAnioId: rol.alcance === "division_anio" ? input.divisionAnioId : null,
       alta,
     },
     existentes,
   );
   if (error) return { ok: false, error };
 
-  const divisionAnioId = rol.alcance === "club" ? null : input.divisionAnioId;
+  const divisionAnioId = rol.alcance === "division_anio" ? input.divisionAnioId : null;
   const guardada = await almacen.insertar({
     clubId: input.clubId,
     personaId: input.personaId,

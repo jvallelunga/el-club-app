@@ -21,6 +21,9 @@ export const MENSAJE_ROL_CLUB_SIN_DIVISION =
 export const MENSAJE_DIVISION_ANIO_REQUERIDA =
   "Elegí la división-año para este rol.";
 
+export const MENSAJE_ASIGNACION_NIVEL_PENDIENTE =
+  "La asignación de este nivel se hace después.";
+
 export const MENSAJE_ASIGNAR_ROL_PRIMERO = "Asigná un rol primero.";
 
 export const MENSAJE_EMAIL_VINCULADO =
@@ -96,6 +99,9 @@ export function validarAltaAsignacion(
   }
   if (alta.alcance === "division_anio" && !alta.divisionAnioId) {
     return MENSAJE_DIVISION_ANIO_REQUERIDA;
+  }
+  if (alta.alcance !== "club" && alta.alcance !== "division_anio") {
+    return MENSAJE_ASIGNACION_NIVEL_PENDIENTE;
   }
   const inicio = altaPorDefecto(alta.alta, hoy);
   if (!inicio) return MENSAJE_SIN_FECHA_INICIO;

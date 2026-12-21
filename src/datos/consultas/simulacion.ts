@@ -131,12 +131,16 @@ export async function personasConRolesActivosParaSimular(
   return out;
 }
 
-export async function rolesParaSimular(): Promise<RolCatalogoSimulacion[]> {
+export async function rolesParaSimular(
+  clubId: string,
+): Promise<RolCatalogoSimulacion[]> {
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
     .from("rol")
     .select("id, nombre, alcance, permisos, fijo, clave")
     .eq("fijo", false)
+    .eq("club_id", clubId)
+    .in("alcance", ["club", "division_anio"])
     .order("nombre");
   if (error) throw error;
   return (data ?? []).map((r) => ({

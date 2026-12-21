@@ -97,9 +97,9 @@ values (
 insert into _t select 'anio', id from public.division_anio
   where division_id = (select id from _t where clave = 'div') and anio = 2026;
 
-insert into _t select 'rol_coord', id from public.rol where clave = 'secretaria';
-insert into _t select 'rol_manager', id from public.rol where clave = 'manager';
-insert into _t select 'rol_entrenador', id from public.rol where clave = 'entrenador';
+insert into _t select 'rol_coord', id from public.rol where clave = 'secretaria' and club_id = (select id from _t where clave = 'club');
+insert into _t select 'rol_manager', id from public.rol where clave = 'manager' and club_id = (select id from _t where clave = 'club');
+insert into _t select 'rol_entrenador', id from public.rol where clave = 'entrenador' and club_id = (select id from _t where clave = 'club');
 
 grant select, insert, update on _t to authenticated;
 
@@ -381,7 +381,7 @@ insert into public.asignacion_rol (
 select
   r.id, s.club_id, s.persona_id, s.division_anio_id, current_date
 from public.staff_division_anio s
-join public.rol r on r.clave = 'entrenador'
+join public.rol r on r.clave = 'entrenador' and r.club_id = s.club_id
 where s.puesto = 'entrenador'
   and s.persona_id = (select id from _t where clave = 'ana')
   and not exists (

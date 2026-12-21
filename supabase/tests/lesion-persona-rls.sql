@@ -113,13 +113,13 @@ values
   ((select id from _t where clave = 'da20'), (select id from _t where clave = 'club'), (select id from _t where clave = 'nico'));
 
 -- Roles armados «a mano»: el catálogo trae los permisos, no hay roles de lesiones predefinidos.
-insert into public.rol (nombre, descripcion, alcance, permisos)
+insert into public.rol (club_id, nombre, descripcion, alcance, permisos)
 values
-  ('Les Kinesiólogo', 'Lesiones de todo el club.', 'club',
+  ((select id from _t where clave = 'club'), 'Les Kinesiólogo', 'Lesiones de todo el club.', 'club',
    array['lesiones.ver', 'lesiones.gestionar']::text[]),
-  ('Les DT lesiones', 'Lesiones de su división-año.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Les DT lesiones', 'Lesiones de su división-año.', 'division_anio',
    array['lesiones.ver', 'lesiones.gestionar']::text[]),
-  ('Les PF plantel', 'Solo ve el plantel.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Les PF plantel', 'Solo ve el plantel.', 'division_anio',
    array['divisiones_anio.ver', 'entrenamientos.ver']::text[]);
 insert into _t select 'rol_kine', id from public.rol where nombre = 'Les Kinesiólogo';
 insert into _t select 'rol_dt', id from public.rol where nombre = 'Les DT lesiones';

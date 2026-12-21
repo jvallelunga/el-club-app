@@ -127,7 +127,7 @@ export default async function PaginaDivisionAnio({
     abrirDivisionAnioDelClub(club.id, deporteId, divisionId, anio),
     personasParaStaff(club.id),
     entrenamientosDeLaDivision({ clubId: club.id, divisionId, anio }),
-    listarRolesAsignables(),
+    listarRolesAsignables(club.id),
   ]);
   if (!abierta.ok && ERRORES_AUSENTE.has(abierta.error)) notFound();
   const [staff, resumen] = await Promise.all([

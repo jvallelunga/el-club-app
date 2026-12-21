@@ -64,7 +64,7 @@ update public.persona
 set usuario_id = (select id from _t where clave = 'otro')
 where id = (select id from _t where clave = 'maria');
 
-insert into _t select 'rol_coord', id from public.rol where clave = 'secretaria';
+insert into _t select 'rol_coord', id from public.rol where clave = 'secretaria' and club_id = (select id from _t where clave = 'club');
 
 insert into public.asignacion_rol (
   club_id, persona_id, rol_id, division_anio_id, alta, baja

@@ -959,6 +959,7 @@ export type Database = {
           permisos: string[];
           fijo: boolean;
           clave: string | null;
+          club_id: string | null;
           creado_en: string;
           actualizado_en: string;
         };
@@ -970,6 +971,7 @@ export type Database = {
           permisos?: string[];
           fijo?: boolean;
           clave?: string | null;
+          club_id?: string | null;
           creado_en?: string;
           actualizado_en?: string;
         };
@@ -981,10 +983,19 @@ export type Database = {
           permisos?: string[];
           fijo?: boolean;
           clave?: string | null;
+          club_id?: string | null;
           creado_en?: string;
           actualizado_en?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "rol_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       asignacion_rol: {
         Row: {

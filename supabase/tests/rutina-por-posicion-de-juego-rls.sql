@@ -167,11 +167,11 @@ values (
   'Se fue del club'
 );
 
-insert into public.rol (nombre, descripcion, alcance, permisos)
+insert into public.rol (club_id, nombre, descripcion, alcance, permisos)
 values
-  ('Rpos Entrenador', 'Plan de su división-año.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Rpos Entrenador', 'Plan de su división-año.', 'division_anio',
    array['entrenamientos.ver_plan', 'entrenamientos.gestionar_plan']::text[]),
-  ('Rpos Solo ver', 'Ve el plan, no arma.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Rpos Solo ver', 'Ve el plan, no arma.', 'division_anio',
    array['entrenamientos.ver_plan']::text[]);
 insert into _t select 'rol_rpos', id from public.rol where nombre = 'Rpos Entrenador';
 insert into _t select 'rol_ver', id from public.rol where nombre = 'Rpos Solo ver';

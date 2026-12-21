@@ -218,7 +218,7 @@ export async function asignarStaffADivisionAnio(
         return { ok: false, error: "Elegí un rol de la lista." };
       }
       const clave = claveRolDesdePuestoStaff(puestoRaw);
-      const catalogo = await listarRolesAsignables();
+      const catalogo = await listarRolesAsignables(clubId);
       rolId = catalogo.find((r) => r.clave === clave)?.id ?? "";
     }
     if (!rolId) {
@@ -347,7 +347,7 @@ export async function traerStaffDeDivisionAnio(
     const anioAbierto = await almacenStaffAnio(supabase).buscarAnio(divisionId, anio);
     if (anioAbierto) {
       const copiados = await almacenStaffAnio(supabase).listar(anioAbierto.id);
-      const catalogo = await listarRolesAsignables();
+      const catalogo = await listarRolesAsignables(clubId);
       const sesion = await cargarSesion();
       if (sesion) {
         for (const fila of copiados) {

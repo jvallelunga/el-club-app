@@ -20,7 +20,7 @@ import {
   type PermisosEfectivos,
   type SeccionNavClub,
 } from "@/dominio/permisos-efectivos";
-import type { PanelesSesion, SesionApp } from "@/dominio/permisos";
+import { puedeAdministrarClub, type PanelesSesion, type SesionApp } from "@/dominio/permisos";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -88,7 +88,10 @@ export async function cargarPanelClub(params: {
     sesion,
     efectivos,
     paneles,
-    secciones: seccionesNavDelClub(efectivos),
+    secciones: [
+      ...seccionesNavDelClub(efectivos),
+      ...(puedeAdministrarClub(sesion, club.id) ? (["roles"] as const) : []),
+    ],
     clubShell: {
       slug: club.slug,
       nombre: club.nombre,
@@ -107,7 +110,7 @@ async function cargarDatosBarraSimulacion(club: {
   const [estado, personas, roles, divisionesAnio] = await Promise.all([
     estadoSimulacionDelPedido(club.id),
     personasConRolesActivosParaSimular(club.id),
-    rolesParaSimular(),
+    rolesParaSimular(club.id),
     divisionesAnioParaAsignar(club.id),
   ]);
   return {
