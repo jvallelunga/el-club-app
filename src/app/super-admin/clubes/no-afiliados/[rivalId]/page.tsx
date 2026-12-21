@@ -59,6 +59,7 @@ export default async function PaginaClubNoAfiliado({
           inicial={elegido}
           puedeEditar
           volverHref="/super-admin/clubes/no-afiliados"
+          cancelarHref="/super-admin/clubes"
           usarBarra
           guardar={editarRivalExternoSuperAdmin.bind(null, elegido.id)}
           deportes={activos.map((deporte) => ({

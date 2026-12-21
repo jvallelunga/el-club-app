@@ -7,7 +7,6 @@ import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
-import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { clubPorSlug } from "@/datos/consultas/clubes";
@@ -48,10 +47,8 @@ export default async function PaginaClubCreado({
             <CircleCheck className="size-6" />
           </div>
           <div className="flex flex-col gap-2">
-            <Etiqueta>Club creado</Etiqueta>
-            <Titular className="text-4xl">{club.nombre}</Titular>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              El club ya está creado. Identificador:{" "}
+              {club.nombre} ya está creado. Identificador:{" "}
               <span className="font-medium text-foreground">{club.slug}</span>.
             </p>
             {club.dominio_base ? (

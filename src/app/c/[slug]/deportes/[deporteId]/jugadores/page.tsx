@@ -95,7 +95,7 @@ export default async function PaginaJugadoresDelDeporte({
 
   return (
     <ShellAdmin
-      titulo="Jugadores"
+      titulo="Jugadores del deporte"
       subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/deportes`, etiqueta: "Volver a Deportes" }}
       club={clubShell}

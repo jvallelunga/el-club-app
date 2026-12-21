@@ -125,7 +125,6 @@ export function useBarraDeFormulario(node: ReactNode | null): boolean {
   return registrar !== null;
 }
 
-/** Secundaria a la izquierda, principal a la derecha. */
 /**
  * Guardar a la derecha y Cancelar a su izquierda. Dentro del shell van a la
  * barra fija; fuera, quedan en el formulario (el catálogo).

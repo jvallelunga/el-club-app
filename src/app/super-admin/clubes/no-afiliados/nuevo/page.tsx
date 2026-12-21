@@ -27,6 +27,7 @@ export default async function PaginaNuevoClubNoAfiliado() {
         <FormularioRivalExterno
           puedeEditar
           volverHref="/super-admin/clubes/no-afiliados"
+          cancelarHref="/super-admin/clubes"
           usarBarra
           guardar={crearRivalExternoSuperAdmin}
           deportes={activos.map((deporte) => ({

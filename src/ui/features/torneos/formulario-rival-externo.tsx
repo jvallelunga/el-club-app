@@ -30,6 +30,7 @@ export function FormularioRivalExterno({
   deportesFijos,
   textoGuardar = "Guardar club",
   usarBarra = false,
+  cancelarHref,
 }: {
   inicial?: RivalExternoDetalle;
   puedeEditar: boolean;
@@ -39,6 +40,7 @@ export function FormularioRivalExterno({
   deportesFijos?: boolean;
   textoGuardar?: string;
   usarBarra?: boolean;
+  cancelarHref?: string;
 }) {
   const router = useRouter();
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
@@ -298,7 +300,7 @@ export function FormularioRivalExterno({
       {puedeEditar ? (
         <BotoneraDeFormulario
           formId="formulario-rival"
-          cancelarHref={volverHref}
+          cancelarHref={cancelarHref ?? volverHref}
           etiqueta={textoGuardar}
           pendiente={pendiente}
           activa={usarBarra}

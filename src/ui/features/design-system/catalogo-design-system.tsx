@@ -84,7 +84,7 @@ import { ListaRutinas } from "@/ui/features/rutinas/lista-rutinas";
 import { VistaRutina } from "@/ui/features/rutinas/vista-rutina";
 import { VistaRutinaPorPosicion } from "@/ui/features/rutinas/vista-rutina-por-posicion";
 import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
-import { AccionesEnFila, ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { AccionesEnFila, BotoneraDeFormulario, ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -1403,11 +1403,17 @@ export function CatalogoDesignSystem() {
                 }
               >
                 <p className="text-sm text-muted-foreground">
-                  Panel del club, visto por el Super Admin.
+                  Panel del club, visto por el Super Admin. La barra de abajo
+                  usa el mismo alto que el bloque de la cuenta.
                 </p>
               </ShellAdmin>
             </ProveedorCuenta>
           </div>
+          <BotoneraDeFormulario
+            formId="catalogo-formulario"
+            cancelarHref="/design-system"
+            etiqueta="Guardar"
+          />
           <div className="flex flex-wrap items-start gap-6">
             <ProveedorCuenta
               cuenta={{

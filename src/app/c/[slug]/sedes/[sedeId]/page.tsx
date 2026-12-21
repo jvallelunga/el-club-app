@@ -84,6 +84,14 @@ export default async function PaginaSede({
       paneles={paneles}
       secciones={secciones}
       activo="sedes"
+      accion={
+        <Button asChild>
+          <Link href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/nueva`}>
+            <Plus className="size-4" />
+            Agregar instalación
+          </Link>
+        </Button>
+      }
       barraSuperior={
         simulacion ? (
           <BarraSimulacion
@@ -120,14 +128,6 @@ export default async function PaginaSede({
                 tipo, un nombre (por ejemplo «Cancha 1») y notas opcionales.
               </p>
             </div>
-            <Button asChild className="h-11 shrink-0 rounded-xl px-4">
-              <Link
-                href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/nueva`}
-              >
-                <Plus className="size-4" />
-                Agregar instalación
-              </Link>
-            </Button>
           </div>
 
           {sede.instalaciones.length === 0 ? (
