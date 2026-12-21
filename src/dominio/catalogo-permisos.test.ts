@@ -58,6 +58,7 @@ describe("catálogo de permisos", () => {
       "lesiones.gestionar",
       "torneos.ver",
       "torneos.gestionar",
+      "torneos.elegir_jugadores",
       "roles.ver",
       "roles.asignar_revocar",
       "roles.habilitar_acceso",
@@ -96,6 +97,7 @@ describe("catálogo de permisos", () => {
     expect(permisoEsSoloClub("divisiones_anio.gestionar_jugadores")).toBe(false);
     expect(permisoEsSoloClub("torneos.ver")).toBe(true);
     expect(permisoEsSoloClub("torneos.gestionar")).toBe(true);
+    expect(permisoEsSoloClub("torneos.elegir_jugadores")).toBe(false);
   });
 
   it("agrupa por módulo y reconoce códigos del catálogo", () => {

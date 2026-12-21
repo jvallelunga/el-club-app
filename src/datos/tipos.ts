@@ -1978,6 +1978,49 @@ export type Database = {
           },
         ];
       };
+      jugador_partido_torneo: {
+        Row: {
+          partido_id: string;
+          invitacion_id: string;
+          persona_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          partido_id: string;
+          invitacion_id: string;
+          persona_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          partido_id?: string;
+          invitacion_id?: string;
+          persona_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "jugador_partido_torneo_partido_id_fkey";
+            columns: ["partido_id"];
+            isOneToOne: false;
+            referencedRelation: "partido_torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "jugador_partido_torneo_invitacion_id_fkey";
+            columns: ["invitacion_id"];
+            isOneToOne: false;
+            referencedRelation: "invitacion_torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "jugador_partido_torneo_persona_id_fkey";
+            columns: ["persona_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       partido_torneo: {
         Row: {
           id: string;
@@ -2495,6 +2538,19 @@ export type Database = {
       lugares_para_partido_torneo: {
         Args: { p_torneo_id: string };
         Returns: { tipo: string; id: string; nombre: string; detalle: string }[];
+      };
+      jugadores_del_deporte_para_partido: {
+        Args: { p_partido_id: string; p_invitacion_id: string };
+        Returns: {
+          persona_id: string;
+          nombre: string;
+          apellido: string;
+          nacimiento: string;
+          sexo: string;
+          division_anio_ids: string[];
+          division_nombres: string[];
+          en_conflicto: boolean;
+        }[];
       };
       marca_publica_del_club: {
         Args: { p_slug?: string | null; p_dominio_base?: string | null };

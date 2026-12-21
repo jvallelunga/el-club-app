@@ -31,6 +31,12 @@ import {
 } from "@/datos/comandos/partidos-torneo";
 import { participantesDelTorneo } from "@/datos/consultas/participantes-torneo";
 import { partidosDelTorneo } from "@/datos/consultas/partidos-torneo";
+import { jugadoresDePartidosDelTorneo } from "@/datos/consultas/jugadores-partido-torneo";
+import {
+  elegirJugadorPartido,
+  sacarJugadorPartido,
+} from "@/datos/comandos/jugadores-partido-torneo";
+import { divisionesDondeEligeJugadores } from "@/dominio/jugador-partido-torneo";
 import { deportesParaTorneoDelClub, torneoDelClub } from "@/datos/consultas/torneos";
 import {
   deporteRecibeReglasDeRugby,
@@ -55,7 +61,8 @@ export default async function PaginaTorneo({
       slug,
       siguiente: `/c/${slug}/torneos/${torneoId}`,
       permiso: {
-        codigo: PERMISO_VER_TORNEOS,
+        codigos: [PERMISO_VER_TORNEOS, "torneos.elegir_jugadores"],
+        enAlgunAlcance: true,
         seccion: "Torneo",
       },
     });
@@ -80,6 +87,11 @@ export default async function PaginaTorneo({
     esCreador,
     puntuacion: torneo.puntuacion,
     desempate: torneo.desempate,
+  });
+  const jugadores = await jugadoresDePartidosDelTorneo({
+    torneoId: torneo.id,
+    clubId: club.id,
+    partidos: partidos.partidos,
   });
 
   return (
@@ -163,6 +175,12 @@ export default async function PaginaTorneo({
           borrarResultado={borrarResultadoTorneo.bind(null, club.id, torneo.id)}
           descartar={descartarPropuestasTorneo.bind(null, club.id, torneo.id)}
           marcarNoPresentacion={marcarNoPresentacionTorneo.bind(null, club.id, torneo.id)}
+          jugadores={jugadores}
+          divisionesDondeElige={divisionesDondeEligeJugadores(efectivos)}
+          condicion={torneo.condicion}
+          anio={torneo.anio}
+          elegirJugador={elegirJugadorPartido.bind(null, club.id, torneo.id)}
+          sacarJugador={sacarJugadorPartido.bind(null, club.id, torneo.id)}
         />
       </div>
     </ShellAdmin>

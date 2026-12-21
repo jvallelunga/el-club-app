@@ -201,6 +201,13 @@ export const CATALOGO_PERMISOS: readonly Permiso[] = [
     soloClub: true,
   },
   {
+    codigo: "torneos.elegir_jugadores",
+    modulo: "torneos",
+    nombre: "Elegir jugadores",
+    descripcion: "Elegir los jugadores de un partido de la división-año.",
+    soloClub: false,
+  },
+  {
     codigo: "roles.ver",
     modulo: "roles",
     nombre: "Ver",

@@ -26,7 +26,8 @@ export default async function PaginaTorneos({
       slug,
       siguiente: `/c/${slug}/torneos`,
       permiso: {
-        codigo: PERMISO_VER_TORNEOS,
+        codigos: [PERMISO_VER_TORNEOS, "torneos.elegir_jugadores"],
+        enAlgunAlcance: true,
         seccion: "Torneos",
       },
     });
