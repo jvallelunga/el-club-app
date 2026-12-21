@@ -1,17 +1,17 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import {
-  guardarCondicionDelClub,
   quitarDeporteDelClub,
   sumarDeporteAlClub,
 } from "@/datos/comandos/deportes-del-club";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
+import { cantidadActividadesPorDeporte } from "@/datos/consultas/actividades";
 import { cantidadDivisionesPorDeporte } from "@/datos/consultas/divisiones";
 import { plantelPorClub } from "@/datos/consultas/historial";
 import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
-import { deportesDelClub } from "@/dominio/deportes";
+import { deportesDelClub, deportesParaHabilitar } from "@/dominio/deportes";
 import { cantidadJugadoresPorDeporteEnElAnio } from "@/dominio/jugadores";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -29,7 +29,7 @@ export default async function PaginaDeportesDelClub({
 }) {
   const { slug } = await params;
   const ruta = `/c/${slug}/deportes`;
-  const { club, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, sesion } = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: {
@@ -39,18 +39,23 @@ export default async function PaginaDeportesDelClub({
     },
   });
   const anioEnCurso = new Date().getFullYear();
-  const [catalogo, elegidos, participaciones, divisionesPorDeporte, plantel] =
+  const puedeHabilitar = sesion.esSuperAdmin;
+  const [catalogo, elegidos, participaciones, divisionesPorDeporte, actividadesPorDeporte, plantel] =
     await Promise.all([
       listarDeportes(),
       deportesElegidosPorElClub(club.id),
       participacionesEnPlantelDelClub(club.id),
       cantidadDivisionesPorDeporte(club.id),
+      cantidadActividadesPorDeporte(club.id),
       plantelPorClub(club.id),
     ]);
   const jugadoresPorDeporte = cantidadJugadoresPorDeporteEnElAnio(
     participaciones,
     anioEnCurso,
   );
+  const deportes = puedeHabilitar
+    ? deportesParaHabilitar(catalogo, elegidos)
+    : deportesDelClub(catalogo, elegidos);
 
   return (
     <ShellAdmin
@@ -77,14 +82,15 @@ export default async function PaginaDeportesDelClub({
       <DeportesDelClub
         nombreClub={club.nombre}
         slugClub={club.slug}
-        deportes={deportesDelClub(catalogo, elegidos)}
+        deportes={deportes}
         jugadoresPorDeporte={jugadoresPorDeporte}
         divisionesPorDeporte={divisionesPorDeporte}
+        actividadesPorDeporte={actividadesPorDeporte}
         vinculosJugador={participaciones}
         deportesConPlantel={plantel.deporteIds}
+        puedeHabilitar={puedeHabilitar}
         sumar={sumarDeporteAlClub.bind(null, club.id)}
         quitar={quitarDeporteDelClub.bind(null, club.id)}
-        guardarCondicion={guardarCondicionDelClub.bind(null, club.id)}
       />
     </ShellAdmin>
   );

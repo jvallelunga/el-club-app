@@ -77,7 +77,7 @@ values (
 );
 insert into _t select 'persona_dt', id from public.persona where documento = 'dtd-dt';
 
-insert into _t select 'rol_dt', id from public.rol where clave = 'dt';
+insert into _t select 'rol_dt', id from public.rol where clave = 'dt' and club_id = (select id from _t where clave = 'club');
 
 insert into public.asignacion_rol (club_id, persona_id, rol_id, division_anio_id, alta, baja)
 values (
@@ -133,9 +133,17 @@ begin
   end if;
 
   update public.club_deporte
-    set condicion = '{"conector":"Y","items":[]}'::jsonb
+    set archivado_en = now()
     where club_id = (select id from _t where clave = 'club')
       and deporte_id = (select id from _t where clave = 'deporte');
+  if exists (
+    select 1 from public.club_deporte
+    where club_id = (select id from _t where clave = 'club')
+      and deporte_id = (select id from _t where clave = 'deporte')
+      and archivado_en is not null
+  ) then
+    raise exception 'el DT no tenía que archivar el deporte del club';
+  end if;
 
   update public.division set nombre = 'Hack' where id = (select id from _t where clave = 'division');
   if exists (select 1 from public.division where id = (select id from _t where clave = 'division') and nombre = 'Hack') then

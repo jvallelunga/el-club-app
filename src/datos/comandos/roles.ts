@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { errorSiNoPuedeAdministrarRoles } from "@/dominio/permisos";
+import { errorSiNoPuedeAdministrarRolesDelClub } from "@/dominio/permisos";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
   errorAlEliminarRol,
@@ -19,7 +19,6 @@ import {
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
-const RUTA_ROLES = "/super-admin/roles";
 const NOMBRE_REPETIDO = "23505";
 
 function textoForm(formData: FormData, clave: string): string {
@@ -48,23 +47,36 @@ function primerMensaje(
   return Object.values(errores).find((valor): valor is string => Boolean(valor));
 }
 
-async function errorDePermiso(): Promise<string | null> {
-  return errorSiNoPuedeAdministrarRoles(await cargarSesion());
+async function errorDePermiso(clubId: string): Promise<string | null> {
+  return errorSiNoPuedeAdministrarRolesDelClub(await cargarSesion(), clubId);
 }
 
-export async function crearRol(formData: FormData): Promise<ResultadoConId> {
-  const error = await errorDePermiso();
+async function revalidarRolesDelClub(clubId: string): Promise<void> {
+  const supabase = await supabaseServidor();
+  const { data: club } = await supabase
+    .from("club")
+    .select("slug")
+    .eq("id", clubId)
+    .maybeSingle();
+  if (club) revalidatePath(`/c/${club.slug}/roles`);
+}
+
+export async function crearRol(
+  clubId: string,
+  formData: FormData,
+): Promise<ResultadoConId> {
+  const error = await errorDePermiso(clubId);
   if (error) return { ok: false, error };
 
   const input = rolDesdeForm(formData);
-  const existentes = (await listarRoles()).map((r) => r.nombre);
+  const existentes = (await listarRoles(clubId)).map((r) => r.nombre);
   const mensaje = primerMensaje(validarRol(input, { nombresExistentes: existentes }));
   if (mensaje) return { ok: false, error: mensaje };
 
   const supabase = await supabaseServidor();
   const { data, error: errorBase } = await supabase
     .from("rol")
-    .insert(rolParaGuardar(input))
+    .insert({ ...rolParaGuardar(input), club_id: clubId })
     .select("id")
     .single();
   if (errorBase || !data) {
@@ -74,31 +86,32 @@ export async function crearRol(formData: FormData): Promise<ResultadoConId> {
     return { ok: false, error: errorBase?.message ?? "No se pudo crear el rol. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_ROLES);
+  await revalidarRolesDelClub(clubId);
   return { ok: true, id: data.id };
 }
 
 export async function editarRol(
+  clubId: string,
   rolId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const error = await errorDePermiso();
+  const error = await errorDePermiso(clubId);
   if (error) return { ok: false, error };
 
   const supabase = await supabaseServidor();
   const { data: actual, error: errorLectura } = await supabase
     .from("rol")
-    .select("id, nombre, fijo")
+    .select("id, nombre, fijo, club_id")
     .eq("id", rolId)
     .maybeSingle();
-  if (errorLectura || !actual) {
+  if (errorLectura || !actual || actual.club_id !== clubId) {
     return { ok: false, error: "No se encontró ese rol." };
   }
   const fijo = errorAlModificarRolFijo({ fijo: actual.fijo });
   if (fijo) return { ok: false, error: fijo };
 
   const input = rolDesdeForm(formData);
-  const existentes = (await listarRoles()).map((r) => r.nombre);
+  const existentes = (await listarRoles(clubId)).map((r) => r.nombre);
   const mensaje = primerMensaje(
     validarRol(input, {
       nombresExistentes: existentes,
@@ -111,6 +124,7 @@ export async function editarRol(
     .from("rol")
     .update({ ...rolParaGuardar(input), actualizado_en: new Date().toISOString() })
     .eq("id", rolId)
+    .eq("club_id", clubId)
     .eq("fijo", false)
     .select("id");
   if (errorBase) {
@@ -123,21 +137,24 @@ export async function editarRol(
     return { ok: false, error: "No se pudo guardar el rol. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_ROLES);
+  await revalidarRolesDelClub(clubId);
   return { ok: true };
 }
 
-export async function eliminarRol(rolId: string): Promise<ResultadoSimple> {
-  const error = await errorDePermiso();
+export async function eliminarRol(
+  clubId: string,
+  rolId: string,
+): Promise<ResultadoSimple> {
+  const error = await errorDePermiso(clubId);
   if (error) return { ok: false, error };
 
   const supabase = await supabaseServidor();
   const { data: actual, error: errorLectura } = await supabase
     .from("rol")
-    .select("id, fijo")
+    .select("id, fijo, club_id")
     .eq("id", rolId)
     .maybeSingle();
-  if (errorLectura || !actual) {
+  if (errorLectura || !actual || actual.club_id !== clubId) {
     return { ok: false, error: "No se encontró ese rol." };
   }
 
@@ -152,6 +169,7 @@ export async function eliminarRol(rolId: string): Promise<ResultadoSimple> {
     .from("rol")
     .delete()
     .eq("id", rolId)
+    .eq("club_id", clubId)
     .eq("fijo", false)
     .select("id");
   if (errorBase) {
@@ -161,6 +179,6 @@ export async function eliminarRol(rolId: string): Promise<ResultadoSimple> {
     return { ok: false, error: "No se pudo eliminar el rol. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_ROLES);
+  await revalidarRolesDelClub(clubId);
   return { ok: true };
 }

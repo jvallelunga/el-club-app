@@ -88,13 +88,13 @@ insert into _t select 'p_ent', id from public.persona where documento = 'con-ent
 insert into _t select 'p_pf', id from public.persona where documento = 'con-pf';
 insert into _t select 'p_ver', id from public.persona where documento = 'con-ver';
 
-insert into public.rol (nombre, descripcion, alcance, permisos)
+insert into public.rol (club_id, nombre, descripcion, alcance, permisos)
 values
-  ('Con Entrenador contenidos', 'Contenidos de su división-año.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Con Entrenador contenidos', 'Contenidos de su división-año.', 'division_anio',
    array['entrenamientos.ver_contenidos', 'entrenamientos.gestionar_contenidos']::text[]),
-  ('Con PF contenidos', 'Contenidos de su división-año.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Con PF contenidos', 'Contenidos de su división-año.', 'division_anio',
    array['entrenamientos.ver_contenidos', 'entrenamientos.gestionar_contenidos']::text[]),
-  ('Con Solo ver', 'Ve la base, no carga.', 'division_anio',
+  ((select id from _t where clave = 'club'), 'Con Solo ver', 'Ve la base, no carga.', 'division_anio',
    array['entrenamientos.ver_contenidos']::text[]);
 insert into _t select 'rol_ent', id from public.rol where nombre = 'Con Entrenador contenidos';
 insert into _t select 'rol_pf', id from public.rol where nombre = 'Con PF contenidos';

@@ -1,13 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { CONDICION_VACIA, type Condicion } from "./condicion";
 import {
   deporteParaGuardar,
   esClaveIconoDeporte,
   ICONO_DEPORTE_POR_DEFECTO,
   deportesDelClub,
-  textoCondicionEnElClub,
   ICONOS_DEPORTE,
   separarBorrados,
   textoCantidadJugadores,
@@ -56,7 +54,7 @@ describe("validarDeporte", () => {
     nombre: "Rugby masculino",
     icono: "rugby",
     descripcion: "",
-    condicion: CONDICION_VACIA,
+    tipoCancha: "",
   };
 
   it("acepta un deporte con nombre e ícono, sin descripción", () => {
@@ -79,32 +77,33 @@ describe("validarDeporte", () => {
   it("pide un ícono del set", () => {
     expect(validarDeporte({ ...valido, icono: "pelota" }).icono).toBeTruthy();
   });
-
-  it("no acepta una condición con más de un subnivel", () => {
-    const dosSubniveles = {
-      conector: "Y",
-      items: [{ conector: "O", items: [{ conector: "Y", items: [{ campo: "sexo", valor: "M" }] }] }],
-    };
-    expect(validarDeporte({ ...valido, condicion: dosSubniveles }).condicion).toBeTruthy();
-    expect(validarDeporte({ ...valido, condicion: "no es una condición" }).condicion).toBeTruthy();
-  });
 });
 
 describe("deporteParaGuardar", () => {
-  const condicion = { conector: "Y", items: [{ campo: "sexo", valor: "F" }] };
-
-  it("recorta el nombre, deja la descripción vacía en null y guarda la condición leída", () => {
+  it("recorta el nombre y deja la descripción vacía en null", () => {
     expect(
-      deporteParaGuardar({ nombre: "  Hockey  ", icono: "hockey", descripcion: "  ", condicion }),
-    ).toEqual({ nombre: "Hockey", icono: "hockey", descripcion: null, condicion });
+      deporteParaGuardar({
+        nombre: "  Hockey  ",
+        icono: "hockey",
+        descripcion: "  ",
+        tipoCancha: "",
+      }),
+    ).toEqual({
+      nombre: "Hockey",
+      icono: "hockey",
+      descripcion: null,
+      tipoCancha: null,
+    });
   });
 
-  it("no acepta un ícono fuera del set ni una condición mal formada", () => {
+  it("no acepta un ícono fuera del set", () => {
     expect(() =>
-      deporteParaGuardar({ nombre: "Hockey", icono: "pelota", descripcion: "", condicion }),
-    ).toThrow();
-    expect(() =>
-      deporteParaGuardar({ nombre: "Hockey", icono: "hockey", descripcion: "", condicion: {} }),
+      deporteParaGuardar({
+        nombre: "Hockey",
+        icono: "pelota",
+        descripcion: "",
+        tipoCancha: "",
+      }),
     ).toThrow();
   });
 });
@@ -133,16 +132,16 @@ describe("textoUsoColumna", () => {
   });
 });
 
-describe("separarBorrados", () => {
-  const deporte = (nombre: string, borradoEn: string | null = null): Deporte => ({
-    id: nombre,
-    nombre,
-    icono: "trofeo",
-    descripcion: "",
-    condicion: CONDICION_VACIA,
-    borradoEn,
-  });
+const deporte = (nombre: string, borradoEn: string | null = null): Deporte => ({
+  id: nombre,
+  nombre,
+  icono: "trofeo",
+  descripcion: "",
+  tipoCancha: null,
+  borradoEn,
+});
 
+describe("separarBorrados", () => {
   it("separa los borrados y ordena cada grupo por nombre, sin importar acentos ni mayúsculas", () => {
     const { activos, borrados } = separarBorrados([
       deporte("Vóley"),
@@ -156,39 +155,15 @@ describe("separarBorrados", () => {
   });
 });
 
-const deporte = (
-  nombre: string,
-  borradoEn: string | null = null,
-  condicion: Condicion = CONDICION_VACIA,
-): Deporte => ({
-  id: nombre,
-  nombre,
-  icono: "trofeo",
-  descripcion: "",
-  condicion,
-  borradoEn,
-});
-
-const elegido = (deporteId: string, condicion: Condicion = CONDICION_VACIA): DeporteElegido => ({
-  deporteId,
-  condicion,
-});
-
-const hasta12: Condicion = { conector: "Y", items: [{ campo: "edad", hasta: 12 }] };
-const desde6: Condicion = { conector: "Y", items: [{ campo: "edad", desde: 6 }] };
+const elegido = (deporteId: string): DeporteElegido => ({ deporteId });
 
 describe("deportesDelClub", () => {
-
-  it("ofrece todo el catálogo activo, marcando los que el club ya tiene", () => {
+  it("muestra solo los deportes que el Super Admin habilitó", () => {
     const lista = deportesDelClub(
       [deporte("Rugby"), deporte("Hockey"), deporte("Atletismo")],
       [elegido("Hockey")],
     );
-    expect(lista.map((d) => [d.nombre, d.enClub])).toEqual([
-      ["Atletismo", false],
-      ["Hockey", true],
-      ["Rugby", false],
-    ]);
+    expect(lista.map((d) => [d.nombre, d.enClub])).toEqual([["Hockey", true]]);
   });
 
   it("deja al final los borrados que el club tenía y descarta los que no tenía", () => {
@@ -201,19 +176,7 @@ describe("deportesDelClub", () => {
       [elegido("Vóley")],
     );
     expect(lista.map((d) => [d.nombre, d.enClub, d.borradoEn !== null])).toEqual([
-      ["Rugby", false, false],
       ["Vóley", true, true],
-    ]);
-  });
-
-  it("trae la condición del club de cada deporte elegido", () => {
-    const lista = deportesDelClub(
-      [deporte("Rugby", null, hasta12), deporte("Hockey")],
-      [elegido("Rugby", desde6)],
-    );
-    expect(lista.map((d) => [d.nombre, d.condicionClub])).toEqual([
-      ["Hockey", CONDICION_VACIA],
-      ["Rugby", desde6],
     ]);
   });
 
@@ -229,34 +192,8 @@ describe("deportesDelClub", () => {
   });
 
   it("ignora ids del club que no están en el catálogo", () => {
-    expect(deportesDelClub([deporte("Rugby")], [elegido("Fantasma")]).map((d) => d.nombre)).toEqual([
-      "Rugby",
-    ]);
-  });
-});
-
-const delClub = (condicionDeporte: Condicion, condicionClub: Condicion) =>
-  deportesDelClub([deporte("Rugby", null, condicionDeporte)], [elegido("Rugby", condicionClub)])[0];
-
-describe("textoCondicionEnElClub", () => {
-  it("muestra la del deporte y, si el club sumó una, «· Club: …»", () => {
-    expect(textoCondicionEnElClub(delClub(hasta12, desde6))).toBe(
-      "Hasta 12 años · Club: 6 años o más",
-    );
-  });
-
-  it("sin condición del club, solo la del deporte", () => {
-    expect(textoCondicionEnElClub(delClub(hasta12, CONDICION_VACIA))).toBe("Hasta 12 años");
-  });
-
-  it("un deporte que el club no eligió muestra solo la del deporte", () => {
-    const [fuera] = deportesDelClub([deporte("Rugby", null, hasta12)], []);
-    expect(textoCondicionEnElClub(fuera)).toBe("Hasta 12 años");
-  });
-
-  it("sin condición del deporte, dice que es cualquier persona", () => {
-    expect(textoCondicionEnElClub(delClub(CONDICION_VACIA, desde6))).toBe(
-      "Cualquier persona · Club: 6 años o más",
+    expect(deportesDelClub([deporte("Rugby")], [elegido("Fantasma")]).map((d) => d.nombre)).toEqual(
+      [],
     );
   });
 });

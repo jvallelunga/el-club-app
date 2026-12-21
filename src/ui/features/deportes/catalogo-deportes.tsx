@@ -4,25 +4,21 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import {
-  CONDICION_VACIA,
-  describirCondicion,
-  validarCondicion,
-} from "@/dominio/condicion";
-import {
   ICONO_DEPORTE_POR_DEFECTO,
   ICONOS_DEPORTE,
   LARGO_MAXIMO_DESCRIPCION_DEPORTE,
   LARGO_MAXIMO_NOMBRE_DEPORTE,
+  LARGO_MAXIMO_TIPO_CANCHA,
   separarBorrados,
   textoUso,
   textoUsoColumna,
   type ClubesPorDeporte,
   type Deporte,
+  type FormatoDeporte,
   type JugadoresPorDeporte,
 } from "@/dominio/deportes";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
-import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -36,6 +32,7 @@ import {
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
+import { ListaFormatosDeDeporte } from "./lista-formatos-de-deporte";
 import { ListaPosicionesDeJuego } from "./lista-posiciones-de-juego";
 import { Etiqueta } from "@/ui/compartidos/estetica";
 import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
@@ -58,11 +55,15 @@ export function CatalogoDeportes({
   editar,
   borrar,
   posicionesPorDeporte,
+  formatosPorDeporte,
   crearPosicion,
   renombrarPosicion,
   reordenarPosicion,
   ofrecerPosicion,
   borrarPosicion,
+  crearFormato,
+  editarFormato,
+  borrarFormato,
 }: {
   deportes: Deporte[];
   clubesPorDeporte: ClubesPorDeporte;
@@ -71,11 +72,21 @@ export function CatalogoDeportes({
   editar: (deporteId: string, formData: FormData) => Promise<ResultadoSimple>;
   borrar: (deporteId: string) => Promise<ResultadoSimple>;
   posicionesPorDeporte: Record<string, PosicionDeJuego[]>;
+  formatosPorDeporte: Record<string, FormatoDeporte[]>;
   crearPosicion: (deporteId: string, nombre: string) => Promise<ResultadoSimple>;
   renombrarPosicion: (posicionId: string, nombre: string) => Promise<ResultadoSimple>;
   reordenarPosicion: (posicionId: string, hacia: number) => Promise<ResultadoSimple>;
   ofrecerPosicion: (posicionId: string, ofrecida: boolean) => Promise<ResultadoSimple>;
   borrarPosicion: (posicionId: string) => Promise<ResultadoSimple>;
+  crearFormato: (
+    deporteId: string,
+    input: { nombre: string; tipoCancha: string },
+  ) => Promise<ResultadoSimple>;
+  editarFormato: (
+    formatoId: string,
+    input: { nombre: string; tipoCancha: string },
+  ) => Promise<ResultadoSimple>;
+  borrarFormato: (formatoId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
   const { activos, borrados } = separarBorrados(deportes);
@@ -107,7 +118,7 @@ export function CatalogoDeportes({
         <div className="flex max-w-xl flex-col gap-2">
           <Etiqueta>Catálogo</Etiqueta>
           <p className="text-sm text-muted-foreground">
-            El catálogo que ven todos los clubes. Cada club elige los suyos.
+            El catálogo que ven todos los clubes. El Super Admin habilita los deportes de cada club.
           </p>
         </div>
         <Button
@@ -119,7 +130,7 @@ export function CatalogoDeportes({
               nombre: "",
               icono: ICONO_DEPORTE_POR_DEFECTO,
               descripcion: "",
-              condicion: CONDICION_VACIA,
+              tipoCancha: null,
             })
           }
         >
@@ -141,7 +152,7 @@ export function CatalogoDeportes({
             <span className="w-10 shrink-0" />
             <span className="grid flex-1 grid-cols-2 gap-4">
               <span>Deporte</span>
-              <span>Condición</span>
+              <span>Tipo de cancha</span>
             </span>
             <span className="w-40">Uso</span>
             <span className="w-9" />
@@ -160,7 +171,7 @@ export function CatalogoDeportes({
                     nombre: deporte.nombre,
                     icono: deporte.icono,
                     descripcion: deporte.descripcion,
-                    condicion: deporte.condicion,
+                    tipoCancha: deporte.tipoCancha,
                   })
                 }
                 aria-label={`Editar ${deporte.nombre}`}
@@ -175,7 +186,7 @@ export function CatalogoDeportes({
                   ) : null}
                 </span>
                 <span className="text-xs text-muted-foreground sm:text-sm sm:text-foreground">
-                  {describirCondicion(deporte.condicion)}
+                  {deporte.tipoCancha ?? "Sin tipo de cancha"}
                 </span>
               </button>
               <span className="hidden w-40 text-xs text-muted-foreground sm:block">
@@ -195,6 +206,15 @@ export function CatalogoDeportes({
                 <Trash2 className="size-4" />
               </Button>
             </div>
+              <ListaFormatosDeDeporte
+                deporteId={deporte.id}
+                nombreDeporte={deporte.nombre}
+                tipoCanchaDeporte={deporte.tipoCancha}
+                formatos={formatosPorDeporte[deporte.id] ?? []}
+                crear={crearFormato}
+                editar={editarFormato}
+                borrar={borrarFormato}
+              />
               <ListaPosicionesDeJuego
                 deporteId={deporte.id}
                 nombreDeporte={deporte.nombre}
@@ -295,11 +315,10 @@ function FormularioDeporte({
   const [nombre, setNombre] = useState(inicial.nombre);
   const [icono, setIcono] = useState(inicial.icono);
   const [descripcion, setDescripcion] = useState(inicial.descripcion);
-  const [condicion, setCondicion] = useState(inicial.condicion);
+  const [tipoCancha, setTipoCancha] = useState(inicial.tipoCancha ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
   const esNuevo = inicial.id === null;
-  const condicionValida = validarCondicion(condicion).ok;
 
   function enviar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -308,7 +327,7 @@ function FormularioDeporte({
     formData.set("nombre", nombre);
     formData.set("icono", icono);
     formData.set("descripcion", descripcion);
-    formData.set("condicion", JSON.stringify(condicion));
+    formData.set("tipoCancha", tipoCancha);
     startTransition(async () => {
       const resultado = await guardar(formData);
       if (!resultado.ok) {
@@ -324,7 +343,7 @@ function FormularioDeporte({
       <SheetHeader>
         <SheetTitle>{esNuevo ? "Nuevo deporte" : `Editar ${inicial.nombre}`}</SheetTitle>
         <SheetDescription>
-          Lo ven todos los clubes al elegir sus deportes.
+          Lo ven todos los clubes. El deporte no tiene condición: la tienen la actividad y la división.
         </SheetDescription>
       </SheetHeader>
 
@@ -386,11 +405,16 @@ function FormularioDeporte({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Condición para anotarse</span>
-          <EditorCondicion
-            condicion={condicion}
-            onChange={setCondicion}
-            etiqueta="Condición para anotarse"
+          <Label htmlFor="deporte-tipo-cancha" className="text-sm">
+            Tipo de cancha{" "}
+            <span className="font-normal text-muted-foreground">(opcional)</span>
+          </Label>
+          <Input
+            id="deporte-tipo-cancha"
+            value={tipoCancha}
+            onChange={(e) => setTipoCancha(e.target.value)}
+            placeholder="Cancha de rugby"
+            maxLength={LARGO_MAXIMO_TIPO_CANCHA}
           />
         </div>
 
@@ -405,7 +429,7 @@ function FormularioDeporte({
         <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={pendiente || !nombre.trim() || !condicionValida}>
+        <Button type="submit" disabled={pendiente || !nombre.trim()}>
           {pendiente ? "Guardando…" : "Guardar"}
         </Button>
       </SheetFooter>

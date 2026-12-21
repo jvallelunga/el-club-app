@@ -1,6 +1,6 @@
 /**
  * Catálogo de permisos de la app (#142 / #67).
- * Fuente de verdad tipada en código: el Super Admin arma roles eligiendo de esta lista.
+ * Fuente de verdad tipada en código: cada club arma roles eligiendo de esta lista.
  */
 
 export type ClaveModuloPermiso =
@@ -23,7 +23,7 @@ export type Permiso = {
   modulo: ClaveModuloPermiso;
   nombre: string;
   descripcion: string;
-  /** Si es true, un rol de alcance `division_anio` no puede incluirlo. */
+  /** Si es true, un rol de nivel división-año no puede incluirlo. */
   soloClub: boolean;
 };
 

@@ -43,6 +43,7 @@ export type RutasShell = {
   personas: (slug: string) => string;
   lesiones: (slug: string) => string;
   admins: (slug: string) => string;
+  rolesClub: (slug: string) => string;
 };
 
 export const RUTAS_SHELL_APP: RutasShell = {
@@ -62,6 +63,7 @@ export const RUTAS_SHELL_APP: RutasShell = {
   personas: (slug) => `/c/${slug}/personas`,
   lesiones: (slug) => `/c/${slug}/lesiones`,
   admins: (slug) => `/c/${slug}/admins`,
+  rolesClub: (slug) => `/c/${slug}/roles`,
 };
 
 /** El nombre del Panel del Super Admin, como lo muestran la cabecera y el selector. */
@@ -125,6 +127,7 @@ export function itemsNav({
     { etiqueta: "Personas", href: rutas.personas(club.slug), clave: "personas" },
     { etiqueta: "Lesionados", href: rutas.lesiones(club.slug), clave: "lesiones" },
     { etiqueta: "Admins", href: rutas.admins(club.slug), clave: "admins" },
+    { etiqueta: "Roles", href: rutas.rolesClub(club.slug), clave: "roles" },
   ];
   const permitidas = secciones ? new Set<SeccionNavClub>(secciones) : null;
   return todos

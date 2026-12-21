@@ -13,9 +13,36 @@ import { origenDePeticion } from "../origen-peticion";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
-import { fechaHoyIso } from "@/dominio/asignacion-roles";
+import {
+  ambitosConGestionDelActor,
+  jerarquiaAsignacionDelClub,
+} from "../consultas/asignacion-roles";
+import {
+  errorSiNoPuedeAsignarEnNivel,
+  fechaHoyIso,
+  type AmbitoAsignacion,
+} from "@/dominio/asignacion-roles";
+import { puedeAdministrarClub, type SesionApp } from "@/dominio/permisos";
+import type { AlcanceRol } from "@/dominio/roles";
 import { emailValido, normalizarEmail } from "@/dominio/email";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+
+async function errorSiActorFueraDeNivel(
+  sesion: SesionApp,
+  clubId: string,
+  objetivo: AmbitoAsignacion,
+): Promise<string | null> {
+  const [ambitosConGestion, jerarquia] = await Promise.all([
+    ambitosConGestionDelActor(clubId, sesion.usuarioId),
+    jerarquiaAsignacionDelClub(clubId),
+  ]);
+  return errorSiNoPuedeAsignarEnNivel({
+    administraElClub: puedeAdministrarClub(sesion, clubId),
+    ambitosConGestion,
+    objetivo,
+    jerarquia,
+  });
+}
 
 async function revalidar(clubId: string) {
   const supabase = await supabaseServidor();
@@ -44,12 +71,29 @@ export async function asignarRol(
     return { ok: false, error: permiso };
   }
   const supabase = await supabaseServidor();
+  const rolId = String(formData.get("rolId") ?? "");
+  const { data: rol } = await supabase
+    .from("rol")
+    .select("alcance")
+    .eq("id", rolId)
+    .maybeSingle();
+  const objetivo: AmbitoAsignacion = {
+    alcance: (rol?.alcance as AlcanceRol) ?? "club",
+    deporteId: String(formData.get("deporteId") ?? "") || null,
+    actividadId: String(formData.get("actividadId") ?? "") || null,
+    divisionAnioId: String(formData.get("divisionAnioId") ?? "") || null,
+  };
+  const fuera = await errorSiActorFueraDeNivel(sesion, clubId, objetivo);
+  if (fuera) return { ok: false, error: fuera };
+
   const resultado = await asignarRolPersona(
     {
       clubId,
       personaId,
-      rolId: String(formData.get("rolId") ?? ""),
-      divisionAnioId: String(formData.get("divisionAnioId") ?? "") || null,
+      rolId,
+      divisionAnioId: objetivo.divisionAnioId,
+      deporteId: objetivo.deporteId,
+      actividadId: objetivo.actividadId,
       alta: String(formData.get("alta") ?? ""),
       actorUsuarioId: sesion.usuarioId,
     },
@@ -77,6 +121,25 @@ export async function revocarAsignacion(
     return { ok: false, error: permiso };
   }
   const supabase = await supabaseServidor();
+  const { data: asignacion } = await supabase
+    .from("asignacion_rol")
+    .select("rol_id, deporte_id, actividad_id, division_anio_id, rol:rol_id (alcance)")
+    .eq("id", asignacionId)
+    .eq("club_id", clubId)
+    .maybeSingle();
+  const rolAsignado = asignacion?.rol;
+  const alcance =
+    rolAsignado && !Array.isArray(rolAsignado)
+      ? (rolAsignado.alcance as AlcanceRol)
+      : "club";
+  const fuera = await errorSiActorFueraDeNivel(sesion, clubId, {
+    alcance,
+    deporteId: asignacion?.deporte_id ?? null,
+    actividadId: asignacion?.actividad_id ?? null,
+    divisionAnioId: asignacion?.division_anio_id ?? null,
+  });
+  if (fuera) return { ok: false, error: fuera };
+
   const resultado = await revocarAsignacionPersona(
     {
       clubId,

@@ -1,6 +1,6 @@
 # Registrar lesiones
 
-El **historial de lesiones** de una Persona registra inicio, estado, evolución y alta médica, separado de la [asistencia](Pasar-la-asistencia). Lo ve quien tiene permiso para ver lesiones; lo carga y actualiza quien tiene permiso para gestionarlas (el Super Admin arma esos roles).
+El **historial de lesiones** de una Persona registra inicio, estado, evolución y alta médica, separado de la [asistencia](Pasar-la-asistencia). Lo ve quien tiene permiso para ver lesiones; lo carga y actualiza quien tiene permiso para gestionarlas. Esos permisos van en los [roles del club](Armar-los-roles-del-club).
 
 Una Persona puede tener **varias lesiones activas** a la vez. El estado es **Reposo total**, **Diferenciado** o **Alta**.
 

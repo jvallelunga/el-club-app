@@ -9,10 +9,16 @@ import {
 } from "@/datos/comandos/asignacion-roles";
 import { borrarPersona, cargarPersona, editarPersona } from "@/datos/comandos/personas";
 import {
+  actividadesParaAsignar,
+  ambitosConGestionDelActor,
   asignacionesDelClub,
+  deportesClubParaAsignar,
   divisionesAnioParaAsignar,
+  jerarquiaAsignacionDelClub,
   listarRolesAsignables,
 } from "@/datos/consultas/asignacion-roles";
+import { puedeAdministrarClub } from "@/dominio/permisos";
+import { cargarSesion } from "@/datos/consultas/sesion";
 import {
   agregarEvolucionALesion,
   cargarFichaDeLesiones,
@@ -71,7 +77,10 @@ export default async function PaginaPersonas({
   const { club, paneles, secciones, clubShell, simulacion, efectivos } = await cargarPanelClub({
     slug,
     siguiente: ruta,
-    permiso: { codigo: "personas.ver", seccion: "Personas" },
+    permiso: {
+      codigos: ["personas.ver", "personas.crear_editar", "roles.asignar_revocar"],
+      seccion: "Personas",
+    },
   });
 
   const anioEnCurso = new Date().getFullYear();
@@ -82,6 +91,9 @@ export default async function PaginaPersonas({
     asignaciones,
     roles,
     divisionesAnio,
+    deportesClub,
+    actividades,
+    jerarquia,
     hechos,
     catalogoDeportes,
     elegidos,
@@ -93,8 +105,11 @@ export default async function PaginaPersonas({
       personasDelClub(club.id),
       historialesDelClub(club.id),
       asignacionesDelClub(club.id),
-      listarRolesAsignables(),
+      listarRolesAsignables(club.id),
       divisionesAnioParaAsignar(club.id),
+      deportesClubParaAsignar(club.id),
+      actividadesParaAsignar(club.id),
+      jerarquiaAsignacionDelClub(club.id),
       hechosVinculosDelAnio(club.id, anioEnCurso),
       listarDeportes(),
       deportesElegidosPorElClub(club.id),
@@ -104,10 +119,16 @@ export default async function PaginaPersonas({
       eventosDePosicionesDelClub(club.id),
     ]);
 
-  const deportesClub = deportesDelClub(catalogoDeportes, elegidos).filter((deporte) => deporte.enClub);
+  const sesion = await cargarSesion();
+  const administraElClub = sesion ? puedeAdministrarClub(sesion, club.id) : false;
+  const ambitosConGestion = sesion
+    ? await ambitosConGestionDelActor(club.id, sesion.usuarioId)
+    : [];
+
+  const deportesEnClub = deportesDelClub(catalogoDeportes, elegidos).filter((deporte) => deporte.enClub);
   const plantelesPorDeporte = Object.fromEntries(
     await Promise.all(
-      deportesClub.map(async (deporte) => [
+      deportesEnClub.map(async (deporte) => [
         deporte.id,
         await plantelesActualesDelDeporte({
           clubId: club.id,
@@ -123,7 +144,7 @@ export default async function PaginaPersonas({
     const deporteIds = deportesJugados[persona.id] ?? [];
     posicionesPorPersona[persona.id] = deporteIds
       .map((deporteId) => {
-        const deporte = deportesClub.find((item) => item.id === deporteId);
+        const deporte = deportesEnClub.find((item) => item.id === deporteId);
         if (!deporte) return null;
         const lista =
           listasPosiciones.find(
@@ -222,6 +243,11 @@ export default async function PaginaPersonas({
         clubSlug={club.slug}
         roles={roles}
         divisionesAnio={divisionesAnio}
+        deportesClub={deportesClub}
+        actividades={actividades}
+        administraElClub={administraElClub}
+        ambitosConGestion={ambitosConGestion}
+        jerarquia={jerarquia}
         anioEnCurso={anioEnCurso}
         cargar={cargarPersona.bind(null, club.id)}
         editar={editarPersona.bind(null, club.id)}

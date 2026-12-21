@@ -71,6 +71,8 @@ const ana: PersonaParaSimular = {
       nombre: "Manager",
       alcance: "division_anio",
       divisionAnioId: "da-m18",
+      deporteId: null,
+      actividadId: null,
       etiquetaDivisionAnio: "M18 2026",
       permisos: ["divisiones_anio.gestionar_jugadores"],
     },

@@ -97,9 +97,9 @@ values (
 insert into _t select 'anio', id from public.division_anio
   where division_id = (select id from _t where clave = 'div') and anio = 2026;
 
-insert into _t select 'rol_coord', id from public.rol where clave = 'secretaria';
-insert into _t select 'rol_manager', id from public.rol where clave = 'manager';
-insert into _t select 'rol_entrenador', id from public.rol where clave = 'entrenador';
+insert into _t select 'rol_coord', id from public.rol where clave = 'secretaria' and club_id = (select id from _t where clave = 'club');
+insert into _t select 'rol_manager', id from public.rol where clave = 'manager' and club_id = (select id from _t where clave = 'club');
+insert into _t select 'rol_entrenador', id from public.rol where clave = 'entrenador' and club_id = (select id from _t where clave = 'club');
 
 grant select, insert, update on _t to authenticated;
 
@@ -381,7 +381,7 @@ insert into public.asignacion_rol (
 select
   r.id, s.club_id, s.persona_id, s.division_anio_id, current_date
 from public.staff_division_anio s
-join public.rol r on r.clave = 'entrenador'
+join public.rol r on r.clave = 'entrenador' and r.club_id = s.club_id
 where s.puesto = 'entrenador'
   and s.persona_id = (select id from _t where clave = 'ana')
   and not exists (
@@ -408,6 +408,206 @@ begin
   end if;
 end;
 $$;
+
+-- #221: Admin asigna deporte del club y actividad; el alcance se valida.
+insert into public.rol (club_id, nombre, descripcion, alcance, permisos, fijo, clave)
+values
+  (
+    (select id from _t where clave = 'club'),
+    'Coord Rugby Asig',
+    'Rugby',
+    'deporte_club',
+    array['deportes.ver', 'entrenamientos.tomar_asistencia']::text[],
+    false,
+    null
+  ),
+  (
+    (select id from _t where clave = 'club'),
+    'Coord Infantil Asig',
+    'Infantil',
+    'actividad',
+    array['deportes.ver', 'entrenamientos.tomar_asistencia']::text[],
+    false,
+    null
+  ),
+  (
+    (select id from _t where clave = 'club'),
+    'Gestion Rugby Asig',
+    'Gestiona rugby',
+    'deporte_club',
+    array['roles.asignar_revocar', 'personas.ver']::text[],
+    false,
+    null
+  );
+insert into _t select 'rol_coord_rugby', id from public.rol
+  where club_id = (select id from _t where clave = 'club') and nombre = 'Coord Rugby Asig';
+insert into _t select 'rol_coord_inf', id from public.rol
+  where club_id = (select id from _t where clave = 'club') and nombre = 'Coord Infantil Asig';
+insert into _t select 'rol_gestion_rugby', id from public.rol
+  where club_id = (select id from _t where clave = 'club') and nombre = 'Gestion Rugby Asig';
+insert into _t select 'act', actividad_id from public.division
+  where id = (select id from _t where clave = 'div');
+
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_n int;
+begin
+  insert into public.asignacion_rol (
+    rol_id, club_id, persona_id, deporte_id, alta
+  )
+  values (
+    pg_temp.id('rol_coord_rugby'),
+    pg_temp.id('club'),
+    pg_temp.id('pedro'),
+    pg_temp.id('rugby'),
+    current_date
+  );
+
+  insert into public.asignacion_rol (
+    rol_id, club_id, persona_id, actividad_id, alta
+  )
+  values (
+    pg_temp.id('rol_coord_inf'),
+    pg_temp.id('club'),
+    pg_temp.id('pedro'),
+    pg_temp.id('act'),
+    current_date
+  );
+
+  begin
+    insert into public.asignacion_rol (rol_id, club_id, persona_id, alta)
+    values (
+      pg_temp.id('rol_coord_rugby'),
+      pg_temp.id('club'),
+      pg_temp.id('ana'),
+      current_date
+    );
+    raise exception 'Un rol de deporte del club debería exigir el deporte';
+  exception
+    when others then
+      if sqlerrm like '%debería exigir el deporte%' then raise; end if;
+      if sqlerrm not like '%deporte del club%' then raise; end if;
+  end;
+
+  begin
+    insert into public.asignacion_rol (
+      rol_id, club_id, persona_id, deporte_id, division_anio_id, alta
+    )
+    values (
+      pg_temp.id('rol_coord_rugby'),
+      pg_temp.id('club'),
+      pg_temp.id('ana'),
+      pg_temp.id('rugby'),
+      pg_temp.id('anio'),
+      current_date
+    );
+    raise exception 'Un rol de deporte no debería llevar división-año';
+  exception
+    when others then
+      if sqlerrm like '%no debería llevar%' then raise; end if;
+      if sqlerrm not like '%no corresponde%' then raise; end if;
+  end;
+end;
+$$;
+select pg_temp.salir();
+
+-- Quien gestiona rugby asigna en ese deporte y no un rol de club.
+insert into public.persona (
+  club_id, nombre, apellido, documento, nacimiento, sexo, usuario_id
+)
+values (
+  (select id from _t where clave = 'club'),
+  'Gestor',
+  'Rugby',
+  '30111555',
+  '1980-01-01',
+  'M',
+  (select id from _t where clave = 'nadie')
+);
+insert into _t select 'persona_gestor', id from public.persona
+  where club_id = (select id from _t where clave = 'club') and documento = '30111555';
+
+insert into public.asignacion_rol (
+  rol_id, club_id, persona_id, deporte_id, alta
+)
+values (
+  (select id from _t where clave = 'rol_gestion_rugby'),
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'persona_gestor'),
+  (select id from _t where clave = 'rugby'),
+  current_date
+);
+
+select pg_temp.entrar('nadie');
+do $$
+declare
+  v_n int;
+begin
+  select count(*) into v_n from public.persona
+  where club_id = pg_temp.id('club');
+  if v_n = 0 then
+    raise exception 'Quien gestiona accesos debería ver las personas del club';
+  end if;
+  if not exists (
+    select 1 from public.division_anio where id = pg_temp.id('anio')
+  ) then
+    raise exception 'Quien gestiona accesos debería ver las divisiones-año';
+  end if;
+
+  insert into public.asignacion_rol (
+    rol_id, club_id, persona_id, division_anio_id, alta
+  )
+  values (
+    pg_temp.id('rol_manager'),
+    pg_temp.id('club'),
+    pg_temp.id('pedro'),
+    pg_temp.id('anio'),
+    current_date
+  );
+
+  begin
+    insert into public.asignacion_rol (rol_id, club_id, persona_id, alta)
+    values (
+      pg_temp.id('rol_coord'),
+      pg_temp.id('club'),
+      pg_temp.id('ana'),
+      current_date
+    );
+    raise exception 'Quien gestiona rugby no debería asignar un rol de club';
+  exception
+    when others then
+      if sqlerrm like '%no debería asignar un rol de club%' then raise; end if;
+      if sqlerrm not like '%dentro de tu nivel%' then raise; end if;
+  end;
+
+  insert into public.staff_division_anio (
+    club_id, division_anio_id, puesto, persona_id
+  )
+  values (
+    pg_temp.id('club'),
+    pg_temp.id('anio'),
+    'manager',
+    pg_temp.id('pedro')
+  );
+  insert into public.historial_persona (
+    club_id, persona_id, division_anio_id, tipo,
+    nombre_deporte, nombre_division, anio, puesto, ocurrido_en
+  )
+  values (
+    pg_temp.id('club'),
+    pg_temp.id('pedro'),
+    pg_temp.id('anio'),
+    'alta_puesto',
+    'Rugby',
+    'M18',
+    2026,
+    'manager',
+    now()
+  );
+end;
+$$;
+select pg_temp.salir();
 
 select 'Pruebas de RLS asignación roles: ok' as resultado;
 

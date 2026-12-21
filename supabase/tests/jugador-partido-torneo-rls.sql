@@ -88,7 +88,7 @@ values
   ((select id from _t where clave = 'da'), (select id from _t where clave = 'club'), (select id from _t where clave = 'leo')),
   ((select id from _t where clave = 'da'), (select id from _t where clave = 'club'), (select id from _t where clave = 'mayor'));
 
-insert into _t select 'rol_dt', id from public.rol where clave = 'dt';
+insert into _t select 'rol_dt', id from public.rol where clave = 'dt' and club_id = (select id from _t where clave = 'club');
 insert into public.asignacion_rol (club_id, persona_id, rol_id, division_anio_id, alta)
 values (
   (select id from _t where clave = 'club'),
@@ -210,7 +210,7 @@ do $$
 declare
   v_n integer;
 begin
-  select count(*) into v_n from public.rol where clave = 'dt';
+  select count(*) into v_n from public.rol where clave = 'dt' and club_id = pg_temp.id('club');
   if v_n <> 1 then
     raise exception 'El DT no leyó su rol';
   end if;

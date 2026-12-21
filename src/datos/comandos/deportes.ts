@@ -22,21 +22,12 @@ function textoForm(formData: FormData, clave: string): string {
   return typeof valor === "string" ? valor : "";
 }
 
-/** La condición viaja como JSON; si no se puede leer, la valida `validarDeporte` como inválida. */
-function jsonForm(formData: FormData, clave: string): unknown {
-  try {
-    return JSON.parse(textoForm(formData, clave));
-  } catch {
-    return null;
-  }
-}
-
 function deporteDesdeForm(formData: FormData): DeporteInput {
   return {
     nombre: textoForm(formData, "nombre"),
     icono: textoForm(formData, "icono"),
     descripcion: textoForm(formData, "descripcion"),
-    condicion: jsonForm(formData, "condicion"),
+    tipoCancha: textoForm(formData, "tipoCancha"),
   };
 }
 
@@ -58,10 +49,16 @@ export async function crearDeporte(formData: FormData): Promise<ResultadoConId> 
   const mensaje = primerMensaje(validarDeporte(input));
   if (mensaje) return { ok: false, error: mensaje };
 
+  const datos = deporteParaGuardar(input);
   const supabase = await supabaseServidor();
   const { data, error: errorBase } = await supabase
     .from("deporte")
-    .insert(deporteParaGuardar(input))
+    .insert({
+      nombre: datos.nombre,
+      icono: datos.icono,
+      descripcion: datos.descripcion,
+      tipo_cancha: datos.tipoCancha,
+    })
     .select("id")
     .single();
   if (errorBase || !data) {
@@ -86,10 +83,17 @@ export async function editarDeporte(
   const mensaje = primerMensaje(validarDeporte(input));
   if (mensaje) return { ok: false, error: mensaje };
 
+  const datos = deporteParaGuardar(input);
   const supabase = await supabaseServidor();
   const { data, error: errorBase } = await supabase
     .from("deporte")
-    .update({ ...deporteParaGuardar(input), actualizado_en: new Date().toISOString() })
+    .update({
+      nombre: datos.nombre,
+      icono: datos.icono,
+      descripcion: datos.descripcion,
+      tipo_cancha: datos.tipoCancha,
+      actualizado_en: new Date().toISOString(),
+    })
     .eq("id", deporteId)
     .is("borrado_en", null)
     .select("id");

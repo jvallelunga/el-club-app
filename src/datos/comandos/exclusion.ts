@@ -26,7 +26,11 @@ async function contextoParaExcluir(
   divisionId: string,
   anio: number,
 ): Promise<Contexto> {
-  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_jugadores" });
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "divisiones_anio.gestionar_jugadores",
+    enAlgunAlcance: true,
+  });
   if (permiso) return { ok: false, error: permiso };
 
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {
@@ -77,6 +81,13 @@ async function contextoParaExcluir(
           almacenDivisionAnio(supabase),
         )
       ).id;
+
+  const { error: permisoEnDivision } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "divisiones_anio.gestionar_jugadores",
+    divisionAnioId,
+  });
+  if (permisoEnDivision) return { ok: false, error: permisoEnDivision };
 
   return {
     ok: true,

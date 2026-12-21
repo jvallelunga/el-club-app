@@ -1,12 +1,12 @@
 # Asignar staff a una división
 
-Un **integrante del staff** es alguien con un **rol de división-año** en una división de tu club (entrenador, manager, etc., según el catálogo). Puede ser una Persona del club o alguien con ficha propia. Lo asigna quien tiene permiso para gestionar ese staff. El rol en la división no alcanza para entrar a la app: el acceso se habilita aparte en la [ficha de la Persona](Asignar-roles-y-habilitar-acceso).
+Un **integrante del staff** es alguien con un **rol de división-año** en una división de tu club (entrenador, manager, etc., según los roles de tu club). Puede ser una Persona del club o alguien con ficha propia. Lo asigna quien tiene permiso para gestionar ese staff. El rol en la división no alcanza para entrar a la app: el acceso se habilita aparte en la [ficha de la Persona](Asignar-roles-y-habilitar-acceso).
 
 El staff es de un año. Al abrir el año, arranca vacío hasta que asignás o traés el del año anterior.
 
 ## Abrir el staff de un año
 
-1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
+1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año. Arranca en el año en curso.
 4. Tocá la pestaña **Staff**. El título dice el año y cuántos hay (por ejemplo «Staff 2026 · 1 del staff»).
@@ -18,7 +18,7 @@ Un año pasado dice «Año pasado: el staff es solo lectura.» El año en curso 
 ## Asignar una persona que ya está en el club
 
 1. Tocá **Asignar**.
-2. Elegí el **Rol** (roles de alcance división-año del catálogo).
+2. Elegí el **Rol** (roles de nivel división-año de tu club).
 3. Dejá **Persona del club** y elegí a quién.
 4. Tocá **Asignar**.
 

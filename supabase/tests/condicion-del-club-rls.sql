@@ -1,8 +1,6 @@
--- Pruebas de RLS de la condición del club (#77).
--- El Admin del club y el Super Admin cambian la condición que el club le suma
--- a un deporte; el Admin de otro club no la lee ni la cambia. La base valida
--- la forma (interno.es_condicion_valida), solo deja cambiar esa columna y no
--- la deja cambiar si el deporte se borró del catálogo.
+-- Pruebas de RLS de la condición de la actividad (#219; antes #77 en club_deporte).
+-- El Admin del club y el Super Admin cambian la condición de una actividad;
+-- el Admin de otro club no la lee ni la cambia. La base valida la forma.
 -- Corre dentro de una transacción que hace rollback. No deja datos atrás.
 
 begin;
@@ -97,69 +95,62 @@ as $$
   select id from _t where clave = p_clave;
 $$;
 
--- El club ya tiene el rugby, sin condición propia.
 insert into public.club_deporte (club_id, deporte_id)
 values (pg_temp.id('club'), pg_temp.id('rugby'));
 
--- El Admin suma una condición del club, la lee y no la puede dejar inválida.
+insert into public.actividad (club_id, deporte_id, nombre)
+values (pg_temp.id('club'), pg_temp.id('rugby'), 'CCond Rugby');
+insert into _t select 'actividad', id from public.actividad where nombre = 'CCond Rugby';
+
 select pg_temp.entrar('admin');
 do $$
 declare
   v_n int;
   v_condicion jsonb;
 begin
-  select condicion into strict v_condicion from public.club_deporte
-  where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
+  select condicion into strict v_condicion from public.actividad
+  where id = pg_temp.id('actividad');
   if v_condicion <> '{"conector": "Y", "items": []}'::jsonb then
-    raise exception 'Un deporte recién sumado no debería tener condición del club, tiene %', v_condicion;
+    raise exception 'Una actividad recién creada no debería tener condición, tiene %', v_condicion;
   end if;
 
-  update public.club_deporte
+  update public.actividad
   set condicion = '{"conector": "Y", "items": [{"campo": "edad", "desde": 6}]}'
-  where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
+  where id = pg_temp.id('actividad');
   get diagnostics v_n = row_count;
   if v_n <> 1 then
-    raise exception 'El Admin debería poder cambiar la condición del club';
+    raise exception 'El Admin debería poder cambiar la condición de la actividad';
   end if;
 
-  select condicion into strict v_condicion from public.club_deporte
-  where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
+  select condicion into strict v_condicion from public.actividad
+  where id = pg_temp.id('actividad');
   if v_condicion->'items'->0->>'desde' <> '6' then
     raise exception 'El Admin debería leer la condición que guardó, leyó %', v_condicion;
   end if;
 
   begin
-    update public.club_deporte
+    update public.actividad
     set condicion = '{"conector": "Y", "items": [{"campo": "edad", "desde": 12, "hasta": 6}]}'
-    where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
-    raise exception 'No debería guardarse una condición del club inválida';
+    where id = pg_temp.id('actividad');
+    raise exception 'No debería guardarse una condición de actividad inválida';
   exception when check_violation then null;
-  end;
-
-  -- Solo se cambia la condición: el vínculo no se edita.
-  begin
-    update public.club_deporte set deporte_id = pg_temp.id('hockey')
-    where club_id = pg_temp.id('club');
-    raise exception 'Nadie debería poder cambiar el deporte de un vínculo';
-  exception when insufficient_privilege then null;
   end;
 end;
 $$;
 select pg_temp.salir();
 
--- El Admin de otro club no lee ni cambia la condición de este club.
 select pg_temp.entrar('otro');
 do $$
 declare
   v_n int;
 begin
-  select count(*) into v_n from public.club_deporte where club_id = pg_temp.id('club');
+  select count(*) into v_n from public.actividad where club_id = pg_temp.id('club');
   if v_n <> 0 then
-    raise exception 'El Admin de otro club no debería leer la condición de este club';
+    raise exception 'El Admin de otro club no debería leer las actividades de este club';
   end if;
 
-  update public.club_deporte set condicion = '{"conector": "Y", "items": []}'
-  where club_id = pg_temp.id('club');
+  update public.actividad set condicion = '{"conector": "Y", "items": []}'
+  where id = pg_temp.id('actividad');
   get diagnostics v_n = row_count;
   if v_n <> 0 then
     raise exception 'El Admin de otro club no debería poder cambiar la condición de este club';
@@ -168,30 +159,28 @@ end;
 $$;
 select pg_temp.salir();
 
--- Alguien sin rol tampoco la cambia.
 select pg_temp.entrar('nadie');
 do $$
 declare
   v_n int;
 begin
-  update public.club_deporte set condicion = '{"conector": "Y", "items": []}';
+  update public.actividad set condicion = '{"conector": "Y", "items": []}';
   get diagnostics v_n = row_count;
   if v_n <> 0 then
-    raise exception 'Alguien sin rol no debería poder cambiar condiciones de clubes';
+    raise exception 'Alguien sin rol no debería poder cambiar condiciones de actividades';
   end if;
 end;
 $$;
 select pg_temp.salir();
 
--- El Super Admin cambia la condición de cualquier club.
 select pg_temp.entrar('super');
 do $$
 declare
   v_n int;
 begin
-  update public.club_deporte
+  update public.actividad
   set condicion = '{"conector": "O", "items": [{"campo": "sexo", "valor": "F"}, {"campo": "anio", "hasta": 2015}]}'
-  where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
+  where id = pg_temp.id('actividad');
   get diagnostics v_n = row_count;
   if v_n <> 1 then
     raise exception 'El Super Admin debería poder cambiar la condición de cualquier club';
@@ -200,38 +189,15 @@ end;
 $$;
 select pg_temp.salir();
 
--- La condición del Admin de este club quedó como la dejó el Super Admin:
--- el intento del otro Admin no la tocó.
 do $$
 begin
-  if (select condicion->>'conector' from public.club_deporte
-      where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby')) <> 'O' then
+  if (select condicion->>'conector' from public.actividad
+      where id = pg_temp.id('actividad')) <> 'O' then
     raise exception 'La condición debería ser la que guardó el Super Admin';
   end if;
 end;
 $$;
 
--- Si el Super Admin borra el deporte del catálogo, la condición del club
--- queda como estaba: nadie la cambia.
-select pg_temp.entrar('super');
-update public.deporte set borrado_en = now() where id = pg_temp.id('rugby');
-select pg_temp.salir();
-
-select pg_temp.entrar('admin');
-do $$
-declare
-  v_n int;
-begin
-  update public.club_deporte set condicion = '{"conector": "Y", "items": []}'
-  where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
-  get diagnostics v_n = row_count;
-  if v_n <> 0 then
-    raise exception 'No debería poder cambiarse la condición del club de un deporte borrado';
-  end if;
-end;
-$$;
-select pg_temp.salir();
-
-select 'Pruebas de RLS de la condición del club: ok' as resultado;
+select 'Pruebas de RLS de la condición de la actividad: ok' as resultado;
 
 rollback;

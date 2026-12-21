@@ -4,7 +4,7 @@ Una **sesión** es un entrenamiento de una división-año en una fecha, con hora
 
 ## Abrir las sesiones
 
-1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
+1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año.
 4. Tocá **Entrenamientos**.

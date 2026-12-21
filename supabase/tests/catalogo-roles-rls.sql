@@ -1,7 +1,7 @@
--- RLS del catálogo de roles (#142).
--- Solo el Super Admin lee y escribe. El Super Admin fijo no se edita ni se
--- borra. Un rol con asignaciones activas no se elimina. Corre en transacción
--- con rollback.
+-- RLS de los roles de cada club (#220).
+-- El Admin del club y el Super Admin crean, editan y borran, incluido
+-- Admin de Club. Quien solo tiene acceso no escribe. Super Admin fijo no
+-- se edita ni se borra. Corre en transacción con rollback.
 
 begin;
 
@@ -24,6 +24,7 @@ from (
   values
     ('rol-super@ejemplo.test', 'Super Roles'),
     ('rol-admin@ejemplo.test', 'Admin Roles'),
+    ('rol-acceso@ejemplo.test', 'Acceso Roles'),
     ('rol-nadie@ejemplo.test', 'Sin Rol')
 ) as personas(email, nombre);
 
@@ -35,26 +36,50 @@ on conflict (id) do nothing;
 
 insert into _t select 'super', id from public.usuario where email = 'rol-super@ejemplo.test';
 insert into _t select 'admin', id from public.usuario where email = 'rol-admin@ejemplo.test';
+insert into _t select 'acceso', id from public.usuario where email = 'rol-acceso@ejemplo.test';
 insert into _t select 'nadie', id from public.usuario where email = 'rol-nadie@ejemplo.test';
 
 insert into public.super_admin (usuario_id) select id from _t where clave = 'super';
 
 insert into public.club (slug, nombre, color_principal)
-values ('rol-club', 'Club Atlético Ejemplo', '#1c1917');
+values
+  ('rol-club', 'Club Atlético Ejemplo', '#1c1917'),
+  ('rol-otro', 'Club Otro Ejemplo', '#1c1917');
 insert into _t select 'club', id from public.club where slug = 'rol-club';
+insert into _t select 'club_otro', id from public.club where slug = 'rol-otro';
 
 insert into public.club_miembro (club_id, usuario_id, rol)
 values ((select id from _t where clave = 'club'), (select id from _t where clave = 'admin'), 'admin');
 
 insert into public.persona (
-  club_id, nombre, apellido, documento, nacimiento, sexo
+  club_id, nombre, apellido, documento, nacimiento, sexo, usuario_id
 )
-values (
-  (select id from _t where clave = 'club'),
-  'Ana', 'Gómez', '30111222', '1990-01-15', 'F'
-);
+values
+  (
+    (select id from _t where clave = 'club'),
+    'Ana', 'Gómez', '30111222', '1990-01-15', 'F',
+    null
+  ),
+  (
+    (select id from _t where clave = 'club'),
+    'Luis', 'Acceso', '30111333', '1991-02-20', 'M',
+    (select id from _t where clave = 'acceso')
+  );
 insert into _t select 'persona', id from public.persona
 where club_id = (select id from _t where clave = 'club') and documento = '30111222';
+insert into _t select 'persona_acceso', id from public.persona
+where club_id = (select id from _t where clave = 'club') and documento = '30111333';
+
+-- Quien solo gestiona accesos: Secretaría seed, sin ser Admin.
+insert into public.asignacion_rol (rol_id, club_id, persona_id, alta)
+values (
+  (select id from public.rol
+    where clave = 'secretaria'
+      and club_id = (select id from _t where clave = 'club')),
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'persona_acceso'),
+  current_date
+);
 
 grant select, insert, update on _t to authenticated;
 
@@ -87,32 +112,60 @@ begin
 end;
 $$;
 
--- El seed dejó Super Admin fijo y los roles iniciales.
+-- Cada club arranca con los seis roles seed, sin asignaciones de esos roles
+-- salvo la de Secretaría de prueba. No quedan roles globales anteriores.
 select pg_temp.entrar('super');
 do $$
 declare
   v_n int;
   v_fijo boolean;
+  v_asig int;
 begin
-  select count(*) into v_n from public.rol;
-  if v_n < 7 then
-    raise exception 'Deberían estar el Super Admin y los 6 roles seed, hay %', v_n;
+  select count(*) into v_n
+  from public.rol
+  where club_id = (select id from _t where clave = 'club')
+    and clave in ('admin_club', 'secretaria', 'entrenador', 'dt', 'manager', 'pf');
+  if v_n <> 6 then
+    raise exception 'El club debería tener los 6 roles seed, hay %', v_n;
+  end if;
+
+  select count(*) into v_n
+  from public.rol
+  where club_id = (select id from _t where clave = 'club_otro')
+    and clave in ('admin_club', 'secretaria', 'entrenador', 'dt', 'manager', 'pf');
+  if v_n <> 6 then
+    raise exception 'El otro club también debería tener los 6 roles seed, hay %', v_n;
+  end if;
+
+  select count(*) into v_n from public.rol where not fijo and club_id is null;
+  if v_n <> 0 then
+    raise exception 'No deberían quedar roles globales anteriores, hay %', v_n;
   end if;
 
   select fijo into v_fijo from public.rol where clave = 'super_admin';
   if not v_fijo then
     raise exception 'Super Admin debería ser fijo';
   end if;
+
+  select count(*) into v_asig
+  from public.asignacion_rol a
+  join public.rol r on r.id = a.rol_id
+  where r.club_id = (select id from _t where clave = 'club_otro');
+  if v_asig <> 0 then
+    raise exception 'El seed no debería dejar asignaciones, hay %', v_asig;
+  end if;
 end;
 $$;
 
--- El Super Admin crea un rol de club.
+-- El Super Admin crea un rol de club, también de nivel deporte y actividad
+-- con permisos solo-club.
 do $$
 declare
   v_id uuid;
 begin
-  insert into public.rol (nombre, descripcion, alcance, permisos)
+  insert into public.rol (club_id, nombre, descripcion, alcance, permisos)
   values (
+    (select id from _t where clave = 'club'),
     'Coordinador de inferiores',
     'Visión global de las inferiores',
     'club',
@@ -120,6 +173,22 @@ begin
   )
   returning id into v_id;
   insert into _t (clave, id) values ('coord', v_id);
+
+  insert into public.rol (club_id, nombre, alcance, permisos)
+  values (
+    (select id from _t where clave = 'club'),
+    'Coordinador de rugby',
+    'deporte_club',
+    array['deportes.ver', 'torneos.gestionar']
+  );
+
+  insert into public.rol (club_id, nombre, alcance, permisos)
+  values (
+    (select id from _t where clave = 'club'),
+    'Coordinador infantil',
+    'actividad',
+    array['deportes.ver', 'club.editar']
+  );
 end;
 $$;
 
@@ -127,8 +196,13 @@ $$;
 do $$
 begin
   begin
-    insert into public.rol (nombre, alcance, permisos)
-    values ('Hack', 'club', array['club.ver', 'no.existe']);
+    insert into public.rol (club_id, nombre, alcance, permisos)
+    values (
+      (select id from _t where clave = 'club'),
+      'Hack',
+      'club',
+      array['club.ver', 'no.existe']
+    );
     raise exception 'Un código fuera del catálogo no debería guardarse';
   exception
     when others then
@@ -137,8 +211,9 @@ begin
   end;
 
   begin
-    insert into public.rol (nombre, alcance, permisos)
+    insert into public.rol (club_id, nombre, alcance, permisos)
     values (
+      (select id from _t where clave = 'club'),
       'Hack división',
       'division_anio',
       array['entrenamientos.tomar_asistencia', 'club.editar']
@@ -175,47 +250,93 @@ begin
   if v_n <> 1 then
     raise exception 'El Super Admin fijo debería seguir existiendo';
   end if;
+end;
+$$;
+select pg_temp.salir();
+
+-- El Admin del club crea, edita y borra roles de su club, incluido Admin de Club.
+select pg_temp.entrar('admin');
+do $$
+declare
+  v_n int;
+  v_admin uuid;
+begin
+  insert into public.rol (club_id, nombre, alcance, permisos)
+  values (
+    (select id from _t where clave = 'club'),
+    'Kinesiólogo',
+    'club',
+    array['lesiones.ver', 'lesiones.gestionar']
+  );
+
+  select id into v_admin
+  from public.rol
+  where clave = 'admin_club'
+    and club_id = (select id from _t where clave = 'club');
+
+  update public.rol
+  set nombre = 'Admin del club'
+  where id = v_admin;
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then
+    raise exception 'El Admin debería poder editar Admin de Club';
+  end if;
+
+  delete from public.rol where id = v_admin;
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then
+    raise exception 'El Admin debería poder borrar Admin de Club';
+  end if;
 
   begin
-    insert into public.rol (nombre, alcance, permisos, fijo, clave)
-    values ('Otro fijo', 'club', '{}'::text[], true, 'super_admin');
-    raise exception 'No debería crearse otro rol fijo';
+    insert into public.rol (club_id, nombre, alcance, permisos)
+    values (
+      (select id from _t where clave = 'club_otro'),
+      'No debe',
+      'club',
+      array['club.ver']
+    );
+    raise exception 'El Admin no debería crear roles de otro club';
   exception
     when insufficient_privilege then null;
-    when unique_violation then null;
     when others then
-      if sqlerrm like '%No debería crearse%' then raise; end if;
-      if sqlerrm not like '%row-level security%'
-         and sqlerrm not like '%fijo%'
-         and sqlerrm not like '%super_admin%' then
-        raise;
-      end if;
+      if sqlerrm like '%no debería crear%' then raise; end if;
+      if sqlerrm not like '%row-level security%' then raise; end if;
   end;
 end;
 $$;
 select pg_temp.salir();
 
--- Un Admin del club lee el catálogo para asignar, pero no lo escribe (#143).
-select pg_temp.entrar('admin');
+-- Quien solo tiene acceso (gestionar accesos) no crea ni cambia roles.
+select pg_temp.entrar('acceso');
 do $$
 declare
   v_n int;
 begin
-  select count(*) into v_n from public.rol;
-  if v_n < 7 then
-    raise exception 'El Admin debería ver el catálogo de roles para asignar, vio %', v_n;
-  end if;
-
   begin
-    insert into public.rol (nombre, alcance, permisos)
-    values ('No debe', 'club', array['club.ver']);
-    raise exception 'El Admin no debería poder crear un rol';
+    insert into public.rol (club_id, nombre, alcance, permisos)
+    values (
+      (select id from _t where clave = 'club'),
+      'No debe acceso',
+      'club',
+      array['club.ver']
+    );
+    raise exception 'Quien solo gestiona accesos no debería crear un rol';
   exception
     when insufficient_privilege then null;
     when others then
-      if sqlerrm like '%no debería poder crear%' then raise; end if;
+      if sqlerrm like '%no debería crear%' then raise; end if;
       if sqlerrm not like '%row-level security%' then raise; end if;
   end;
+
+  update public.rol
+  set nombre = 'Hack secretaria'
+  where clave = 'secretaria'
+    and club_id = (select id from _t where clave = 'club');
+  get diagnostics v_n = row_count;
+  if v_n <> 0 then
+    raise exception 'Quien solo gestiona accesos no debería editar un rol';
+  end if;
 end;
 $$;
 select pg_temp.salir();
@@ -273,6 +394,6 @@ end;
 $$;
 select pg_temp.salir();
 
-select 'Pruebas de RLS catálogo roles: ok' as resultado;
+select 'Pruebas de RLS roles de cada club: ok' as resultado;
 
 rollback;

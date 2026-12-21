@@ -2,9 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { resolucionAlRetirar } from "@/dominio/archivado";
-import { validarCondicion } from "@/dominio/condicion";
-import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
+import {
+  MENSAJE_SOLO_SUPER_ADMIN_HABILITA_DEPORTES,
+  puedeHabilitarDeportesDelClub,
+} from "@/dominio/deportes";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { cargarSesion } from "../consultas/sesion";
 import { conteosDeDeporte } from "../consultas/historial";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -13,18 +16,30 @@ const YA_ESTABA = "23505";
 /** Lo rechaza la RLS: el deporte está borrado del catálogo (o no existe). */
 const RECHAZADO_POR_RLS = "42501";
 
+async function errorSiNoEsSuperAdmin(): Promise<string | null> {
+  const sesion = await cargarSesion();
+  if (!puedeHabilitarDeportesDelClub(sesion?.esSuperAdmin === true)) {
+    return MENSAJE_SOLO_SUPER_ADMIN_HABILITA_DEPORTES;
+  }
+  return null;
+}
+
 async function revalidar(clubId: string) {
   const supabase = await supabaseServidor();
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
-  if (data?.slug) revalidatePath(`/c/${data.slug}/deportes`);
+  if (data?.slug) {
+    revalidatePath(`/c/${data.slug}/deportes`);
+    revalidatePath(`/super-admin/clubes/${data.slug}`);
+  }
   revalidatePath("/super-admin/deportes");
+  revalidatePath("/super-admin/clubes");
 }
 
 export async function sumarDeporteAlClub(
   clubId: string,
   deporteId: string,
 ): Promise<ResultadoSimple> {
-  const { error } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
+  const error = await errorSiNoEsSuperAdmin();
   if (error) return { ok: false, error };
 
   const supabase = await supabaseServidor();
@@ -35,7 +50,7 @@ export async function sumarDeporteAlClub(
     if (errorBase.code === RECHAZADO_POR_RLS) {
       return { ok: false, error: "Ese deporte ya no está en el catálogo." };
     }
-    return { ok: false, error: "No se pudo sumar el deporte. Probá de nuevo." };
+    return { ok: false, error: "No se pudo habilitar el deporte. Probá de nuevo." };
   }
 
   await revalidar(clubId);
@@ -44,13 +59,13 @@ export async function sumarDeporteAlClub(
 
 /**
  * Quita el deporte del club. Si ya tuvo plantel, lo archiva y conserva el
- * historial. Si nunca tuvo jugadores ni staff, borra la fila y sus divisiones.
+ * historial. Si nunca tuvo jugadores ni staff, borra la fila y sus actividades.
  */
 export async function quitarDeporteDelClub(
   clubId: string,
   deporteId: string,
 ): Promise<ResultadoSimple> {
-  const { error } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
+  const error = await errorSiNoEsSuperAdmin();
   if (error) return { ok: false, error };
 
   const supabase = await supabaseServidor();
@@ -93,40 +108,6 @@ export async function quitarDeporteDelClub(
   }
   if (!data?.length) {
     return { ok: false, error: "Ese deporte ya no estaba en el club." };
-  }
-
-  await revalidar(clubId);
-  return { ok: true };
-}
-
-/**
- * Guarda la condición que el club le suma al deporte (#77). Solo suma: para
- * anotarse hay que cumplir también la del deporte. Vacía, el club no suma nada.
- */
-export async function guardarCondicionDelClub(
-  clubId: string,
-  deporteId: string,
-  condicion: unknown,
-): Promise<ResultadoSimple> {
-  const { error } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
-  if (error) return { ok: false, error };
-
-  const validacion = validarCondicion(condicion);
-  if (!validacion.ok) return { ok: false, error: validacion.error };
-
-  const supabase = await supabaseServidor();
-  const { data, error: errorBase } = await supabase
-    .from("club_deporte")
-    .update({ condicion: validacion.condicion })
-    .eq("club_id", clubId)
-    .eq("deporte_id", deporteId)
-    .select("deporte_id");
-  if (errorBase) {
-    return { ok: false, error: "No se pudo guardar la condición. Probá de nuevo." };
-  }
-  if (!data?.length) {
-    // La RLS tampoco deja cambiarla si el deporte se borró del catálogo.
-    return { ok: false, error: "Ese deporte ya no está en el club o se borró del catálogo." };
   }
 
   await revalidar(clubId);

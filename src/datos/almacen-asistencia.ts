@@ -20,7 +20,7 @@ import type { Database, Json } from "./tipos";
 
 type Cliente = SupabaseClient<Database>;
 
-function condicionGuardada(valor: Json): Condicion {
+function condicionGuardada(valor: Json | null): Condicion {
   const validacion = validarCondicion(valor);
   return validacion.ok ? validacion.condicion : CONDICION_VACIA;
 }
@@ -360,22 +360,22 @@ async function condicionesDelAnio(
   supabase: Cliente,
   anio: { division_id: string; deporte_id: string; club_id: string },
 ): Promise<Condicion[]> {
-  const [division, deporte, club] = await Promise.all([
-    supabase.from("division").select("condicion").eq("id", anio.division_id).maybeSingle(),
-    supabase.from("deporte").select("condicion").eq("id", anio.deporte_id).maybeSingle(),
-    supabase
-      .from("club_deporte")
-      .select("condicion")
-      .eq("club_id", anio.club_id)
-      .eq("deporte_id", anio.deporte_id)
-      .maybeSingle(),
-  ]);
+  const division = await supabase
+    .from("division")
+    .select("condicion, actividad_id")
+    .eq("id", anio.division_id)
+    .maybeSingle();
   if (division.error) throw division.error;
-  if (deporte.error) throw deporte.error;
-  if (club.error) throw club.error;
+  const actividad = division.data
+    ? await supabase
+        .from("actividad")
+        .select("condicion")
+        .eq("id", division.data.actividad_id)
+        .maybeSingle()
+    : { data: null, error: null };
+  if (actividad.error) throw actividad.error;
   return [
-    condicionGuardada(deporte.data?.condicion ?? null),
-    condicionGuardada(club.data?.condicion ?? null),
+    condicionGuardada(actividad.data?.condicion ?? null),
     condicionGuardada(division.data?.condicion ?? null),
   ];
 }

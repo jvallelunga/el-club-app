@@ -9,6 +9,7 @@ import {
   errorSiNoPuedeAdministrarSocios,
   errorSiNoPuedeAdministrarJugadores,
   errorSiNoPuedeElegirDeportesDelClub,
+  errorSiNoPuedeAdministrarRolesDelClub,
   errorSiNoPuedeEditarPredio,
   puedeAdministrarClub,
   puedeEditarRutasDelClub,
@@ -264,6 +265,36 @@ describe("errorSiNoPuedeAdministrarJugadores", () => {
 
   it("sin sesión pide ingresar", () => {
     expect(errorSiNoPuedeAdministrarJugadores(null, norte.clubId)).toMatch(/ingresar/);
+  });
+});
+
+describe("errorSiNoPuedeAdministrarRolesDelClub", () => {
+  it("el Admin del club y el Super Admin crean, editan y borran los roles de ese club", () => {
+    expect(
+      errorSiNoPuedeAdministrarRolesDelClub(sesion({ membresias: [norte] }), norte.clubId),
+    ).toBeNull();
+    expect(
+      errorSiNoPuedeAdministrarRolesDelClub(sesion({ esSuperAdmin: true }), norte.clubId),
+    ).toBeNull();
+  });
+
+  it("quien solo tiene acceso al club no crea ni cambia roles", () => {
+    const soloAcceso = sesion({
+      membresias: [{ ...norte, rol: "acceso" }],
+    });
+    expect(errorSiNoPuedeAdministrarRolesDelClub(soloAcceso, norte.clubId)).toMatch(
+      /Admin|Super Admin|roles/i,
+    );
+  });
+
+  it("el Admin de otro club no administra estos roles", () => {
+    expect(
+      errorSiNoPuedeAdministrarRolesDelClub(sesion({ membresias: [norte] }), "otro-club"),
+    ).toMatch(/Admin|Super Admin|roles/i);
+  });
+
+  it("sin sesión pide ingresar", () => {
+    expect(errorSiNoPuedeAdministrarRolesDelClub(null, norte.clubId)).toMatch(/ingresar/);
   });
 });
 

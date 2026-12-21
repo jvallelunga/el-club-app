@@ -35,7 +35,7 @@ export default async function PaginaSede({
   const { club, sesion, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/sedes/${sedeId}`,
-    permiso: { codigo: "club.ver", seccion: "Sedes e instalaciones" },
+    permiso: { codigos: ["club.ver", "club.editar"], seccion: "Sedes e instalaciones" },
   });
   const sede = await sedePorId(club.id, sedeId);
   if (!sede) notFound();

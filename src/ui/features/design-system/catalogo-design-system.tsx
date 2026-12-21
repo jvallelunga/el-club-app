@@ -85,7 +85,17 @@ import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import { CatalogoRoles } from "@/ui/features/roles/catalogo-roles";
+import { SeccionRoles } from "@/ui/features/personas/seccion-roles";
+import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
+import { DivisionesDelDeporte } from "@/ui/features/deportes/divisiones-del-deporte";
+import { CatalogoDeportes } from "@/ui/features/deportes/catalogo-deportes";
+import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
+import type { Deporte, DeporteDelClub, FormatoDeporte } from "@/dominio/deportes";
+import type { Actividad } from "@/dominio/actividades";
+import type { Division } from "@/dominio/divisiones";
+import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 
 const PALETAS = {
   producto: { etiqueta: "Producto", paleta: paletaProducto },
@@ -209,6 +219,14 @@ async function guardarCatalogo() {
   return { ok: false as const, error: "El catálogo no guarda datos." };
 }
 
+async function okCatalogo() {
+  return { ok: true as const };
+}
+
+async function okCatalogoConId() {
+  return { ok: true as const, id: "demo" };
+}
+
 function sesionCatalogo(parcial: Pick<SesionEnLista, "id" | "fecha" | "lugarTexto">): SesionEnLista {
   return {
     fechaTexto: textoFechaSesion(parcial.fecha),
@@ -273,6 +291,83 @@ const ACCIONES_BARRA_CATALOGO = {
   simularRoles: async () => ({ ok: true as const }),
   salir: async () => ({ ok: true as const }),
 };
+
+const DEPORTE_RUGBY_CATALOGO: Deporte = {
+  id: "rugby",
+  nombre: "Rugby",
+  icono: "rugby",
+  descripcion: "Rugby del club, de infantiles a plantel superior.",
+  tipoCancha: "Cancha de rugby",
+  borradoEn: null,
+};
+
+const DEPORTE_HOCKEY_CATALOGO: Deporte = {
+  id: "hockey",
+  nombre: "Hockey",
+  icono: "hockey",
+  descripcion: "",
+  tipoCancha: "Cancha de hockey",
+  borradoEn: null,
+};
+
+const DEPORTES_DEL_CLUB_CATALOGO: DeporteDelClub[] = [
+  { ...DEPORTE_RUGBY_CATALOGO, enClub: true, archivado: false },
+  { ...DEPORTE_HOCKEY_CATALOGO, enClub: true, archivado: false },
+];
+
+const FORMATOS_RUGBY_CATALOGO: FormatoDeporte[] = [
+  {
+    id: "fmt-15",
+    deporteId: "rugby",
+    nombre: "Rugby 15",
+    tipoCancha: null,
+    orden: 1,
+  },
+  {
+    id: "fmt-7",
+    deporteId: "rugby",
+    nombre: "Rugby 7",
+    tipoCancha: "Cancha de rugby 7",
+    orden: 2,
+  },
+];
+
+const POSICIONES_RUGBY_CATALOGO: PosicionDeJuego[] = [
+  { id: "pilar", nombre: "Pilar", orden: 1, ofrecida: true },
+  { id: "hooker", nombre: "Hooker", orden: 2, ofrecida: true },
+];
+
+const ACTIVIDADES_RUGBY_CATALOGO: Actividad[] = [
+  {
+    id: "act-infantil",
+    clubId: "club-ejemplo",
+    deporteId: "rugby",
+    nombre: "Rugby infantil",
+    condicion: { conector: "Y", items: [{ campo: "edad", hasta: 12 }] },
+    formatoId: "fmt-15",
+  },
+];
+
+const DIVISIONES_RUGBY_CATALOGO: Division[] = [
+  {
+    id: "div-charitos",
+    clubId: "club-ejemplo",
+    deporteId: "rugby",
+    actividadId: "act-infantil",
+    nombre: "Los Charitos",
+    orden: 1,
+    condicion: CONDICION_VACIA,
+  },
+  {
+    id: "div-m8",
+    clubId: "club-ejemplo",
+    deporteId: "rugby",
+    actividadId: "act-infantil",
+    nombre: "M8",
+    orden: 2,
+    condicion: CONDICION_VACIA,
+  },
+];
 
 const SEDES_SESIONES_CATALOGO: SedeParaEsquema[] = [
   {
@@ -355,6 +450,66 @@ export function CatalogoDesignSystem() {
             <Button>Botón 4px</Button>
             <div className="size-12 rounded-full bg-muted" aria-hidden />
           </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Deportes y actividades</h2>
+          <p className="text-sm text-muted-foreground">
+            El deporte del catálogo no tiene condición: muestra tipo de cancha y formatos.
+            La actividad agrupa divisiones, con condición y formato opcional.
+          </p>
+          <CatalogoDeportes
+            deportes={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
+            clubesPorDeporte={{ rugby: 1, hockey: 1 }}
+            jugadoresPorDeporte={{ rugby: 18, hockey: 12 }}
+            crear={okCatalogoConId}
+            editar={okCatalogo}
+            borrar={okCatalogo}
+            posicionesPorDeporte={{ rugby: POSICIONES_RUGBY_CATALOGO }}
+            formatosPorDeporte={{ rugby: FORMATOS_RUGBY_CATALOGO }}
+            crearPosicion={okCatalogo}
+            renombrarPosicion={okCatalogo}
+            reordenarPosicion={okCatalogo}
+            ofrecerPosicion={okCatalogo}
+            borrarPosicion={okCatalogo}
+            crearFormato={okCatalogo}
+            editarFormato={okCatalogo}
+            borrarFormato={okCatalogo}
+          />
+          <DeportesDelClub
+            nombreClub="Club Atlético Ejemplo"
+            slugClub="club-atletico-ejemplo"
+            deportes={DEPORTES_DEL_CLUB_CATALOGO}
+            jugadoresPorDeporte={{ rugby: 18, hockey: 12 }}
+            divisionesPorDeporte={{ rugby: 2, hockey: 1 }}
+            actividadesPorDeporte={{ rugby: 1, hockey: 1 }}
+            vinculosJugador={[]}
+            puedeHabilitar
+            sumar={okCatalogo}
+            quitar={okCatalogo}
+          />
+          <DivisionesDelDeporte
+            nombreDeporte="Rugby"
+            icono="rugby"
+            actividades={ACTIVIDADES_RUGBY_CATALOGO}
+            divisiones={DIVISIONES_RUGBY_CATALOGO}
+            formatos={FORMATOS_RUGBY_CATALOGO}
+            baseRuta="/design-system"
+            crearActividad={okCatalogoConId}
+            editarActividad={okCatalogo}
+            borrarActividad={okCatalogo}
+            crear={okCatalogoConId}
+            editar={okCatalogo}
+            borrar={okCatalogo}
+            reordenar={okCatalogo}
+          />
+          <FormularioNuevoClubReal
+            crear={async () => ({ ok: true, slug: "club-atletico-ejemplo" })}
+            deportesCatalogo={[
+              { id: "rugby", nombre: "Rugby" },
+              { id: "hockey", nombre: "Hockey" },
+            ]}
+          />
         </section>
 
         <section className="flex flex-col gap-3">
@@ -509,6 +664,124 @@ export function CatalogoDesignSystem() {
             contenidos={CONTENIDOS_CATALOGO}
             puedeGestionar
             cargar={async () => ({ ok: true, id: "demo" })}
+          />
+          <CatalogoRoles
+            roles={[
+              {
+                id: "rol-admin",
+                nombre: "Admin de Club",
+                descripcion: "Gestión completa del club.",
+                alcance: "club",
+                permisos: ["club.ver", "club.editar"],
+                fijo: false,
+                clave: "admin_club",
+                clubId: "club-ejemplo",
+              },
+              {
+                id: "rol-coord",
+                nombre: "Coordinador de rugby",
+                descripcion: "Todo el rugby del club.",
+                alcance: "deporte_club",
+                permisos: ["deportes.ver", "torneos.gestionar"],
+                fijo: false,
+                clave: null,
+                clubId: "club-ejemplo",
+              },
+            ]}
+            asignacionesPorRol={{}}
+            crear={async () => ({ ok: true, id: "rol-nuevo" })}
+            editar={async () => ({ ok: true })}
+            eliminar={async () => ({ ok: true })}
+          />
+          <SeccionRoles
+            emailPersona="ana@ejemplo.com"
+            usuarioId={null}
+            asignaciones={[
+              {
+                id: "as-club",
+                rolId: "rol-admin",
+                divisionAnioId: null,
+                deporteId: null,
+                actividadId: null,
+                alta: "2026-03-01",
+                baja: null,
+                nombreRol: "Admin de Club",
+                alcance: "club",
+                etiquetaDivisionAnio: null,
+              },
+              {
+                id: "as-rugby",
+                rolId: "rol-coord",
+                divisionAnioId: null,
+                deporteId: "rugby",
+                actividadId: null,
+                alta: "2026-03-01",
+                baja: null,
+                nombreRol: "Coordinador de rugby",
+                alcance: "deporte_club",
+                etiquetaDivisionAnio: "Rugby",
+              },
+            ]}
+            roles={[
+              {
+                id: "rol-admin",
+                nombre: "Admin de Club",
+                descripcion: "Gestión completa del club.",
+                alcance: "club",
+                permisos: ["club.ver"],
+                fijo: false,
+                clave: "admin_club",
+                clubId: "club-ejemplo",
+              },
+              {
+                id: "rol-coord",
+                nombre: "Coordinador de rugby",
+                descripcion: "Todo el rugby del club.",
+                alcance: "deporte_club",
+                permisos: ["deportes.ver"],
+                fijo: false,
+                clave: null,
+                clubId: "club-ejemplo",
+              },
+              {
+                id: "rol-coord-juvenil",
+                nombre: "Coordinador de juveniles",
+                descripcion: "Una actividad del club.",
+                alcance: "actividad",
+                permisos: ["deportes.ver"],
+                fijo: false,
+                clave: null,
+                clubId: "club-ejemplo",
+              },
+              {
+                id: "rol-entrenador",
+                nombre: "Entrenador",
+                descripcion: "Una división-año.",
+                alcance: "division_anio",
+                permisos: ["entrenamientos.tomar_asistencia"],
+                fijo: false,
+                clave: "entrenador",
+                clubId: "club-ejemplo",
+              },
+            ]}
+            divisionesAnio={[
+              {
+                id: "da-m18",
+                etiqueta: "Rugby · M18 · 2026",
+                anio: 2026,
+                deporteId: "rugby",
+                actividadId: "act-juvenil",
+              },
+            ]}
+            deportesClub={[{ id: "rugby", etiqueta: "Rugby" }]}
+            actividades={[
+              { id: "act-juvenil", deporteId: "rugby", etiqueta: "Rugby · Juveniles" },
+            ]}
+            anioEnCurso={2026}
+            asignar={async () => ({ ok: true, id: "as-nueva" })}
+            revocar={async () => ({ ok: true })}
+            habilitar={async () => ({ ok: true })}
+            revocarAcceso={async () => ({ ok: true })}
           />
           <ListaTorneos
             torneos={[

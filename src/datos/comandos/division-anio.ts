@@ -49,28 +49,40 @@ export async function abrirDivisionAnioDelClub(
   }
 
   const supabase = await supabaseServidor();
-  const [division, deporte, clubDeporte] = await Promise.all([
+  const [division, clubDeporte] = await Promise.all([
     supabase
       .from("division")
-      .select("condicion")
+      .select("condicion, actividad_id")
       .eq("id", divisionId)
       .eq("club_id", clubId)
       .eq("deporte_id", deporteId)
       .maybeSingle(),
-    supabase.from("deporte").select("condicion").eq("id", deporteId).maybeSingle(),
     supabase
       .from("club_deporte")
-      .select("condicion")
+      .select("deporte_id")
       .eq("club_id", clubId)
       .eq("deporte_id", deporteId)
       .maybeSingle(),
   ]);
-  if (division.error || deporte.error || clubDeporte.error) {
+  if (division.error || clubDeporte.error) {
     return { ok: false, error: "No se pudo abrir el año. Probá de nuevo." };
   }
   if (!division.data) return { ok: false, error: "Esa división ya no está en el deporte." };
-  if (!deporte.data || !clubDeporte.data) {
+  if (!clubDeporte.data) {
     return { ok: false, error: "Ese deporte no está en el club." };
+  }
+
+  const actividad = await supabase
+    .from("actividad")
+    .select("condicion")
+    .eq("id", division.data.actividad_id)
+    .eq("club_id", clubId)
+    .maybeSingle();
+  if (actividad.error) {
+    return { ok: false, error: "No se pudo abrir el año. Probá de nuevo." };
+  }
+  if (!actividad.data) {
+    return { ok: false, error: "Esa división ya no está en una actividad." };
   }
 
   try {
@@ -79,8 +91,7 @@ export async function abrirDivisionAnioDelClub(
         division: { id: divisionId, clubId, deporteId },
         anio,
         anioEnCurso: new Date().getFullYear(),
-        condicionDeporte: condicionGuardada(deporte.data.condicion),
-        condicionClub: condicionGuardada(clubDeporte.data.condicion),
+        condicionActividad: condicionGuardada(actividad.data.condicion),
         condicionDivision: condicionGuardada(division.data.condicion),
       },
       almacenDivisionAnio(supabase),

@@ -74,5 +74,12 @@ export function textoAlRetirarDeporte(tuvoPlantel: boolean): string {
   return "Se borra del club: nunca tuvo jugadores ni staff.";
 }
 
+export function textoAlRetirarActividad(tuvoPlantel: boolean): string {
+  if (tuvoPlantel) {
+    return "Se archiva. Sus divisiones se archivan con ella. Deja de aparecer para armar el año en curso. El historial y los años pasados quedan, en solo lectura.";
+  }
+  return "Se borra del todo: nunca tuvo jugadores ni staff. Sus divisiones se borran con ella.";
+}
+
 export const MENSAJE_ARCHIVADO_SOLO_LECTURA =
   "Archivado: se consulta en solo lectura.";

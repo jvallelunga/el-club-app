@@ -17,7 +17,7 @@ export function almacenAsignacionRoles(supabase: Cliente): AlmacenAsignacionRole
     async listarDePersona(clubId, personaId) {
       const { data, error } = await supabase
         .from("asignacion_rol")
-        .select("id, rol_id, division_anio_id, alta, baja")
+        .select("id, rol_id, division_anio_id, deporte_id, actividad_id, alta, baja")
         .eq("club_id", clubId)
         .eq("persona_id", personaId);
       if (error) throw error;
@@ -26,6 +26,8 @@ export function almacenAsignacionRoles(supabase: Cliente): AlmacenAsignacionRole
           id: fila.id,
           rolId: fila.rol_id,
           divisionAnioId: fila.division_anio_id,
+          deporteId: fila.deporte_id,
+          actividadId: fila.actividad_id,
           alta: fila.alta,
           baja: fila.baja,
         }),
@@ -55,6 +57,8 @@ export function almacenAsignacionRoles(supabase: Cliente): AlmacenAsignacionRole
           persona_id: datos.personaId,
           rol_id: datos.rolId,
           division_anio_id: datos.divisionAnioId,
+          deporte_id: datos.deporteId,
+          actividad_id: datos.actividadId,
           alta: datos.alta,
         })
         .select("id")

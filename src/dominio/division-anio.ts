@@ -212,8 +212,7 @@ export type JugadorEnPlantel = SocioEnDivisionAnio & {
 };
 
 export type CondicionesDeLaDivisionAnio = {
-  condicionDeporte: Condicion;
-  condicionClub: Condicion;
+  condicionActividad: Condicion;
   condicionDivision: Condicion;
 };
 
@@ -237,8 +236,7 @@ function socioEnListado(socio: SocioParaJugar, anio: number): SocioEnDivisionAni
 
 function efectivaDe(condiciones: CondicionesDeLaDivisionAnio): CondicionEfectiva {
   return condicionEfectiva(
-    condiciones.condicionDeporte,
-    condiciones.condicionClub,
+    condiciones.condicionActividad,
     condiciones.condicionDivision,
   );
 }

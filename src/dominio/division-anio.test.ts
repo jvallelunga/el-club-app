@@ -159,13 +159,19 @@ describe("candidatos de la división-año", () => {
     nacimiento: "2015-08-20",
   });
 
+  const masculinoDesde6: Condicion = {
+    conector: "Y",
+    items: [
+      { campo: "sexo", valor: "M" },
+      { campo: "edad", desde: 6 },
+    ],
+  };
   const condiciones = {
-    condicionDeporte: masculino,
-    condicionClub: desde6,
+    condicionActividad: masculinoDesde6,
     condicionDivision: hasta12,
   };
 
-  it("lista quien cumple deporte, club y división en ese año, y no está en el plantel", () => {
+  it("lista quien cumple actividad y división en ese año, y no está en el plantel", () => {
     const candidatos = candidatosDeDivisionAnio({
       socios: [teo, lola, mateo, tomi, nico, bruno],
       ...condiciones,
@@ -188,8 +194,7 @@ describe("candidatos de la división-año", () => {
     });
     const base = {
       socios: [benja],
-      condicionDeporte: CONDICION_VACIA,
-      condicionClub: CONDICION_VACIA,
+      condicionActividad: CONDICION_VACIA,
       condicionDivision: hasta12,
       personaIdsEnPlantel: [],
     };
@@ -201,8 +206,7 @@ describe("candidatos de la división-año", () => {
   it("con condiciones vacías sugiere a todo socio que no esté en el plantel", () => {
     const nombres = candidatosDeDivisionAnio({
       socios: [teo, tomi],
-      condicionDeporte: CONDICION_VACIA,
-      condicionClub: CONDICION_VACIA,
+      condicionActividad: CONDICION_VACIA,
       condicionDivision: CONDICION_VACIA,
       anio: 2026,
       personaIdsEnPlantel: [teo.id],
@@ -226,8 +230,7 @@ describe("vista de la división-año", () => {
       anioEnCurso: 2026,
       aniosGrabados: [2024],
       socios: [tomi],
-      condicionDeporte: masculino,
-      condicionClub: desde6,
+      condicionActividad: masculino,
       condicionDivision: hasta12,
       personaIdsEnPlantel: [],
     });
@@ -245,8 +248,7 @@ describe("vista de la división-año", () => {
       anio: 2025,
       anioEnCurso: 2026,
       socios: [tomi],
-      condicionDeporte: CONDICION_VACIA,
-      condicionClub: CONDICION_VACIA,
+      condicionActividad: CONDICION_VACIA,
       condicionDivision: CONDICION_VACIA,
       personaIdsEnPlantel: [tomi.id],
     });
@@ -276,8 +278,7 @@ describe("vista de la división-año", () => {
       anio: 2026,
       anioEnCurso: 2026,
       socios: [mateo, tomi],
-      condicionDeporte: CONDICION_VACIA,
-      condicionClub: CONDICION_VACIA,
+      condicionActividad: CONDICION_VACIA,
       condicionDivision: hasta12,
       personaIdsEnPlantel: [mateo.id, tomi.id],
     });
@@ -370,8 +371,7 @@ describe("buscador para agregar al plantel", () => {
     nacimiento: "2010-06-01",
   });
   const condiciones = {
-    condicionDeporte: CONDICION_VACIA,
-    condicionClub: CONDICION_VACIA,
+    condicionActividad: CONDICION_VACIA,
     condicionDivision: hasta12,
     anio: 2026,
   };

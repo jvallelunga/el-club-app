@@ -18,8 +18,7 @@ import {
 
 const hasta12: Condicion = { conector: "Y", items: [{ campo: "edad", hasta: 12 }] };
 const condiciones = {
-  condicionDeporte: CONDICION_VACIA,
-  condicionClub: CONDICION_VACIA,
+  condicionActividad: CONDICION_VACIA,
   condicionDivision: hasta12,
 };
 const division = { id: "div-1", clubId: "club-1", deporteId: "dep-1" };

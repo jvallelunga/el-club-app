@@ -3,20 +3,9 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  condicionEfectiva,
-  describirCondicion,
-  describirCondicionEfectiva,
-  esCondicionVacia,
-  validarCondicion,
-  type Condicion,
-} from "@/dominio/condicion";
 import { textoAlRetirarDeporte } from "@/dominio/archivado";
-import {
-  textoCondicionEnElClub,
-  type DeporteDelClub,
-  type JugadoresPorDeporte,
-} from "@/dominio/deportes";
+import { textoCantidadActividades } from "@/dominio/actividades";
+import type { DeporteDelClub, JugadoresPorDeporte } from "@/dominio/deportes";
 import { textoCantidadDivisiones } from "@/dominio/divisiones";
 import {
   impactoAlQuitarDeporte,
@@ -27,24 +16,13 @@ import {
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
-import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
-import { Button } from "@/ui/nativos/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/ui/nativos/sheet";
+import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
 
 /**
- * Los deportes del club: el catálogo activo con un interruptor por deporte.
- * Tocar un deporte del club abre el panel de la condición del club (#77).
- * Los borrados del catálogo que el club tenía se ven marcados y sin
- * interruptor: ya no se pueden volver a sumar.
+ * Los deportes del club. El Admin ve los que el Super Admin habilitó.
+ * El Super Admin habilita y quita deportes, al crear el club o después.
  */
 export function DeportesDelClub({
   nombreClub,
@@ -52,29 +30,26 @@ export function DeportesDelClub({
   deportes,
   jugadoresPorDeporte,
   divisionesPorDeporte,
+  actividadesPorDeporte,
   vinculosJugador,
   deportesConPlantel = [],
+  puedeHabilitar = false,
   sumar,
   quitar,
-  guardarCondicion,
 }: {
   nombreClub: string;
   slugClub: string;
   deportes: DeporteDelClub[];
-  /** Cantidad de jugadores por deporte_id. Sin entrada, 0. */
   jugadoresPorDeporte: JugadoresPorDeporte;
-  /** Cantidad de divisiones por deporte_id. Sin entrada, 0. */
   divisionesPorDeporte: Record<string, number>;
-  /** Vínculos del club: la confirmación de quitar avisa el impacto (#106). */
+  actividadesPorDeporte: Record<string, number>;
   vinculosJugador: VinculoJugador[];
-  /** Deportes que ya tuvieron jugadores, staff o historial. */
   deportesConPlantel?: readonly string[];
+  puedeHabilitar?: boolean;
   sumar: (deporteId: string) => Promise<ResultadoSimple>;
   quitar: (deporteId: string) => Promise<ResultadoSimple>;
-  guardarCondicion: (deporteId: string, condicion: Condicion) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
-  const [editando, setEditando] = useState<DeporteDelClub | null>(null);
   const [aQuitar, setAQuitar] = useState<DeporteDelClub | null>(null);
   const [errorQuitar, setErrorQuitar] = useState<string | null>(null);
   const [quitando, startQuitar] = useTransition();
@@ -96,6 +71,10 @@ export function DeportesDelClub({
 
   function cantidadDivisiones(deporteId: string) {
     return divisionesPorDeporte[deporteId] ?? 0;
+  }
+
+  function cantidadActividades(deporteId: string) {
+    return actividadesPorDeporte[deporteId] ?? 0;
   }
 
   function sumarDeporte(deporte: DeporteDelClub) {
@@ -128,7 +107,9 @@ export function DeportesDelClub({
     ? textoConfirmacionQuitarDeporte(impactoAlQuitarDeporte(vinculosJugador, aQuitar.id))
     : null;
   const tuvoPlantel = aQuitar ? deportesConPlantel.includes(aQuitar.id) : false;
-  const paraElegir = deportes.filter((deporte) => !deporte.archivado);
+  const visibles = puedeHabilitar
+    ? deportes.filter((deporte) => !deporte.archivado)
+    : deportes.filter((deporte) => deporte.enClub && !deporte.archivado);
   const archivados = deportes.filter((deporte) => deporte.archivado);
 
   return (
@@ -136,9 +117,15 @@ export function DeportesDelClub({
       <div>
         <EncabezadoPanel etiqueta="Club" titulo="Deportes" />
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-          Elegí del catálogo los deportes que se practican en {nombreClub}. Tocá un deporte
-          del club para sumarle una condición del club.
+          {puedeHabilitar
+            ? `Habilitá los deportes de ${nombreClub}. El Admin arma las actividades y las divisiones.`
+            : `Los deportes habilitados en ${nombreClub}. En cada uno se arman las actividades y las divisiones.`}
         </p>
+        {puedeHabilitar ? (
+          <div className="mt-2">
+            <EtiquetaSoloSuperAdmin />
+          </div>
+        ) : null}
       </div>
 
       {errorSumar ? (
@@ -147,15 +134,16 @@ export function DeportesDelClub({
         </p>
       ) : null}
 
-      {deportes.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-          Todavía no hay deportes en el catálogo. Los crea el Super Admin.
+      {visibles.length === 0 ? (
+        <p className="rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+          {puedeHabilitar
+            ? "Todavía no hay deportes en el catálogo. Los crea el Super Admin."
+            : "Todavía no hay deportes habilitados. Los habilita el Super Admin."}
         </p>
-      ) : paraElegir.length === 0 ? null : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-          {paraElegir.map((deporte) => {
+      ) : (
+        <ul className="divide-y divide-border rounded-md border border-border bg-card">
+          {visibles.map((deporte) => {
             const borrado = deporte.borradoEn !== null;
-            const editable = deporte.enClub && !borrado;
             const texto = (
               <>
                 <span className={cn("block font-medium", borrado && "line-through")}>
@@ -163,8 +151,8 @@ export function DeportesDelClub({
                 </span>
                 <span className="block text-xs text-muted-foreground">
                   {borrado
-                    ? "Borrado del catálogo: ya no se puede volver a sumar."
-                    : textoCondicionEnElClub(deporte)}
+                    ? "Borrado del catálogo: ya no se puede volver a habilitar."
+                    : deporte.tipoCancha ?? "Sin tipo de cancha"}
                 </span>
               </>
             );
@@ -176,23 +164,27 @@ export function DeportesDelClub({
                   borrado && "text-muted-foreground",
                 )}
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
                   <IconoDeporte clave={deporte.icono} className="size-5" />
                 </span>
-                {editable ? (
-                  <button
-                    type="button"
-                    onClick={() => setEditando(deporte)}
-                    aria-label={`Condición del club para ${deporte.nombre}`}
+                {deporte.enClub ? (
+                  <Link
+                    href={rutaDivisiones(deporte.id)}
                     className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {texto}
-                  </button>
+                  </Link>
                 ) : (
                   <div className="min-w-0 flex-1">{texto}</div>
                 )}
                 {deporte.enClub ? (
                   <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-1">
+                    <Link
+                      href={rutaDivisiones(deporte.id)}
+                      className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      {textoCantidadActividades(cantidadActividades(deporte.id))}
+                    </Link>
                     <Link
                       href={rutaDivisiones(deporte.id)}
                       className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -211,7 +203,7 @@ export function DeportesDelClub({
                   <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs">
                     Borrado
                   </span>
-                ) : (
+                ) : puedeHabilitar ? (
                   <Interruptor
                     encendido={deporte.enClub}
                     pendiente={sumando === deporte.id}
@@ -225,7 +217,7 @@ export function DeportesDelClub({
                       }
                     }}
                   />
-                )}
+                ) : null}
               </li>
             );
           })}
@@ -241,10 +233,10 @@ export function DeportesDelClub({
               lectura.
             </p>
           </div>
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+          <ul className="divide-y divide-border rounded-md border border-border bg-card">
             {archivados.map((deporte) => (
               <li key={deporte.id} className="flex items-center gap-3 px-4 py-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
                   <IconoDeporte clave={deporte.icono} className="size-5" />
                 </span>
                 <Link
@@ -264,28 +256,6 @@ export function DeportesDelClub({
           </ul>
         </section>
       ) : null}
-
-      <Sheet open={editando !== null} onOpenChange={(abierto) => !abierto && setEditando(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-          {editando ? (
-            <PanelCondicionClub
-              key={editando.id}
-              deporte={editando}
-              nombreClub={nombreClub}
-              jugadoresHref={rutaJugadores(editando.id)}
-              jugadoresEtiqueta={textoJugadores(cantidadJugadores(editando.id))}
-              divisionesHref={rutaDivisiones(editando.id)}
-              divisionesEtiqueta={textoCantidadDivisiones(cantidadDivisiones(editando.id))}
-              guardar={(condicion) => guardarCondicion(editando.id, condicion)}
-              onListo={() => {
-                setEditando(null);
-                router.refresh();
-              }}
-              onCancelar={() => setEditando(null)}
-            />
-          ) : null}
-        </SheetContent>
-      </Sheet>
 
       <DialogoConfirmar
         abierto={aQuitar !== null}
@@ -309,132 +279,8 @@ export function DeportesDelClub({
             deporte, que nunca tuvieron plantel.
           </p>
         ) : null}
-        {!tuvoPlantel && aQuitar && !esCondicionVacia(aQuitar.condicionClub) ? (
-          <p>
-            También se pierde la condición que sumó el club: «
-            {describirCondicion(aQuitar.condicionClub)}».
-          </p>
-        ) : null}
       </DialogoConfirmar>
     </div>
-  );
-}
-
-/**
- * La condición del club para un deporte: la del deporte, fija, el editor para
- * la del club y lo que resulta de las dos juntas.
- */
-function PanelCondicionClub({
-  deporte,
-  nombreClub,
-  jugadoresHref,
-  jugadoresEtiqueta,
-  divisionesHref,
-  divisionesEtiqueta,
-  guardar,
-  onListo,
-  onCancelar,
-}: {
-  deporte: DeporteDelClub;
-  nombreClub: string;
-  jugadoresHref: string;
-  jugadoresEtiqueta: string;
-  divisionesHref: string;
-  divisionesEtiqueta: string;
-  guardar: (condicion: Condicion) => Promise<ResultadoSimple>;
-  onListo: () => void;
-  onCancelar: () => void;
-}) {
-  const [condicion, setCondicion] = useState(deporte.condicionClub);
-  const [error, setError] = useState<string | null>(null);
-  const [pendiente, startTransition] = useTransition();
-  const validacion = validarCondicion(condicion);
-
-  function enviar(evento: React.FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (pendiente) return;
-    setError(null);
-    startTransition(async () => {
-      const resultado = await guardar(condicion);
-      if (!resultado.ok) {
-        setError(resultado.error);
-        return;
-      }
-      onListo();
-    });
-  }
-
-  return (
-    <form onSubmit={enviar} className="flex flex-1 flex-col">
-      <SheetHeader>
-        <SheetTitle className="flex items-center gap-2">
-          <IconoDeporte clave={deporte.icono} className="size-5" />
-          {deporte.nombre}
-        </SheetTitle>
-        <SheetDescription>
-          {deporte.descripcion || `La condición para anotarse en ${nombreClub}.`}
-        </SheetDescription>
-      </SheetHeader>
-
-      <div className="flex flex-1 flex-col gap-5 px-4 pb-4">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Condición del deporte</span>
-          <p className="rounded-md border border-border px-3 py-2 text-sm">
-            {describirCondicion(deporte.condicion)}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            La define el Super Admin para todos los clubes. No se puede cambiar.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Condición del club</span>
-          <p className="text-xs text-muted-foreground">
-            Lo que suma {nombreClub} a la del deporte: hay que cumplir las dos.
-          </p>
-          <EditorCondicion
-            condicion={condicion}
-            onChange={setCondicion}
-            etiqueta="Condición del club"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Pueden anotarse</span>
-          <p className="rounded-md bg-muted px-3 py-2 text-sm" aria-live="polite">
-            {validacion.ok
-              ? describirCondicionEfectiva(
-                  condicionEfectiva(deporte.condicion, validacion.condicion),
-                )
-              : "Completá la condición del club para ver quiénes pueden anotarse."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href={divisionesHref}>{divisionesEtiqueta}</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href={jugadoresHref}>{jugadoresEtiqueta}</Link>
-          </Button>
-        </div>
-
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
-      </div>
-
-      <SheetFooter className="flex-row justify-end border-t border-border">
-        <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={pendiente || !validacion.ok}>
-          {pendiente ? "Guardando…" : "Guardar"}
-        </Button>
-      </SheetFooter>
-    </form>
   );
 }
 
@@ -449,7 +295,6 @@ function Interruptor({
   etiqueta: string;
   onClick: () => void;
 }) {
-  // Mientras se suma, ya se muestra encendido.
   const seVeEncendido = encendido || pendiente;
   return (
     <button

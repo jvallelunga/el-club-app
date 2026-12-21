@@ -5,6 +5,8 @@ import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-cl
 import { crearClub } from "@/datos/comandos/clubes";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
+import { listarDeportes } from "@/datos/consultas/deportes";
+import { separarBorrados } from "@/dominio/deportes";
 import { Etiqueta } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function PaginaNuevoClub() {
   const sesion = await superAdminRequerido("/super-admin/nuevo-club");
   const paneles = await panelesDeLaSesion(sesion);
+  const { activos } = separarBorrados(await listarDeportes());
 
   return (
     <ShellAdmin
@@ -28,7 +31,13 @@ export default async function PaginaNuevoClub() {
           ya lo tiene, el dominio del sitio web. Si no cargás el secundario,
           los detalles usan un gris.
         </p>
-        <FormularioNuevoClubReal crear={crearClub} />
+        <FormularioNuevoClubReal
+          crear={crearClub}
+          deportesCatalogo={activos.map((deporte) => ({
+            id: deporte.id,
+            nombre: deporte.nombre,
+          }))}
+        />
       </div>
     </ShellAdmin>
   );

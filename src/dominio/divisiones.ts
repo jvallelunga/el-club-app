@@ -16,13 +16,14 @@ import {
 export const LARGO_MAXIMO_NOMBRE_DIVISION = 60;
 
 export const MENSAJE_NOMBRE_DIVISION_REPETIDO =
-  "Ya hay una división con ese nombre en este deporte.";
+  "Ya hay una división con ese nombre en esta actividad.";
 
-/** Una división de un deporte del club. */
+/** Una división de una actividad del club. */
 export type Division = {
   id: string;
   clubId: string;
   deporteId: string;
+  actividadId: string;
   nombre: string;
   /** Lugar en la lista (1, 2, 3…). */
   orden: number;

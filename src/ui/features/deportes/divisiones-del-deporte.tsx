@@ -10,8 +10,12 @@ import {
   validarCondicion,
   type Condicion,
 } from "@/dominio/condicion";
-import { listasParaElAnioEnCurso, textoAlRetirarDivision } from "@/dominio/archivado";
-import type { ClaveIconoDeporte } from "@/dominio/deportes";
+import { listasParaElAnioEnCurso, textoAlRetirarActividad, textoAlRetirarDivision } from "@/dominio/archivado";
+import {
+  LARGO_MAXIMO_NOMBRE_ACTIVIDAD,
+  type Actividad,
+} from "@/dominio/actividades";
+import type { ClaveIconoDeporte, FormatoDeporte } from "@/dominio/deportes";
 import { LARGO_MAXIMO_NOMBRE_DIVISION, type Division } from "@/dominio/divisiones";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
@@ -21,6 +25,7 @@ import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { Select } from "@/ui/nativos/select";
 import {
   Sheet,
   SheetContent,
@@ -32,23 +37,41 @@ import {
 import { IconoDeporte } from "./icono-deporte";
 import { StaffDeLaDivision } from "./staff-de-la-division";
 
-type Edicion = { id: string | null; nombre: string; condicion: Condicion };
+type EdicionDivision = {
+  id: string | null;
+  actividadId: string;
+  nombre: string;
+  condicion: Condicion;
+};
+
+type EdicionActividad = {
+  id: string | null;
+  nombre: string;
+  condicion: Condicion;
+  formatoId: string | null;
+};
 
 /**
- * Divisiones de un deporte del club: crear, editar nombre/condición, reordenar
- * y borrar (#111). El plantel no se arma por condición: cada división abre su
- * año, vacío, con candidatos (#120).
+ * Actividades y divisiones de un deporte del club. Toda división pertenece a
+ * una actividad. La condición de la actividad y la de la división sugieren
+ * candidatos; el plantel se confirma en la división-año.
  */
 export function DivisionesDelDeporte({
   nombreDeporte,
   icono,
+  actividades,
   divisiones,
+  formatos,
   baseRuta,
+  crearActividad,
+  editarActividad,
+  borrarActividad,
   crear,
   editar,
   borrar,
   reordenar,
   idsConPlantel = [],
+  idsActividadesConPlantel = [],
   deporteArchivado = false,
   anioPasado,
   staffPorDivision = {},
@@ -60,22 +83,34 @@ export function DivisionesDelDeporte({
 }: {
   nombreDeporte: string;
   icono: ClaveIconoDeporte;
+  actividades: Actividad[];
   divisiones: Division[];
+  formatos: FormatoDeporte[];
   baseRuta: string;
-  crear: (input: { nombre: string; condicion: Condicion }) => Promise<ResultadoConId>;
+  crearActividad: (input: {
+    nombre: string;
+    condicion: Condicion;
+    formatoId: string | null;
+  }) => Promise<ResultadoConId>;
+  editarActividad: (
+    actividadId: string,
+    input: { nombre: string; condicion: Condicion; formatoId: string | null },
+  ) => Promise<ResultadoSimple>;
+  borrarActividad: (actividadId: string) => Promise<ResultadoSimple>;
+  crear: (
+    actividadId: string,
+    input: { nombre: string; condicion: Condicion },
+  ) => Promise<ResultadoConId>;
   editar: (
     divisionId: string,
     input: { nombre: string; condicion: Condicion },
   ) => Promise<ResultadoSimple>;
   borrar: (divisionId: string) => Promise<ResultadoSimple>;
   reordenar: (divisionId: string, delta: -1 | 1) => Promise<ResultadoSimple>;
-  /** Divisiones que ya tuvieron jugadores, staff o historial. */
   idsConPlantel?: readonly string[];
-  /** El deporte del club está archivado: ninguna división se arma. */
+  idsActividadesConPlantel?: readonly string[];
   deporteArchivado?: boolean;
-  /** Año pasado al que abre una división archivada. */
   anioPasado?: number;
-  /** Staff por división (#113). Opcional para no pelear el merge con #112. */
   staffPorDivision?: Record<string, IntegranteStaff[]>;
   personasParaStaff?: PersonaReferencia[];
   documentosPersonas?: readonly string[];
@@ -93,29 +128,55 @@ export function DivisionesDelDeporte({
   ) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
-  const [editando, setEditando] = useState<Edicion | null>(null);
-  const [aBorrar, setABorrar] = useState<Division | null>(null);
+  const [editandoDivision, setEditandoDivision] = useState<EdicionDivision | null>(null);
+  const [editandoActividad, setEditandoActividad] = useState<EdicionActividad | null>(null);
+  const [aBorrarDivision, setABorrarDivision] = useState<Division | null>(null);
+  const [aBorrarActividad, setABorrarActividad] = useState<Actividad | null>(null);
   const [errorBorrar, setErrorBorrar] = useState<string | null>(null);
   const [errorLista, setErrorLista] = useState<string | null>(null);
   const [borrando, startBorrar] = useTransition();
   const [reordenando, setReordenando] = useState<string | null>(null);
   const [, startReordenar] = useTransition();
-  const listas = listasParaElAnioEnCurso(
-    divisiones.map((division) => ({ ...division, archivado: division.archivada === true })),
+
+  const actividadesListas = listasParaElAnioEnCurso(
+    actividades.map((actividad) => ({
+      ...actividad,
+      archivado: actividad.archivada === true,
+    })),
     deporteArchivado,
   );
-  const tuvoPlantel = aBorrar ? idsConPlantel.includes(aBorrar.id) : false;
 
-  function confirmarBorrado() {
-    if (!aBorrar) return;
-    const id = aBorrar.id;
+  const tuvoPlantelDivision = aBorrarDivision
+    ? idsConPlantel.includes(aBorrarDivision.id)
+    : false;
+  const tuvoPlantelActividad = aBorrarActividad
+    ? idsActividadesConPlantel.includes(aBorrarActividad.id)
+    : false;
+
+  function confirmarBorradoDivision() {
+    if (!aBorrarDivision) return;
+    const id = aBorrarDivision.id;
     startBorrar(async () => {
       const resultado = await borrar(id);
       if (!resultado.ok) {
         setErrorBorrar(resultado.error);
         return;
       }
-      setABorrar(null);
+      setABorrarDivision(null);
+      router.refresh();
+    });
+  }
+
+  function confirmarBorradoActividad() {
+    if (!aBorrarActividad) return;
+    const id = aBorrarActividad.id;
+    startBorrar(async () => {
+      const resultado = await borrarActividad(id);
+      if (!resultado.ok) {
+        setErrorBorrar(resultado.error);
+        return;
+      }
+      setABorrarActividad(null);
       router.refresh();
     });
   }
@@ -132,6 +193,10 @@ export function DivisionesDelDeporte({
     });
   }
 
+  function formatoDe(actividad: Actividad) {
+    return formatos.find((formato) => formato.id === actividad.formatoId)?.nombre ?? null;
+  }
+
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -140,10 +205,10 @@ export function DivisionesDelDeporte({
             <IconoDeporte clave={icono} className="size-5" />
           </span>
           <div>
-            <EncabezadoPanel etiqueta={nombreDeporte} titulo="Divisiones" />
+            <EncabezadoPanel etiqueta={nombreDeporte} titulo="Actividades" />
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Agrupaciones de {nombreDeporte} con nombre propio. La condición sugiere
-              candidatos para cada año; el plantel se confirma en la división-año.
+              Cada actividad agrupa las divisiones de {nombreDeporte}. Para estar en una
+              división hay que cumplir la condición de la actividad y la de la división.
             </p>
           </div>
         </div>
@@ -152,11 +217,16 @@ export function DivisionesDelDeporte({
             type="button"
             className="h-10"
             onClick={() =>
-              setEditando({ id: null, nombre: "", condicion: CONDICION_VACIA })
+              setEditandoActividad({
+                id: null,
+                nombre: "",
+                condicion: CONDICION_VACIA,
+                formatoId: null,
+              })
             }
           >
             <Plus className="size-4" />
-            Nueva división
+            Nueva actividad
           </Button>
         )}
       </div>
@@ -167,166 +237,451 @@ export function DivisionesDelDeporte({
         </p>
       ) : null}
 
-      {listas.paraArmar.length === 0 && listas.archivados.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-          Todavía no hay divisiones. Creá la primera, por ejemplo «Los Charitos» o «M18».
+      {actividadesListas.paraArmar.length === 0 && actividadesListas.archivados.length === 0 ? (
+        <p className="rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+          Todavía no hay actividades. Creá la primera, por ejemplo «{nombreDeporte}» o
+          «{nombreDeporte} infantil». Si no querés agrupar, alcanza con una sola actividad
+          para este deporte.
         </p>
-      ) : listas.paraArmar.length === 0 ? null : (
-        <ul className="flex flex-col gap-4">
-          {listas.paraArmar.map((division, indice) => {
+      ) : (
+        <div className="flex flex-col gap-6">
+          {actividadesListas.paraArmar.map((actividad) => {
+            const deLaActividad = divisiones.filter(
+              (division) => division.actividadId === actividad.id,
+            );
+            const listas = listasParaElAnioEnCurso(
+              deLaActividad.map((division) => ({
+                ...division,
+                archivado: division.archivada === true,
+              })),
+              false,
+            );
             return (
-              <li
-                key={division.id}
-                className="rounded-xl border border-border bg-card"
+              <section
+                key={actividad.id}
+                className="flex flex-col gap-3 rounded-md border border-border bg-card p-4"
               >
-                <div className="flex items-center gap-2 border-b border-border px-3 py-3 sm:gap-3 sm:px-4">
-                  <div className="flex shrink-0 flex-col">
-                    <button
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h2 className="font-medium">{actividad.nombre}</h2>
+                    <p className="text-xs text-muted-foreground">
+                      {describirCondicion(actividad.condicion)}
+                      {formatoDe(actividad) ? ` · ${formatoDe(actividad)}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button
                       type="button"
-                      disabled={indice === 0 || reordenando === division.id}
-                      onClick={() => mover(division, -1)}
-                      className="text-muted-foreground disabled:opacity-30"
-                      aria-label={`Subir ${division.nombre}`}
-                    >
-                      <ArrowUp className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={
-                        indice === listas.paraArmar.length - 1 || reordenando === division.id
+                      variant="ghost"
+                      size="icon"
+                      className="size-9"
+                      aria-label={`Editar ${actividad.nombre}`}
+                      onClick={() =>
+                        setEditandoActividad({
+                          id: actividad.id,
+                          nombre: actividad.nombre,
+                          condicion: actividad.condicion,
+                          formatoId: actividad.formatoId,
+                        })
                       }
-                      onClick={() => mover(division, 1)}
-                      className="text-muted-foreground disabled:opacity-30"
-                      aria-label={`Bajar ${division.nombre}`}
                     >
-                      <ArrowDown className="size-3.5" />
-                    </button>
+                      <Pencil className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-9"
+                      aria-label={`Quitar ${actividad.nombre}`}
+                      onClick={() => {
+                        setErrorBorrar(null);
+                        setABorrarActividad(actividad);
+                      }}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setEditandoDivision({
+                          id: null,
+                          actividadId: actividad.id,
+                          nombre: "",
+                          condicion: CONDICION_VACIA,
+                        })
+                      }
+                    >
+                      <Plus className="size-4" />
+                      División
+                    </Button>
                   </div>
-                  <Link
-                    href={`${baseRuta}/${division.id}`}
-                    className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    <span className="block font-medium">{division.nombre}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {describirCondicion(division.condicion)}
-                    </span>
-                  </Link>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-9 shrink-0"
-                    aria-label={`Editar ${division.nombre}`}
-                    onClick={() =>
-                      setEditando({
-                        id: division.id,
-                        nombre: division.nombre,
-                        condicion: division.condicion,
-                      })
-                    }
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-9 shrink-0"
-                    aria-label={`Borrar ${division.nombre}`}
-                    onClick={() => {
-                      setErrorBorrar(null);
-                      setABorrar(division);
-                    }}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
                 </div>
-                {asignarStaff && quitarStaff && editarFichaStaff ? (
-                  <div className="px-3 pb-3 sm:px-4">
-                    <StaffDeLaDivision
-                      nombreDivision={division.nombre}
-                      integrantes={staffPorDivision[division.id] ?? []}
-                      personas={personasParaStaff}
-                      documentosPersonas={documentosPersonas}
-                      asignar={(formData) => asignarStaff(division.id, formData)}
-                      quitar={(asignacionId) => quitarStaff(division.id, asignacionId)}
-                      editarFicha={editarFichaStaff}
-                    />
-                  </div>
+
+                {listas.paraArmar.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Todavía no hay divisiones en esta actividad.
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-3">
+                    {listas.paraArmar.map((division, indice) => (
+                      <li
+                        key={division.id}
+                        className="rounded-md border border-border"
+                      >
+                        <div className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+                          <div className="flex shrink-0 flex-col">
+                            <button
+                              type="button"
+                              disabled={indice === 0 || reordenando === division.id}
+                              onClick={() => mover(division, -1)}
+                              className="text-muted-foreground disabled:opacity-30"
+                              aria-label={`Subir ${division.nombre}`}
+                            >
+                              <ArrowUp className="size-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={
+                                indice === listas.paraArmar.length - 1 ||
+                                reordenando === division.id
+                              }
+                              onClick={() => mover(division, 1)}
+                              className="text-muted-foreground disabled:opacity-30"
+                              aria-label={`Bajar ${division.nombre}`}
+                            >
+                              <ArrowDown className="size-3.5" />
+                            </button>
+                          </div>
+                          <Link
+                            href={`${baseRuta}/${division.id}`}
+                            className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                          >
+                            <span className="block font-medium">{division.nombre}</span>
+                            <span className="block text-xs text-muted-foreground">
+                              {describirCondicion(division.condicion)}
+                            </span>
+                          </Link>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-9 shrink-0"
+                            aria-label={`Editar ${division.nombre}`}
+                            onClick={() =>
+                              setEditandoDivision({
+                                id: division.id,
+                                actividadId: division.actividadId,
+                                nombre: division.nombre,
+                                condicion: division.condicion,
+                              })
+                            }
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-9 shrink-0"
+                            aria-label={`Borrar ${division.nombre}`}
+                            onClick={() => {
+                              setErrorBorrar(null);
+                              setABorrarDivision(division);
+                            }}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                        {asignarStaff && quitarStaff && editarFichaStaff ? (
+                          <div className="px-3 pb-3 sm:px-4">
+                            <StaffDeLaDivision
+                              nombreDivision={division.nombre}
+                              integrantes={staffPorDivision[division.id] ?? []}
+                              personas={personasParaStaff}
+                              documentosPersonas={documentosPersonas}
+                              asignar={(formData) => asignarStaff(division.id, formData)}
+                              quitar={(asignacionId) => quitarStaff(division.id, asignacionId)}
+                              editarFicha={editarFichaStaff}
+                            />
+                          </div>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {listas.archivados.length > 0 ? (
+                  <ul className="divide-y divide-border rounded-md border border-border">
+                    {listas.archivados.map((division) => (
+                      <li key={division.id} className="flex items-center gap-3 px-4 py-3">
+                        <Link
+                          href={`${baseRuta}/${division.id}?anio=${anioPasado ?? ""}`}
+                          className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                        >
+                          <span className="block font-medium">{division.nombre}</span>
+                          <span className="block text-xs text-muted-foreground">
+                            {describirCondicion(division.condicion)}
+                          </span>
+                        </Link>
+                        <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                          Archivada
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
-              </li>
+              </section>
             );
           })}
-        </ul>
+        </div>
       )}
 
-      {listas.archivados.length > 0 ? (
+      {actividadesListas.archivados.length > 0 ? (
         <section className="flex flex-col gap-3">
           <div>
-            <h2 className="text-sm font-medium">Archivadas</h2>
+            <h2 className="text-sm font-medium">Actividades archivadas</h2>
             <p className="text-sm text-muted-foreground">
               No se usan para armar el año en curso. Los años pasados se consultan en solo
               lectura.
             </p>
           </div>
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-            {listas.archivados.map((division) => (
-              <li key={division.id} className="flex items-center gap-3 px-4 py-3">
-                <Link
-                  href={`${baseRuta}/${division.id}?anio=${anioPasado ?? ""}`}
-                  className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span className="block font-medium">{division.nombre}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    {describirCondicion(division.condicion)}
+          <ul className="divide-y divide-border rounded-md border border-border bg-card">
+            {actividadesListas.archivados.map((actividad) => (
+              <li key={actividad.id} className="flex flex-col gap-2 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="min-w-0 flex-1 font-medium">{actividad.nombre}</span>
+                  <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                    Archivada
                   </span>
-                </Link>
-                <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                  Archivada
-                </span>
+                </div>
+                <ul className="flex flex-col gap-1">
+                  {divisiones
+                    .filter((division) => division.actividadId === actividad.id)
+                    .map((division) => (
+                      <li key={division.id}>
+                        <Link
+                          href={`${baseRuta}/${division.id}?anio=${anioPasado ?? ""}`}
+                          className="text-sm text-primary hover:underline"
+                        >
+                          {division.nombre}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <Sheet open={editando !== null} onOpenChange={(abierto) => !abierto && setEditando(null)}>
+      <Sheet
+        open={editandoActividad !== null}
+        onOpenChange={(abierto) => !abierto && setEditandoActividad(null)}
+      >
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-          {editando ? (
-            <FormularioDivision
-              key={editando.id ?? "nueva"}
-              inicial={editando}
+          {editandoActividad ? (
+            <FormularioActividad
+              key={editandoActividad.id ?? "nueva"}
+              inicial={editandoActividad}
               nombreDeporte={nombreDeporte}
+              formatos={formatos}
               guardar={(input) =>
-                editando.id ? editar(editando.id, input) : crear(input)
+                editandoActividad.id
+                  ? editarActividad(editandoActividad.id, input)
+                  : crearActividad(input)
               }
               onListo={() => {
-                setEditando(null);
+                setEditandoActividad(null);
                 router.refresh();
               }}
-              onCancelar={() => setEditando(null)}
+              onCancelar={() => setEditandoActividad(null)}
+            />
+          ) : null}
+        </SheetContent>
+      </Sheet>
+
+      <Sheet
+        open={editandoDivision !== null}
+        onOpenChange={(abierto) => !abierto && setEditandoDivision(null)}
+      >
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          {editandoDivision ? (
+            <FormularioDivision
+              key={editandoDivision.id ?? "nueva"}
+              inicial={editandoDivision}
+              nombreDeporte={nombreDeporte}
+              guardar={(input) =>
+                editandoDivision.id
+                  ? editar(editandoDivision.id, input)
+                  : crear(editandoDivision.actividadId, input)
+              }
+              onListo={() => {
+                setEditandoDivision(null);
+                router.refresh();
+              }}
+              onCancelar={() => setEditandoDivision(null)}
             />
           ) : null}
         </SheetContent>
       </Sheet>
 
       <DialogoConfirmar
-        abierto={aBorrar !== null}
-        onCerrar={() => setABorrar(null)}
+        abierto={aBorrarDivision !== null}
+        onCerrar={() => setABorrarDivision(null)}
         titulo={
-          tuvoPlantel
-            ? `¿Archivar «${aBorrar?.nombre ?? ""}»?`
-            : `¿Borrar «${aBorrar?.nombre ?? ""}»?`
+          tuvoPlantelDivision
+            ? `¿Archivar «${aBorrarDivision?.nombre ?? ""}»?`
+            : `¿Borrar «${aBorrarDivision?.nombre ?? ""}»?`
         }
-        accion={tuvoPlantel ? "Archivar" : "Borrar división"}
-        accionPendiente={tuvoPlantel ? "Archivando…" : "Borrando…"}
+        accion={tuvoPlantelDivision ? "Archivar" : "Borrar división"}
+        accionPendiente={tuvoPlantelDivision ? "Archivando…" : "Borrando…"}
         pendiente={borrando}
         error={errorBorrar}
-        onConfirmar={confirmarBorrado}
+        onConfirmar={confirmarBorradoDivision}
       >
-        <p>{textoAlRetirarDivision(tuvoPlantel)}</p>
+        <p>{textoAlRetirarDivision(tuvoPlantelDivision)}</p>
+      </DialogoConfirmar>
+
+      <DialogoConfirmar
+        abierto={aBorrarActividad !== null}
+        onCerrar={() => setABorrarActividad(null)}
+        titulo={
+          tuvoPlantelActividad
+            ? `¿Archivar «${aBorrarActividad?.nombre ?? ""}»?`
+            : `¿Borrar «${aBorrarActividad?.nombre ?? ""}»?`
+        }
+        accion={tuvoPlantelActividad ? "Archivar" : "Borrar actividad"}
+        accionPendiente={tuvoPlantelActividad ? "Archivando…" : "Borrando…"}
+        pendiente={borrando}
+        error={errorBorrar}
+        onConfirmar={confirmarBorradoActividad}
+      >
+        <p>{textoAlRetirarActividad(tuvoPlantelActividad)}</p>
       </DialogoConfirmar>
     </div>
+  );
+}
+
+function FormularioActividad({
+  inicial,
+  nombreDeporte,
+  formatos,
+  guardar,
+  onListo,
+  onCancelar,
+}: {
+  inicial: EdicionActividad;
+  nombreDeporte: string;
+  formatos: FormatoDeporte[];
+  guardar: (input: {
+    nombre: string;
+    condicion: Condicion;
+    formatoId: string | null;
+  }) => Promise<ResultadoSimple | ResultadoConId>;
+  onListo: () => void;
+  onCancelar: () => void;
+}) {
+  const [nombre, setNombre] = useState(inicial.nombre);
+  const [condicion, setCondicion] = useState(inicial.condicion);
+  const [formatoId, setFormatoId] = useState(inicial.formatoId ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [pendiente, startTransition] = useTransition();
+  const esNueva = inicial.id === null;
+  const condicionValida = validarCondicion(condicion).ok;
+
+  function enviar(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (pendiente) return;
+    setError(null);
+    startTransition(async () => {
+      const resultado = await guardar({
+        nombre,
+        condicion,
+        formatoId: formatoId || null,
+      });
+      if (!resultado.ok) {
+        setError(resultado.error);
+        return;
+      }
+      onListo();
+    });
+  }
+
+  return (
+    <form onSubmit={enviar} className="flex flex-1 flex-col">
+      <SheetHeader>
+        <SheetTitle>{esNueva ? "Nueva actividad" : `Editar ${inicial.nombre}`}</SheetTitle>
+        <SheetDescription>
+          De {nombreDeporte}. El formato es opcional.
+        </SheetDescription>
+      </SheetHeader>
+
+      <div className="flex flex-1 flex-col gap-5 px-4 pb-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="actividad-nombre" className="text-sm">
+            Nombre
+          </Label>
+          <Input
+            id="actividad-nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Rugby infantil"
+            maxLength={LARGO_MAXIMO_NOMBRE_ACTIVIDAD}
+            required
+            autoFocus
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="actividad-formato" className="text-sm">
+            Formato{" "}
+            <span className="font-normal text-muted-foreground">(opcional)</span>
+          </Label>
+          <Select
+            id="actividad-formato"
+            value={formatoId}
+            onChange={(e) => setFormatoId(e.target.value)}
+          >
+            <option value="">Sin formato</option>
+            {formatos.map((formato) => (
+              <option key={formato.id} value={formato.id}>
+                {formato.nombre}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium">Condición</span>
+          <p className="text-xs text-muted-foreground">
+            Sin chequeos, la cumple cualquier persona. Hay que cumplirla también para
+            estar en una división de esta actividad.
+          </p>
+          <EditorCondicion
+            condicion={condicion}
+            onChange={setCondicion}
+            etiqueta="Condición de la actividad"
+          />
+        </div>
+
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+
+      <SheetFooter className="flex-row justify-end border-t border-border">
+        <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={pendiente || !nombre.trim() || !condicionValida}>
+          {pendiente ? "Guardando…" : "Guardar"}
+        </Button>
+      </SheetFooter>
+    </form>
   );
 }
 
@@ -337,7 +692,7 @@ function FormularioDivision({
   onListo,
   onCancelar,
 }: {
-  inicial: Edicion;
+  inicial: EdicionDivision;
   nombreDeporte: string;
   guardar: (input: {
     nombre: string;
@@ -396,7 +751,7 @@ function FormularioDivision({
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Condición</span>
           <p className="text-xs text-muted-foreground">
-            Sin chequeos, se sugiere a quien cumpla la condición del deporte y la del club.
+            Sin chequeos, se sugiere a quien cumpla la condición de la actividad.
           </p>
           <EditorCondicion
             condicion={condicion}

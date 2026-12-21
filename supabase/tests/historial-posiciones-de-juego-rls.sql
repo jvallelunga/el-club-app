@@ -94,8 +94,8 @@ values (
   (select id from _t where clave = 'ana')
 );
 
-insert into _t select 'rol-dt', id from public.rol where clave = 'dt';
-insert into _t select 'rol-ent', id from public.rol where clave = 'entrenador';
+insert into _t select 'rol-dt', id from public.rol where clave = 'dt' and club_id = (select id from _t where clave = 'club');
+insert into _t select 'rol-ent', id from public.rol where clave = 'entrenador' and club_id = (select id from _t where clave = 'club');
 
 insert into public.asignacion_rol (club_id, persona_id, rol_id, division_anio_id, alta, baja)
 values

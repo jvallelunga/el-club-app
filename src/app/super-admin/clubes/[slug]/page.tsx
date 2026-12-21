@@ -3,13 +3,26 @@ import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
+import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import { actualizarClub } from "@/datos/comandos/clubes";
+import {
+  quitarDeporteDelClub,
+  sumarDeporteAlClub,
+} from "@/datos/comandos/deportes-del-club";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { clubPorSlug } from "@/datos/consultas/clubes";
+import { listarDeportes } from "@/datos/consultas/deportes";
+import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
+import { cantidadActividadesPorDeporte } from "@/datos/consultas/actividades";
+import { cantidadDivisionesPorDeporte } from "@/datos/consultas/divisiones";
+import { plantelPorClub } from "@/datos/consultas/historial";
+import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { modoColorClubOLibre } from "@/dominio/estetica-club";
+import { deportesParaHabilitar } from "@/dominio/deportes";
+import { cantidadJugadoresPorDeporteEnElAnio } from "@/dominio/jugadores";
 import { Etiqueta } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +39,16 @@ export default async function PaginaEditarClub({
   if (!club) notFound();
 
   const clubId = club.id;
+  const anioEnCurso = new Date().getFullYear();
+  const [catalogo, elegidos, participaciones, divisionesPorDeporte, actividadesPorDeporte, plantel] =
+    await Promise.all([
+      listarDeportes(),
+      deportesElegidosPorElClub(club.id),
+      participacionesEnPlantelDelClub(club.id),
+      cantidadDivisionesPorDeporte(club.id),
+      cantidadActividadesPorDeporte(club.id),
+      plantelPorClub(club.id),
+    ]);
 
   async function guardar(formData: FormData) {
     "use server";
@@ -62,6 +85,22 @@ export default async function PaginaEditarClub({
             dominioBase: club.dominio_base,
           }}
           despuesDeGuardar="/super-admin/clubes"
+        />
+        <DeportesDelClub
+          nombreClub={club.nombre}
+          slugClub={club.slug}
+          deportes={deportesParaHabilitar(catalogo, elegidos)}
+          jugadoresPorDeporte={cantidadJugadoresPorDeporteEnElAnio(
+            participaciones,
+            anioEnCurso,
+          )}
+          divisionesPorDeporte={divisionesPorDeporte}
+          actividadesPorDeporte={actividadesPorDeporte}
+          vinculosJugador={participaciones}
+          deportesConPlantel={plantel.deporteIds}
+          puedeHabilitar
+          sumar={sumarDeporteAlClub.bind(null, club.id)}
+          quitar={quitarDeporteDelClub.bind(null, club.id)}
         />
       </div>
     </ShellAdmin>

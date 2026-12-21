@@ -67,7 +67,7 @@ export default async function PaginaAccesoRestringido({
         nombreClub: club.nombre,
         estado: await estadoSimulacionDelPedido(club.id),
         personas: await personasConRolesActivosParaSimular(club.id),
-        roles: await rolesParaSimular(),
+        roles: await rolesParaSimular(club.id),
         divisionesAnio: await divisionesAnioParaAsignar(club.id),
       }
     : null;
