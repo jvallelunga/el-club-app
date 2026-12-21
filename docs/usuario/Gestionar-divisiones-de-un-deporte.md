@@ -15,15 +15,15 @@ La pantalla se llama **Actividades**. Dice que cada actividad agrupa las divisio
 
 1. Tocá **Nueva actividad**.
 2. Completá el **Nombre** (no se puede repetir en ese deporte de tu club).
-3. Si el deporte tiene formatos, elegí el **Formato**. Es opcional: podés dejar **Sin formato**.
-4. Armá la **Condición de la actividad** con **Chequeo**: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**. Sin chequeos, la cumple cualquier persona. Cómo se lee una condición está en [Ver los deportes del club](Elegir-los-deportes-del-club).
+3. Si el deporte tiene formatos, elegí el **Formato (opcional)**. Podés dejar **Sin formato**.
+4. En **Condición**, armá la **Condición de la actividad** con **Chequeo**: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**. Sin chequeos, la cumple cualquier persona. Cómo se lee una condición está en [Ver los deportes del club](Elegir-los-deportes-del-club).
 5. Tocá **Guardar**.
 
 ## Crear una división
 
 1. En la actividad, tocá **División**.
 2. Completá el **Nombre** (no se puede repetir en ese deporte de tu club).
-3. Armá la **Condición de la división** con los mismos chequeos. Sin chequeos, se sugiere a quien cumpla la condición de la actividad.
+3. En **Condición**, armá la **Condición de la división** con los mismos chequeos. Sin chequeos, se sugiere a quien cumpla la condición de la actividad.
 4. Tocá **Guardar**.
 
 Una persona puede estar en dos divisiones de la misma actividad, como Los Charitos y M8, si cumple la condición de cada una.
@@ -36,25 +36,25 @@ El plantel está en [Armar el plantel de una división](Armar-el-plantel-de-una-
 
 ## Editar o reordenar
 
-1. En la actividad, tocá el lápiz (**Editar** y el nombre). Cambiá el **Nombre**, el **Formato** o la **Condición de la actividad** y tocá **Guardar**.
-2. En la división, tocá el lápiz. Cambiá el **Nombre** o la **Condición de la división** y tocá **Guardar**.
+1. En la actividad, tocá el lápiz (**Editar** y el nombre). Cambiá el **Nombre**, el **Formato (opcional)** o la condición y tocá **Guardar**.
+2. En la división, tocá el lápiz. Cambiá el **Nombre** o la condición y tocá **Guardar**.
 3. Con las flechas **Subir** y **Bajar** definís el orden de las divisiones dentro de la actividad.
 
 ## Borrar o archivar una división
 
-Tocá el tacho de la división (**Quitar** y el nombre, o el ícono de borrar).
+Tocá el tacho de la división (**Borrar** y el nombre).
 
 - Si nunca tuvo jugadores ni staff, el diálogo pregunta «¿Borrar …?» y confirmás con **Borrar división**.
 - Si ya tuvo plantel, pregunta «¿Archivar …?» y confirmás con **Archivar**. Deja de aparecer para armar el año en curso. El historial y los años pasados quedan en solo lectura.
 
-Las archivadas quedan abajo, en **Archivadas**, con la marca **Archivada**.
+Las divisiones archivadas quedan abajo de esa actividad, con la marca **Archivada**.
 
 ## Borrar o archivar una actividad
 
 Tocá el tacho de la actividad.
 
 - Si nunca tuvo jugadores ni staff, confirmás con **Borrar actividad**. Sus divisiones se borran con ella.
-- Si ya tuvo plantel, confirmás con **Archivar**. Sus divisiones se archivan con ella.
+- Si ya tuvo plantel, confirmás con **Archivar**. Sus divisiones se archivan con ella. Queda en **Actividades archivadas**, con la marca **Archivada**.
 
 ## Notas
 

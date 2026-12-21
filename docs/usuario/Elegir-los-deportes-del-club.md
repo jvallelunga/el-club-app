@@ -9,7 +9,7 @@ Los deportes de tu club los habilita quien administra la app. Vos ves los que ya
 3. En cada deporte hay tres enlaces:
    - **1 actividad** o **N actividades**
    - **1 división** o **N divisiones**
-   - **Jugadores** con el número del año en curso
+   - **Jugadores (n)**, con el número del año en curso
 
 Los dos primeros abren las [actividades y divisiones](Gestionar-divisiones-de-un-deporte) de ese deporte. **Jugadores** abre [quiénes están en algún plantel](Ver-jugadores-de-un-deporte) ese año.
 

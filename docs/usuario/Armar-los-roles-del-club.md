@@ -7,9 +7,9 @@ Asignar un rol a una persona está en [Asignar roles y habilitar acceso](Asignar
 ## Abrir Roles
 
 1. En el menú, entrá a **Roles**.
-2. Cada fila muestra el nombre, el **Nivel** y cuántos permisos tiene.
+2. Cada fila muestra el nombre, el nivel y cuántos permisos tiene.
 
-La pantalla dice: «Armá los roles de este club: nombre, nivel y permisos.»
+La pantalla dice: «Armá los roles de este club: nombre, nivel y permisos. El Super Admin es el único rol fijo del sistema.»
 
 ## Crear un rol
 
