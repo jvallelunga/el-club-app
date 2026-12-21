@@ -16,6 +16,13 @@ import { supabaseServidor } from "../supabase-servidor";
 
 const MENSAJE = "No se pudo guardar. Probá de nuevo.";
 
+function errorDeGuardado(mensaje: string | undefined): string {
+  if (mensaje && (mensaje.startsWith("Ese ") || mensaje.startsWith("No está"))) {
+    return mensaje;
+  }
+  return MENSAJE;
+}
+
 async function revalidar(torneoId: string, clubId: string) {
   const supabase = await supabaseServidor();
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
@@ -164,7 +171,7 @@ export async function elegirJugadorPartido(
     invitacion_id: invitacionId,
     persona_id: personaId,
   });
-  if (error) return { ok: false, error: error.message || MENSAJE };
+  if (error) return { ok: false, error: errorDeGuardado(error.message) };
   await revalidar(torneoId, clubId);
   return { ok: true };
 }
@@ -187,7 +194,7 @@ export async function sacarJugadorPartido(
     .eq("partido_id", partidoId)
     .eq("invitacion_id", invitacionId)
     .eq("persona_id", personaId);
-  if (error) return { ok: false, error: error.message || MENSAJE };
+  if (error) return { ok: false, error: errorDeGuardado(error.message) };
   await revalidar(torneoId, clubId);
   return { ok: true };
 }
