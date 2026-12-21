@@ -27,6 +27,11 @@
 - [Ver el resumen de asistencia](Ver-el-resumen-de-asistencia)
 - [Quitar un Admin](Quitar-un-Admin)
 - [Sumar una condición del club a un deporte](Sumar-una-condicion-del-club-a-un-deporte)
+- [Armar un torneo](Armar-un-torneo)
+- [Cargar un rival externo](Cargar-un-rival-externo)
+- [Invitar y anotar equipos](Invitar-y-anotar-equipos)
+- [Cargar partidos y resultados](Cargar-partidos-y-resultados)
+- [Elegir los jugadores de un partido](Elegir-los-jugadores-de-un-partido)
 - [Ver el predio 3D](Ver-el-predio-3D)
 
 **Con un rol en el club**
@@ -38,6 +43,7 @@
 - [Usar la base de contenidos](Usar-la-base-de-contenidos)
 - [Armar el plan del día](Armar-el-plan-del-dia)
 - [Armar rutinas para ratos libres](Armar-rutinas-para-ratos-libres)
+- [Elegir los jugadores de un partido](Elegir-los-jugadores-de-un-partido)
 
 **Público**
 

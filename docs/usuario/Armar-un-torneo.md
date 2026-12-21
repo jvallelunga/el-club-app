@@ -1,0 +1,40 @@
+# Armar un torneo
+
+Un **torneo** es de un solo deporte y un año. Tiene nombre, logo opcional, la **condición del torneo**, la puntuación y el desempate. No hay categorías: la condición es la única regla para poder jugar. Lo arma el Admin del club cuando el torneo es de tu club. Si el torneo es de una entidad externa, tu club lo ve cuando recibe una invitación.
+
+En el menú, **Torneos** abre la lista. Cada fila dice el nombre, el deporte y el año. Si no hay ninguno, dice «Todavía no hay torneos.» Desde ahí también está el enlace **Rivales externos**: [Cargar un rival externo](Cargar-un-rival-externo).
+
+## Crear un torneo
+
+1. En **Torneos**, tocá **Nuevo torneo**.
+2. En **Datos del torneo**, completá **Nombre**, **Deporte** y **Año**. **Logo opcional** es un archivo.
+3. En **Condición**, dejala sin chequeos o armalá los chequeos. Sin chequeos, puede jugar cualquier jugador de ese deporte en ese año. El editor es el mismo de las divisiones: **Todas (Y)**, **Alguna (O)**, **Chequeo** y **Grupo**.
+4. En **Puntuación**, completá **Ganado**, **Empate** y **Perdido**. El **Bonus ofensivo** puede ser **Sin bonus ofensivo**, **Al menos N tries** o **N tries más que el rival**, con **N** y **Puntos**. El **Bonus por perder por un margen o menos** pide **Perdió por, o menos** y **Puntos**.
+5. En **Desempate**, ordená los criterios con **Subir** y **Bajar**, sacá uno con **Sacar**, o sumá uno que falte.
+6. Tocá **Guardar**.
+
+Si el club no tiene un deporte, la pantalla dice «El club necesita un deporte para armar un torneo.»
+
+Un torneo nuevo de rugby, o de un deporte cuyo nombre empieza por «Rugby », arranca con 4, 2 y 0, bonus ofensivo de 1 punto por al menos 4 tries y 1 punto por perder por 7 o menos. El desempate arranca en puntos, tries y diferencia de tantos entre los igualados, después diferencia de tantos en la tabla y tantos a favor. Otro deporte arranca con 3, 1 y 0, sin bonus, y el desempate es puntos, diferencia de tantos y tantos a favor.
+
+## Editar o borrar
+
+1. En **Torneos**, tocá el nombre del torneo.
+2. Cambiá lo que haga falta y tocá **Guardar**. Si hay logo, **Quitar el logo** lo saca.
+3. Para borrarlo, tocá **Borrar torneo**.
+
+Desde la primera división-año anotada, la pantalla dice «Desde la primera división-año anotada no se puede cambiar el deporte ni el año.» Nombre, logo, condición, puntuación y desempate se siguen pudiendo cambiar.
+
+**Borrar torneo** aparece solo si no hay resultado confirmado ni propuesta pendiente.
+
+Un torneo de un año anterior se ve y no se edita. La pantalla dice «Un torneo de un año anterior se ve y no se edita.»
+
+## Qué ve un club invitado
+
+Si tu club no creó el torneo, la ficha muestra el deporte y el año, sin el formulario. Las invitaciones, los partidos y la tabla están en esa misma ficha: [Invitar y anotar equipos](Invitar-y-anotar-equipos) y [Cargar partidos y resultados](Cargar-partidos-y-resultados).
+
+## Notas
+
+- Solo un Admin del club crea, edita y borra los torneos de tu club.
+- La app no arma zonas, eliminatorias ni un fixture automático. Los partidos se cargan uno por uno.
+- El detalle de incidencias de un partido todavía no se carga. El resultado es el marcador corto.

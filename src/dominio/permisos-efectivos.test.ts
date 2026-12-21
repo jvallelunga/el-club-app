@@ -220,6 +220,7 @@ describe("seccionesNavDelClub", () => {
       "club",
       "sedes",
       "deportes-club",
+      "torneos",
       "contenidos",
       "planes",
       "rutinas",

@@ -12,7 +12,7 @@ Si te asignaron un rol en un club y te habilitaron el acceso, entrás a la app c
 
 El menú muestra solo las secciones que tus permisos permiten (por ejemplo, un entrenador puede ver **Inicio** y **Deportes**, y no **Sedes** ni **Personas**). Con permiso para ver lesiones aparece **Lesionados**. En el **Inicio** ves los números y las sesiones que esos permisos te dejan ver: [Ver el inicio del club](Ver-el-inicio-del-club).
 
-Si sos DT, en el [plantel](Armar-el-plantel-de-una-division) y en [Jugadores de un deporte](Ver-jugadores-de-un-deporte) ves las posiciones de juego de los jugadores de tus divisiones-año, y podés cargarlas: [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego).
+Si sos DT, en el [plantel](Armar-el-plantel-de-una-division) y en [Jugadores de un deporte](Ver-jugadores-de-un-deporte) ves las posiciones de juego de los jugadores de tus divisiones-año, y podés cargarlas: [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego). El menú muestra **Torneos**: elegís los jugadores de los partidos de tus divisiones-año, como está en [Elegir los jugadores de un partido](Elegir-los-jugadores-de-un-partido).
 
 Con permiso para ver contenidos, el menú muestra **Contenidos**: [Usar la base de contenidos](Usar-la-base-de-contenidos). Con permiso para ver planes, muestra **Planes** y **Rutinas**: [Armar el plan del día](Armar-el-plan-del-dia) y [Armar rutinas para ratos libres](Armar-rutinas-para-ratos-libres). En Entrenador, DT y PF esos permisos vienen incluidos.
 

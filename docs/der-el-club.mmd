@@ -14,7 +14,12 @@
 %% y rutina_ratos_libres_jugador (rutinas para ratos libres, #185);
 %% rutina_ratos_libres_division, rutina_ratos_libres_posicion,
 %% rutina_ratos_libres_alcanzado y rutina_ratos_libres_jugador_posicion
-%% (rutinas por posición de juego, #186).
+%% (rutinas por posición de juego, #186);
+%% torneo (condición, puntuación y desempate, #201);
+%% rival_externo, rival_externo_red_social y rival_externo_sede (#202);
+%% invitacion_torneo y torneo_rival_externo (#203);
+%% partido_torneo y propuesta_resultado (#204);
+%% jugador_partido_torneo (#205).
 %% No hay tabla jugador: se eliminó. Una Persona es jugador de un deporte en un
 %% año si está en el plantel de alguna división-año de ese deporte ese año.
 %% usuario.id coincide con el usuario de Supabase Auth.
@@ -224,6 +229,111 @@ erDiagram
         boolean ofrecida
         timestamptz creado_en
         timestamptz actualizado_en
+    }
+    TORNEO {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        string logo_ruta
+        uuid deporte_id FK
+        int anio
+        jsonb condicion
+        int puntos_ganado
+        int puntos_empate
+        int puntos_perdido
+        string bonus_ofensivo_tipo
+        int bonus_ofensivo_n
+        int bonus_ofensivo_puntos
+        int bonus_defensivo_margen
+        int bonus_defensivo_puntos
+        string desempate
+        uuid creado_por_usuario_id FK
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    RIVAL_EXTERNO {
+        uuid id PK
+        string nombre
+        string logo_ruta
+        string color_principal
+        string color_2
+        string telefono
+        string email
+        string direccion
+        string web
+        uuid creado_por_club_id FK
+        uuid creado_por_usuario_id FK
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    RIVAL_EXTERNO_RED_SOCIAL {
+        uuid id PK
+        uuid rival_id FK
+        string red
+        string etiqueta
+        string valor
+        int orden
+    }
+    RIVAL_EXTERNO_SEDE {
+        uuid id PK
+        uuid rival_id FK
+        string nombre
+        string direccion
+        string maps_url
+        timestamptz creado_en
+    }
+    INVITACION_TORNEO {
+        uuid id PK
+        uuid torneo_id FK
+        uuid club_id FK
+        string nombre_visible
+        string estado
+        uuid division_anio_id FK
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    TORNEO_RIVAL_EXTERNO {
+        uuid id PK
+        uuid torneo_id FK
+        uuid rival_externo_id FK
+        timestamptz creado_en
+    }
+    PARTIDO_TORNEO {
+        uuid id PK
+        uuid torneo_id FK
+        uuid local_id
+        uuid visitante_id
+        date fecha
+        time hora
+        string lugar_tipo
+        uuid sede_id FK
+        uuid rival_sede_id FK
+        string lugar_texto
+        int puntos_local
+        int puntos_visitante
+        int tries_local
+        int tries_visitante
+        string no_presentado
+        timestamptz confirmado_en
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    PROPUESTA_RESULTADO {
+        uuid id PK
+        uuid partido_id FK
+        uuid club_id FK
+        int puntos_local
+        int puntos_visitante
+        int tries_local
+        int tries_visitante
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    JUGADOR_PARTIDO_TORNEO {
+        uuid partido_id PK,FK
+        uuid invitacion_id PK,FK
+        uuid persona_id PK,FK
+        timestamptz creado_en
     }
     POSICION_DE_JUEGO_PERSONA {
         uuid club_id FK
@@ -627,3 +737,23 @@ erDiagram
     CLUB ||--o{ ASIGNACION_ROL : "en el club"
     DIVISION_ANIO |o--o{ ASIGNACION_ROL : "si es división-año"
     USUARIO |o--o{ PERSONA : "accede como"
+    CLUB |o--o{ TORNEO : "arma"
+    DEPORTE ||--o{ TORNEO : "es de"
+    USUARIO |o--o{ TORNEO : "crea"
+    CLUB |o--o{ RIVAL_EXTERNO : "carga"
+    USUARIO |o--o{ RIVAL_EXTERNO : "crea"
+    RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_RED_SOCIAL : "tiene"
+    RIVAL_EXTERNO ||--o{ RIVAL_EXTERNO_SEDE : "tiene"
+    TORNEO ||--o{ INVITACION_TORNEO : "invita"
+    CLUB ||--o{ INVITACION_TORNEO : "recibe"
+    DIVISION_ANIO |o--o{ INVITACION_TORNEO : "anota"
+    TORNEO ||--o{ TORNEO_RIVAL_EXTERNO : "suma"
+    RIVAL_EXTERNO ||--o{ TORNEO_RIVAL_EXTERNO : "participa"
+    TORNEO ||--o{ PARTIDO_TORNEO : "programa"
+    SEDE |o--o{ PARTIDO_TORNEO : "puede ser el lugar"
+    RIVAL_EXTERNO_SEDE |o--o{ PARTIDO_TORNEO : "puede ser el lugar"
+    PARTIDO_TORNEO ||--o{ PROPUESTA_RESULTADO : "recibe"
+    CLUB ||--o{ PROPUESTA_RESULTADO : "envía"
+    PARTIDO_TORNEO ||--o{ JUGADOR_PARTIDO_TORNEO : "elige"
+    INVITACION_TORNEO ||--o{ JUGADOR_PARTIDO_TORNEO : "alinea"
+    PERSONA ||--o{ JUGADOR_PARTIDO_TORNEO : "juega"
