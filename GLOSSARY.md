@@ -19,7 +19,7 @@ _Avoid_: puesto (el staff de una división-año usa roles de nivel `division_ani
 Código estable en el catálogo en código (módulo + acción), con nombre y descripción. Los roles eligen de esa lista; sumar un permiso nuevo es agregarlo al catálogo.
 
 **Panel del Super Admin**:
-Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y entrar), el catálogo de deportes, los torneos de una entidad externa y el rol fijo Super Admin. Solo lo ve el Super Admin.
+Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear, entrar, y los clubes no afiliados), el catálogo de deportes, los torneos de una entidad externa y el rol fijo Super Admin. Solo lo ve el Super Admin.
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:
@@ -253,12 +253,16 @@ Pedido del creador a un club para presentar un equipo, con un nombre visible. El
 _Avoid_: inscripción
 
 **Participante**:
-Un equipo del torneo: el de un club, atado a una división-año, o un rival externo. Una misma división-año puede dar más de un participante, por ejemplo M17 A y M17 B, con el mismo plantel y el mismo DT.
+Un equipo del torneo: el de un club, atado a una división-año, o un club no afiliado. Una misma división-año puede dar más de un participante, por ejemplo M17 A y M17 B, con el mismo plantel y el mismo DT.
 _Avoid_: inscripto, equipo anotado
 
-**Rival externo**:
-Participante que no usa la app. Vive en una lista compartida entre los clubes, se reusa en otros torneos y puede tener los mismos datos que un club; solo el nombre es obligatorio.
-_Avoid_: club externo, rival a secas
+**Club no afiliado**:
+Club que no es cliente de la app. Tiene los datos de un club y una lista de deportes; solo el nombre es obligatorio. El Super Admin lo gestiona en Clubes. Un club puede proponer uno al armar un torneo.
+_Avoid_: rival externo, club externo, rival a secas
+
+**Club propuesto**:
+Club no afiliado que creó un club al armar un torneo. Lo ven ese club y el Super Admin hasta que se aprueba, se fusiona o se descarta.
+_Avoid_: rival pendiente
 
 **Resultado corto**:
 Marcador confirmado de un partido: los puntos de cada participante y, en rugby, los tries de cada lado. Lo envía el club y lo confirma el creador. El detalle de incidencias queda para #93.

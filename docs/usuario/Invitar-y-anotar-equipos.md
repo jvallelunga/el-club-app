@@ -1,6 +1,6 @@
 # Invitar y anotar equipos
 
-El creador invita por equipo, con un **nombre visible**. El club acepta anotando una **división-año** de ese deporte y de ese año, o rechaza. Un **rival externo** entra sin invitación. En la ficha del torneo, la sección se llama **Equipos**.
+El creador invita por equipo, con un **nombre visible**. El club acepta anotando una **división-año** de ese deporte y de ese año, o rechaza. Un **club no afiliado** entra sin invitación. En la ficha del torneo, la sección se llama **Equipos**.
 
 Un club ve un torneo si lo creó o si tiene una invitación.
 
@@ -35,12 +35,12 @@ Si rechazás, la fila dice **Rechazada** y «El rechazo queda. Para volver a ent
 
 Un equipo con partidos no se saca.
 
-## Sumar un rival externo
+## Sumar un club no afiliado
 
-1. Si el rival todavía no está en la lista, cargalo: [Cargar un rival externo](Cargar-un-rival-externo).
-2. En la ficha del torneo, en **Sumar un rival externo**, elegí el rival y tocá **Sumar**.
+1. Si el club todavía no está en la lista, crealo: [Cargar un club no afiliado](Cargar-un-club-no-afiliado).
+2. En la ficha del torneo, en **Sumar un club no afiliado**, elegí el club y tocá **Sumar**.
 
-La fila dice **Rival externo** y **En el torneo**. Si todavía no tiene partidos, **Sacar** lo quita.
+La fila dice **Club no afiliado** y **En el torneo**. Si todavía no tiene partidos, **Sacar** lo quita. **Editar** abre sus datos.
 
 El club invitado ve sus propias invitaciones. Los rivales y las invitaciones de otros clubes los ve el creador.
 

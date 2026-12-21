@@ -2,7 +2,7 @@
 
 Un **torneo** es de un solo deporte y un año. Tiene nombre, logo opcional, la **condición del torneo**, la puntuación y el desempate. No hay categorías: la condición es la única regla para poder jugar. Lo arma el Admin del club cuando el torneo es de tu club. Si el torneo es de una entidad externa, tu club lo ve cuando recibe una invitación.
 
-En el menú, **Torneos** abre la lista. Cada fila dice el nombre, el deporte y el año. Si no hay ninguno, dice «Todavía no hay torneos.» Desde ahí también está el enlace **Rivales externos**: [Cargar un rival externo](Cargar-un-rival-externo).
+En el menú, **Torneos** abre la lista. Cada fila dice el nombre, el deporte y el año. Si no hay ninguno, dice «Todavía no hay torneos.»
 
 ## Crear un torneo
 

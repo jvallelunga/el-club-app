@@ -395,6 +395,8 @@ begin
   values ('Once Unidos', pg_temp.id('club'))
   returning id into v_rival;
   insert into _t values ('rival', v_rival);
+  insert into public.rival_externo_deporte (rival_id, deporte_id)
+  values (v_rival, pg_temp.id('rugby'));
 
   insert into public.torneo_rival_externo (torneo_id, rival_externo_id)
   values (pg_temp.id('torneo'), pg_temp.id('rival'))

@@ -10,7 +10,7 @@ Esto lo hace el creador. Hacen falta al menos dos participantes.
 
 1. En **Cargar partido**, elegí **Local** y **Visitante**. El mismo cruce puede repetirse.
 2. Completá **Fecha** y **Hora**.
-3. En **Lugar**, elegí **Sede de un club de la app**, **Sede de un rival externo** o **Lugar escrito a mano**. Si es una sede, elegila en **Sede**. Si es a mano, completá **Nombre del lugar**.
+3. En **Lugar**, elegí **Sede de un club de la app**, **Sede de un club no afiliado** o **Lugar escrito a mano**. Si es una sede, elegila en **Sede**. Si es a mano, completá **Nombre del lugar**.
 4. Tocá **Cargar partido**.
 
 ## Editar o borrar

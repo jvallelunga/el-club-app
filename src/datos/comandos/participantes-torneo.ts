@@ -183,7 +183,7 @@ export async function sumarRivalAlTorneo(
   const permiso = await exigirGestion(clubCreadorId);
   if (permiso) return { ok: false, error: permiso };
   const rivalId = texto(formData, "rivalId");
-  if (!rivalId) return { ok: false, error: "Elegí el rival externo." };
+  if (!rivalId) return { ok: false, error: "Elegí el club no afiliado." };
   const supabase = await supabaseServidor();
   const { error } = await supabase.from("torneo_rival_externo").insert({
     torneo_id: torneoId,

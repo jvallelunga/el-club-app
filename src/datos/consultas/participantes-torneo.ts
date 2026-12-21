@@ -16,6 +16,7 @@ import {
   type RivalParaSumar,
 } from "@/dominio/invitacion-torneo";
 import { supabaseServidor } from "../supabase-servidor";
+import { listarClubesNoAfiliadosParaTorneo } from "./rivales-externos";
 import { sexoGuardado } from "./socios";
 
 export type ParticipantesDelTorneo = {
@@ -38,6 +39,7 @@ export async function participantesDelTorneo(params: {
   esCreador: boolean;
   condicion: unknown;
   anio: number;
+  deporteId: string;
 }): Promise<ParticipantesDelTorneo> {
   const supabase = await supabaseServidor();
   let consulta = supabase
@@ -125,12 +127,11 @@ export async function participantesDelTorneo(params: {
       divisionesPorClub[club.id] = data ?? [];
     }
     const ya = new Set(rivales.map((rival) => rival.rivalId));
-    const { data: listaRivales, error: errorLista } = await supabase
-      .from("rival_externo")
-      .select("id, nombre")
-      .order("nombre");
-    if (errorLista) throw errorLista;
-    rivalesDisponibles = (listaRivales ?? []).filter((rival) => !ya.has(rival.id));
+    const listaRivales = await listarClubesNoAfiliadosParaTorneo({
+      deporteId: params.deporteId,
+      clubCreadorId: params.clubId,
+    });
+    rivalesDisponibles = listaRivales.filter((rival) => !ya.has(rival.id));
   }
 
   const planteles: Record<string, JugadorMarcadoTorneo[]> = {};
