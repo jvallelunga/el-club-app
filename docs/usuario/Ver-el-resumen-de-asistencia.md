@@ -8,7 +8,7 @@ El **%** cuenta todos los **Presente** (Normal, Diferenciado y No entrenó) sobr
 
 ## Abrir el resumen
 
-1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
+1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año. Es el mismo de **Plantel**, **Staff** y **Entrenamientos**.
 4. Tocá la pestaña **Asistencia**.

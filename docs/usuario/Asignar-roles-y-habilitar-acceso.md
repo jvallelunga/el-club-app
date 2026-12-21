@@ -1,23 +1,24 @@
 # Asignar roles y habilitar acceso
 
-En la ficha de una [Persona](Gestionar-personas) podés darle **roles** del club o de una división-año, y opcionalmente **habilitarle el acceso** a la app con su email. Lo hace quien tiene permiso para gestionar roles y accesos (en el rol Admin de Club, suele ser el Admin).
+En la ficha de una [Persona](Gestionar-personas) podés darle **roles** de tu club y, si tiene al menos un rol activo, **habilitarle el acceso** a la app con su email. Lo hace el Admin del club. También puede hacerlo quien tiene permiso para gestionar roles y accesos, solo dentro de su nivel.
 
-Un rol es un conjunto de permisos: define qué ve y qué puede hacer esa persona en tu club. Los roles los arma el Super Admin; vos los asignás.
+Un rol define qué ve y qué puede hacer esa persona. Los roles del club se arman en [Armar los roles del club](Armar-los-roles-del-club). Una persona puede tener varios roles, y puede hacer lo que permita cualquiera de ellos.
 
-## Asignar un rol de club
+## Asignar un rol
 
-1. Entrá a **Personas**, elegí la persona.
-2. En **Roles del club**, tocá **+ Asignar rol**.
+1. Entrá a **Personas** y elegí la persona.
+2. En el bloque del nivel, tocá **+ Asignar rol**:
+   - **Roles del club**
+   - **Roles en un deporte del club**
+   - **Roles en una actividad**
+   - **Roles en división-año**
 3. Elegí el **Rol** y la fecha **Desde** (por defecto hoy).
-4. Tocá **Asignar**.
+4. Si el rol es de un deporte, elegí el **Deporte del club**. Si es de una actividad, elegí la **Actividad**. Si es de una división-año, elegí la **División-año**.
+5. Tocá **Asignar**.
 
-## Asignar un rol en una división-año
+Un rol de actividad alcanza todas las divisiones-año de esa actividad. Un rol de deporte del club alcanza todas las actividades de ese deporte y sus divisiones-año.
 
-1. En la misma ficha, en **Roles en división-año**, tocá **+ Asignar rol**.
-2. Elegí el **Rol**, la **División-año** y **Desde**.
-3. Tocá **Asignar**.
-
-Eso es el staff de esa división-año (entrenador, manager, etc., según el catálogo). También podés asignarlo desde la pestaña **Staff** de la división: [Asignar staff a una división](Asignar-staff-a-una-division).
+El rol de división-año también se puede asignar desde la pestaña **Staff** de la división: [Asignar staff a una división](Asignar-staff-a-una-division).
 
 ## Revocar un rol
 

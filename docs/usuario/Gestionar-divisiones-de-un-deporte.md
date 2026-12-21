@@ -1,22 +1,32 @@
-# Gestionar divisiones de un deporte
+# Gestionar actividades y divisiones
 
-Una **división** agrupa un deporte de tu club con un nombre propio — por ejemplo «Los Charitos» o «M18». La crea un Admin del club. El nombre es solo descriptivo: la condición sugiere **candidatos** para cada año. El plantel se confirma en la [división-año](Armar-el-plantel-de-una-division).
+Una **actividad** agrupa las divisiones de un deporte de tu club, por ejemplo «Rugby infantil». Una **división** tiene un nombre propio, por ejemplo «Los Charitos» o «M8». Toda división pertenece a una actividad. Si no querés agrupar, alcanza con una sola actividad para ese deporte. Las arma quien tiene permiso para crear y editar deportes y divisiones (en el rol Admin de Club, suele ser el Admin).
 
-## Abrir las divisiones
+El nombre es solo descriptivo. La condición de la actividad y la de la división sugieren **candidatos**. El plantel se confirma en la [división-año](Armar-el-plantel-de-una-division).
+
+## Abrir las actividades
 
 1. En el menú, entrá a **Deportes**.
-2. En un deporte que tu club ya tenga, tocá el enlace de divisiones (por ejemplo **0 divisiones**, **1 división** o **3 divisiones**).
+2. En un deporte habilitado, tocá el nombre o el enlace de actividades o de divisiones.
 
-La pantalla dice que son agrupaciones con nombre propio, que la condición sugiere candidatos para cada año y que el plantel se confirma en la división-año.
+La pantalla se llama **Actividades**. Dice que cada actividad agrupa las divisiones de ese deporte, y que para estar en una división hay que cumplir la condición de la actividad y la de la división.
+
+## Crear una actividad
+
+1. Tocá **Nueva actividad**.
+2. Completá el **Nombre** (no se puede repetir en ese deporte de tu club).
+3. Si el deporte tiene formatos, elegí el **Formato**. Es opcional: podés dejar **Sin formato**.
+4. Armá la **Condición de la actividad** con **Chequeo**: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**. Sin chequeos, la cumple cualquier persona. Cómo se lee una condición está en [Ver los deportes del club](Elegir-los-deportes-del-club).
+5. Tocá **Guardar**.
 
 ## Crear una división
 
-1. Tocá **Nueva división**.
+1. En la actividad, tocá **División**.
 2. Completá el **Nombre** (no se puede repetir en ese deporte de tu club).
-3. Armá la **Condición de la división** con los mismos chequeos que en un deporte: **Sexo**, **Edad que cumple en el año** y **Año de nacimiento**. Sin chequeos, se sugiere a quien cumpla la condición del deporte y la del club.
+3. Armá la **Condición de la división** con los mismos chequeos. Sin chequeos, se sugiere a quien cumpla la condición de la actividad.
 4. Tocá **Guardar**.
 
-El panel aclara que el nombre es solo descriptivo: la condición sugiere candidatos y no arma el plantel.
+Una persona puede estar en dos divisiones de la misma actividad, como Los Charitos y M8, si cumple la condición de cada una.
 
 ## Abrir un año
 
@@ -26,21 +36,29 @@ El plantel está en [Armar el plantel de una división](Armar-el-plantel-de-una-
 
 ## Editar o reordenar
 
-1. Tocá el lápiz de la división (**Editar** y el nombre). Cambiá el **Nombre** o la **Condición de la división** y tocá **Guardar**.
-2. Con las flechas **Subir** y **Bajar** definís el orden en que se muestran (por ejemplo de menores a mayores).
+1. En la actividad, tocá el lápiz (**Editar** y el nombre). Cambiá el **Nombre**, el **Formato** o la **Condición de la actividad** y tocá **Guardar**.
+2. En la división, tocá el lápiz. Cambiá el **Nombre** o la **Condición de la división** y tocá **Guardar**.
+3. Con las flechas **Subir** y **Bajar** definís el orden de las divisiones dentro de la actividad.
 
-## Borrar o archivar
+## Borrar o archivar una división
 
-Tocá **Borrar** en la división.
+Tocá el tacho de la división (**Quitar** y el nombre, o el ícono de borrar).
 
-- Si nunca tuvo jugadores ni staff, el diálogo pregunta «¿Borrar …?» y dice que se borra del todo. Confirmá con **Borrar división**.
-- Si ya tuvo plantel en alguna división-año, pregunta «¿Archivar …?» y dice que se archiva: deja de aparecer para armar el año en curso, y el historial y los años pasados quedan en solo lectura. Confirmá con **Archivar**.
+- Si nunca tuvo jugadores ni staff, el diálogo pregunta «¿Borrar …?» y confirmás con **Borrar división**.
+- Si ya tuvo plantel, pregunta «¿Archivar …?» y confirmás con **Archivar**. Deja de aparecer para armar el año en curso. El historial y los años pasados quedan en solo lectura.
 
-Las archivadas quedan abajo, en **Archivadas**, con la marca **Archivada**. Al abrir una, ves el año anterior en solo lectura. Con **Año** podés mirar otros años; ninguno se edita. El cartel dice «Archivado: se consulta en solo lectura.»
+Las archivadas quedan abajo, en **Archivadas**, con la marca **Archivada**.
+
+## Borrar o archivar una actividad
+
+Tocá el tacho de la actividad.
+
+- Si nunca tuvo jugadores ni staff, confirmás con **Borrar actividad**. Sus divisiones se borran con ella.
+- Si ya tuvo plantel, confirmás con **Archivar**. Sus divisiones se archivan con ella.
 
 ## Notas
 
-- Si el deporte está archivado, sus divisiones aparecen todas en **Archivadas** y no aparece **Nueva división**.
-- Al [archivar el deporte](Elegir-los-deportes-del-club) tampoco se arma el año en curso. Si el deporte se quita del todo (nunca tuvo plantel), sus divisiones se borran con él.
+- Si el deporte está archivado, no aparece **Nueva actividad**.
+- Al migrar, cada deporte que el club ya tenía recibió una actividad con el nombre de ese deporte, y sus divisiones pasaron ahí. La condición que el club le había sumado a ese deporte quedó en esa actividad.
 - Quiénes están en los planteles de ese deporte, en un año, se listan en [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte).
-- Solo un Admin del club gestiona las divisiones.
+- La condición de la actividad también se explica en [Poner la condición de una actividad](Sumar-una-condicion-del-club-a-un-deporte).

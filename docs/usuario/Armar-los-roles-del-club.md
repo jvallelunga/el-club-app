@@ -1,0 +1,36 @@
+# Armar los roles del club
+
+Un **rol** es un nombre, un nivel y un conjunto de permisos. Cada club arma los suyos. Los crea y los cambia el Admin del club. Al empezar, el club ya tiene Admin de Club, Secretaría, Entrenador, DT, Manager y PF, sin nadie asignado. Esos roles se pueden cambiar o borrar, incluido Admin de Club.
+
+Asignar un rol a una persona está en [Asignar roles y habilitar acceso](Asignar-roles-y-habilitar-acceso).
+
+## Abrir Roles
+
+1. En el menú, entrá a **Roles**.
+2. Cada fila muestra el nombre, el **Nivel** y cuántos permisos tiene.
+
+La pantalla dice: «Armá los roles de este club: nombre, nivel y permisos.»
+
+## Crear un rol
+
+1. Tocá **Nuevo rol**.
+2. Completá el **Nombre**. La **Descripción** es opcional.
+3. Elegí el **Nivel**: **Club**, **Deporte del club**, **Actividad** o **División-año**.
+4. En **Permisos**, abrí cada módulo y marcá lo que ese rol puede hacer. **Seleccionar todo el módulo** marca los de ese módulo. **Limpiar** los saca.
+5. Tocá **Guardar**.
+
+Un rol de nivel **División-año** no puede incluir los permisos que dicen «(solo a nivel club)»: quedan deshabilitados. Un rol de club, de deporte del club o de actividad sí puede incluirlos. Si ese permiso está en un rol de deporte del club o de actividad, vale en todo el club. Por ejemplo, gestionar torneos en el rol de coordinador de rugby alcanza para los torneos de todo el club.
+
+## Editar o eliminar
+
+1. En la fila, tocá el menú (**Acciones** y el nombre del rol).
+2. **Editar** abre el mismo formulario. Cambiá lo que haga falta y tocá **Guardar**.
+3. **Eliminar** pregunta «¿Eliminar …?». Si no tiene asignaciones activas, confirmá con **Eliminar**.
+
+Si el rol tiene asignaciones activas, la app no lo elimina y pide revocarlas antes.
+
+## Notas
+
+- Quien solo puede asignar roles no crea ni cambia los roles del club.
+- Si cambiás o borrás Admin de Club, el club puede quedarse sin quien lo administre con ese rol. Quien ya es Admin del club sigue pudiendo entrar a **Roles** y corregirlo.
+- Los permisos de una persona son la suma de todos sus roles activos.

@@ -4,7 +4,7 @@ El **esquema semanal** es el patrón de entrenamientos de una **división-año**
 
 ## Abrir Entrenamientos
 
-1. Entrá a las [divisiones del deporte](Gestionar-divisiones-de-un-deporte).
+1. Entrá a las [actividades del deporte](Gestionar-divisiones-de-un-deporte).
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año. Arranca en el año en curso. El mismo año vale para **Plantel**, **Staff**, **Entrenamientos** y **Asistencia**. Al lado del selector ves el período de actividades.
 4. Tocá la pestaña **Entrenamientos**.
