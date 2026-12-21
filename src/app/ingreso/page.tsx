@@ -20,7 +20,6 @@ import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { hayConfiguracionSupabase, urlYClaveAnon } from "@/datos/env-supabase";
 import { cargarSesion } from "@/datos/consultas/sesion";
 import { marcaClubDePeticion } from "@/datos/consultas/marca-club";
-import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 
 export const dynamic = "force-dynamic";
 
@@ -105,12 +104,7 @@ export default async function PaginaIngreso({
       }
     >
       <Contenido className="justify-center gap-8 py-10 md:px-0 md:py-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="md:hidden">{cabeceraMarca}</div>
-          <div className="ml-auto">
-            <SelectorTema />
-          </div>
-        </div>
+        <div className="md:hidden">{cabeceraMarca}</div>
 
         <div className="flex flex-col gap-3">
           <Etiqueta>Invitación</Etiqueta>

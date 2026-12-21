@@ -73,6 +73,7 @@ export default async function RootLayout({
     ruta === "/ingreso" ||
     ruta.startsWith("/super-admin") ||
     ruta.startsWith("/c/") ||
+    ruta.startsWith("/design-system") ||
     ruta === "/elegir-club" ||
     ruta === "/sin-acceso";
 
