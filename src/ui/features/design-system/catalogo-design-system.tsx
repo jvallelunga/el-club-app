@@ -67,6 +67,13 @@ import {
 } from "@/ui/features/planes/cuerpo-plan-campos";
 import { FormularioPlanDelDia } from "@/ui/features/planes/formulario-plan-del-dia";
 import { ListaPlanesDelDia } from "@/ui/features/planes/lista-planes-del-dia";
+import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
+import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
+import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
+import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
+import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
+import { desempatePorDefecto, puntuacionPorDefecto } from "@/dominio/torneo";
+import { CONDICION_VACIA } from "@/dominio/condicion";
 import { VistaPlanDelDia } from "@/ui/features/planes/vista-plan-del-dia";
 import { FormularioRutina } from "@/ui/features/rutinas/formulario-rutina";
 import { FormularioRutinaPorPosicion } from "@/ui/features/rutinas/formulario-rutina-por-posicion";
@@ -484,6 +491,268 @@ export function CatalogoDesignSystem() {
             contenidos={CONTENIDOS_CATALOGO}
             puedeGestionar
             cargar={async () => ({ ok: true, id: "demo" })}
+          />
+          <ListaTorneos
+            torneos={[
+              {
+                id: "torneo-demo",
+                nombre: "Torneo del Interior",
+                anio: 2026,
+                deporteNombre: "Rugby",
+                logoUrl: null,
+              },
+            ]}
+            hrefNuevo="/design-system"
+            hrefTorneo={() => "/design-system"}
+            puedeGestionar
+          />
+          <PanelRivalesExternos
+            rivales={[
+              {
+                id: "rival-demo",
+                nombre: "Once Unidos",
+                logoUrl: null,
+                colorPrincipal: "#1d4ed8",
+                color2: "#ffffff",
+              },
+            ]}
+            elegido={{
+              id: "rival-demo",
+              nombre: "Once Unidos",
+              logoUrl: null,
+              logoRuta: null,
+              colorPrincipal: "#1d4ed8",
+              color2: "#ffffff",
+              telefono: "",
+              email: "",
+              direccion: "",
+              web: "",
+              redes: [],
+              sedes: [
+                {
+                  nombre: "Predio",
+                  direccion: "Ruta 226",
+                  mapsUrl: "",
+                },
+              ],
+              creadoPorClubId: null,
+            }}
+            hrefLista="/design-system"
+            hrefRival={() => "/design-system"}
+            hrefNuevo="/design-system"
+            puedeEditar
+            guardar={async () => ({ ok: true })}
+          />
+          <FormularioTorneo
+            deportes={[
+              { id: "rugby", nombre: "Rugby" },
+              { id: "futbol", nombre: "Fútbol" },
+            ]}
+            anioEnCurso={2026}
+            inicial={{
+              nombre: "Torneo del Interior",
+              deporteId: "rugby",
+              anio: 2026,
+              condicion: CONDICION_VACIA,
+              puntuacion: puntuacionPorDefecto("Rugby"),
+              desempate: desempatePorDefecto("Rugby"),
+              logoUrl: null,
+            }}
+            soloLectura={false}
+            deporteYAnioFijos={false}
+            puedeBorrar={false}
+            volverHref="/design-system"
+            guardar={guardarCatalogo}
+          />
+          <TablaParticipantesTorneo
+            esCreador
+            clubId="club-demo"
+            puedeGestionar
+            soloLectura={false}
+            invitaciones={[
+              {
+                id: "inv-demo",
+                clubId: "club-demo",
+                clubNombre: "Club Atlético Ejemplo",
+                nombreVisible: "Los Cardos A",
+                estado: "aceptada",
+                divisionAnioId: "da-demo",
+                divisionNombre: "M17",
+              },
+              {
+                id: "inv-pendiente",
+                clubId: "club-otro",
+                clubNombre: "Pueyrredón",
+                nombreVisible: "Pueyrredón",
+                estado: "pendiente",
+                divisionAnioId: null,
+                divisionNombre: null,
+              },
+            ]}
+            rivales={[{ id: "rival-torneo", rivalId: "rival-demo", nombre: "Once Unidos" }]}
+            clubes={[
+              { id: "club-demo", nombre: "Club Atlético Ejemplo" },
+              { id: "club-otro", nombre: "Pueyrredón" },
+            ]}
+            divisionesPorClub={{
+              "club-demo": [{ id: "da-demo", nombre: "M17" }],
+              "club-otro": [{ id: "da-otro", nombre: "M17" }],
+            }}
+            rivalesDisponibles={[]}
+            planteles={{
+              "inv-demo": [
+                {
+                  personaId: "p1",
+                  nombre: "Juan",
+                  apellido: "Ruiz",
+                  cumple: true,
+                },
+                {
+                  personaId: "p2",
+                  nombre: "Leo",
+                  apellido: "Díaz",
+                  cumple: false,
+                },
+              ],
+            }}
+            idsConPartido={["inv-demo"]}
+            invitar={async () => ({ ok: true })}
+            retirar={async () => ({ ok: true })}
+            aceptar={async () => ({ ok: true })}
+            rechazar={async () => ({ ok: true })}
+            renombrar={async () => ({ ok: true })}
+            sacarEquipo={async () => ({ ok: true })}
+            sumarRival={async () => ({ ok: true })}
+            sacarRival={async () => ({ ok: true })}
+          />
+          <PartidosTorneo
+            esCreador
+            clubId="club-demo"
+            puedeGestionar
+            soloLectura={false}
+            rugby
+            participantes={[
+              { id: "inv-demo", nombre: "Los Cardos A", clubId: "club-demo" },
+              { id: "inv-otro", nombre: "Pueyrredón", clubId: "club-otro" },
+              { id: "rival-torneo", nombre: "Once Unidos", clubId: null },
+            ]}
+            lugares={[
+              {
+                tipo: "sede_club",
+                id: "sede-demo",
+                nombre: "Sede Los Cardos",
+                detalle: "Club Atlético Ejemplo",
+              },
+            ]}
+            partidos={[
+              {
+                id: "partido-demo",
+                fecha: "2026-09-12",
+                hora: "15:00",
+                localId: "inv-demo",
+                visitanteId: "inv-otro",
+                lugar: {
+                  tipo: "sede_club",
+                  sedeId: "sede-demo",
+                  rivalSedeId: null,
+                  texto: "Sede Los Cardos",
+                },
+                resultado: {
+                  puntosLocal: 27,
+                  puntosVisitante: 20,
+                  triesLocal: 4,
+                  triesVisitante: 2,
+                },
+                noPresentado: null,
+                propuestas: [],
+              },
+            ]}
+            tabla={[
+              {
+                id: "inv-demo",
+                nombre: "Los Cardos A",
+                pj: 1,
+                pg: 1,
+                pe: 0,
+                pp: 0,
+                tf: 27,
+                tc: 20,
+                tries: 4,
+                bonus: 1,
+                pts: 5,
+              },
+              {
+                id: "inv-otro",
+                nombre: "Pueyrredón",
+                pj: 1,
+                pg: 0,
+                pe: 0,
+                pp: 1,
+                tf: 20,
+                tc: 27,
+                tries: 2,
+                bonus: 1,
+                pts: 1,
+              },
+            ]}
+            cargar={async () => ({ ok: true })}
+            editar={async () => ({ ok: true })}
+            borrar={async () => ({ ok: true })}
+            enviar={async () => ({ ok: true })}
+            confirmar={async () => ({ ok: true })}
+            borrarResultado={async () => ({ ok: true })}
+            descartar={async () => ({ ok: true })}
+            marcarNoPresentacion={async () => ({ ok: true })}
+            jugadores={{
+              equipos: [
+                {
+                  invitacionId: "inv-demo",
+                  nombre: "Los Cardos A",
+                  divisionAnioId: "da-m19",
+                  divisionNombre: "M19",
+                },
+              ],
+              jugadoresPorEquipo: {
+                "inv-demo": [
+                  {
+                    personaId: "p1",
+                    nombre: "Juan",
+                    apellido: "Ruiz",
+                    nacimiento: "2008-03-01",
+                    sexo: "M",
+                    divisionAnioIds: ["da-m19"],
+                    divisionNombres: ["M19"],
+                    enConflicto: false,
+                  },
+                  {
+                    personaId: "p2",
+                    nombre: "Leo",
+                    apellido: "Díaz",
+                    nacimiento: "2008-04-01",
+                    sexo: "M",
+                    divisionAnioIds: ["da-m19"],
+                    divisionNombres: ["M19"],
+                    enConflicto: true,
+                  },
+                  {
+                    personaId: "p3",
+                    nombre: "Nico",
+                    apellido: "Sosa",
+                    nacimiento: "2007-02-01",
+                    sexo: "M",
+                    divisionAnioIds: ["da-m17"],
+                    divisionNombres: ["M17"],
+                    enConflicto: false,
+                  },
+                ],
+              },
+              elegidos: { "partido-demo:inv-demo": ["p1"] },
+            }}
+            divisionesDondeElige={["da-m19"]}
+            condicion={CONDICION_VACIA}
+            anio={2026}
+            elegirJugador={async () => ({ ok: true })}
+            sacarJugador={async () => ({ ok: true })}
           />
           <ListaPlanesDelDia
             slug="club-atletico-ejemplo"

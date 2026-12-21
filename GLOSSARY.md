@@ -19,11 +19,11 @@ _Avoid_: puesto (el staff de una división-año usa roles de alcance `division_a
 Código estable en el catálogo en código (módulo + acción), con nombre y descripción. Los roles eligen de esa lista; sumar un permiso nuevo es agregarlo al catálogo.
 
 **Panel del Super Admin**:
-Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y entrar), el catálogo de deportes y Roles y permisos. Solo lo ve el Super Admin.
+Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear y entrar), el catálogo de deportes, los torneos de una entidad externa y Roles y permisos. Solo lo ve el Super Admin.
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:
-Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Contenidos, Planes, Rutinas, Personas, Lesionados y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
+Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Torneos, Contenidos, Planes, Rutinas, Personas, Lesionados y Admins. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
 _Avoid_: dashboard, admin del club, modo club
 
 **Persona**:
@@ -251,7 +251,7 @@ Un equipo del torneo: el de un club, atado a una división-año, o un rival exte
 _Avoid_: inscripto, equipo anotado
 
 **Rival externo**:
-Participante que no usa la app. Vive en una lista compartida entre los clubes, se reusa en otros torneos y puede tener los mismos datos que un club; solo el nombre es obligatorio. Si después usa la app, el Super Admin lo vincula a su club.
+Participante que no usa la app. Vive en una lista compartida entre los clubes, se reusa en otros torneos y puede tener los mismos datos que un club; solo el nombre es obligatorio.
 _Avoid_: club externo, rival a secas
 
 **Resultado corto**:

@@ -1923,6 +1923,483 @@ export type Database = {
           },
         ];
       };
+      invitacion_torneo: {
+        Row: {
+          id: string;
+          torneo_id: string;
+          club_id: string;
+          nombre_visible: string;
+          estado: string;
+          division_anio_id: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          torneo_id: string;
+          club_id: string;
+          nombre_visible: string;
+          estado?: string;
+          division_anio_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          torneo_id?: string;
+          club_id?: string;
+          nombre_visible?: string;
+          estado?: string;
+          division_anio_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invitacion_torneo_torneo_id_fkey";
+            columns: ["torneo_id"];
+            isOneToOne: false;
+            referencedRelation: "torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invitacion_torneo_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invitacion_torneo_division_anio_id_fkey";
+            columns: ["division_anio_id"];
+            isOneToOne: false;
+            referencedRelation: "division_anio";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      jugador_partido_torneo: {
+        Row: {
+          partido_id: string;
+          invitacion_id: string;
+          persona_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          partido_id: string;
+          invitacion_id: string;
+          persona_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          partido_id?: string;
+          invitacion_id?: string;
+          persona_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "jugador_partido_torneo_partido_id_fkey";
+            columns: ["partido_id"];
+            isOneToOne: false;
+            referencedRelation: "partido_torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "jugador_partido_torneo_invitacion_id_fkey";
+            columns: ["invitacion_id"];
+            isOneToOne: false;
+            referencedRelation: "invitacion_torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "jugador_partido_torneo_persona_id_fkey";
+            columns: ["persona_id"];
+            isOneToOne: false;
+            referencedRelation: "persona";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      partido_torneo: {
+        Row: {
+          id: string;
+          torneo_id: string;
+          local_id: string;
+          visitante_id: string;
+          fecha: string;
+          hora: string;
+          lugar_tipo: string;
+          sede_id: string | null;
+          rival_sede_id: string | null;
+          lugar_texto: string;
+          puntos_local: number | null;
+          puntos_visitante: number | null;
+          tries_local: number | null;
+          tries_visitante: number | null;
+          no_presentado: string | null;
+          confirmado_en: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          torneo_id: string;
+          local_id: string;
+          visitante_id: string;
+          fecha: string;
+          hora: string;
+          lugar_tipo: string;
+          sede_id?: string | null;
+          rival_sede_id?: string | null;
+          lugar_texto: string;
+          puntos_local?: number | null;
+          puntos_visitante?: number | null;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          no_presentado?: string | null;
+          confirmado_en?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          torneo_id?: string;
+          local_id?: string;
+          visitante_id?: string;
+          fecha?: string;
+          hora?: string;
+          lugar_tipo?: string;
+          sede_id?: string | null;
+          rival_sede_id?: string | null;
+          lugar_texto?: string;
+          puntos_local?: number | null;
+          puntos_visitante?: number | null;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          no_presentado?: string | null;
+          confirmado_en?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "partido_torneo_torneo_id_fkey";
+            columns: ["torneo_id"];
+            isOneToOne: false;
+            referencedRelation: "torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "partido_torneo_sede_id_fkey";
+            columns: ["sede_id"];
+            isOneToOne: false;
+            referencedRelation: "sede";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "partido_torneo_rival_sede_id_fkey";
+            columns: ["rival_sede_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo_sede";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      propuesta_resultado: {
+        Row: {
+          id: string;
+          partido_id: string;
+          club_id: string;
+          puntos_local: number;
+          puntos_visitante: number;
+          tries_local: number | null;
+          tries_visitante: number | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          partido_id: string;
+          club_id: string;
+          puntos_local: number;
+          puntos_visitante: number;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          partido_id?: string;
+          club_id?: string;
+          puntos_local?: number;
+          puntos_visitante?: number;
+          tries_local?: number | null;
+          tries_visitante?: number | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "propuesta_resultado_partido_id_fkey";
+            columns: ["partido_id"];
+            isOneToOne: false;
+            referencedRelation: "partido_torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "propuesta_resultado_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      torneo_rival_externo: {
+        Row: {
+          id: string;
+          torneo_id: string;
+          rival_externo_id: string;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          torneo_id: string;
+          rival_externo_id: string;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          torneo_id?: string;
+          rival_externo_id?: string;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "torneo_rival_externo_torneo_id_fkey";
+            columns: ["torneo_id"];
+            isOneToOne: false;
+            referencedRelation: "torneo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "torneo_rival_externo_rival_externo_id_fkey";
+            columns: ["rival_externo_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rival_externo: {
+        Row: {
+          id: string;
+          nombre: string;
+          logo_ruta: string | null;
+          color_principal: string | null;
+          color_2: string | null;
+          telefono: string | null;
+          email: string | null;
+          direccion: string | null;
+          web: string | null;
+          creado_por_club_id: string | null;
+          creado_por_usuario_id: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          nombre: string;
+          logo_ruta?: string | null;
+          color_principal?: string | null;
+          color_2?: string | null;
+          telefono?: string | null;
+          email?: string | null;
+          direccion?: string | null;
+          web?: string | null;
+          creado_por_club_id?: string | null;
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          nombre?: string;
+          logo_ruta?: string | null;
+          color_principal?: string | null;
+          color_2?: string | null;
+          telefono?: string | null;
+          email?: string | null;
+          direccion?: string | null;
+          web?: string | null;
+          creado_por_club_id?: string | null;
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rival_externo_creado_por_club_id_fkey";
+            columns: ["creado_por_club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rival_externo_red_social: {
+        Row: {
+          id: string;
+          rival_id: string;
+          red: string;
+          etiqueta: string | null;
+          valor: string;
+          orden: number;
+        };
+        Insert: {
+          id?: string;
+          rival_id: string;
+          red: string;
+          etiqueta?: string | null;
+          valor: string;
+          orden?: number;
+        };
+        Update: {
+          id?: string;
+          rival_id?: string;
+          red?: string;
+          etiqueta?: string | null;
+          valor?: string;
+          orden?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rival_externo_red_social_rival_id_fkey";
+            columns: ["rival_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rival_externo_sede: {
+        Row: {
+          id: string;
+          rival_id: string;
+          nombre: string;
+          direccion: string | null;
+          maps_url: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          rival_id: string;
+          nombre: string;
+          direccion?: string | null;
+          maps_url?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          rival_id?: string;
+          nombre?: string;
+          direccion?: string | null;
+          maps_url?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rival_externo_sede_rival_id_fkey";
+            columns: ["rival_id"];
+            isOneToOne: false;
+            referencedRelation: "rival_externo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      torneo: {
+        Row: {
+          id: string;
+          club_id: string | null;
+          nombre: string;
+          logo_ruta: string | null;
+          deporte_id: string;
+          anio: number;
+          condicion: Json;
+          puntos_ganado: number;
+          puntos_empate: number;
+          puntos_perdido: number;
+          bonus_ofensivo_tipo: string | null;
+          bonus_ofensivo_n: number | null;
+          bonus_ofensivo_puntos: number | null;
+          bonus_defensivo_margen: number | null;
+          bonus_defensivo_puntos: number | null;
+          desempate: string[];
+          creado_por_usuario_id: string | null;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id?: string | null;
+          nombre: string;
+          logo_ruta?: string | null;
+          deporte_id: string;
+          anio: number;
+          condicion?: Json;
+          puntos_ganado: number;
+          puntos_empate: number;
+          puntos_perdido: number;
+          bonus_ofensivo_tipo?: string | null;
+          bonus_ofensivo_n?: number | null;
+          bonus_ofensivo_puntos?: number | null;
+          bonus_defensivo_margen?: number | null;
+          bonus_defensivo_puntos?: number | null;
+          desempate: string[];
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string | null;
+          nombre?: string;
+          logo_ruta?: string | null;
+          deporte_id?: string;
+          anio?: number;
+          condicion?: Json;
+          puntos_ganado?: number;
+          puntos_empate?: number;
+          puntos_perdido?: number;
+          bonus_ofensivo_tipo?: string | null;
+          bonus_ofensivo_n?: number | null;
+          bonus_ofensivo_puntos?: number | null;
+          bonus_defensivo_margen?: number | null;
+          bonus_defensivo_puntos?: number | null;
+          desempate?: string[];
+          creado_por_usuario_id?: string | null;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "torneo_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "torneo_deporte_id_fkey";
+            columns: ["deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "deporte";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rutina_ratos_libres_jugador_posicion: {
         Row: {
           rutina_id: string;
@@ -2031,6 +2508,49 @@ export type Database = {
       puede_solicitar_ingreso_email: {
         Args: { p_email: string };
         Returns: boolean;
+      };
+      clubes_para_invitar_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { id: string; nombre: string }[];
+      };
+      divisiones_anio_de_club_en_torneo: {
+        Args: { p_torneo_id: string; p_club_id: string };
+        Returns: { id: string; nombre: string }[];
+      };
+      nombres_de_clubes_del_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { id: string; nombre: string }[];
+      };
+      plantel_de_invitacion: {
+        Args: { p_invitacion_id: string };
+        Returns: {
+          persona_id: string;
+          nombre: string;
+          apellido: string;
+          nacimiento: string;
+          sexo: string;
+        }[];
+      };
+      participantes_del_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { id: string; nombre: string; club_id: string | null }[];
+      };
+      lugares_para_partido_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: { tipo: string; id: string; nombre: string; detalle: string }[];
+      };
+      jugadores_del_deporte_para_partido: {
+        Args: { p_partido_id: string; p_invitacion_id: string };
+        Returns: {
+          persona_id: string;
+          nombre: string;
+          apellido: string;
+          nacimiento: string;
+          sexo: string;
+          division_anio_ids: string[];
+          division_nombres: string[];
+          en_conflicto: boolean;
+        }[];
       };
       marca_publica_del_club: {
         Args: { p_slug?: string | null; p_dominio_base?: string | null };
