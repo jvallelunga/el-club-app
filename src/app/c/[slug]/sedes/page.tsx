@@ -27,7 +27,7 @@ export default async function PaginaSedes({
     await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/sedes`,
-      permiso: { codigo: "club.ver", seccion: "Sedes e instalaciones" },
+      permiso: { codigos: ["club.ver", "club.editar"], seccion: "Sedes e instalaciones" },
     });
   const sedes = await listarSedes(club.id);
   const puedeEditar = tienePermiso(efectivos, "club.editar");

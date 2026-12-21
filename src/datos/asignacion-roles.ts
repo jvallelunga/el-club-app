@@ -8,7 +8,6 @@ import {
   errorSiActuaSobreSiMismo,
   fechaHoyIso,
   hayRolActivo,
-  MENSAJE_ASIGNACION_NIVEL_PENDIENTE,
   puestoStaffDesdeClaveRol,
   validarAltaAsignacion,
   validarHabilitarAcceso,
@@ -48,6 +47,8 @@ export type AlmacenAsignacionRoles = {
     personaId: string;
     rolId: string;
     divisionAnioId: string | null;
+    deporteId: string | null;
+    actividadId: string | null;
     alta: string;
   }): Promise<{ id: string }>;
   revocar(asignacionId: string, baja: string): Promise<boolean>;
@@ -78,6 +79,8 @@ export async function asignarRolPersona(
     personaId: string;
     rolId: string;
     divisionAnioId: string | null;
+    deporteId?: string | null;
+    actividadId?: string | null;
     alta: string;
     anioEnCurso?: number;
     actorUsuarioId: string;
@@ -101,10 +104,6 @@ export async function asignarRolPersona(
     return { ok: false, error: "No podés asignarte roles a vos mismo." };
   }
 
-  if (rol.alcance !== "club" && rol.alcance !== "division_anio") {
-    return { ok: false, error: MENSAJE_ASIGNACION_NIVEL_PENDIENTE };
-  }
-
   if (rol.alcance === "division_anio") {
     if (!input.divisionAnioId) {
       return { ok: false, error: "Elegí la división-año para este rol." };
@@ -118,23 +117,29 @@ export async function asignarRolPersona(
 
   const existentes = await almacen.listarDePersona(input.clubId, input.personaId);
   const alta = altaPorDefecto(input.alta);
+  const divisionAnioId = rol.alcance === "division_anio" ? input.divisionAnioId : null;
+  const deporteId = rol.alcance === "deporte_club" ? (input.deporteId ?? null) : null;
+  const actividadId = rol.alcance === "actividad" ? (input.actividadId ?? null) : null;
   const error = validarAltaAsignacion(
     {
       alcance: rol.alcance,
       rolId: rol.id,
-      divisionAnioId: rol.alcance === "division_anio" ? input.divisionAnioId : null,
+      divisionAnioId,
+      deporteId,
+      actividadId,
       alta,
     },
     existentes,
   );
   if (error) return { ok: false, error };
 
-  const divisionAnioId = rol.alcance === "division_anio" ? input.divisionAnioId : null;
   const guardada = await almacen.insertar({
     clubId: input.clubId,
     personaId: input.personaId,
     rolId: rol.id,
     divisionAnioId,
+    deporteId,
+    actividadId,
     alta,
   });
 

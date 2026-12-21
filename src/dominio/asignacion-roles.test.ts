@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
+  MENSAJE_ACTIVIDAD_REQUERIDA,
   MENSAJE_ASIGNAR_ROL_PRIMERO,
   MENSAJE_BAJA_ANTES_DE_ALTA,
+  MENSAJE_DEPORTE_CLUB_REQUERIDO,
   MENSAJE_DIVISION_ANIO_REQUERIDA,
   MENSAJE_EMAIL_VINCULADO,
   MENSAJE_NO_AUTO_BORRAR,
   MENSAJE_NO_AUTO_REVOCAR,
   MENSAJE_ROL_CLUB_SIN_DIVISION,
   MENSAJE_SOLAPE_MISMO_ROL,
+  MENSAJE_TARGET_DE_OTRO_NIVEL,
   altaPorDefecto,
   claveRolDesdePuestoStaff,
   errorSiActuaSobreSiMismo,
+  errorSiNoPuedeAsignarEnNivel,
   hayRolActivo,
+  MENSAJE_ASIGNAR_FUERA_DE_NIVEL,
   validarAltaAsignacion,
   validarHabilitarAcceso,
   validarRevocacion,
@@ -26,6 +31,8 @@ function periodo(
   return {
     rolId: "rol-coord",
     divisionAnioId: null,
+    deporteId: null,
+    actividadId: null,
     alta: "2026-03-01",
     baja: null,
     ...parcial,
@@ -184,6 +191,130 @@ describe("validarAltaAsignacion", () => {
       ),
     ).toBeNull();
   });
+
+  it("acepta un rol de deporte del club con ese deporte", () => {
+    expect(
+      validarAltaAsignacion(
+        {
+          alcance: "deporte_club",
+          rolId: "rol-coord-rugby",
+          deporteId: "rugby",
+          divisionAnioId: null,
+          alta: hoy,
+        },
+        [],
+        hoy,
+      ),
+    ).toBeNull();
+  });
+
+  it("exige el deporte del club para un rol de ese nivel", () => {
+    expect(
+      validarAltaAsignacion(
+        {
+          alcance: "deporte_club",
+          rolId: "rol-coord-rugby",
+          divisionAnioId: null,
+          alta: hoy,
+        },
+        [],
+        hoy,
+      ),
+    ).toBe(MENSAJE_DEPORTE_CLUB_REQUERIDO);
+  });
+
+  it("acepta un rol de actividad con esa actividad", () => {
+    expect(
+      validarAltaAsignacion(
+        {
+          alcance: "actividad",
+          rolId: "rol-coord-infantil",
+          actividadId: "act-infantil",
+          divisionAnioId: null,
+          alta: hoy,
+        },
+        [],
+        hoy,
+      ),
+    ).toBeNull();
+  });
+
+  it("exige la actividad para un rol de ese nivel", () => {
+    expect(
+      validarAltaAsignacion(
+        {
+          alcance: "actividad",
+          rolId: "rol-coord-infantil",
+          divisionAnioId: null,
+          alta: hoy,
+        },
+        [],
+        hoy,
+      ),
+    ).toBe(MENSAJE_ACTIVIDAD_REQUERIDA);
+  });
+
+  it("rechaza un destino que no es del nivel del rol", () => {
+    expect(
+      validarAltaAsignacion(
+        {
+          alcance: "deporte_club",
+          rolId: "rol-coord-rugby",
+          deporteId: "rugby",
+          divisionAnioId: "da-1",
+          alta: hoy,
+        },
+        [],
+        hoy,
+      ),
+    ).toBe(MENSAJE_TARGET_DE_OTRO_NIVEL);
+  });
+
+  it("no solapa el mismo rol de deporte del club en el mismo deporte", () => {
+    expect(
+      validarAltaAsignacion(
+        {
+          alcance: "deporte_club",
+          rolId: "rol-coord-rugby",
+          deporteId: "rugby",
+          divisionAnioId: null,
+          alta: hoy,
+        },
+        [
+          periodo({
+            id: "1",
+            rolId: "rol-coord-rugby",
+            deporteId: "rugby",
+            baja: null,
+          }),
+        ],
+        hoy,
+      ),
+    ).toBe(MENSAJE_SOLAPE_MISMO_ROL);
+  });
+
+  it("permite el mismo rol de deporte del club en otro deporte", () => {
+    expect(
+      validarAltaAsignacion(
+        {
+          alcance: "deporte_club",
+          rolId: "rol-coord-rugby",
+          deporteId: "hockey",
+          divisionAnioId: null,
+          alta: hoy,
+        },
+        [
+          periodo({
+            id: "1",
+            rolId: "rol-coord-rugby",
+            deporteId: "rugby",
+            baja: null,
+          }),
+        ],
+        hoy,
+      ),
+    ).toBeNull();
+  });
 });
 
 describe("validarRevocacion", () => {
@@ -292,6 +423,156 @@ describe("errorSiActuaSobreSiMismo", () => {
         accion: "borrar",
       }),
     ).toBeNull();
+  });
+});
+
+describe("errorSiNoPuedeAsignarEnNivel", () => {
+  const jerarquia = {
+    actividades: [
+      { id: "act-infantil", deporteId: "rugby" },
+      { id: "act-juvenil", deporteId: "rugby" },
+      { id: "act-hockey", deporteId: "hockey" },
+    ],
+    divisionesAnio: [
+      { id: "da-m8", actividadId: "act-infantil", deporteId: "rugby" },
+      { id: "da-m18", actividadId: "act-juvenil", deporteId: "rugby" },
+      { id: "da-hockey", actividadId: "act-hockey", deporteId: "hockey" },
+    ],
+  };
+
+  it("el Admin y el Super Admin asignan en cualquier nivel", () => {
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: true,
+        ambitosConGestion: [],
+        objetivo: {
+          alcance: "club",
+          deporteId: null,
+          actividadId: null,
+          divisionAnioId: null,
+        },
+        jerarquia,
+      }),
+    ).toBeNull();
+  });
+
+  it("quien gestiona accesos a nivel club asigna en cualquier nivel", () => {
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: false,
+        ambitosConGestion: [
+          {
+            alcance: "club",
+            deporteId: null,
+            actividadId: null,
+            divisionAnioId: null,
+          },
+        ],
+        objetivo: {
+          alcance: "division_anio",
+          deporteId: null,
+          actividadId: null,
+          divisionAnioId: "da-hockey",
+        },
+        jerarquia,
+      }),
+    ).toBeNull();
+  });
+
+  it("quien gestiona accesos en un deporte asigna solo dentro de ese deporte", () => {
+    const rugby = {
+      alcance: "deporte_club" as const,
+      deporteId: "rugby",
+      actividadId: null,
+      divisionAnioId: null,
+    };
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: false,
+        ambitosConGestion: [rugby],
+        objetivo: {
+          alcance: "actividad",
+          deporteId: null,
+          actividadId: "act-infantil",
+          divisionAnioId: null,
+        },
+        jerarquia,
+      }),
+    ).toBeNull();
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: false,
+        ambitosConGestion: [rugby],
+        objetivo: {
+          alcance: "division_anio",
+          deporteId: null,
+          actividadId: null,
+          divisionAnioId: "da-m18",
+        },
+        jerarquia,
+      }),
+    ).toBeNull();
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: false,
+        ambitosConGestion: [rugby],
+        objetivo: {
+          alcance: "club",
+          deporteId: null,
+          actividadId: null,
+          divisionAnioId: null,
+        },
+        jerarquia,
+      }),
+    ).toBe(MENSAJE_ASIGNAR_FUERA_DE_NIVEL);
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: false,
+        ambitosConGestion: [rugby],
+        objetivo: {
+          alcance: "deporte_club",
+          deporteId: "hockey",
+          actividadId: null,
+          divisionAnioId: null,
+        },
+        jerarquia,
+      }),
+    ).toBe(MENSAJE_ASIGNAR_FUERA_DE_NIVEL);
+  });
+
+  it("quien gestiona accesos en una actividad no asigna fuera de ella", () => {
+    const infantil = {
+      alcance: "actividad" as const,
+      deporteId: null,
+      actividadId: "act-infantil",
+      divisionAnioId: null,
+    };
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: false,
+        ambitosConGestion: [infantil],
+        objetivo: {
+          alcance: "division_anio",
+          deporteId: null,
+          actividadId: null,
+          divisionAnioId: "da-m8",
+        },
+        jerarquia,
+      }),
+    ).toBeNull();
+    expect(
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub: false,
+        ambitosConGestion: [infantil],
+        objetivo: {
+          alcance: "actividad",
+          deporteId: null,
+          actividadId: "act-juvenil",
+          divisionAnioId: null,
+        },
+        jerarquia,
+      }),
+    ).toBe(MENSAJE_ASIGNAR_FUERA_DE_NIVEL);
   });
 });
 

@@ -30,7 +30,7 @@ export default async function PaginaDatosDelClub({
   const { club, sesion, paneles, secciones, clubShell, simulacion} = await cargarPanelClub({
     slug,
     siguiente: `/c/${slug}/club`,
-    permiso: { codigo: "club.ver", seccion: "Datos del club" },
+    permiso: { codigos: ["club.ver", "club.editar"], seccion: "Datos del club" },
   });
 
   const clubId = club.id;

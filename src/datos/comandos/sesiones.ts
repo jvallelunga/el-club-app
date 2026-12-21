@@ -62,7 +62,11 @@ async function rechazoSiNoSeEdita(
   divisionId: string,
   anio: number,
 ): Promise<string | null> {
-  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "entrenamientos.gestionar_cronograma" });
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "entrenamientos.gestionar_cronograma",
+    enAlgunAlcance: true,
+  });
   if (permiso) return permiso;
   const archivado = await mensajeSiArchivado(await supabaseServidor(), {
     clubId,
@@ -74,6 +78,29 @@ async function rechazoSiNoSeEdita(
   if (!sePuedeArmarElAnio({ anio, anioEnCurso, archivado: false })) {
     return MENSAJE_ESQUEMA_SOLO_LECTURA;
   }
+  const supabase = await supabaseServidor();
+  const { data: anioFila } = await supabase
+    .from("division_anio")
+    .select("id")
+    .eq("club_id", clubId)
+    .eq("division_id", divisionId)
+    .eq("anio", anio)
+    .maybeSingle();
+  const divisionAnioId =
+    anioFila?.id ??
+    (
+      await materializarDivisionAnio(
+        { id: divisionId, clubId, deporteId },
+        anio,
+        almacenDivisionAnio(supabase),
+      )
+    ).id;
+  const { error: permisoEnDivision } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "entrenamientos.gestionar_cronograma",
+    divisionAnioId,
+  });
+  if (permisoEnDivision) return permisoEnDivision;
   return null;
 }
 

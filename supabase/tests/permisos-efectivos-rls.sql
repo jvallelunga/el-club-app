@@ -224,6 +224,186 @@ begin
 end $$;
 select pg_temp.salir();
 
+-- #221: un rol de actividad alcanza las DA de esa actividad; uno de deporte, las del deporte.
+insert into public.rol (club_id, nombre, descripcion, alcance, permisos, fijo, clave)
+values
+  (
+    (select id from _t where clave = 'club'),
+    'Coord Inf PE',
+    'Infantil',
+    'actividad',
+    array['entrenamientos.tomar_asistencia', 'roles.ver']::text[],
+    false,
+    null
+  ),
+  (
+    (select id from _t where clave = 'club'),
+    'Coord Rugby PE',
+    'Rugby',
+    'deporte_club',
+    array['entrenamientos.tomar_asistencia', 'club.editar']::text[],
+    false,
+    null
+  );
+insert into _t select 'rol_inf', id from public.rol
+  where club_id = (select id from _t where clave = 'club') and nombre = 'Coord Inf PE';
+insert into _t select 'rol_rugby_pe', id from public.rol
+  where club_id = (select id from _t where clave = 'club') and nombre = 'Coord Rugby PE';
+insert into _t select 'act_m17', actividad_id from public.division
+  where id = (select id from _t where clave = 'div_m17');
+
+insert into public.actividad (club_id, deporte_id, nombre)
+values (
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'rugby'),
+  'Juveniles PE'
+);
+insert into _t select 'act_m19', id from public.actividad
+  where club_id = (select id from _t where clave = 'club') and nombre = 'Juveniles PE';
+update public.division
+set actividad_id = (select id from _t where clave = 'act_m19')
+where id = (select id from _t where clave = 'div_m19');
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+)
+values (
+  '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated',
+  'authenticated', 'pe-coord@ejemplo.test', crypt('no-se-usa', gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"full_name":"Coord"}'::jsonb, now(), now(), '', '', '', ''
+);
+insert into public.usuario (id, nombre, email)
+select u.id, 'Coord', lower(u.email) from auth.users u where u.email = 'pe-coord@ejemplo.test'
+on conflict (id) do nothing;
+insert into _t select 'coord', id from public.usuario where email = 'pe-coord@ejemplo.test';
+
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo, usuario_id)
+values (
+  (select id from _t where clave = 'club'),
+  'Coord',
+  'Inf',
+  'pe-inf',
+  '1984-01-01',
+  'F',
+  (select id from _t where clave = 'coord')
+);
+insert into _t select 'persona_inf', id from public.persona where documento = 'pe-inf';
+
+insert into public.asignacion_rol (
+  club_id, persona_id, rol_id, actividad_id, alta
+)
+values (
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'persona_inf'),
+  (select id from _t where clave = 'rol_inf'),
+  (select id from _t where clave = 'act_m17'),
+  '2026-01-01'
+);
+
+select pg_temp.entrar('coord');
+do $$
+begin
+  if not interno.tiene_permiso(
+    pg_temp.id_de('club'),
+    'entrenamientos.tomar_asistencia',
+    pg_temp.id_de('da_m17')
+  ) then
+    raise exception 'El rol de actividad debería alcanzar M17';
+  end if;
+  if interno.tiene_permiso(
+    pg_temp.id_de('club'),
+    'roles.ver',
+    null
+  ) is not true then
+    raise exception 'Un solo-club en actividad debería valer en todo el club';
+  end if;
+end $$;
+select pg_temp.salir();
+
+select pg_temp.entrar('coord');
+do $$
+begin
+  if interno.tiene_permiso(
+    pg_temp.id_de('club'),
+    'entrenamientos.tomar_asistencia',
+    pg_temp.id_de('da_m19')
+  ) then
+    raise exception 'El rol de actividad no debería alcanzar otra actividad';
+  end if;
+end $$;
+select pg_temp.salir();
+
+insert into public.persona (club_id, nombre, apellido, documento, nacimiento, sexo)
+values (
+  (select id from _t where clave = 'club'),
+  'Coord',
+  'Rugby',
+  'pe-rugby',
+  '1983-01-01',
+  'M'
+);
+insert into _t select 'persona_rugby', id from public.persona where documento = 'pe-rugby';
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+)
+values (
+  '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated',
+  'authenticated', 'pe-rugby@ejemplo.test', crypt('no-se-usa', gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"full_name":"Rugby"}'::jsonb, now(), now(), '', '', '', ''
+);
+insert into public.usuario (id, nombre, email)
+select u.id, 'Rugby', lower(u.email) from auth.users u where u.email = 'pe-rugby@ejemplo.test'
+on conflict (id) do nothing;
+insert into _t select 'rugby_user', id from public.usuario where email = 'pe-rugby@ejemplo.test';
+update public.persona
+set usuario_id = (select id from _t where clave = 'rugby_user')
+where documento = 'pe-rugby';
+
+insert into public.asignacion_rol (
+  club_id, persona_id, rol_id, deporte_id, alta
+)
+values (
+  (select id from _t where clave = 'club'),
+  (select id from _t where clave = 'persona_rugby'),
+  (select id from _t where clave = 'rol_rugby_pe'),
+  (select id from _t where clave = 'rugby'),
+  '2026-01-01'
+);
+
+select pg_temp.entrar('rugby_user');
+do $$
+begin
+  if not interno.tiene_permiso(
+    pg_temp.id_de('club'),
+    'entrenamientos.tomar_asistencia',
+    pg_temp.id_de('da_m17')
+  ) then
+    raise exception 'El rol de deporte del club debería alcanzar M17';
+  end if;
+  if not interno.tiene_permiso(
+    pg_temp.id_de('club'),
+    'entrenamientos.tomar_asistencia',
+    pg_temp.id_de('da_m19')
+  ) then
+    raise exception 'El rol de deporte del club debería alcanzar M19';
+  end if;
+  if not interno.tiene_permiso(
+    pg_temp.id_de('club'),
+    'club.editar',
+    null
+  ) then
+    raise exception 'Un solo-club en deporte del club debería valer en todo el club';
+  end if;
+end $$;
+select pg_temp.salir();
+
 do $$ begin raise notice 'Pruebas de RLS permisos efectivos: ok'; end $$;
 
 rollback;

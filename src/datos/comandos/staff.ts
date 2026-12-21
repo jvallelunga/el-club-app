@@ -54,7 +54,11 @@ export async function editarFichaStaff(
   personaId: string,
   formData: FormData,
 ): Promise<ResultadoSimple> {
-  const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "divisiones_anio.gestionar_staff" });
+  const { error: permiso } = await errorSiFaltaPermiso({
+    clubId,
+    codigo: "divisiones_anio.gestionar_staff",
+    enAlgunAlcance: true,
+  });
   if (permiso) return { ok: false, error: permiso };
 
   const ficha = fichaDesdeFormData(formData);

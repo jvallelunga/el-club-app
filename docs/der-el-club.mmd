@@ -662,6 +662,8 @@ erDiagram
         uuid club_id FK
         uuid persona_id FK
         uuid division_anio_id FK
+        uuid deporte_id FK
+        uuid actividad_id FK
         date alta
         date baja
         timestamptz creado_en
@@ -768,6 +770,8 @@ erDiagram
     PERSONA ||--o{ ASIGNACION_ROL : "ejerce"
     CLUB ||--o{ ASIGNACION_ROL : "en el club"
     DIVISION_ANIO |o--o{ ASIGNACION_ROL : "si es división-año"
+    DEPORTE |o--o{ ASIGNACION_ROL : "si es deporte del club"
+    ACTIVIDAD |o--o{ ASIGNACION_ROL : "si es actividad"
     USUARIO |o--o{ PERSONA : "accede como"
     CLUB |o--o{ TORNEO : "arma"
     DEPORTE ||--o{ TORNEO : "es de"

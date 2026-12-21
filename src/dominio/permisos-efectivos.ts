@@ -4,7 +4,10 @@
  * preguntan acá. El Super Admin (5/5) puede pasar `override` para simular.
  */
 
-import { todosLosCodigosDePermiso } from "./catalogo-permisos";
+import {
+  permisoEsSoloClub,
+  todosLosCodigosDePermiso,
+} from "./catalogo-permisos";
 import type { AlcanceRol } from "./roles";
 
 export const MENSAJE_SIN_PERMISO = "No tenés permiso para esta acción.";
@@ -13,10 +16,21 @@ export type RolActivoParaPermisos = {
   alcance: AlcanceRol;
   permisos: readonly string[];
   divisionAnioId: string | null;
+  /** Deporte del club cuando el rol es de nivel deporte_club. */
+  deporteId?: string | null;
+  /** Actividad cuando el rol es de nivel actividad. */
+  actividadId?: string | null;
   /** ISO yyyy-mm-dd */
   alta: string;
   /** ISO yyyy-mm-dd o null si sigue vigente. */
   baja: string | null;
+};
+
+/** División-año del club, para expandir roles de actividad o deporte. */
+export type DivisionAnioParaAlcance = {
+  id: string;
+  actividadId: string;
+  deporteId: string;
 };
 
 /** Rol sintético para quien sigue entrando por `club_miembro` admin (#85 → #144). */
@@ -62,11 +76,45 @@ function todosANivelClub(): PermisosEfectivos {
  * Calcula los permisos efectivos de un usuario en un club.
  * `override` sustituye el resultado (gancho para la simulación del Super Admin).
  */
+function agregarEnDivision(
+  porDivisionAnio: Map<string, Set<string>>,
+  divisionAnioId: string,
+  codigo: string,
+) {
+  let set = porDivisionAnio.get(divisionAnioId);
+  if (!set) {
+    set = new Set();
+    porDivisionAnio.set(divisionAnioId, set);
+  }
+  set.add(codigo);
+}
+
+function divisionesAlcanzadas(
+  rol: RolActivoParaPermisos,
+  divisionesAnio: readonly DivisionAnioParaAlcance[],
+): string[] {
+  if (rol.alcance === "division_anio") {
+    return rol.divisionAnioId ? [rol.divisionAnioId] : [];
+  }
+  if (rol.alcance === "actividad" && rol.actividadId) {
+    return divisionesAnio
+      .filter((da) => da.actividadId === rol.actividadId)
+      .map((da) => da.id);
+  }
+  if (rol.alcance === "deporte_club" && rol.deporteId) {
+    return divisionesAnio
+      .filter((da) => da.deporteId === rol.deporteId)
+      .map((da) => da.id);
+  }
+  return [];
+}
+
 export function resolverPermisosEfectivos(params: {
   esSuperAdmin: boolean;
   rolesActivos: readonly RolActivoParaPermisos[];
   hoy?: string;
   override?: PermisosEfectivos | null;
+  divisionesAnio?: readonly DivisionAnioParaAlcance[];
 }): PermisosEfectivos {
   if (params.override) return params.override;
   if (params.esSuperAdmin) return todosANivelClub();
@@ -74,6 +122,7 @@ export function resolverPermisosEfectivos(params: {
   const dia = params.hoy ?? hoyIso();
   const club = new Set<string>();
   const porDivisionAnio = new Map<string, Set<string>>();
+  const divisionesAnio = params.divisionesAnio ?? [];
 
   for (const rol of params.rolesActivos) {
     if (!vigenteEn(rol, dia)) continue;
@@ -81,13 +130,19 @@ export function resolverPermisosEfectivos(params: {
       for (const codigo of rol.permisos) club.add(codigo);
       continue;
     }
-    if (!rol.divisionAnioId) continue;
-    let set = porDivisionAnio.get(rol.divisionAnioId);
-    if (!set) {
-      set = new Set();
-      porDivisionAnio.set(rol.divisionAnioId, set);
+    const destinos = divisionesAlcanzadas(rol, divisionesAnio);
+    for (const codigo of rol.permisos) {
+      if (
+        (rol.alcance === "deporte_club" || rol.alcance === "actividad") &&
+        permisoEsSoloClub(codigo)
+      ) {
+        club.add(codigo);
+        continue;
+      }
+      for (const id of destinos) {
+        agregarEnDivision(porDivisionAnio, id, codigo);
+      }
     }
-    for (const codigo of rol.permisos) set.add(codigo);
   }
 
   return { club, porDivisionAnio };
@@ -203,7 +258,10 @@ export function seccionesNavDelClub(
   efectivos: PermisosEfectivos,
 ): SeccionNavClub[] {
   const secciones: SeccionNavClub[] = ["inicio"];
-  if (permisoEsClubWide(efectivos, "club.ver")) {
+  if (
+    permisoEsClubWide(efectivos, "club.ver") ||
+    permisoEsClubWide(efectivos, "club.editar")
+  ) {
     secciones.push("club", "sedes");
   }
   if (
@@ -226,7 +284,11 @@ export function seccionesNavDelClub(
     secciones.push("planes");
     secciones.push("rutinas");
   }
-  if (permisoEsClubWide(efectivos, "personas.ver")) {
+  if (
+    permisoEsClubWide(efectivos, "personas.ver") ||
+    permisoEsClubWide(efectivos, "personas.crear_editar") ||
+    permisoEsClubWide(efectivos, "roles.asignar_revocar")
+  ) {
     secciones.push("personas");
   }
   if (tienePermisoEnAlgunAlcance(efectivos, "lesiones.ver")) {

@@ -37,6 +37,20 @@ function almacenVacio() {
       fijo: false,
     },
     {
+      id: "rol-rugby",
+      nombre: "Coordinador de rugby",
+      alcance: "deporte_club",
+      clave: null,
+      fijo: false,
+    },
+    {
+      id: "rol-infantil",
+      nombre: "Coordinador infantil",
+      alcance: "actividad",
+      clave: null,
+      fijo: false,
+    },
+    {
       id: "rol-fijo",
       nombre: "Super Admin",
       alcance: "club",
@@ -66,6 +80,8 @@ function almacenVacio() {
         id,
         rolId: datos.rolId,
         divisionAnioId: datos.divisionAnioId,
+        deporteId: datos.deporteId,
+        actividadId: datos.actividadId,
         alta: datos.alta,
         baja: null,
       });
@@ -221,6 +237,50 @@ describe("asignarRolPersona", () => {
       almacen,
     );
     expect(r).toEqual({ ok: false, error: MENSAJE_STAFF_SOLO_LECTURA });
+  });
+
+  it("asigna un rol de deporte del club y uno de actividad", async () => {
+    const { almacen, periodos } = almacenVacio();
+    const rugby = await asignarRolPersona(
+      {
+        clubId,
+        personaId: ana,
+        rolId: "rol-rugby",
+        divisionAnioId: null,
+        deporteId: "rugby",
+        alta: "2026-03-01",
+        actorUsuarioId: actor,
+      },
+      almacen,
+    );
+    const infantil = await asignarRolPersona(
+      {
+        clubId,
+        personaId: ana,
+        rolId: "rol-infantil",
+        divisionAnioId: null,
+        actividadId: "act-infantil",
+        alta: "2026-03-01",
+        actorUsuarioId: actor,
+      },
+      almacen,
+    );
+    expect(rugby.ok).toBe(true);
+    expect(infantil.ok).toBe(true);
+    expect(periodos).toEqual([
+      expect.objectContaining({
+        rolId: "rol-rugby",
+        deporteId: "rugby",
+        actividadId: null,
+        divisionAnioId: null,
+      }),
+      expect.objectContaining({
+        rolId: "rol-infantil",
+        actividadId: "act-infantil",
+        deporteId: null,
+        divisionAnioId: null,
+      }),
+    ]);
   });
 });
 
