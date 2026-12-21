@@ -258,7 +258,10 @@ export function seccionesNavDelClub(
   efectivos: PermisosEfectivos,
 ): SeccionNavClub[] {
   const secciones: SeccionNavClub[] = ["inicio"];
-  if (permisoEsClubWide(efectivos, "club.ver")) {
+  if (
+    permisoEsClubWide(efectivos, "club.ver") ||
+    permisoEsClubWide(efectivos, "club.editar")
+  ) {
     secciones.push("club", "sedes");
   }
   if (
@@ -283,6 +286,7 @@ export function seccionesNavDelClub(
   }
   if (
     permisoEsClubWide(efectivos, "personas.ver") ||
+    permisoEsClubWide(efectivos, "personas.crear_editar") ||
     permisoEsClubWide(efectivos, "roles.asignar_revocar")
   ) {
     secciones.push("personas");

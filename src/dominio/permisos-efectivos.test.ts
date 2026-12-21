@@ -411,6 +411,39 @@ describe("seccionesNavDelClub", () => {
     expect(seccionesNavDelClub(efectivos)).toEqual(["inicio", "deportes-club"]);
   });
 
+  it("un solo-club de editar club o personas abre esas secciones aunque el rol sea de deporte", () => {
+    const club = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "deporte_club",
+          permisos: ["club.editar"],
+          divisionAnioId: null,
+          deporteId: "rugby",
+          alta: "2026-01-01",
+          baja: null,
+        },
+      ],
+    });
+    expect(seccionesNavDelClub(club)).toContain("club");
+    expect(seccionesNavDelClub(club)).toContain("sedes");
+
+    const personas = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "actividad",
+          permisos: ["personas.crear_editar"],
+          divisionAnioId: null,
+          actividadId: "act-infantil",
+          alta: "2026-01-01",
+          baja: null,
+        },
+      ],
+    });
+    expect(seccionesNavDelClub(personas)).toContain("personas");
+  });
+
   it("quien gestiona accesos ve Personas aunque el rol no sea de club", () => {
     const efectivos = resolverPermisosEfectivos({
       esSuperAdmin: false,

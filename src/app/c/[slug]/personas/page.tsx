@@ -78,7 +78,7 @@ export default async function PaginaPersonas({
     slug,
     siguiente: ruta,
     permiso: {
-      codigos: ["personas.ver", "roles.asignar_revocar"],
+      codigos: ["personas.ver", "personas.crear_editar", "roles.asignar_revocar"],
       seccion: "Personas",
     },
   });

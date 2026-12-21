@@ -530,3 +530,195 @@ create policy asignacion_rol_select on public.asignacion_rol
         and p.usuario_id = auth.uid()
     )
   );
+
+-- El alcance de actividad y deporte tiene que poder ejercerse en la división-año.
+-- Staff, exclusión, historial y esquema seguían solo para el Admin del club.
+
+drop policy if exists staff_division_anio_select on public.staff_division_anio;
+create policy staff_division_anio_select on public.staff_division_anio
+  for select
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'divisiones_anio.ver', division_anio_id)
+    or interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_staff', division_anio_id)
+    or interno.puede_asignar_en_nivel(
+      club_id, 'division_anio', null, null, division_anio_id
+    )
+  );
+
+drop policy if exists staff_division_anio_insert on public.staff_division_anio;
+create policy staff_division_anio_insert on public.staff_division_anio
+  for insert
+  to authenticated
+  with check (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_staff', division_anio_id)
+    or interno.puede_asignar_en_nivel(
+      club_id, 'division_anio', null, null, division_anio_id
+    )
+  );
+
+drop policy if exists staff_division_anio_delete on public.staff_division_anio;
+create policy staff_division_anio_delete on public.staff_division_anio
+  for delete
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_staff', division_anio_id)
+    or interno.puede_asignar_en_nivel(
+      club_id, 'division_anio', null, null, division_anio_id
+    )
+  );
+
+drop policy if exists exclusion_jugador_select on public.exclusion_jugador;
+create policy exclusion_jugador_select on public.exclusion_jugador
+  for select
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'divisiones_anio.ver', division_anio_id)
+    or interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+  );
+
+drop policy if exists exclusion_jugador_insert on public.exclusion_jugador;
+create policy exclusion_jugador_insert on public.exclusion_jugador
+  for insert
+  to authenticated
+  with check (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+  );
+
+drop policy if exists exclusion_jugador_update on public.exclusion_jugador;
+create policy exclusion_jugador_update on public.exclusion_jugador
+  for update
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+  )
+  with check (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+  );
+
+drop policy if exists exclusion_jugador_delete on public.exclusion_jugador;
+create policy exclusion_jugador_delete on public.exclusion_jugador
+  for delete
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+  );
+
+drop policy if exists historial_persona_select on public.historial_persona;
+create policy historial_persona_select on public.historial_persona
+  for select
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'personas.ver')
+    or interno.tiene_permiso_en_algun_alcance(club_id, 'personas.ver')
+    or interno.tiene_permiso(club_id, 'divisiones_anio.ver', division_anio_id)
+    or interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+    or interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_staff', division_anio_id)
+    or interno.puede_asignar_en_nivel(
+      club_id, 'division_anio', null, null, division_anio_id
+    )
+  );
+
+drop policy if exists historial_persona_insert on public.historial_persona;
+create policy historial_persona_insert on public.historial_persona
+  for insert
+  to authenticated
+  with check (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+    or interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_staff', division_anio_id)
+    or interno.puede_asignar_en_nivel(
+      club_id, 'division_anio', null, null, division_anio_id
+    )
+  );
+
+drop policy if exists historial_persona_delete on public.historial_persona;
+create policy historial_persona_delete on public.historial_persona
+  for delete
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'divisiones_anio.gestionar_jugadores', division_anio_id)
+  );
+
+drop policy if exists esquema_semanal_select on public.esquema_semanal;
+create policy esquema_semanal_select on public.esquema_semanal
+  for select
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'entrenamientos.ver', division_anio_id)
+    or interno.tiene_permiso(club_id, 'entrenamientos.gestionar_cronograma', division_anio_id)
+  );
+
+drop policy if exists esquema_semanal_insert on public.esquema_semanal;
+create policy esquema_semanal_insert on public.esquema_semanal
+  for insert
+  to authenticated
+  with check (
+    interno.tiene_permiso(club_id, 'entrenamientos.gestionar_cronograma', division_anio_id)
+  );
+
+drop policy if exists esquema_semanal_update on public.esquema_semanal;
+create policy esquema_semanal_update on public.esquema_semanal
+  for update
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'entrenamientos.gestionar_cronograma', division_anio_id)
+  )
+  with check (
+    interno.tiene_permiso(club_id, 'entrenamientos.gestionar_cronograma', division_anio_id)
+  );
+
+drop policy if exists esquema_semanal_delete on public.esquema_semanal;
+create policy esquema_semanal_delete on public.esquema_semanal
+  for delete
+  to authenticated
+  using (
+    interno.tiene_permiso(club_id, 'entrenamientos.gestionar_cronograma', division_anio_id)
+  );
+
+drop policy if exists esquema_semanal_dia_select on public.esquema_semanal_dia;
+create policy esquema_semanal_dia_select on public.esquema_semanal_dia
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.esquema_semanal e
+      where e.id = esquema_id
+        and (
+          interno.tiene_permiso(e.club_id, 'entrenamientos.ver', e.division_anio_id)
+          or interno.tiene_permiso(
+            e.club_id, 'entrenamientos.gestionar_cronograma', e.division_anio_id
+          )
+        )
+    )
+  );
+
+drop policy if exists esquema_semanal_dia_insert on public.esquema_semanal_dia;
+create policy esquema_semanal_dia_insert on public.esquema_semanal_dia
+  for insert
+  to authenticated
+  with check (
+    exists (
+      select 1
+      from public.esquema_semanal e
+      where e.id = esquema_id
+        and interno.tiene_permiso(
+          e.club_id, 'entrenamientos.gestionar_cronograma', e.division_anio_id
+        )
+    )
+  );
+
+drop policy if exists esquema_semanal_dia_delete on public.esquema_semanal_dia;
+create policy esquema_semanal_dia_delete on public.esquema_semanal_dia
+  for delete
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.esquema_semanal e
+      where e.id = esquema_id
+        and interno.tiene_permiso(
+          e.club_id, 'entrenamientos.gestionar_cronograma', e.division_anio_id
+        )
+    )
+  );

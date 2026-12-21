@@ -618,6 +618,26 @@ export function CatalogoDesignSystem() {
                 clave: null,
                 clubId: "club-ejemplo",
               },
+              {
+                id: "rol-coord-juvenil",
+                nombre: "Coordinador de juveniles",
+                descripcion: "Una actividad del club.",
+                alcance: "actividad",
+                permisos: ["deportes.ver"],
+                fijo: false,
+                clave: null,
+                clubId: "club-ejemplo",
+              },
+              {
+                id: "rol-entrenador",
+                nombre: "Entrenador",
+                descripcion: "Una división-año.",
+                alcance: "division_anio",
+                permisos: ["entrenamientos.tomar_asistencia"],
+                fijo: false,
+                clave: "entrenador",
+                clubId: "club-ejemplo",
+              },
             ]}
             divisionesAnio={[
               {

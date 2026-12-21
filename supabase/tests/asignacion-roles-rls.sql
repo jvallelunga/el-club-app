@@ -580,6 +580,31 @@ begin
       if sqlerrm like '%no debería asignar un rol de club%' then raise; end if;
       if sqlerrm not like '%dentro de tu nivel%' then raise; end if;
   end;
+
+  insert into public.staff_division_anio (
+    club_id, division_anio_id, puesto, persona_id
+  )
+  values (
+    pg_temp.id('club'),
+    pg_temp.id('anio'),
+    'manager',
+    pg_temp.id('pedro')
+  );
+  insert into public.historial_persona (
+    club_id, persona_id, division_anio_id, tipo,
+    nombre_deporte, nombre_division, anio, puesto, ocurrido_en
+  )
+  values (
+    pg_temp.id('club'),
+    pg_temp.id('pedro'),
+    pg_temp.id('anio'),
+    'alta_puesto',
+    'Rugby',
+    'M18',
+    2026,
+    'manager',
+    now()
+  );
 end;
 $$;
 select pg_temp.salir();
