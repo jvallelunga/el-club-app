@@ -53,7 +53,6 @@ export default async function PaginaPlanDelDia({
       paneles={paneles}
       secciones={secciones}
       activo="planes"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

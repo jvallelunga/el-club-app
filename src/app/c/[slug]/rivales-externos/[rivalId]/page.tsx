@@ -50,7 +50,6 @@ export default async function PaginaRivalExterno({
       paneles={paneles}
       secciones={secciones}
       activo="torneos"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

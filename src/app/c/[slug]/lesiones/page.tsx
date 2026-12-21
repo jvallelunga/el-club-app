@@ -35,7 +35,6 @@ export default async function PaginaLesionadosActivos({
       paneles={paneles}
       secciones={secciones}
       activo="lesiones"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

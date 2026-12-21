@@ -63,7 +63,6 @@ export default async function PaginaRutina({
       paneles={paneles}
       secciones={secciones}
       activo="rutinas"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

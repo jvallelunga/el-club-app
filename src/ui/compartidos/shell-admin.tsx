@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { ChevronLeft, LogOut } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import { cn } from "@/lib/utils";
 import { EscudoClub, type ClubConEscudo } from "./escudo-club";
-import { BotonSalir, EnlaceSalir } from "./boton-salir";
 import { LogoElClub } from "@/ui/marca/logo-el-club";
 import type { ClubDelSelector, PanelesSesion } from "@/dominio/permisos";
 import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
 import { MenuMovil } from "./menu-movil";
 import { SelectorPanel } from "./selector-panel";
-import { SelectorTema } from "@/ui/fundamentos/selector-tema";
-import { SelectorTemaSiCorresponde } from "@/ui/fundamentos/selector-tema-club";
+import { MenuCuenta } from "./menu-cuenta";
 
 export type ActivoShell =
   | "clubes"
@@ -257,21 +255,8 @@ function ContenidoBarra({
         <CabeceraBarra club={club} paneles={paneles} rutas={rutas} />
       </div>
       <NavegacionBarra items={items} panelSuperAdmin={panelSuperAdmin} />
-      {enMovil ? (
-        <div className="border-t border-border px-3 py-3 sm:hidden">
-          {panelSuperAdmin ? <SelectorTema /> : <SelectorTemaSiCorresponde />}
-        </div>
-      ) : null}
       <div className="border-t border-border p-3">
-        <EnlaceSalir
-          className={cn(
-            "flex w-full items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-            panelSuperAdmin ? null : "rounded-lg",
-          )}
-        >
-          <LogOut className="size-4" />
-          Salir
-        </EnlaceSalir>
+        <MenuCuenta hacia="arriba" conNombre />
       </div>
     </div>
   );
@@ -288,11 +273,11 @@ export function ShellAdmin({
   paneles,
   activo,
   accion,
-  salirEnMobile = true,
   rutas = RUTAS_SHELL_APP,
   secciones,
   pie,
   barraSuperior,
+  llenarMarco = false,
 }: {
   children: React.ReactNode;
   titulo: string;
@@ -305,13 +290,14 @@ export function ShellAdmin({
   paneles: PanelesSesion;
   activo?: ActivoShell;
   accion?: React.ReactNode;
-  salirEnMobile?: boolean;
   rutas?: RutasShell;
   /** Secciones del menú del club según permisos efectivos (#144). */
   secciones?: readonly SeccionNavClub[];
   pie?: React.ReactNode;
   /** Barra fija encima del shell (p. ej. simulación Super Admin, #145). */
   barraSuperior?: React.ReactNode;
+  /** En el catálogo, el shell ocupa el marco de la demo y no la ventana. */
+  llenarMarco?: boolean;
 }) {
   const items = itemsNav({ club, activo, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
@@ -322,7 +308,12 @@ export function ShellAdmin({
   const stickyDebajoSim = barraSuperior ? "lg:top-14" : "lg:top-0";
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div
+      className={cn(
+        "flex flex-col bg-background",
+        llenarMarco ? "h-full min-h-0" : "min-h-svh",
+      )}
+    >
       <div className="sticky top-0 z-30">
         {barraSuperior}
         <header
@@ -362,16 +353,7 @@ export function ShellAdmin({
               ) : null}
             </div>
             {accion ? <div className="hidden md:block">{accion}</div> : null}
-            {panelSuperAdmin ? (
-              <SelectorTema className="hidden shrink-0 sm:inline-flex" />
-            ) : (
-              <SelectorTemaSiCorresponde className="hidden shrink-0 sm:inline-flex" />
-            )}
-            {salirEnMobile ? (
-              <BotonSalir className="h-11 px-3 text-sm">
-                Salir
-              </BotonSalir>
-            ) : null}
+            <MenuCuenta hacia="abajo" className="shrink-0" />
           </div>
         </header>
       </div>
@@ -379,7 +361,8 @@ export function ShellAdmin({
       <div className="flex flex-1 flex-col lg:flex-row">
         <aside
           className={cn(
-            "sticky hidden h-svh w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
+            "sticky hidden w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
+            llenarMarco ? "h-full" : "h-svh",
             stickyDebajoSim,
           )}
         >
@@ -406,7 +389,6 @@ export function ShellAdmin({
                 ) : null}
               </div>
               {accion}
-              {panelSuperAdmin ? <SelectorTema /> : <SelectorTemaSiCorresponde />}
             </div>
           </header>
           <main className="flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8">

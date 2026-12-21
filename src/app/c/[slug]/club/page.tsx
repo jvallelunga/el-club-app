@@ -57,7 +57,6 @@ export default async function PaginaDatosDelClub({
       paneles={paneles}
       secciones={secciones}
       activo="club"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

@@ -7,12 +7,11 @@ import {
   Contenido,
   MarcoPagina,
 } from "@/ui/compartidos/marco";
-import { BotonSalir } from "@/ui/compartidos/boton-salir";
+import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { destinoTrasIngreso } from "@/dominio/permisos";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 import { sesionRequerida } from "@/datos/consultas/acceso";
 import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
-import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 
 export const dynamic = "force-dynamic";
 
@@ -39,14 +38,7 @@ export default async function PaginaElegirClub() {
           logo
           titulo="El Club App"
           huecoSelector={false}
-          accion={
-            <div className="flex items-center gap-2">
-              <SelectorTema />
-              <BotonSalir className="h-11 px-3 text-sm">
-                Salir
-              </BotonSalir>
-            </div>
-          }
+          accion={<MenuCuenta hacia="abajo" />}
         />
       }
     >

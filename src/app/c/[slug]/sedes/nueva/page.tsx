@@ -46,7 +46,6 @@ export default async function PaginaNuevaSede({
       paneles={paneles}
       secciones={secciones}
       activo="sedes"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

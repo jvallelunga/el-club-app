@@ -4,7 +4,7 @@ import {
   Cabecera,
 } from "@/ui/compartidos/marco";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
-import { SelectorTemaSiCorresponde } from "@/ui/fundamentos/selector-tema-club";
+import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export default async function PaginaVivoClub({
           titulo={club.nombre}
           subtitulo="En vivo"
           huecoSelector={false}
-          accion={<SelectorTemaSiCorresponde />}
+          accion={<MenuCuenta hacia="abajo" />}
         />
       }
     >

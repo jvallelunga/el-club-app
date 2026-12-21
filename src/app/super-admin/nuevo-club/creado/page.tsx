@@ -41,7 +41,6 @@ export default async function PaginaClubCreado({
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
       paneles={paneles}
       activo="clubes"
-      salirEnMobile={false}
     >
       <div className="flex w-full flex-col gap-6 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">

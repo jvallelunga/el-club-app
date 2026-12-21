@@ -204,7 +204,6 @@ export default async function PaginaPersonas({
       paneles={paneles}
       secciones={secciones}
       activo="personas"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion

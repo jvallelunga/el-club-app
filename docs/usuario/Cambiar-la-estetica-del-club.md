@@ -17,7 +17,7 @@ En **Club y estética** cambiás el nombre, el escudo, el modo de color y los co
 
 ## Notas
 
-- Con un modo fijo, el selector no se muestra: el club se ve siempre igual. Las personas no eligen **Claro**, **Oscuro** o **Sistema**.
+- Con un modo fijo, el selector no se muestra en la configuración de la cuenta: el club se ve siempre igual. Las personas no eligen **Claro**, **Oscuro** o **Sistema**.
 - El color principal es el único acento: botones, ítem activo y destacados. El secundario es solo para detalles puntuales y gráficos.
 - El **Dominio del sitio web** no se cambia desde acá: solo el Super Admin puede cambiarlo.
 - Más abajo, en la misma pantalla, está **Contacto y redes**.

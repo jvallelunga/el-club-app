@@ -27,4 +27,4 @@ Arriba a la derecha están **Claro**, **Oscuro** y **Sistema**. La primera vez l
 
 - El Super Admin te da de alta con tu email. La primera vez que entres, ya tenés el club asignado.
 - Si el club fijó un modo de color, adentro del club no vas a poder cambiarlo. Cómo se elige está en [Elegir el modo de color](Elegir-el-modo-de-color).
-- Si tu email no está dado de alta, ves **Todavía no tenés acceso**. Ahí también está el selector de modo.
+- Si tu email no está dado de alta, ves **Todavía no tenés acceso**. Ahí está el avatar de tu cuenta: desde ese menú elegís el modo de color y salís.

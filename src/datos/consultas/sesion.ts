@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fotoDeLaCuenta } from "@/dominio/cuenta";
 import type { MembresiaClub, SesionApp } from "@/dominio/permisos";
 import type { Database } from "../tipos";
 import { supabaseServidor } from "../supabase-servidor";
@@ -80,6 +81,7 @@ export async function cargarSesion(
     usuarioId: user.id,
     email: perfil?.email ?? email,
     nombre: perfil?.nombre ?? nombreAuth,
+    fotoUrl: fotoDeLaCuenta(user.user_metadata),
     esSuperAdmin: Boolean(superAdmin),
     membresias,
   };

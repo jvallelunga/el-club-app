@@ -97,7 +97,6 @@ export default async function PaginaPaseDeAsistencia({
       paneles={paneles}
       secciones={secciones}
       activo="deportes-club"
-      salirEnMobile={false}
       barraSuperior={
         simulacion ? (
           <BarraSimulacion
