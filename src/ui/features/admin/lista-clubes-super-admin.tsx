@@ -3,13 +3,20 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
+import {
+  ETIQUETA_FILTRO_CLUBES,
+  FILTROS_CLUBES_SUPER_ADMIN,
+  esFiltroClubesSuperAdmin,
+  gruposDelFiltroClubes,
+  type FiltroClubesSuperAdmin,
+} from "@/dominio/filtro-clubes-super-admin";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
+import { Label } from "@/ui/nativos/label";
+import { Select } from "@/ui/nativos/select";
 import { ListaClubes, type ClubDeLaLista } from "./lista-clubes";
-
-type Filtro = "afiliados" | "no-afiliados" | "propuestos";
 
 export function ListaClubesSuperAdmin({
   afiliados,
@@ -24,7 +31,8 @@ export function ListaClubesSuperAdmin({
   eliminar: (clubId: string) => Promise<ResultadoSimple>;
   restaurar: (clubId: string) => Promise<ResultadoSimple>;
 }) {
-  const [filtro, setFiltro] = useState<Filtro>("afiliados");
+  const [filtro, setFiltro] = useState<FiltroClubesSuperAdmin>("todos");
+  const grupos = gruposDelFiltroClubes(filtro);
   const aprobados = useMemo(
     () => noAfiliados.filter((club) => club.estado === "aprobado"),
     [noAfiliados],
@@ -33,6 +41,8 @@ export function ListaClubesSuperAdmin({
     () => noAfiliados.filter((club) => club.estado === "propuesto"),
     [noAfiliados],
   );
+  const variosGrupos =
+    Number(grupos.afiliados) + Number(grupos.noAfiliados) + Number(grupos.propuestos) > 1;
 
   return (
     <div className="flex flex-col gap-6">
@@ -40,47 +50,52 @@ export function ListaClubesSuperAdmin({
         {afiliados.length} afiliados · {aprobados.length} no afiliados ·{" "}
         {propuestos.length} propuestos
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant={filtro === "afiliados" ? "default" : "outline"}
-          onClick={() => setFiltro("afiliados")}
+      <div className="flex max-w-xs flex-col gap-1.5">
+        <Label htmlFor="filtro-clubes">Mostrar</Label>
+        <Select
+          id="filtro-clubes"
+          value={filtro}
+          onChange={(evento) => {
+            const valor = evento.target.value;
+            if (esFiltroClubesSuperAdmin(valor)) setFiltro(valor);
+          }}
         >
-          Afiliados
-        </Button>
-        <Button
-          type="button"
-          variant={filtro === "no-afiliados" ? "default" : "outline"}
-          onClick={() => setFiltro("no-afiliados")}
-        >
-          No afiliados
-        </Button>
-        <Button
-          type="button"
-          variant={filtro === "propuestos" ? "default" : "outline"}
-          onClick={() => setFiltro("propuestos")}
-        >
-          Propuestos
-        </Button>
+          {FILTROS_CLUBES_SUPER_ADMIN.map((opcion) => (
+            <option key={opcion} value={opcion}>
+              {ETIQUETA_FILTRO_CLUBES[opcion]}
+            </option>
+          ))}
+        </Select>
       </div>
 
-      {filtro === "afiliados" ? (
-        <ListaClubes
-          clubes={afiliados}
-          eliminados={eliminados}
-          eliminar={eliminar}
-          restaurar={restaurar}
-        />
-      ) : (
-        <ListaNoAfiliados
-          clubes={filtro === "propuestos" ? propuestos : aprobados}
-          vacio={
-            filtro === "propuestos"
-              ? "No hay clubes propuestos."
-              : "Todavía no hay clubes no afiliados."
-          }
-        />
-      )}
+      {grupos.afiliados ? (
+        <section className="flex flex-col gap-3">
+          {variosGrupos ? <h2 className="text-sm font-medium">Afiliados</h2> : null}
+          <ListaClubes
+            clubes={afiliados}
+            eliminados={eliminados}
+            eliminar={eliminar}
+            restaurar={restaurar}
+          />
+        </section>
+      ) : null}
+
+      {grupos.noAfiliados ? (
+        <section className="flex flex-col gap-3">
+          {variosGrupos ? <h2 className="text-sm font-medium">No afiliados</h2> : null}
+          <ListaNoAfiliados
+            clubes={aprobados}
+            vacio="Todavía no hay clubes no afiliados."
+          />
+        </section>
+      ) : null}
+
+      {grupos.propuestos ? (
+        <section className="flex flex-col gap-3">
+          {variosGrupos ? <h2 className="text-sm font-medium">Propuestos</h2> : null}
+          <ListaNoAfiliados clubes={propuestos} vacio="No hay clubes propuestos." />
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -93,7 +93,7 @@ describe("destinoTrasIngreso", () => {
       destinoTrasIngreso({
         esSuperAdmin: false,
         clubes: [],
-        siguiente: "/super-admin/nuevo-club",
+        siguiente: "/super-admin/clubes/nuevo",
       }),
     ).toBe("/sin-acceso");
     expect(
@@ -106,9 +106,9 @@ describe("destinoTrasIngreso", () => {
       destinoTrasIngreso({
         esSuperAdmin: true,
         clubes: [],
-        siguiente: "/super-admin/nuevo-club",
+        siguiente: "/super-admin/clubes/nuevo",
       }),
-    ).toBe("/super-admin/nuevo-club");
+    ).toBe("/super-admin/clubes/nuevo");
   });
 });
 

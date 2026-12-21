@@ -7,6 +7,7 @@ import { LogIn, Pencil, Trash2 } from "lucide-react";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
+import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 
 export type ClubDeLaLista = {
@@ -86,6 +87,9 @@ export function ListaClubes({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{club.nombre}</p>
                 <p className="text-xs text-muted-foreground">{club.textoAdmins}</p>
+                <div className="mt-1">
+                  <Badge variant="outline">Afiliado</Badge>
+                </div>
               </div>
               <div className="flex shrink-0 gap-1">
                 <Button asChild variant="ghost" size="icon" className="size-10">

@@ -189,7 +189,7 @@ export function FormularioNuevoClubReal({
         return;
       }
       const params = new URLSearchParams({ slug: resultado.slug });
-      router.push(`/super-admin/nuevo-club/creado?${params.toString()}`);
+      router.push(`/super-admin/clubes/nuevo/creado?${params.toString()}`);
     });
   }
 
