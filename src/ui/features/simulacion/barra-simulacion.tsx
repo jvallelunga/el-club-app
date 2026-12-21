@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Shield, X } from "lucide-react";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import {
@@ -46,10 +46,24 @@ export function BarraSimulacion({
   acciones: AccionesBarraSimulacion;
 }) {
   const [abierto, setAbierto] = useState(false);
+  const [expandida, setExpandida] = useState(false);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const raiz = useRef<HTMLDivElement>(null);
   const activa = datos.estado !== null;
   const resumen = datos.estado ? resumenSimulacion(datos.estado) : null;
+  const fijada = abierto || Boolean(error);
+  const visible = expandida || fijada;
+
+  useEffect(() => {
+    if (!expandida || fijada) return;
+    function alPuntero(evento: PointerEvent) {
+      if (raiz.current?.contains(evento.target as Node)) return;
+      setExpandida(false);
+    }
+    document.addEventListener("pointerdown", alPuntero);
+    return () => document.removeEventListener("pointerdown", alPuntero);
+  }, [expandida, fijada]);
 
   function salir() {
     setError(null);
@@ -61,78 +75,118 @@ export function BarraSimulacion({
 
   return (
     <div
+      ref={raiz}
       className={cn(
-        "border-b pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]",
-        activa
-          ? "border-primary bg-muted text-foreground"
-          : "border-border bg-muted/80 text-foreground backdrop-blur",
+        "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-foreground",
+        visible && "border-b shadow-sm",
+        visible &&
+          (activa
+            ? "border-primary bg-muted"
+            : "border-border bg-muted/95 backdrop-blur"),
       )}
       role="status"
       aria-live="polite"
+      onPointerEnter={(evento) => {
+        if (evento.pointerType === "mouse") setExpandida(true);
+      }}
+      onPointerLeave={(evento) => {
+        if (evento.pointerType !== "mouse" || fijada) return;
+        if (raiz.current?.contains(document.activeElement)) return;
+        setExpandida(false);
+      }}
+      onFocusCapture={() => setExpandida(true)}
+      onBlurCapture={(evento) => {
+        if (fijada) return;
+        if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) {
+          setExpandida(false);
+        }
+      }}
     >
-      <div className="flex items-center gap-2 px-3 py-2 lg:px-4">
-        <Shield
+      {visible ? (
+        <>
+          <div className="flex items-center gap-2 px-3 py-2 lg:px-4">
+            <Shield
+              className={cn(
+                "size-4 shrink-0",
+                activa ? "text-primary" : "text-muted-foreground",
+              )}
+              aria-hidden
+            />
+            <div className="min-w-0 flex-1">
+              {activa ? (
+                <>
+                  <p className="truncate text-xs font-semibold tracking-wide uppercase">
+                    Simulando
+                  </p>
+                  <p className="truncate text-sm font-medium">{resumen}</p>
+                </>
+              ) : (
+                <p className="truncate text-sm">
+                  <span className="font-medium">Super Admin</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · {datos.nombreClub}
+                  </span>
+                </p>
+              )}
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {activa ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="hidden sm:inline-flex"
+                    onClick={() => setAbierto(true)}
+                    disabled={pending}
+                  >
+                    Cambiar
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={salir}
+                    disabled={pending}
+                  >
+                    <span className="sm:hidden">Salir</span>
+                    <span className="hidden sm:inline">Salir de simulación</span>
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAbierto(true)}
+                  disabled={pending}
+                >
+                  Ver como…
+                </Button>
+              )}
+            </div>
+          </div>
+          {error ? (
+            <p className="px-3 pb-2 text-xs text-destructive lg:px-4">{error}</p>
+          ) : null}
+        </>
+      ) : (
+        <button
+          type="button"
           className={cn(
-            "size-4 shrink-0",
-            activa ? "text-primary" : "text-muted-foreground",
+            "block h-1.5 w-full",
+            activa ? "bg-primary" : "bg-muted-foreground/50",
           )}
-          aria-hidden
+          aria-expanded={false}
+          aria-label={
+            activa
+              ? `Simulando ${resumen}. Mostrar la barra`
+              : `Super Admin · ${datos.nombreClub}. Mostrar la barra`
+          }
+          onClick={() => setExpandida(true)}
         />
-        <div className="min-w-0 flex-1">
-          {activa ? (
-            <>
-              <p className="truncate text-xs font-semibold tracking-wide uppercase">
-                Simulando
-              </p>
-              <p className="truncate text-sm font-medium">{resumen}</p>
-            </>
-          ) : (
-            <p className="truncate text-sm">
-              <span className="font-medium">Super Admin</span>
-              <span className="text-muted-foreground"> · {datos.nombreClub}</span>
-            </p>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {activa ? (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="hidden sm:inline-flex"
-                onClick={() => setAbierto(true)}
-                disabled={pending}
-              >
-                Cambiar
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={salir}
-                disabled={pending}
-              >
-                <span className="sm:hidden">Salir</span>
-                <span className="hidden sm:inline">Salir de simulación</span>
-              </Button>
-            </>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setAbierto(true)}
-              disabled={pending}
-            >
-              Ver como…
-            </Button>
-          )}
-        </div>
-      </div>
-      {error ? (
-        <p className="px-3 pb-2 text-xs text-destructive lg:px-4">{error}</p>
-      ) : null}
+      )}
 
       <Sheet open={abierto} onOpenChange={setAbierto}>
         <SheetContent

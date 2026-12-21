@@ -84,6 +84,8 @@ import { BotonPrincipal, Cabecera, MarcoAcceso } from "@/ui/compartidos/marco";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
+import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
+import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 
 const PALETAS = {
   producto: { etiqueta: "Producto", paleta: paletaProducto },
@@ -254,6 +256,22 @@ const CONTEOS_SESIONES_CATALOGO: Record<string, ConteosAsistencia> = {
 
 const PLANES_POR_SESION_CATALOGO: Record<string, PlanDeLaSesion> = {
   "ses-con-plan": { id: "plan-demo", fecha: "2026-12-08" },
+};
+
+const DATOS_BARRA_CATALOGO: DatosBarraSimulacion = {
+  clubId: "club-ejemplo",
+  slug: "club-ejemplo",
+  nombreClub: "Club Ejemplo",
+  estado: null,
+  personas: [],
+  roles: [],
+  divisionesAnio: [],
+};
+
+const ACCIONES_BARRA_CATALOGO = {
+  simularPersona: async () => ({ ok: true as const }),
+  simularRoles: async () => ({ ok: true as const }),
+  salir: async () => ({ ok: true as const }),
 };
 
 const SEDES_SESIONES_CATALOGO: SedeParaEsquema[] = [
@@ -981,6 +999,49 @@ export function CatalogoDesignSystem() {
                 <p className="text-sm text-muted-foreground">
                   Panel del Super Admin. El avatar abre la configuración de la
                   cuenta.
+                </p>
+              </ShellAdmin>
+            </ProveedorCuenta>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            En el panel de un club, la barra del Super Admin flota arriba, de
+            unos pocos píxeles, y se abre al pasar el mouse. El avatar de la
+            cuenta queda al pie del menú.
+          </p>
+          <div className="relative h-[48rem] overflow-hidden border border-border">
+            <ProveedorCuenta
+              cuenta={{
+                nombre: "Cuenta Ejemplo",
+                email: "cuenta@ejemplo.com",
+                fotoUrl: null,
+              }}
+            >
+              <ShellAdmin
+                titulo="Inicio"
+                subtitulo="Club Ejemplo"
+                club={{ slug: "club-ejemplo", nombre: "Club Ejemplo" }}
+                paneles={{
+                  esSuperAdmin: true,
+                  clubes: [
+                    {
+                      slug: "club-ejemplo",
+                      nombre: "Club Ejemplo",
+                      iniciales: "CE",
+                      escudo: null,
+                    },
+                  ],
+                }}
+                activo="inicio"
+                llenarMarco
+                barraSuperior={
+                  <BarraSimulacion
+                    datos={DATOS_BARRA_CATALOGO}
+                    acciones={ACCIONES_BARRA_CATALOGO}
+                  />
+                }
+              >
+                <p className="text-sm text-muted-foreground">
+                  Panel del club, visto por el Super Admin.
                 </p>
               </ShellAdmin>
             </ProveedorCuenta>

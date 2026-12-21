@@ -294,7 +294,7 @@ export function ShellAdmin({
   /** Secciones del menú del club según permisos efectivos (#144). */
   secciones?: readonly SeccionNavClub[];
   pie?: React.ReactNode;
-  /** Barra fija encima del shell (p. ej. simulación Super Admin, #145). */
+  /** Barra flotante del Super Admin (simulación, #145). No ocupa alto del shell. */
   barraSuperior?: React.ReactNode;
   /** En el catálogo, el shell ocupa el marco de la demo y no la ventana. */
   llenarMarco?: boolean;
@@ -305,22 +305,26 @@ export function ShellAdmin({
   const panelSuperAdmin = !club;
   const propsBarra = { club, paneles, rutas, items, panelSuperAdmin };
 
-  const stickyDebajoSim = barraSuperior ? "lg:top-14" : "lg:top-0";
-
   return (
     <div
       className={cn(
-        "flex flex-col bg-background",
+        "relative flex flex-col bg-background",
         llenarMarco ? "h-full min-h-0" : "min-h-svh",
       )}
     >
-      <div className="sticky top-0 z-30">
-        {barraSuperior}
-        <header
+      {barraSuperior ? (
+        <div
           className={cn(
-            "border-b border-border bg-background/90 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden",
-            !barraSuperior && "pt-[env(safe-area-inset-top)]",
+            "z-40",
+            llenarMarco ? "absolute inset-x-0 top-0" : "fixed inset-x-0 top-0",
           )}
+        >
+          {barraSuperior}
+        </div>
+      ) : null}
+      <div className="sticky top-0 z-30">
+        <header
+          className="border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden"
         >
           <div
             className="flex items-center gap-2 px-3 py-2 pr-3"
@@ -361,9 +365,8 @@ export function ShellAdmin({
       <div className="flex flex-1 flex-col lg:flex-row">
         <aside
           className={cn(
-            "sticky hidden w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
+            "sticky top-0 hidden w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
             llenarMarco ? "h-full" : "h-svh",
-            stickyDebajoSim,
           )}
         >
           <ContenidoBarra {...propsBarra} />
@@ -373,8 +376,7 @@ export function ShellAdmin({
           <header
             className={cn(
               CABECERA_ESCRITORIO,
-              "sticky z-10 hidden bg-background/90 px-8 backdrop-blur lg:flex",
-              stickyDebajoSim,
+              "sticky top-0 z-10 hidden bg-background/90 px-8 backdrop-blur lg:flex",
             )}
           >
             <div className="flex w-full items-center gap-3">
