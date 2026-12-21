@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { DivisionAnioParaRol } from "@/dominio/asignacion-roles";
+import type {
+  ActividadParaRol,
+  AmbitoAsignacion,
+  DeporteClubParaRol,
+  DivisionAnioParaRol,
+  JerarquiaAsignacion,
+} from "@/dominio/asignacion-roles";
 import {
   conteosFiltroLista,
   etiquetasDeFila,
@@ -47,6 +53,11 @@ type Props = {
   clubSlug: string;
   roles: Rol[];
   divisionesAnio: DivisionAnioParaRol[];
+  deportesClub?: DeporteClubParaRol[];
+  actividades?: ActividadParaRol[];
+  administraElClub?: boolean;
+  ambitosConGestion?: AmbitoAsignacion[];
+  jerarquia?: JerarquiaAsignacion;
   anioEnCurso: number;
   cargar: (formData: FormData) => Promise<ResultadoSimple>;
   editar: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
@@ -87,6 +98,11 @@ export function PersonasMasterDetail({
   clubSlug,
   roles,
   divisionesAnio,
+  deportesClub,
+  actividades,
+  administraElClub,
+  ambitosConGestion,
+  jerarquia,
   anioEnCurso,
   cargar,
   editar,
@@ -455,6 +471,11 @@ export function PersonasMasterDetail({
                   asignaciones={sel.asignaciones}
                   roles={roles}
                   divisionesAnio={divisionesAnio}
+                  deportesClub={deportesClub}
+                  actividades={actividades}
+                  administraElClub={administraElClub}
+                  ambitosConGestion={ambitosConGestion}
+                  jerarquia={jerarquia}
                   anioEnCurso={anioEnCurso}
                   asignar={(fd) => asignarRol(sel.id, fd)}
                   revocar={(id, fd) => revocarAsignacion(sel.id, id, fd)}

@@ -64,13 +64,26 @@ export async function personasConRolesActivosParaSimular(
   const { data: asignaciones, error } = await supabase
     .from("asignacion_rol")
     .select(
-      "persona_id, rol_id, division_anio_id, alta, baja, rol:rol_id (id, nombre, alcance, permisos, fijo, clave)",
+      "persona_id, rol_id, division_anio_id, deporte_id, actividad_id, alta, baja, rol:rol_id (id, nombre, alcance, permisos, fijo, clave)",
     )
     .eq("club_id", clubId);
   if (error) throw error;
 
   const vigentes = (asignaciones ?? []).filter((a) =>
-    hayRolActivo([{ id: "x", rolId: a.rol_id, divisionAnioId: a.division_anio_id, alta: a.alta, baja: a.baja }], hoy),
+    hayRolActivo(
+      [
+        {
+          id: "x",
+          rolId: a.rol_id,
+          divisionAnioId: a.division_anio_id,
+          deporteId: a.deporte_id,
+          actividadId: a.actividad_id,
+          alta: a.alta,
+          baja: a.baja,
+        },
+      ],
+      hoy,
+    ),
   );
   if (vigentes.length === 0) return [];
 
@@ -101,6 +114,8 @@ export async function personasConRolesActivosParaSimular(
       nombre: rol.nombre,
       alcance: rol.alcance as AlcanceRol,
       divisionAnioId: fila.division_anio_id,
+      deporteId: fila.deporte_id,
+      actividadId: fila.actividad_id,
       etiquetaDivisionAnio: fila.division_anio_id
         ? (etiquetas.get(fila.division_anio_id) ?? null)
         : null,

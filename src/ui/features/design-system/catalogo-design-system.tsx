@@ -86,6 +86,7 @@ import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import { CatalogoRoles } from "@/ui/features/roles/catalogo-roles";
+import { SeccionRoles } from "@/ui/features/personas/seccion-roles";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 
 const PALETAS = {
@@ -566,6 +567,76 @@ export function CatalogoDesignSystem() {
             crear={async () => ({ ok: true, id: "rol-nuevo" })}
             editar={async () => ({ ok: true })}
             eliminar={async () => ({ ok: true })}
+          />
+          <SeccionRoles
+            emailPersona="ana@ejemplo.com"
+            usuarioId={null}
+            asignaciones={[
+              {
+                id: "as-club",
+                rolId: "rol-admin",
+                divisionAnioId: null,
+                deporteId: null,
+                actividadId: null,
+                alta: "2026-03-01",
+                baja: null,
+                nombreRol: "Admin de Club",
+                alcance: "club",
+                etiquetaDivisionAnio: null,
+              },
+              {
+                id: "as-rugby",
+                rolId: "rol-coord",
+                divisionAnioId: null,
+                deporteId: "rugby",
+                actividadId: null,
+                alta: "2026-03-01",
+                baja: null,
+                nombreRol: "Coordinador de rugby",
+                alcance: "deporte_club",
+                etiquetaDivisionAnio: "Rugby",
+              },
+            ]}
+            roles={[
+              {
+                id: "rol-admin",
+                nombre: "Admin de Club",
+                descripcion: "Gestión completa del club.",
+                alcance: "club",
+                permisos: ["club.ver"],
+                fijo: false,
+                clave: "admin_club",
+                clubId: "club-ejemplo",
+              },
+              {
+                id: "rol-coord",
+                nombre: "Coordinador de rugby",
+                descripcion: "Todo el rugby del club.",
+                alcance: "deporte_club",
+                permisos: ["deportes.ver"],
+                fijo: false,
+                clave: null,
+                clubId: "club-ejemplo",
+              },
+            ]}
+            divisionesAnio={[
+              {
+                id: "da-m18",
+                etiqueta: "Rugby · M18 · 2026",
+                anio: 2026,
+                deporteId: "rugby",
+                actividadId: "act-juvenil",
+              },
+            ]}
+            deportesClub={[{ id: "rugby", etiqueta: "Rugby" }]}
+            actividades={[
+              { id: "act-juvenil", deporteId: "rugby", etiqueta: "Rugby · Juveniles" },
+            ]}
+            anioEnCurso={2026}
+            asignar={async () => ({ ok: true, id: "as-nueva" })}
+            revocar={async () => ({ ok: true })}
+            habilitar={async () => ({ ok: true })}
+            revocarAcceso={async () => ({ ok: true })}
           />
           <ListaTorneos
             torneos={[

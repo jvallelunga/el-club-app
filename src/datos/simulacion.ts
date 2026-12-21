@@ -64,6 +64,8 @@ export async function activarSimulacionPersona(
     etiquetaDivisionAnio: r.etiquetaDivisionAnio,
     rolId: r.rolId,
     divisionAnioId: r.divisionAnioId,
+    deporteId: r.deporteId,
+    actividadId: r.actividadId,
     permisos: r.permisos,
   }));
 

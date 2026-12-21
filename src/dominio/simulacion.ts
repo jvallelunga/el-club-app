@@ -33,6 +33,8 @@ export type RolEnSimulacion = {
   /** Presentes cuando el estado está listo para override (cookie / activación). */
   rolId?: string;
   divisionAnioId?: string | null;
+  deporteId?: string | null;
+  actividadId?: string | null;
   permisos?: readonly string[];
 };
 
@@ -61,6 +63,8 @@ export type RolActivoDePersona = {
   nombre: string;
   alcance: AlcanceRol;
   divisionAnioId: string | null;
+  deporteId: string | null;
+  actividadId: string | null;
   etiquetaDivisionAnio: string | null;
   permisos: readonly string[];
 };
@@ -169,6 +173,30 @@ export function rolesActivosDesdeEstado(
       });
       continue;
     }
+    if (rol.alcance === "deporte_club") {
+      if (!rol.deporteId) continue;
+      out.push({
+        alcance: "deporte_club",
+        permisos: rol.permisos,
+        divisionAnioId: null,
+        deporteId: rol.deporteId,
+        alta: hoy,
+        baja: null,
+      });
+      continue;
+    }
+    if (rol.alcance === "actividad") {
+      if (!rol.actividadId) continue;
+      out.push({
+        alcance: "actividad",
+        permisos: rol.permisos,
+        divisionAnioId: null,
+        actividadId: rol.actividadId,
+        alta: hoy,
+        baja: null,
+      });
+      continue;
+    }
     if (!rol.divisionAnioId) continue;
     out.push({
       alcance: "division_anio",
@@ -186,7 +214,12 @@ export function serializarCookieSimulacion(estado: EstadoSimulacion): string {
 }
 
 function esAlcance(valor: unknown): valor is AlcanceRol {
-  return valor === "club" || valor === "division_anio";
+  return (
+    valor === "club" ||
+    valor === "deporte_club" ||
+    valor === "actividad" ||
+    valor === "division_anio"
+  );
 }
 
 function esRolEnSimulacion(valor: unknown): valor is RolEnSimulacion {

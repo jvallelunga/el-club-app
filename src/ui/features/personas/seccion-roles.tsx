@@ -4,26 +4,56 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   TEXTO_HABILITAR_ACCESO_BLOQUEADO,
+  errorSiNoPuedeAsignarEnNivel,
   fechaHoyIso,
   hayRolActivo,
   textoVigenciaAsignacion,
+  type ActividadParaRol,
+  type AmbitoAsignacion,
   type AsignacionParaFicha,
+  type DeporteClubParaRol,
   type DivisionAnioParaRol,
+  type JerarquiaAsignacion,
 } from "@/dominio/asignacion-roles";
 import { fechaCorta } from "@/dominio/personas";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
-import type { Rol } from "@/dominio/roles";
+import type { AlcanceRol, Rol } from "@/dominio/roles";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+
+const BLOQUES: { alcance: AlcanceRol; titulo: string; vacio: string }[] = [
+  { alcance: "club", titulo: "Roles del club", vacio: "Todavía no hay roles de club." },
+  {
+    alcance: "deporte_club",
+    titulo: "Roles en un deporte del club",
+    vacio: "Todavía no hay roles en un deporte del club.",
+  },
+  {
+    alcance: "actividad",
+    titulo: "Roles en una actividad",
+    vacio: "Todavía no hay roles en una actividad.",
+  },
+  {
+    alcance: "division_anio",
+    titulo: "Roles en división-año",
+    vacio: "Todavía no hay roles en una división-año.",
+  },
+];
+
 export function SeccionRoles({
   emailPersona,
   usuarioId,
   asignaciones,
   roles,
   divisionesAnio,
+  deportesClub = [],
+  actividades = [],
   anioEnCurso,
+  administraElClub = true,
+  ambitosConGestion = [],
+  jerarquia = { actividades: [], divisionesAnio: [] },
   asignar,
   revocar,
   habilitar,
@@ -34,42 +64,72 @@ export function SeccionRoles({
   asignaciones: AsignacionParaFicha[];
   roles: Rol[];
   divisionesAnio: DivisionAnioParaRol[];
+  deportesClub?: DeporteClubParaRol[];
+  actividades?: ActividadParaRol[];
   anioEnCurso: number;
+  administraElClub?: boolean;
+  ambitosConGestion?: AmbitoAsignacion[];
+  jerarquia?: JerarquiaAsignacion;
   asignar: (formData: FormData) => Promise<ResultadoConId>;
   revocar: (asignacionId: string, formData: FormData) => Promise<ResultadoSimple>;
   habilitar: (formData: FormData) => Promise<ResultadoSimple>;
   revocarAcceso: () => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
-  const [asignando, setAsignando] = useState<"club" | "division_anio" | null>(null);
+  const [asignando, setAsignando] = useState<AlcanceRol | null>(null);
   const [aRevocar, setARevocar] = useState<AsignacionParaFicha | null>(null);
   const [acceso, setAcceso] = useState(false);
   const [errorRevocar, setErrorRevocar] = useState<string | null>(null);
   const [revocando, startRevocar] = useTransition();
   const [revocandoAcceso, startRevocarAcceso] = useTransition();
 
-  const club = asignaciones.filter((a) => a.alcance === "club");
-  const division = asignaciones.filter((a) => a.alcance === "division_anio");
   const activo = hayRolActivo(asignaciones);
+
+  function puedeAsignar(objetivo: AmbitoAsignacion): boolean {
+    return (
+      errorSiNoPuedeAsignarEnNivel({
+        administraElClub,
+        ambitosConGestion,
+        objetivo,
+        jerarquia,
+      }) === null
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
-      <BloqueLista
-        titulo="Roles del club"
-        vacio="Todavía no hay roles de club."
-        items={club}
-        anioEnCurso={anioEnCurso}
-        onAsignar={() => setAsignando("club")}
-        onRevocar={setARevocar}
-      />
-      <BloqueLista
-        titulo="Roles en división-año"
-        vacio="Todavía no hay roles en una división-año."
-        items={division}
-        anioEnCurso={anioEnCurso}
-        onAsignar={() => setAsignando("division_anio")}
-        onRevocar={setARevocar}
-      />
+      {BLOQUES.map((bloque) => {
+        const items = asignaciones.filter((a) => a.alcance === bloque.alcance);
+        const hayDestino = destinoDisponible({
+          alcance: bloque.alcance,
+          deportesClub,
+          actividades,
+          divisionesAnio,
+          anioEnCurso,
+          puedeAsignar,
+        });
+        const hayRol = roles.some((r) => r.alcance === bloque.alcance);
+        return (
+          <BloqueLista
+            key={bloque.alcance}
+            titulo={bloque.titulo}
+            vacio={bloque.vacio}
+            items={items}
+            anioEnCurso={anioEnCurso}
+            puedeAsignar={hayRol && hayDestino}
+            onAsignar={() => setAsignando(bloque.alcance)}
+            onRevocar={setARevocar}
+            puedeRevocar={(item) =>
+              puedeAsignar({
+                alcance: item.alcance,
+                deporteId: item.deporteId,
+                actividadId: item.actividadId,
+                divisionAnioId: item.divisionAnioId,
+              })
+            }
+          />
+        );
+      })}
 
       <section>
         <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -115,6 +175,9 @@ export function SeccionRoles({
           alcance={asignando}
           roles={roles}
           divisionesAnio={divisionesAnio}
+          deportesClub={deportesClub}
+          actividades={actividades}
+          puedeAsignar={puedeAsignar}
           onCancelar={() => setAsignando(null)}
           onGuardar={async (fd) => {
             const r = await asignar(fd);
@@ -194,20 +257,72 @@ export function SeccionRoles({
   );
 }
 
+function destinoDisponible(params: {
+  alcance: AlcanceRol;
+  deportesClub: DeporteClubParaRol[];
+  actividades: ActividadParaRol[];
+  divisionesAnio: DivisionAnioParaRol[];
+  anioEnCurso: number;
+  puedeAsignar: (objetivo: AmbitoAsignacion) => boolean;
+}): boolean {
+  if (params.alcance === "club") {
+    return params.puedeAsignar({
+      alcance: "club",
+      deporteId: null,
+      actividadId: null,
+      divisionAnioId: null,
+    });
+  }
+  if (params.alcance === "deporte_club") {
+    return params.deportesClub.some((d) =>
+      params.puedeAsignar({
+        alcance: "deporte_club",
+        deporteId: d.id,
+        actividadId: null,
+        divisionAnioId: null,
+      }),
+    );
+  }
+  if (params.alcance === "actividad") {
+    return params.actividades.some((a) =>
+      params.puedeAsignar({
+        alcance: "actividad",
+        deporteId: null,
+        actividadId: a.id,
+        divisionAnioId: null,
+      }),
+    );
+  }
+  return params.divisionesAnio
+    .filter((d) => d.anio >= params.anioEnCurso)
+    .some((d) =>
+      params.puedeAsignar({
+        alcance: "division_anio",
+        deporteId: null,
+        actividadId: null,
+        divisionAnioId: d.id,
+      }),
+    );
+}
+
 function BloqueLista({
   titulo,
   vacio,
   items,
   anioEnCurso,
+  puedeAsignar,
   onAsignar,
   onRevocar,
+  puedeRevocar,
 }: {
   titulo: string;
   vacio: string;
   items: AsignacionParaFicha[];
   anioEnCurso: number;
+  puedeAsignar: boolean;
   onAsignar: () => void;
   onRevocar: (item: AsignacionParaFicha) => void;
+  puedeRevocar: (item: AsignacionParaFicha) => boolean;
 }) {
   return (
     <section>
@@ -215,9 +330,11 @@ function BloqueLista({
         <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {titulo}
         </h3>
-        <Button type="button" variant="outline" size="sm" onClick={onAsignar}>
-          + Asignar rol
-        </Button>
+        {puedeAsignar ? (
+          <Button type="button" variant="outline" size="sm" onClick={onAsignar}>
+            + Asignar rol
+          </Button>
+        ) : null}
       </div>
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{vacio}</p>
@@ -228,7 +345,8 @@ function BloqueLista({
             const anioPasado =
               item.etiquetaDivisionAnio?.match(/(\d{4})$/)?.[1] &&
               Number(item.etiquetaDivisionAnio.match(/(\d{4})$/)?.[1]) < anioEnCurso;
-            const sePuedeRevocar = estado === "activo" && !anioPasado;
+            const sePuedeRevocar =
+              estado === "activo" && !anioPasado && puedeRevocar(item);
             return (
               <li
                 key={item.id}
@@ -268,32 +386,76 @@ function FormularioAsignar({
   alcance,
   roles,
   divisionesAnio,
+  deportesClub,
+  actividades,
+  puedeAsignar,
   onCancelar,
   onGuardar,
 }: {
-  alcance: "club" | "division_anio";
+  alcance: AlcanceRol;
   roles: Rol[];
   divisionesAnio: DivisionAnioParaRol[];
+  deportesClub: DeporteClubParaRol[];
+  actividades: ActividadParaRol[];
+  puedeAsignar: (objetivo: AmbitoAsignacion) => boolean;
   onCancelar: () => void;
   onGuardar: (formData: FormData) => Promise<ResultadoConId>;
 }) {
   const opciones = roles.filter((r) => r.alcance === alcance);
   const [rolId, setRolId] = useState(opciones[0]?.id ?? "");
-  const [divisionAnioId, setDivisionAnioId] = useState(divisionesAnio[0]?.id ?? "");
+  const anioEnCurso = new Date().getFullYear();
+  const deportesEditables = useMemo(
+    () =>
+      deportesClub.filter((d) =>
+        puedeAsignar({
+          alcance: "deporte_club",
+          deporteId: d.id,
+          actividadId: null,
+          divisionAnioId: null,
+        }),
+      ),
+    [deportesClub, puedeAsignar],
+  );
+  const actividadesEditables = useMemo(
+    () =>
+      actividades.filter((a) =>
+        puedeAsignar({
+          alcance: "actividad",
+          deporteId: null,
+          actividadId: a.id,
+          divisionAnioId: null,
+        }),
+      ),
+    [actividades, puedeAsignar],
+  );
+  const divisionesEditables = useMemo(
+    () =>
+      divisionesAnio.filter(
+        (d) =>
+          d.anio >= anioEnCurso &&
+          puedeAsignar({
+            alcance: "division_anio",
+            deporteId: null,
+            actividadId: null,
+            divisionAnioId: d.id,
+          }),
+      ),
+    [divisionesAnio, anioEnCurso, puedeAsignar],
+  );
+  const [deporteId, setDeporteId] = useState(deportesEditables[0]?.id ?? "");
+  const [actividadId, setActividadId] = useState(actividadesEditables[0]?.id ?? "");
+  const [divisionAnioId, setDivisionAnioId] = useState(divisionesEditables[0]?.id ?? "");
   const [alta, setAlta] = useState(fechaHoyIso());
   const [error, setError] = useState<string | null>(null);
   const [pendiente, start] = useTransition();
-  const anioEnCurso = new Date().getFullYear();
-  const divisionesEditables = useMemo(
-    () => divisionesAnio.filter((d) => d.anio >= anioEnCurso),
-    [divisionesAnio, anioEnCurso],
-  );
 
   function enviar(e: React.FormEvent) {
     e.preventDefault();
     const fd = new FormData();
     fd.set("rolId", rolId);
     fd.set("alta", alta);
+    if (alcance === "deporte_club") fd.set("deporteId", deporteId);
+    if (alcance === "actividad") fd.set("actividadId", actividadId);
     if (alcance === "division_anio") fd.set("divisionAnioId", divisionAnioId);
     start(async () => {
       const r = await onGuardar(fd);
@@ -320,6 +482,40 @@ function FormularioAsignar({
             ))}
           </select>
         </div>
+        {alcance === "deporte_club" ? (
+          <div>
+            <Label htmlFor="deporteId">Deporte del club</Label>
+            <select
+              id="deporteId"
+              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              value={deporteId}
+              onChange={(e) => setDeporteId(e.target.value)}
+            >
+              {deportesEditables.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.etiqueta}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        {alcance === "actividad" ? (
+          <div>
+            <Label htmlFor="actividadId">Actividad</Label>
+            <select
+              id="actividadId"
+              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              value={actividadId}
+              onChange={(e) => setActividadId(e.target.value)}
+            >
+              {actividadesEditables.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.etiqueta}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         {alcance === "division_anio" ? (
           <div>
             <Label htmlFor="divisionAnioId">División-año</Label>

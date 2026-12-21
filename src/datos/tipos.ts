@@ -1004,6 +1004,8 @@ export type Database = {
           club_id: string;
           persona_id: string;
           division_anio_id: string | null;
+          deporte_id: string | null;
+          actividad_id: string | null;
           alta: string;
           baja: string | null;
           creado_en: string;
@@ -1014,6 +1016,8 @@ export type Database = {
           club_id: string;
           persona_id: string;
           division_anio_id?: string | null;
+          deporte_id?: string | null;
+          actividad_id?: string | null;
           alta: string;
           baja?: string | null;
           creado_en?: string;
@@ -1024,6 +1028,8 @@ export type Database = {
           club_id?: string;
           persona_id?: string;
           division_anio_id?: string | null;
+          deporte_id?: string | null;
+          actividad_id?: string | null;
           alta?: string;
           baja?: string | null;
           creado_en?: string;
@@ -1055,6 +1061,20 @@ export type Database = {
             columns: ["division_anio_id", "club_id"];
             isOneToOne: false;
             referencedRelation: "division_anio";
+            referencedColumns: ["id", "club_id"];
+          },
+          {
+            foreignKeyName: "asignacion_rol_club_deporte_fkey";
+            columns: ["club_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "club_deporte";
+            referencedColumns: ["club_id", "deporte_id"];
+          },
+          {
+            foreignKeyName: "asignacion_rol_actividad_club_fkey";
+            columns: ["actividad_id", "club_id"];
+            isOneToOne: false;
+            referencedRelation: "actividad";
             referencedColumns: ["id", "club_id"];
           },
         ];

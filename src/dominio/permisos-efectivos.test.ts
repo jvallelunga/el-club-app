@@ -92,6 +92,134 @@ describe("resolverPermisosEfectivos", () => {
     expect(tienePermiso(efectivos, "club.editar")).toBe(false);
   });
 
+  it("un rol de actividad aplica en todas las divisiones-año de esa actividad", () => {
+    const infantil = "act-infantil";
+    const m8 = "da-m8-2026";
+    const m10 = "da-m10-2026";
+    const hockey = "da-hockey-2026";
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "actividad",
+          permisos: ["entrenamientos.tomar_asistencia"],
+          divisionAnioId: null,
+          actividadId: infantil,
+          alta: "2026-01-01",
+          baja: null,
+        },
+      ],
+      divisionesAnio: [
+        { id: m8, actividadId: infantil, deporteId: "rugby" },
+        { id: m10, actividadId: infantil, deporteId: "rugby" },
+        { id: hockey, actividadId: "act-hockey", deporteId: "hockey" },
+      ],
+    });
+    expect(tienePermiso(efectivos, "entrenamientos.tomar_asistencia", m8)).toBe(
+      true,
+    );
+    expect(tienePermiso(efectivos, "entrenamientos.tomar_asistencia", m10)).toBe(
+      true,
+    );
+    expect(
+      tienePermiso(efectivos, "entrenamientos.tomar_asistencia", hockey),
+    ).toBe(false);
+  });
+
+  it("un rol de deporte del club aplica en las actividades de ese deporte y sus divisiones-año", () => {
+    const m8 = "da-m8-2026";
+    const m18 = "da-m18-2026";
+    const hockey = "da-hockey-2026";
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "deporte_club",
+          permisos: ["divisiones_anio.gestionar_jugadores"],
+          divisionAnioId: null,
+          deporteId: "rugby",
+          alta: "2026-01-01",
+          baja: null,
+        },
+      ],
+      divisionesAnio: [
+        { id: m8, actividadId: "act-infantil", deporteId: "rugby" },
+        { id: m18, actividadId: "act-juvenil", deporteId: "rugby" },
+        { id: hockey, actividadId: "act-hockey", deporteId: "hockey" },
+      ],
+    });
+    expect(
+      tienePermiso(efectivos, "divisiones_anio.gestionar_jugadores", m8),
+    ).toBe(true);
+    expect(
+      tienePermiso(efectivos, "divisiones_anio.gestionar_jugadores", m18),
+    ).toBe(true);
+    expect(
+      tienePermiso(efectivos, "divisiones_anio.gestionar_jugadores", hockey),
+    ).toBe(false);
+  });
+
+  it("un permiso solo del club en un rol de deporte o actividad vale en todo el club", () => {
+    const rugby = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "deporte_club",
+          permisos: ["torneos.gestionar", "deportes.ver"],
+          divisionAnioId: null,
+          deporteId: "rugby",
+          alta: "2026-01-01",
+          baja: null,
+        },
+      ],
+      divisionesAnio: [
+        { id: M17, actividadId: "act-juvenil", deporteId: "rugby" },
+      ],
+    });
+    expect(tienePermiso(rugby, "torneos.gestionar")).toBe(true);
+    expect(tienePermiso(rugby, "deportes.ver")).toBe(false);
+    expect(tienePermiso(rugby, "deportes.ver", M17)).toBe(true);
+
+    const actividad = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "actividad",
+          permisos: ["club.editar"],
+          divisionAnioId: null,
+          actividadId: "act-infantil",
+          alta: "2026-01-01",
+          baja: null,
+        },
+      ],
+    });
+    expect(tienePermiso(actividad, "club.editar")).toBe(true);
+  });
+
+  it("suma los permisos de roles de distintos niveles", () => {
+    const efectivos = resolverPermisosEfectivos({
+      esSuperAdmin: false,
+      rolesActivos: [
+        {
+          alcance: "actividad",
+          permisos: ["entrenamientos.tomar_asistencia"],
+          divisionAnioId: null,
+          actividadId: "act-infantil",
+          alta: "2026-01-01",
+          baja: null,
+        },
+        secretaria,
+      ],
+      divisionesAnio: [
+        { id: "da-m8-2026", actividadId: "act-infantil", deporteId: "rugby" },
+      ],
+    });
+    expect(tienePermiso(efectivos, "personas.crear_editar")).toBe(true);
+    expect(
+      tienePermiso(efectivos, "entrenamientos.tomar_asistencia", "da-m8-2026"),
+    ).toBe(true);
+  });
+
   it("un permiso de rol club aplica en todo el club y en cualquier división-año", () => {
     const efectivos = resolverPermisosEfectivos({
       esSuperAdmin: false,
