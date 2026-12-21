@@ -5,6 +5,7 @@ import { guardarAsistenciaDeLaSesion } from "@/datos/comandos/asistencia";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
+import { actividadPorId } from "@/datos/consultas/actividades";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { insigniasDeLesionDelClub } from "@/datos/consultas/lesiones";
 import { paseDeLaSesion } from "@/datos/consultas/asistencia";
@@ -57,7 +58,9 @@ export default async function PaginaPaseDeAsistencia({
   const division = divisiones.find((item) => item.id === divisionId);
   if (!deporte || !division) notFound();
 
-  const archivado = division.archivada === true || deporte.archivado;
+  const actividad = await actividadPorId(club.id, division.actividadId);
+  const archivado =
+    division.archivada === true || deporte.archivado || actividad?.archivada === true;
   const abierto = await paseDeLaSesion({
     clubId: club.id,
     divisionId,

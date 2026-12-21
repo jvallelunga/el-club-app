@@ -32,8 +32,7 @@ const claseCampo =
  * Alguna (O)», «+ Chequeo» y, arriba, «+ Grupo» para el único subnivel.
  * Debajo muestra la condición en texto y, si no se puede guardar, por qué.
  *
- * No sabe de quién es la condición: lo usan el deporte, la condición del club
- * (#77) y las categorías (#57).
+ * No sabe de quién es la condición: lo usan la actividad, la división y el torneo.
  */
 export function EditorCondicion({
   condicion,

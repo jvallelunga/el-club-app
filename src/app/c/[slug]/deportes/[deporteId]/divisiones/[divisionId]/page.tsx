@@ -38,6 +38,7 @@ import { editarFichaStaff } from "@/datos/comandos/staff";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { deportesElegidosPorElClub } from "@/datos/consultas/deportes-del-club";
 import { divisionesDelDeporte } from "@/datos/consultas/divisiones";
+import { actividadPorId } from "@/datos/consultas/actividades";
 import { insigniasDeLesionDelClub } from "@/datos/consultas/lesiones";
 import { fechaHoyIso } from "@/dominio/asignacion-roles";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
@@ -140,7 +141,9 @@ export default async function PaginaDivisionAnio({
     sesionIds: entrenamientos.sesiones.sesiones.map((sesion) => sesion.id),
   });
 
-  const archivado = division.archivada === true || deporte.archivado;
+  const actividad = await actividadPorId(club.id, division.actividadId);
+  const archivado =
+    division.archivada === true || deporte.archivado || actividad?.archivada === true;
   const divisionAnioId = abierta.ok ? abierta.divisionAnio.id : null;
   // Badge operativo de hoy (#148): solo en el año en curso; el detalle, solo con lesiones.ver.
   const insignias =

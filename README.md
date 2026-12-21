@@ -74,6 +74,10 @@ bash scripts/der-png.sh
 
 Agrupadas por feature. El detalle y la fecha están en el issue.
 
+### Deportes, formatos y actividades
+
+El deporte del catálogo queda sin condición: el Super Admin carga nombre, ícono, descripción, tipo de cancha y formatos (por ejemplo Rugby 15 y Rugby 7). Un formato puede tener otro tipo de cancha. Las posiciones de juego siguen en el deporte. Solo el Super Admin habilita y quita los deportes de un club, al crearlo o después; el Admin del club ya no suma ni quita deportes. El Admin crea actividades solo en los deportes habilitados, con nombre, condición y formato opcional. Toda división pertenece a una actividad. Para estar en una división hay que cumplir la condición de la actividad y la de la división; si se suma a alguien que no cumple, queda en conflicto. Un jugador puede estar en dos divisiones de la misma actividad. Quitar una actividad la archiva si ya tuvo plantel (y archiva sus divisiones) o la borra si nunca tuvo jugadores ni staff (y las borra con ella). Al migrar, cada deporte del club recibe una actividad con el nombre del deporte, sus divisiones y la condición que el club le había sumado; la condición del catálogo se descarta (#219 / #206, 21/12/2026).
+
 ### Posiciones de juego
 
 El Super Admin arma el catálogo de posiciones de juego de cada deporte, iguales para todos los clubes, con orden y nombre único. Rugby se precarga: pilar, hooker, segunda línea, ala, octavo, medio scrum, apertura, centro, wing, fullback. Entran «Rugby» y los deportes cuyo nombre empieza por «Rugby » (por ejemplo Rugby Masculino). Una posición sin uso se borra; si está en una lista o en el historial, se deja de ofrecer y se puede volver a ofrecer (#191 / #92, 19/12/2026).

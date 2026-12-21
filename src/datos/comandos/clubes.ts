@@ -161,6 +161,21 @@ export async function crearClub(formData: FormData): Promise<ResultadoCrearClub>
     return { ok: false, error: "No se pudo crear el club. Probá de nuevo." };
   }
 
+  const deporteIds = formData
+    .getAll("deporteId")
+    .filter((valor): valor is string => typeof valor === "string" && valor.length > 0);
+  if (deporteIds.length > 0) {
+    const { error: errorDeportes } = await supabase.from("club_deporte").insert(
+      deporteIds.map((deporteId) => ({ club_id: id, deporte_id: deporteId })),
+    );
+    if (errorDeportes) {
+      return {
+        ok: false,
+        error: "El club se creó, pero no se pudieron habilitar los deportes. Entrá al club y habilitalos.",
+      };
+    }
+  }
+
   revalidatePath("/super-admin/clubes");
   return { ok: true, slug: slugLimpio };
 }

@@ -20,7 +20,7 @@ import { conteosDeDivision } from "../consultas/historial";
 import { mensajeSiArchivado } from "../mensaje-archivado";
 import { supabaseServidor } from "../supabase-servidor";
 
-/** Violación de unicidad de Postgres: nombre repetido en el deporte del club. */
+/** Violación de unicidad de Postgres: nombre repetido en la actividad. */
 const NOMBRE_REPETIDO = "23505";
 
 async function revalidar(clubId: string, deporteId: string) {
@@ -41,13 +41,16 @@ function primerMensaje(
 async function listarParaDominio(
   clubId: string,
   deporteId: string,
+  actividadId?: string,
 ): Promise<Division[]> {
   const supabase = await supabaseServidor();
-  const { data, error } = await supabase
+  let consulta = supabase
     .from("division")
-    .select("id, club_id, deporte_id, nombre, orden, condicion, archivado_en")
+    .select("id, club_id, deporte_id, actividad_id, nombre, orden, condicion, archivado_en")
     .eq("club_id", clubId)
     .eq("deporte_id", deporteId);
+  if (actividadId) consulta = consulta.eq("actividad_id", actividadId);
+  const { data, error } = await consulta;
   if (error) throw error;
   return ordenarDivisiones(
     (data ?? []).map((fila) => {
@@ -56,6 +59,7 @@ async function listarParaDominio(
         id: fila.id,
         clubId: fila.club_id,
         deporteId: fila.deporte_id,
+        actividadId: fila.actividad_id,
         nombre: fila.nombre,
         orden: fila.orden,
         condicion: condicion.ok ? condicion.condicion : CONDICION_VACIA,
@@ -86,16 +90,28 @@ async function persistirOrdenes(
 export async function crearDivision(
   clubId: string,
   deporteId: string,
+  actividadId: string,
   input: DivisionInput,
 ): Promise<ResultadoConId> {
   const { error: permiso } = await errorSiFaltaPermiso({ clubId, codigo: "deportes.crear_editar" });
   if (permiso) return { ok: false, error: permiso };
 
   const supabase = await supabaseServidor();
-  const archivado = await mensajeSiArchivado(supabase, { clubId, deporteId });
+  const archivado = await mensajeSiArchivado(supabase, { clubId, deporteId, actividadId });
   if (archivado) return { ok: false, error: archivado };
 
-  const existentes = await listarParaDominio(clubId, deporteId);
+  const actividad = await supabase
+    .from("actividad")
+    .select("id")
+    .eq("id", actividadId)
+    .eq("club_id", clubId)
+    .eq("deporte_id", deporteId)
+    .maybeSingle();
+  if (actividad.error || !actividad.data) {
+    return { ok: false, error: "Esa actividad ya no está en el deporte." };
+  }
+
+  const existentes = await listarParaDominio(clubId, deporteId, actividadId);
   const mensaje = primerMensaje(
     validarDivision(input, {
       nombresExistentes: existentes.map((division) => division.nombre),
@@ -109,6 +125,7 @@ export async function crearDivision(
     .insert({
       club_id: clubId,
       deporte_id: deporteId,
+      actividad_id: actividadId,
       nombre: datos.nombre,
       condicion: datos.condicion,
       orden: siguienteOrden(existentes.filter((division) => !division.archivada)),
@@ -146,9 +163,12 @@ export async function editarDivision(
   const actual = existentes.find((division) => division.id === divisionId);
   if (!actual) return { ok: false, error: "Esa división ya no está en el deporte." };
 
+  const deLaActividad = existentes.filter(
+    (division) => division.actividadId === actual.actividadId,
+  );
   const mensaje = primerMensaje(
     validarDivision(input, {
-      nombresExistentes: existentes.map((division) => division.nombre),
+      nombresExistentes: deLaActividad.map((division) => division.nombre),
       nombreActual: actual.nombre,
     }),
   );
@@ -189,6 +209,10 @@ export async function borrarDivision(
   const archivado = await mensajeSiArchivado(supabase, { clubId, deporteId, divisionId });
   if (archivado) return { ok: false, error: archivado };
 
+  const actuales = await listarParaDominio(clubId, deporteId);
+  const actual = actuales.find((division) => division.id === divisionId);
+  if (!actual) return { ok: false, error: "Esa división ya no estaba en el deporte." };
+
   const resolucion = resolucionAlRetirar(await conteosDeDivision(clubId, divisionId));
   if (resolucion === "archivar") {
     const { data, error } = await supabase
@@ -222,7 +246,9 @@ export async function borrarDivision(
   }
 
   const restantes = renumerarDivisiones(
-    (await listarParaDominio(clubId, deporteId)).filter((division) => !division.archivada),
+    (await listarParaDominio(clubId, deporteId, actual.actividadId)).filter(
+      (division) => !division.archivada,
+    ),
   );
   const errorOrden = await persistirOrdenes(clubId, deporteId, restantes);
   if (errorOrden) return { ok: false, error: errorOrden };
@@ -231,7 +257,7 @@ export async function borrarDivision(
   return { ok: true };
 }
 
-/** Sube (−1) o baja (+1) una división en la lista del deporte del club. */
+/** Sube (−1) o baja (+1) una división en la lista de su actividad. */
 export async function reordenarDivision(
   clubId: string,
   deporteId: string,
@@ -248,13 +274,15 @@ export async function reordenarDivision(
   });
   if (archivado) return { ok: false, error: archivado };
 
-  const actuales = (await listarParaDominio(clubId, deporteId)).filter(
-    (division) => !division.archivada,
-  );
-  if (!actuales.some((division) => division.id === divisionId)) {
+  const todas = await listarParaDominio(clubId, deporteId);
+  const actual = todas.find((division) => division.id === divisionId);
+  if (!actual || actual.archivada) {
     return { ok: false, error: "Esa división ya no está en el deporte." };
   }
 
+  const actuales = todas.filter(
+    (division) => division.actividadId === actual.actividadId && !division.archivada,
+  );
   const reordenadas = moverDivision(actuales, divisionId, delta);
   const errorOrden = await persistirOrdenes(clubId, deporteId, reordenadas);
   if (errorOrden) return { ok: false, error: errorOrden };

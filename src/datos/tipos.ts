@@ -211,21 +211,18 @@ export type Database = {
         Row: {
           club_id: string;
           deporte_id: string;
-          condicion: Json;
           archivado_en: string | null;
           creado_en: string;
         };
         Insert: {
           club_id: string;
           deporte_id: string;
-          condicion?: Json;
           archivado_en?: string | null;
           creado_en?: string;
         };
         Update: {
           club_id?: string;
           deporte_id?: string;
-          condicion?: Json;
           archivado_en?: string | null;
           creado_en?: string;
         };
@@ -352,6 +349,7 @@ export type Database = {
           id: string;
           club_id: string;
           deporte_id: string;
+          actividad_id: string;
           nombre: string;
           orden: number;
           condicion: Json;
@@ -362,6 +360,7 @@ export type Database = {
           id?: string;
           club_id: string;
           deporte_id: string;
+          actividad_id?: string;
           nombre: string;
           orden: number;
           condicion?: Json;
@@ -372,6 +371,7 @@ export type Database = {
           id?: string;
           club_id?: string;
           deporte_id?: string;
+          actividad_id?: string;
           nombre?: string;
           orden?: number;
           condicion?: Json;
@@ -385,6 +385,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "club_deporte";
             referencedColumns: ["club_id", "deporte_id"];
+          },
+          {
+            foreignKeyName: "division_actividad_fkey";
+            columns: ["actividad_id", "club_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "actividad";
+            referencedColumns: ["id", "club_id", "deporte_id"];
           },
         ];
       };
@@ -830,7 +837,7 @@ export type Database = {
           nombre: string;
           icono: string;
           descripcion: string | null;
-          condicion: Json;
+          tipo_cancha: string | null;
           borrado_en: string | null;
           creado_en: string;
           actualizado_en: string;
@@ -840,7 +847,7 @@ export type Database = {
           nombre: string;
           icono: string;
           descripcion?: string | null;
-          condicion?: Json;
+          tipo_cancha?: string | null;
           borrado_en?: string | null;
           creado_en?: string;
           actualizado_en?: string;
@@ -850,12 +857,98 @@ export type Database = {
           nombre?: string;
           icono?: string;
           descripcion?: string | null;
-          condicion?: Json;
+          tipo_cancha?: string | null;
           borrado_en?: string | null;
           creado_en?: string;
           actualizado_en?: string;
         };
         Relationships: [];
+      };
+      formato_deporte: {
+        Row: {
+          id: string;
+          deporte_id: string;
+          nombre: string;
+          tipo_cancha: string | null;
+          orden: number;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          deporte_id: string;
+          nombre: string;
+          tipo_cancha?: string | null;
+          orden: number;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          deporte_id?: string;
+          nombre?: string;
+          tipo_cancha?: string | null;
+          orden?: number;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "formato_deporte_deporte_id_fkey";
+            columns: ["deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "deporte";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      actividad: {
+        Row: {
+          id: string;
+          club_id: string;
+          deporte_id: string;
+          nombre: string;
+          condicion: Json;
+          formato_id: string | null;
+          archivado_en: string | null;
+          creado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          deporte_id: string;
+          nombre: string;
+          condicion?: Json;
+          formato_id?: string | null;
+          archivado_en?: string | null;
+          creado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          deporte_id?: string;
+          nombre?: string;
+          condicion?: Json;
+          formato_id?: string | null;
+          archivado_en?: string | null;
+          creado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "actividad_club_deporte_fkey";
+            columns: ["club_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "club_deporte";
+            referencedColumns: ["club_id", "deporte_id"];
+          },
+          {
+            foreignKeyName: "actividad_formato_fkey";
+            columns: ["formato_id", "deporte_id"];
+            isOneToOne: false;
+            referencedRelation: "formato_deporte";
+            referencedColumns: ["id", "deporte_id"];
+          },
+        ];
       };
       rol: {
         Row: {
