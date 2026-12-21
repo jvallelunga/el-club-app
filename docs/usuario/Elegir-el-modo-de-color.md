@@ -9,5 +9,4 @@ El modo de color se elige en la configuración de la cuenta. Si tu club deja ele
 
 - Si el Admin fijó un modo para el club, el selector no aparece y el club se ve siempre en ese modo. Con **Fijar según el sistema**, el club sigue el modo claro u oscuro de tu dispositivo.
 - El Admin configura esto en [Cambiar la estética del club](Cambiar-la-estetica-del-club).
-- En el ingreso, el selector se muestra siempre: [Ingresar a la app](Ingresar-a-la-app).
 - En esa misma configuración está **Salir**.

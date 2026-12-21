@@ -1,6 +1,6 @@
 # Ingresar a la app
 
-Para entrar a El Club App usás el email con el que te dieron de alta, o Google. En el ingreso podés elegir el modo de color.
+Para entrar a El Club App usás el email con el que te dieron de alta, o Google.
 
 ## Desde la portada
 
@@ -18,10 +18,6 @@ Para entrar a El Club App usás el email con el que te dieron de alta, o Google.
 
 1. En **Ingresá**, tocá **Continuar con Google**.
 2. Elegí la cuenta de Google que tiene el email dado de alta.
-
-## Modo de color en el ingreso
-
-Arriba a la derecha están **Claro**, **Oscuro** y **Sistema**. La primera vez la app sigue el modo del sistema. La elección queda guardada en este navegador.
 
 ## Notas
 
