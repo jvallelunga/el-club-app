@@ -32,7 +32,7 @@ const botonCrear = (
   <AccionesEnFila
     secundaria={
       <Button asChild variant="outline">
-        <Link href="/super-admin/clubes/no-afiliados/nuevo">
+        <Link href="/super-admin/clubes/nuevo-no-afiliado">
           <Plus className="size-4" />
           Club no afiliado
         </Link>
@@ -40,7 +40,7 @@ const botonCrear = (
     }
     principal={
       <Button asChild>
-        <Link href="/super-admin/nuevo-club">
+        <Link href="/super-admin/clubes/nuevo">
           <Plus className="size-4" />
           Crear club
         </Link>

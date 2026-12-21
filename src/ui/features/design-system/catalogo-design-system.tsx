@@ -856,6 +856,15 @@ export function CatalogoDesignSystem() {
             eliminados={[]}
             noAfiliados={[
               {
+                id: "rival-aprobado",
+                nombre: "Club del Valle",
+                logoUrl: null,
+                colorPrincipal: "#166534",
+                color2: "#ffffff",
+                estado: "aprobado",
+                creadoPorClubId: null,
+              },
+              {
                 id: "rival-demo",
                 nombre: "Once Unidos",
                 logoUrl: null,
