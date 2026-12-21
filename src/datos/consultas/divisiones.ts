@@ -4,6 +4,32 @@ import { CONDICION_VACIA, validarCondicion } from "@/dominio/condicion";
 import { ordenarDivisiones, type Division } from "@/dominio/divisiones";
 import { supabaseServidor } from "../supabase-servidor";
 
+const SELECT_DIVISION =
+  "id, club_id, deporte_id, actividad_id, nombre, orden, condicion, archivado_en";
+
+function divisionDeFila(fila: {
+  id: string;
+  club_id: string;
+  deporte_id: string;
+  actividad_id: string;
+  nombre: string;
+  orden: number;
+  condicion: unknown;
+  archivado_en: string | null;
+}): Division {
+  const condicion = validarCondicion(fila.condicion);
+  return {
+    id: fila.id,
+    clubId: fila.club_id,
+    deporteId: fila.deporte_id,
+    actividadId: fila.actividad_id,
+    nombre: fila.nombre,
+    orden: fila.orden,
+    condicion: condicion.ok ? condicion.condicion : CONDICION_VACIA,
+    archivada: fila.archivado_en !== null,
+  };
+}
+
 /** Divisiones de un deporte del club, en orden de visualización. */
 export async function divisionesDelDeporte(
   clubId: string,
@@ -12,24 +38,11 @@ export async function divisionesDelDeporte(
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
     .from("division")
-    .select("id, club_id, deporte_id, nombre, orden, condicion, archivado_en")
+    .select(SELECT_DIVISION)
     .eq("club_id", clubId)
     .eq("deporte_id", deporteId);
   if (error) throw error;
-
-  const divisiones: Division[] = (data ?? []).map((fila) => {
-    const condicion = validarCondicion(fila.condicion);
-    return {
-      id: fila.id,
-      clubId: fila.club_id,
-      deporteId: fila.deporte_id,
-      nombre: fila.nombre,
-      orden: fila.orden,
-      condicion: condicion.ok ? condicion.condicion : CONDICION_VACIA,
-      archivada: fila.archivado_en !== null,
-    };
-  });
-  return ordenarDivisiones(divisiones);
+  return ordenarDivisiones((data ?? []).map(divisionDeFila));
 }
 
 /** Cantidad de divisiones por deporte_id en el club. Sin entrada, 0. */

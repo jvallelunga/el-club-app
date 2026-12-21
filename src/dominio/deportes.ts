@@ -1,17 +1,10 @@
 /**
- * Catálogo de deportes (#73): lo arma el Super Admin y cada club elige de él.
- * El ícono de un deporte se elige de un set definido en código; la base solo
- * acepta esas claves (deporte_icono_check).
+ * Catálogo de deportes (#73, #219): lo arma el Super Admin y habilita los
+ * deportes de cada club. El deporte no tiene condición: define tipo de cancha
+ * y formatos. El ícono se elige de un set en código; la base solo acepta esas
+ * claves (deporte_icono_check).
  */
 
-import {
-  CONDICION_VACIA,
-  describirCondicion,
-  describirCondicionEnFrase,
-  esCondicionVacia,
-  validarCondicion,
-  type Condicion,
-} from "./condicion";
 import { textoOpcional } from "./contacto";
 
 /** El set de íconos, en el orden en que se ofrecen. Cada clave tiene su ícono de lucide en `ui`. */
@@ -41,6 +34,8 @@ export const ICONO_DEPORTE_POR_DEFECTO: ClaveIconoDeporte = "trofeo";
 
 export const LARGO_MAXIMO_NOMBRE_DEPORTE = 60;
 export const LARGO_MAXIMO_DESCRIPCION_DEPORTE = 280;
+export const LARGO_MAXIMO_TIPO_CANCHA = 60;
+export const LARGO_MAXIMO_NOMBRE_FORMATO = 60;
 
 export function esClaveIconoDeporte(valor: string): valor is ClaveIconoDeporte {
   return ICONOS_DEPORTE.some((icono) => icono.clave === valor);
@@ -52,8 +47,8 @@ export type Deporte = {
   nombre: string;
   icono: ClaveIconoDeporte;
   descripcion: string;
-  /** Para anotarse en el deporte (#74). Sin chequeos, puede anotarse cualquier persona. */
-  condicion: Condicion;
+  /** Tipo de cancha del deporte. Null si el Super Admin no lo cargó. */
+  tipoCancha: string | null;
   borradoEn: string | null;
 };
 
@@ -61,16 +56,41 @@ export type DeporteInput = {
   nombre: string;
   icono: string;
   descripcion: string;
-  /** Sin leer todavía: viene de un form (JSON) y la valida `validarCondicion`. */
-  condicion: unknown;
+  tipoCancha: string;
 };
 
 export type ErroresDeporte = {
   nombre?: string;
   icono?: string;
   descripcion?: string;
-  condicion?: string;
+  tipoCancha?: string;
 };
+
+export type FormatoDeporte = {
+  id: string;
+  deporteId: string;
+  nombre: string;
+  /** Null: usa el tipo de cancha del deporte. */
+  tipoCancha: string | null;
+  orden: number;
+};
+
+export type FormatoInput = {
+  nombre: string;
+  tipoCancha: string;
+};
+
+export type ErroresFormato = {
+  nombre?: string;
+  tipoCancha?: string;
+};
+
+function errorTipoCancha(valor: string): string | undefined {
+  if (valor.trim().length > LARGO_MAXIMO_TIPO_CANCHA) {
+    return `El tipo de cancha puede tener hasta ${LARGO_MAXIMO_TIPO_CANCHA} caracteres.`;
+  }
+  return undefined;
+}
 
 export function validarDeporte(input: DeporteInput): ErroresDeporte {
   const errores: ErroresDeporte = {};
@@ -86,10 +106,8 @@ export function validarDeporte(input: DeporteInput): ErroresDeporte {
   if (input.descripcion.trim().length > LARGO_MAXIMO_DESCRIPCION_DEPORTE) {
     errores.descripcion = `La descripción puede tener hasta ${LARGO_MAXIMO_DESCRIPCION_DEPORTE} caracteres.`;
   }
-  const condicion = validarCondicion(input.condicion);
-  if (!condicion.ok) {
-    errores.condicion = condicion.error;
-  }
+  const tipo = errorTipoCancha(input.tipoCancha);
+  if (tipo) errores.tipoCancha = tipo;
   return errores;
 }
 
@@ -98,22 +116,57 @@ export function deporteParaGuardar(input: DeporteInput): {
   nombre: string;
   icono: ClaveIconoDeporte;
   descripcion: string | null;
-  condicion: Condicion;
+  tipoCancha: string | null;
 } {
   if (!esClaveIconoDeporte(input.icono)) {
     throw new Error(`Ícono de deporte desconocido: ${input.icono}`);
-  }
-  const condicion = validarCondicion(input.condicion);
-  if (!condicion.ok) {
-    throw new Error(`Condición inválida: ${condicion.error}`);
   }
   return {
     nombre: input.nombre.trim(),
     icono: input.icono,
     descripcion: textoOpcional(input.descripcion),
-    condicion: condicion.condicion,
+    tipoCancha: textoOpcional(input.tipoCancha),
   };
 }
+
+export function validarFormato(input: FormatoInput): ErroresFormato {
+  const errores: ErroresFormato = {};
+  const nombre = input.nombre.trim();
+  if (!nombre) {
+    errores.nombre = "Poné un nombre, por ejemplo «Rugby 15».";
+  } else if (nombre.length > LARGO_MAXIMO_NOMBRE_FORMATO) {
+    errores.nombre = `El nombre puede tener hasta ${LARGO_MAXIMO_NOMBRE_FORMATO} caracteres.`;
+  }
+  const tipo = errorTipoCancha(input.tipoCancha);
+  if (tipo) errores.tipoCancha = tipo;
+  return errores;
+}
+
+export function formatoParaGuardar(input: FormatoInput): {
+  nombre: string;
+  tipoCancha: string | null;
+} {
+  return {
+    nombre: input.nombre.trim(),
+    tipoCancha: textoOpcional(input.tipoCancha),
+  };
+}
+
+/** El tipo de cancha del formato si lo tiene; si no, el del deporte. */
+export function tipoCanchaEfectivo(
+  tipoCanchaDeporte: string | null,
+  tipoCanchaFormato: string | null,
+): string | null {
+  return tipoCanchaFormato ?? tipoCanchaDeporte;
+}
+
+/** Solo el Super Admin habilita o quita deportes de un club (#219). */
+export function puedeHabilitarDeportesDelClub(esSuperAdmin: boolean): boolean {
+  return esSuperAdmin;
+}
+
+export const MENSAJE_SOLO_SUPER_ADMIN_HABILITA_DEPORTES =
+  "Solo el Super Admin habilita o quita los deportes de un club.";
 
 /** Cuántos clubes eligieron cada deporte, por id. Sin entrada, ninguno. */
 export type ClubesPorDeporte = Record<string, number>;
@@ -159,29 +212,26 @@ export function separarBorrados(deportes: Deporte[]): {
   };
 }
 
-/** Un deporte que eligió el club, con la condición que el club le suma (#77). */
+/** Un deporte habilitado en el club. */
 export type DeporteElegido = {
   deporteId: string;
-  condicion: Condicion;
   /** Archivado: no se usa para armar el año en curso (#126). */
   archivado?: boolean;
 };
 
 /**
- * Un deporte como lo ve un club: `enClub` dice si el club lo eligió y
- * `condicionClub` es lo que el club le suma (vacía si no lo eligió).
+ * Un deporte como lo ve un club: `enClub` dice si el Super Admin lo habilitó.
  * `archivado` es el deporte del club que ya tuvo plantel y se quitó.
  */
 export type DeporteDelClub = Deporte & {
   enClub: boolean;
-  condicionClub: Condicion;
   archivado: boolean;
 };
 
 /**
- * La lista de deportes de la pantalla del club: todo el catálogo activo, con
- * los que el club ya eligió marcados, y al final los borrados que el club
- * tenía. Un borrado que el club no tenía no aparece: ya no se puede elegir.
+ * La lista de deportes de la pantalla del club: los habilitados, y al final
+ * los borrados del catálogo que el club tenía. El Admin ya no elige del
+ * catálogo: solo ve los que el Super Admin habilitó.
  */
 export function deportesDelClub(
   catalogo: Deporte[],
@@ -193,7 +243,27 @@ export function deportesDelClub(
     return {
       ...deporte,
       enClub: elegido !== undefined,
-      condicionClub: elegido?.condicion ?? CONDICION_VACIA,
+      archivado: elegido?.archivado ?? false,
+    };
+  };
+  const { activos, borrados } = separarBorrados(catalogo);
+  return [
+    ...activos.filter((deporte) => delClub.has(deporte.id)).map(comoDelClub),
+    ...borrados.filter((deporte) => delClub.has(deporte.id)).map(comoDelClub),
+  ];
+}
+
+/** Deportes del catálogo que el Super Admin puede habilitar en un club. */
+export function deportesParaHabilitar(
+  catalogo: Deporte[],
+  elegidos: readonly DeporteElegido[],
+): DeporteDelClub[] {
+  const delClub = new Map(elegidos.map((elegido) => [elegido.deporteId, elegido]));
+  const comoDelClub = (deporte: Deporte): DeporteDelClub => {
+    const elegido = delClub.get(deporte.id);
+    return {
+      ...deporte,
+      enClub: elegido !== undefined,
       archivado: elegido?.archivado ?? false,
     };
   };
@@ -202,19 +272,4 @@ export function deportesDelClub(
     ...activos.map(comoDelClub),
     ...borrados.filter((deporte) => delClub.has(deporte.id)).map(comoDelClub),
   ];
-}
-
-/** Cómo empieza la línea de la lista si el deporte no pide nada pero el club sí. */
-const SIN_CONDICION_DEL_DEPORTE = "Cualquier persona";
-
-/**
- * La línea de la lista: «Hasta 12 años · Club: 6 años o más». Si el club no
- * suma nada (o no eligió el deporte), solo la del deporte.
- */
-export function textoCondicionEnElClub(deporte: DeporteDelClub): string {
-  if (esCondicionVacia(deporte.condicionClub)) return describirCondicion(deporte.condicion);
-  const delDeporte = esCondicionVacia(deporte.condicion)
-    ? SIN_CONDICION_DEL_DEPORTE
-    : describirCondicion(deporte.condicion);
-  return `${delDeporte} · Club: ${describirCondicionEnFrase(deporte.condicionClub)}`;
 }

@@ -1,7 +1,7 @@
--- Pruebas de RLS de los deportes del club (#75).
--- El Admin del club y el Super Admin suman y quitan deportes del catálogo;
--- el Admin de otro club no lee ni escribe los de este club. Un deporte
--- borrado no se suma, pero el club que ya lo tenía lo sigue viendo.
+-- Pruebas de RLS de los deportes del club (#75/#219).
+-- Solo el Super Admin habilita y quita deportes del club. El Admin del club
+-- los lee; el Admin de otro club no lee ni escribe. Un deporte borrado no
+-- se suma, pero el club que ya lo tenía lo sigue viendo.
 -- Corre dentro de una transacción que hace rollback. No deja datos atrás.
 
 begin;
@@ -96,28 +96,47 @@ as $$
   select id from _t where clave = p_clave;
 $$;
 
--- El Admin suma dos deportes a su club, los lee y quita uno.
+-- El Super Admin habilita dos deportes; el Admin los lee y no puede sumar ni quitar.
+select pg_temp.entrar('super');
+do $$
+begin
+  insert into public.club_deporte (club_id, deporte_id)
+  values (pg_temp.id('club'), pg_temp.id('rugby')), (pg_temp.id('club'), pg_temp.id('hockey'));
+end;
+$$;
+select pg_temp.salir();
+
 select pg_temp.entrar('admin');
 do $$
 declare
   v_n int;
 begin
-  insert into public.club_deporte (club_id, deporte_id)
-  values (pg_temp.id('club'), pg_temp.id('rugby')), (pg_temp.id('club'), pg_temp.id('hockey'));
-
   select count(*) into v_n from public.club_deporte where club_id = pg_temp.id('club');
   if v_n <> 2 then
     raise exception 'El Admin debería leer los deportes de su club, vio %', v_n;
   end if;
 
+  begin
+    insert into public.club_deporte (club_id, deporte_id)
+    values (pg_temp.id('club'), pg_temp.id('hockey'));
+    raise exception 'El Admin no debería poder habilitar un deporte';
+  exception
+    when insufficient_privilege then null;
+    when unique_violation then
+      raise exception 'El Admin no debería poder habilitar un deporte';
+    when others then
+      if sqlerrm not like '%row-level security%' then
+        raise;
+      end if;
+  end;
+
   delete from public.club_deporte
   where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('hockey');
   get diagnostics v_n = row_count;
-  if v_n <> 1 then
-    raise exception 'El Admin debería poder quitar un deporte de su club';
+  if v_n <> 0 then
+    raise exception 'El Admin no debería poder quitar un deporte de su club';
   end if;
 
-  -- No se edita: un deporte se suma o se quita.
   begin
     update public.club_deporte set deporte_id = pg_temp.id('hockey')
     where club_id = pg_temp.id('club');
@@ -125,7 +144,6 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  -- No puede sumar deportes a otro club.
   begin
     insert into public.club_deporte (club_id, deporte_id)
     values (pg_temp.id('club_otro'), pg_temp.id('rugby'));
@@ -137,6 +155,21 @@ begin
         raise;
       end if;
   end;
+end;
+$$;
+select pg_temp.salir();
+
+select pg_temp.entrar('super');
+do $$
+declare
+  v_n int;
+begin
+  delete from public.club_deporte
+  where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('hockey');
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then
+    raise exception 'El Super Admin debería poder quitar un deporte del club';
+  end if;
 end;
 $$;
 select pg_temp.salir();
@@ -222,6 +255,8 @@ select pg_temp.salir();
 -- volver a sumar después de quitarlo.
 select pg_temp.entrar('admin');
 do $$
+declare
+  v_n int;
 begin
   if not exists (
     select 1 from public.club_deporte
@@ -230,6 +265,19 @@ begin
     raise exception 'El club debería seguir teniendo el deporte borrado';
   end if;
 
+  delete from public.club_deporte
+  where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
+  get diagnostics v_n = row_count;
+  if v_n <> 0 then
+    raise exception 'El Admin no debería poder quitar un deporte aunque esté borrado del catálogo';
+  end if;
+end;
+$$;
+select pg_temp.salir();
+
+select pg_temp.entrar('super');
+do $$
+begin
   delete from public.club_deporte
   where club_id = pg_temp.id('club') and deporte_id = pg_temp.id('rugby');
 

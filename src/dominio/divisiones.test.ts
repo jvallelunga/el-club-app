@@ -30,6 +30,7 @@ function division(parcial: Partial<Division> & Pick<Division, "id" | "nombre" | 
   return {
     clubId: "club-1",
     deporteId: "dep-1",
+    actividadId: "act-1",
     condicion: CONDICION_VACIA,
     ...parcial,
   };

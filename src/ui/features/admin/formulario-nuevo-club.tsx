@@ -20,6 +20,8 @@ import {
   validarArchivoEscudo,
   validarDatosNuevoClub,
 } from "@/dominio/nuevo-club";
+import type { Deporte } from "@/dominio/deportes";
+import { Casilla } from "@/ui/compartidos/casilla";
 
 export type ResultadoCrearClubCliente =
   | { ok: true; slug: string }
@@ -43,12 +45,14 @@ export function FormularioNuevoClubReal({
   modo = "crear",
   puedeEditarRutas = true,
   despuesDeGuardar = "/super-admin/clubes",
+  deportesCatalogo = [],
 }: {
   crear: (formData: FormData) => Promise<ResultadoCrearClubCliente>;
   inicial?: DatosInicialesClub;
   modo?: "crear" | "editar";
   puedeEditarRutas?: boolean;
   despuesDeGuardar?: string;
+  deportesCatalogo?: readonly Pick<Deporte, "id" | "nombre">[];
 }) {
   const esEdicion = modo === "editar";
   const dominioSoloLectura = esEdicion && !puedeEditarRutas;
@@ -79,6 +83,7 @@ export function FormularioNuevoClubReal({
     inicial?.modoColor ?? "libre",
   );
   const [dominioBase, setDominioBase] = useState(inicial?.dominioBase ?? "");
+  const [deportesElegidos, setDeportesElegidos] = useState<string[]>([]);
   const [intento, setIntento] = useState(false);
   const [previewAbierta, setPreviewAbierta] = useState(true);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
@@ -164,6 +169,11 @@ export function FormularioNuevoClubReal({
       formData.set("dominioBase", dominioBase.trim().toLowerCase());
     }
     if (escudoArchivo) formData.set("escudo", escudoArchivo);
+    if (!esEdicion) {
+      for (const deporteId of deportesElegidos) {
+        formData.append("deporteId", deporteId);
+      }
+    }
 
     startTransition(async () => {
       const resultado = await crear(formData);
@@ -501,6 +511,37 @@ export function FormularioNuevoClubReal({
           ) : null}
         </div>
       </div>
+
+      {!esEdicion && deportesCatalogo.length > 0 ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium">Deportes habilitados</legend>
+          <p className="text-xs text-muted-foreground">
+            El Super Admin habilita los deportes al crear el club. Después se
+            pueden cambiar desde la ficha o desde Deportes del club.
+          </p>
+          <ul className="divide-y divide-border rounded-md border border-border bg-card">
+            {deportesCatalogo.map((deporte) => {
+              const elegido = deportesElegidos.includes(deporte.id);
+              return (
+                <li key={deporte.id} className="flex items-center gap-3 px-3 py-2">
+                  <Casilla
+                    checked={elegido}
+                    onChange={() =>
+                      setDeportesElegidos((actuales) =>
+                        elegido
+                          ? actuales.filter((id) => id !== deporte.id)
+                          : [...actuales, deporte.id],
+                      )
+                    }
+                    aria-label={deporte.nombre}
+                  />
+                  <span className="text-sm">{deporte.nombre}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+      ) : null}
 
       <div className="flex flex-col gap-3 md:sticky md:top-6">
         <button

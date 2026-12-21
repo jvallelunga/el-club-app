@@ -3,8 +3,8 @@
  * nacimiento de una persona, unidos por Y u O, con como máximo un subnivel
  * (un grupo de chequeos con su propio Y/O, sin otro grupo adentro).
  *
- * No depende de quién la usa: la tienen el deporte y el club (#77), y la van
- * a usar las categorías (#57). Para anotarse hay que cumplirlas todas: ver
+ * No depende de quién la usa: la tienen la actividad y la división (#219),
+ * y el torneo. Para estar en una división hay que cumplir las dos: ver
  * `condicionEfectiva`. La base valida la misma
  * forma con interno.es_condicion_valida.
  */

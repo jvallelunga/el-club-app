@@ -104,26 +104,32 @@ Un predio con área y al menos una instalación ubicada. Solo un predio armado s
 ## Deportes
 
 **Deporte**:
-Lo que se juega en un club, con nombre, ícono y descripción; por ejemplo «Rugby masculino». Lo crea el Super Admin y cada club elige los suyos.
+Lo que se juega en un club, con nombre, ícono, descripción y tipo de cancha; por ejemplo «Rugby». Lo crea el Super Admin. No tiene condición.
 
 **Catálogo de deportes**:
 Todos los deportes que creó el Super Admin. Es el mismo para todos los clubes.
 _Avoid_: lista de deportes, tipos de deporte
 
 **Deportes del club**:
-Los deportes del catálogo que eligió un club. Los elige su Admin: sumar un deporte lo agrega al club; quitarlo lo **archiva** si ya tuvo plantel en alguna división-año, o lo borra del todo si nunca tuvo jugadores ni staff. Si el Super Admin borra del catálogo un deporte que el club tenía, el club lo sigue viendo, marcado como borrado, y no lo puede volver a sumar.
-_Avoid_: deportes habilitados, deportes activos
+Los deportes del catálogo que el Super Admin habilitó en un club, al crearlo o después. El Admin del club no suma ni quita deportes. Quitar uno lo **archiva** si ya tuvo plantel en alguna división-año, o lo borra del todo si nunca tuvo jugadores ni staff. Si el Super Admin borra del catálogo un deporte que el club tenía, el club lo sigue viendo, marcado como borrado, y no se puede volver a habilitar.
+
+**Formato**:
+Una variante de un deporte del catálogo, por ejemplo «Rugby 15» o «Rugby 7». Lo carga el Super Admin. Una actividad puede elegir el suyo; el formato es opcional. Si el formato tiene tipo de cancha, ese pisa el del deporte.
+_Avoid_: modalidad, categoría
+
+**Tipo de cancha**:
+El tipo de cancha del deporte, definido por el Super Admin. Un formato puede tener otro si el suyo es distinto.
+
+**Actividad**:
+Agrupación de un deporte habilitado en el club, con nombre, condición y formato opcional. La crea el Admin del club. Toda división pertenece a una actividad. Si el club no quiere agrupar, crea una sola actividad para ese deporte. Se archiva si ya tuvo plantel (y se archivan sus divisiones) o se borra del todo si nunca tuvo jugadores ni staff (y se borran con ella).
+_Avoid_: disciplina, rama
 
 **Condición**:
-Lo que tiene que cumplir una persona para pertenecer a un plantel: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, la cumple cualquier persona. Se lee en texto: «Masculino y 16 años o más». Es la misma forma para deportes, clubes y divisiones.
+Lo que tiene que cumplir una persona para pertenecer a un plantel: chequeos unidos por Y (todos) u O (alguno), con como máximo un subnivel, un grupo de chequeos con su propio Y/O. Sin chequeos, la cumple cualquier persona. Se lee en texto: «Masculino y 16 años o más». Es la misma forma para actividades, divisiones y torneos.
 _Avoid_: requisito, regla, filtro
 
-**Condición del club**:
-La condición que un club le suma a un deporte que eligió, por ejemplo «6 años o más» en un deporte que dice «hasta 12 años». La carga su Admin. Solo agrega chequeos: hay que cumplir la del deporte y la del club, así que no puede aflojar la del Super Admin. Sin chequeos, el club no suma nada. Quitar el deporte del club la borra.
-_Avoid_: condición propia, condición local
-
 **Condición efectiva**:
-Todo lo que se evalúa para sugerir o marcar conflicto en una división-año: la condición del deporte, la del club y la de la división. Se lee «Hasta 12 años, y además 6 años o más».
+Todo lo que se evalúa para sugerir o marcar conflicto en una división-año: la condición de la actividad y la de la división. Se lee «Hasta 12 años, y además 6 años o más».
 _Avoid_: inscripción al deporte
 
 **Jugador**:
@@ -145,7 +151,7 @@ Una pregunta de una condición sobre un dato de la persona: el sexo, la edad que
 Un deporte que el Super Admin sacó del catálogo. No desaparece (soft delete): queda en «Ver borrados», ya no se edita y los clubes no lo pueden elegir.
 
 **División**:
-Agrupación de un deporte del club (por edad, sexo u otra condición) con nombre propio del club — por ejemplo «Los Charitos» o «M18». La crea su Admin; el nombre es solo descriptivo: quién puede entrar lo sugiere la condición. Tiene un orden de visualización que define el Admin. La condición vive en la división y se evalúa contra el año de cada división-año; no asigna pertenencia sola.
+Agrupación de una actividad del club (por edad, sexo u otra condición) con nombre propio del club — por ejemplo «Los Charitos» o «M18». La crea su Admin; el nombre es solo descriptivo: quién puede entrar lo sugiere la condición de la actividad y la de la división. Tiene un orden de visualización que define el Admin. Un jugador puede estar en dos divisiones de la misma actividad si cumple la condición de cada una. La condición se evalúa contra el año de cada división-año; no asigna pertenencia sola.
 _Avoid_: categoría del club, categoría (para lo del club)
 
 **División-año**:
@@ -196,8 +202,8 @@ _Avoid_: rutina (cuando se habla del plan de la sesión), sesión compartida
 Trabajo que un grupo de jugadores, o quienes tienen una posición de juego o varias, hace a su tiempo, fuera de la sesión. El grupo o las posiciones de juego se eligen en el momento; no hay entidad grupo ni grupos de posiciones. Puede abarcar varias divisiones; si es por posición de juego, esas divisiones son del mismo deporte. El cuerpo es el mismo que el plan del día. No lleva fecha ni se vincula a una sesión. Se ve y se arma con los mismos permisos del plan.
 _Avoid_: plan del día, grupo guardado, puesto, grupos de puestos
 
-**Archivado** (deporte del club o división):
-Estado de un deporte del club o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff.
+**Archivado** (deporte del club, actividad o división):
+Estado de un deporte del club, una actividad o una división que ya tuvo plantel en alguna división-año y se quitó o dejó de usar: no aparece en las listas activas para armar el año en curso, pero conserva el historial y los años pasados en solo lectura. Solo se borra del todo si nunca tuvo jugadores ni staff. Si se archiva una actividad, se archivan sus divisiones.
 _Avoid_: borrado (cuando hay historial), eliminado
 
 **Plantel**:

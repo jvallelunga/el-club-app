@@ -358,6 +358,34 @@ export function CatalogoDesignSystem() {
         </section>
 
         <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Deportes y actividades</h2>
+          <p className="text-sm text-muted-foreground">
+            El deporte del catálogo no tiene condición: muestra tipo de cancha y formatos.
+            La actividad agrupa divisiones, con condición y formato opcional.
+          </p>
+          <ul className="divide-y divide-border rounded-md border border-border bg-card">
+            <li className="flex items-center gap-3 px-4 py-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-xs">
+                R
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">Rugby</span>
+                <span className="block text-xs text-muted-foreground">Cancha de rugby</span>
+              </span>
+              <span className="text-xs text-muted-foreground">Rugby 15 · Rugby 7</span>
+            </li>
+          </ul>
+          <div className="rounded-md border border-border bg-card p-4">
+            <h3 className="font-medium">Rugby infantil</h3>
+            <p className="text-xs text-muted-foreground">Hasta 12 años · Rugby 15</p>
+            <ul className="mt-3 divide-y divide-border rounded-md border border-border">
+              <li className="px-3 py-2 text-sm">Los Charitos</li>
+              <li className="px-3 py-2 text-sm">M8</li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Posiciones de juego</h2>
           <p className="text-sm text-muted-foreground">
             Lista del catálogo de un deporte: orden, nombre y acciones en la misma fila.

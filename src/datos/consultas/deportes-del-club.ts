@@ -1,29 +1,23 @@
 import "server-only";
 
-import { CONDICION_VACIA, validarCondicion } from "@/dominio/condicion";
 import type { ClubesPorDeporte, DeporteElegido } from "@/dominio/deportes";
 import { supabaseServidor } from "../supabase-servidor";
 
 /**
- * Los deportes que eligió el club, borrados del catálogo incluidos, con la
- * condición que el club les suma (#77).
+ * Los deportes que el Super Admin habilitó en el club, borrados del catálogo
+ * incluidos.
  */
 export async function deportesElegidosPorElClub(clubId: string): Promise<DeporteElegido[]> {
   const supabase = await supabaseServidor();
   const { data, error } = await supabase
     .from("club_deporte")
-    .select("deporte_id, condicion, archivado_en")
+    .select("deporte_id, archivado_en")
     .eq("club_id", clubId);
   if (error) throw error;
-  return (data ?? []).map((fila) => {
-    // La base ya valida la forma (club_deporte_condicion_check); esto solo tipa el jsonb.
-    const condicion = validarCondicion(fila.condicion);
-    return {
-      deporteId: fila.deporte_id,
-      condicion: condicion.ok ? condicion.condicion : CONDICION_VACIA,
-      archivado: fila.archivado_en !== null,
-    };
-  });
+  return (data ?? []).map((fila) => ({
+    deporteId: fila.deporte_id,
+    archivado: fila.archivado_en !== null,
+  }));
 }
 
 /**
