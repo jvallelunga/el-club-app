@@ -116,8 +116,7 @@ export async function abrirDivisionAnio(
       aniosGrabados,
       socios,
       personaIdsEnPlantel,
-      condicionDeporte: input.condicionDeporte,
-      condicionClub: input.condicionClub,
+      condicionActividad: input.condicionActividad,
       condicionDivision: input.condicionDivision,
     }),
   };

@@ -98,8 +98,7 @@ function almacenVacio(socios: SocioParaJugar[] = [tomi, teo]) {
 
 describe("abrir una división-año", () => {
   const condiciones = {
-    condicionDeporte: CONDICION_VACIA,
-    condicionClub: CONDICION_VACIA,
+    condicionActividad: CONDICION_VACIA,
     condicionDivision: hasta12,
   };
 
@@ -184,8 +183,7 @@ describe("abrir una división-año", () => {
 
 describe("plantel de la división-año", () => {
   const condiciones = {
-    condicionDeporte: CONDICION_VACIA,
-    condicionClub: CONDICION_VACIA,
+    condicionActividad: CONDICION_VACIA,
     condicionDivision: hasta12,
   };
 
@@ -370,8 +368,7 @@ describe("plantel de la división-año", () => {
 describe("traer jugadores del año anterior", () => {
   const desde13: Condicion = { conector: "Y", items: [{ campo: "edad", desde: 13 }] };
   const condiciones = {
-    condicionDeporte: CONDICION_VACIA,
-    condicionClub: CONDICION_VACIA,
+    condicionActividad: CONDICION_VACIA,
     condicionDivision: desde13,
   };
   const lola: SocioParaJugar = {
