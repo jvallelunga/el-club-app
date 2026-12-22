@@ -592,10 +592,7 @@ export function CatalogoDesignSystem() {
           />
           <FormularioNuevoClubReal
             crear={async () => ({ ok: true, slug: "club-atletico-ejemplo" })}
-            deportesCatalogo={[
-              { id: "rugby", nombre: "Rugby" },
-              { id: "hockey", nombre: "Hockey" },
-            ]}
+            deportesCatalogo={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
           />
         </section>
 
@@ -654,6 +651,7 @@ export function CatalogoDesignSystem() {
             <Button variant="outline">Secundario</Button>
             <Button variant="ghost">Fantasma</Button>
             <Badge>Badge</Badge>
+            <Badge variant="warning">No afiliado</Badge>
           </div>
           <div className="max-w-xs">
             <BotonPrincipal type="button" className="tracking-wide uppercase">
@@ -1120,10 +1118,7 @@ export function CatalogoDesignSystem() {
             puedeEditar
             volverHref="/design-system"
             guardar={async () => ({ ok: true })}
-            deportes={[
-              { id: "rugby", nombre: "Rugby" },
-              { id: "hockey", nombre: "Hockey" },
-            ]}
+            deportes={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
           />
           <PartidosTorneo
             esCreador
