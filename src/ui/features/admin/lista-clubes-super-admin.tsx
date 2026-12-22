@@ -1,20 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { useState } from "react";
 import {
+  clubesDelListado,
+  contarClubes,
   ETIQUETA_FILTRO_CLUBES,
   FILTROS_CLUBES_SUPER_ADMIN,
   esFiltroClubesSuperAdmin,
-  gruposDelFiltroClubes,
+  filtroMuestraEliminados,
+  VACIO_FILTRO_CLUBES,
   type FiltroClubesSuperAdmin,
 } from "@/dominio/filtro-clubes-super-admin";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
-import { EscudoClub } from "@/ui/compartidos/escudo-club";
-import { Badge } from "@/ui/nativos/badge";
-import { Button } from "@/ui/nativos/button";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
 import { ListaClubes, type ClubDeLaLista } from "./lista-clubes";
@@ -33,112 +31,44 @@ export function ListaClubesSuperAdmin({
   restaurar: (clubId: string) => Promise<ResultadoSimple>;
 }) {
   const [filtro, setFiltro] = useState<FiltroClubesSuperAdmin>("todos");
-  const grupos = gruposDelFiltroClubes(filtro);
-  const aprobados = useMemo(
-    () => noAfiliados.filter((club) => club.estado === "aprobado"),
-    [noAfiliados],
-  );
-  const propuestos = useMemo(
-    () => noAfiliados.filter((club) => club.estado === "propuesto"),
-    [noAfiliados],
-  );
-  const variosGrupos =
-    Number(grupos.afiliados) + Number(grupos.noAfiliados) + Number(grupos.propuestos) > 1;
+  const conteo = contarClubes(afiliados, noAfiliados);
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-muted-foreground">
-        {afiliados.length} afiliados · {aprobados.length} no afiliados ·{" "}
-        {propuestos.length} propuestos
-      </p>
-      <div className="flex max-w-xs flex-col gap-1.5">
-        <Label htmlFor="filtro-clubes">Mostrar</Label>
-        <Select
-          id="filtro-clubes"
-          value={filtro}
-          onChange={(evento) => {
-            const valor = evento.target.value;
-            if (esFiltroClubesSuperAdmin(valor)) setFiltro(valor);
-          }}
-        >
-          {FILTROS_CLUBES_SUPER_ADMIN.map((opcion) => (
-            <option key={opcion} value={opcion}>
-              {ETIQUETA_FILTRO_CLUBES[opcion]}
-            </option>
-          ))}
-        </Select>
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex w-36 shrink-0 flex-col gap-1.5 sm:w-80">
+          <Label htmlFor="filtro-clubes">Mostrar</Label>
+          <Select
+            id="filtro-clubes"
+            value={filtro}
+            onChange={(evento) => {
+              const valor = evento.target.value;
+              if (esFiltroClubesSuperAdmin(valor)) setFiltro(valor);
+            }}
+          >
+            {FILTROS_CLUBES_SUPER_ADMIN.map((opcion) => (
+              <option key={opcion} value={opcion}>
+                {ETIQUETA_FILTRO_CLUBES[opcion]}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <p className="flex min-h-8 min-w-0 flex-1 items-center justify-end text-right text-sm text-muted-foreground">
+          <span>
+            <span className="whitespace-nowrap">{conteo.afiliados} afiliados ·</span>{" "}
+            <span className="whitespace-nowrap">{conteo.noAfiliados} no afiliados ·</span>{" "}
+            <span className="whitespace-nowrap">{conteo.propuestos} propuestos</span>
+          </span>
+        </p>
       </div>
 
-      {grupos.afiliados ? (
-        <section className="flex flex-col gap-3">
-          {variosGrupos ? <h2 className="text-sm font-medium">Afiliados</h2> : null}
-          <ListaClubes
-            clubes={afiliados}
-            eliminados={eliminados}
-            eliminar={eliminar}
-            restaurar={restaurar}
-          />
-        </section>
-      ) : null}
-
-      {grupos.noAfiliados ? (
-        <section className="flex flex-col gap-3">
-          {variosGrupos ? <h2 className="text-sm font-medium">No afiliados</h2> : null}
-          <ListaNoAfiliados
-            clubes={aprobados}
-            vacio="Todavía no hay clubes no afiliados."
-          />
-        </section>
-      ) : null}
-
-      {grupos.propuestos ? (
-        <section className="flex flex-col gap-3">
-          {variosGrupos ? <h2 className="text-sm font-medium">Propuestos</h2> : null}
-          <ListaNoAfiliados clubes={propuestos} vacio="No hay clubes propuestos." />
-        </section>
-      ) : null}
+      <ListaClubes
+        clubes={clubesDelListado(afiliados, noAfiliados, filtro)}
+        vacio={VACIO_FILTRO_CLUBES[filtro]}
+        eliminados={filtroMuestraEliminados(filtro) ? eliminados : []}
+        eliminar={eliminar}
+        restaurar={restaurar}
+      />
     </div>
-  );
-}
-
-function ListaNoAfiliados({
-  clubes,
-  vacio,
-}: {
-  clubes: RivalExternoEnLista[];
-  vacio: string;
-}) {
-  if (clubes.length === 0) {
-    return <p className="text-sm text-muted-foreground">{vacio}</p>;
-  }
-  return (
-    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {clubes.map((club) => (
-        <li
-          key={club.id}
-          className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-3"
-        >
-          <EscudoClub club={{ ...club, escudo: club.logoUrl }} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{club.nombre}</p>
-            <div className="mt-1 flex flex-wrap gap-1">
-              <Badge variant="outline">No afiliado</Badge>
-              {club.estado === "propuesto" ? (
-                <Badge variant="secondary">Propuesto</Badge>
-              ) : null}
-            </div>
-          </div>
-          <Button asChild variant="ghost" size="icon" className="size-10">
-            <Link
-              href={`/super-admin/clubes/no-afiliados/${club.id}`}
-              aria-label={`Editar ${club.nombre}`}
-              title="Editar"
-            >
-              <Pencil />
-            </Link>
-          </Button>
-        </li>
-      ))}
-    </ul>
   );
 }
