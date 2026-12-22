@@ -1,4 +1,5 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -60,7 +61,7 @@ export default async function PaginaLesionesDeLaPersona({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         <LesionesDeLaPersona
           personaId={personaId}
           nombrePersona={nombre}
@@ -71,7 +72,7 @@ export default async function PaginaLesionesDeLaPersona({
             evolucionar: agregarEvolucionALesion.bind(null, club.id, personaId),
           }}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

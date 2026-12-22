@@ -42,7 +42,7 @@ import {
 } from "@/ui/nativos/sheet";
 import { cn } from "@/lib/utils";
 import { DESCRIPCION_ROLES_CLUB } from "@/ui/compartidos/descripciones-panel";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 
 type Edicion = {
@@ -112,12 +112,7 @@ export function CatalogoRoles({
   const asignaciones = rolEditado ? (asignacionesPorRol[rolEditado.id] ?? []) : [];
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <EncabezadoPanel>{ayuda}</EncabezadoPanel>
-        {accionEnTopBar ? null : accionNuevo}
-      </div>
-
+    <SeccionDePanel descripcion={ayuda} accion={accionEnTopBar ? null : accionNuevo}>
       <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre o nivel" />
 
       {visibles.length === 0 ? (
@@ -198,7 +193,7 @@ export function CatalogoRoles({
           }
         />
       ) : null}
-    </div>
+    </SeccionDePanel>
   );
 }
 
@@ -299,8 +294,8 @@ function FormularioRol({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-1 flex-col gap-5 px-4 py-4">
-          <div className="space-y-2">
+        <div className="flex flex-1 flex-col gap-4 px-4 pb-4">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="rol-nombre">Nombre</Label>
             <Input
               id="rol-nombre"
@@ -311,7 +306,7 @@ function FormularioRol({
               placeholder="Coordinador de inferiores"
             />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="rol-descripcion">Descripción</Label>
             <Input
               id="rol-descripcion"
@@ -322,8 +317,8 @@ function FormularioRol({
               placeholder="Visión global de las inferiores"
             />
           </div>
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Nivel</legend>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-sm font-medium">Nivel</legend>
             {(
               [
                 ["club", "Club"],
@@ -344,7 +339,7 @@ function FormularioRol({
             ))}
           </fieldset>
 
-          <div className="space-y-3">
+          <div className="flex flex-col gap-3">
             <p className="text-sm font-medium">Permisos</p>
             {MODULOS_PERMISOS.map((modulo) => {
               const delModulo = permisosVisibles.filter((p) => p.modulo === modulo.clave);
@@ -373,7 +368,7 @@ function FormularioRol({
                     </span>
                   </button>
                   {abiertos ? (
-                    <div className="space-y-2 border-t border-border px-3 py-2">
+                    <div className="flex flex-col gap-2 border-t border-border px-3 py-2">
                       {delModulo.map((permiso) => (
                         <label
                           key={permiso.codigo}

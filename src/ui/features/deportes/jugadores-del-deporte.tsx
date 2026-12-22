@@ -14,6 +14,7 @@ import {
   TarjetaDeLista,
   VacioDeLista,
 } from "@/ui/compartidos/lista";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { IconoDeporte } from "./icono-deporte";
 import { PosicionesDeLaPersona } from "./posiciones-de-la-persona";
 
@@ -58,24 +59,20 @@ export function JugadoresDelDeporte({
   );
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex min-w-0 items-center gap-3">
+    <SeccionDePanel
+      media={
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
           <IconoDeporte clave={icono} className="size-5" />
         </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{nombreDeporte}</p>
-          <p className="text-sm text-muted-foreground">
-            {textoCantidadJugadores(jugadores.length)} en {anio}
-          </p>
-        </div>
-      </div>
-
-      <p className="text-sm text-muted-foreground">
-        Quienes están en algún plantel de este deporte en el año elegido. Entran y salen
-        desde la división-año.
-      </p>
-
+      }
+      descripcion="Quienes están en algún plantel de este deporte en el año elegido. Entran y salen desde la división-año."
+      detalle={
+        <p className="text-sm">
+          <span className="font-medium">{nombreDeporte}</span> ·{" "}
+          {textoCantidadJugadores(jugadores.length)} en {anio}
+        </p>
+      }
+    >
       <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre o división">
         <FiltroDeLista
           etiqueta="Año"
@@ -126,6 +123,6 @@ export function JugadoresDelDeporte({
           ))}
         </GrillaDeLista>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

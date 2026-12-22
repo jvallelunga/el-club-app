@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { DivisionAnio } from "@/ui/features/deportes/division-anio";
 import { EntrenamientosDeLaDivision } from "@/ui/features/deportes/entrenamientos-de-la-division";
 import { ResumenDeAsistencia } from "@/ui/features/deportes/resumen-de-asistencia";
@@ -259,7 +260,7 @@ export default async function PaginaDivisionAnio({
       }
     >
       {abierta.ok ? (
-        <div className="flex w-full flex-col gap-6">
+        <SeccionDePanel>
         <SeccionesDeLaDivision
           anio={abierta.vista.anio}
           anios={abierta.vista.anios}
@@ -365,7 +366,7 @@ export default async function PaginaDivisionAnio({
             </section>
           }
           entrenamientos={
-            <>
+            <SeccionDePanel>
               <EntrenamientosDeLaDivision
                 nombreDivision={division.nombre}
                 anio={abierta.vista.anio}
@@ -432,7 +433,7 @@ export default async function PaginaDivisionAnio({
                 planesPorSesion={planesPorSesion}
                 slugClub={club.slug}
               />
-            </>
+            </SeccionDePanel>
           }
           asistencia={
             <ResumenDeAsistencia
@@ -444,7 +445,7 @@ export default async function PaginaDivisionAnio({
             />
           }
         />
-        </div>
+        </SeccionDePanel>
       ) : (
         <p className="text-sm text-destructive" role="alert">
           {abierta.error}

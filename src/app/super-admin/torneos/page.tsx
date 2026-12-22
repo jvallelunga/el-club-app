@@ -1,4 +1,4 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { DESCRIPCION_TORNEOS_SUPER_ADMIN } from "@/ui/compartidos/descripciones-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
@@ -20,15 +20,14 @@ export default async function PaginaTorneosExternos() {
       paneles={paneles}
       activo="torneos"
     >
-      <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel>{DESCRIPCION_TORNEOS_SUPER_ADMIN}</EncabezadoPanel>
+      <SeccionDePanel descripcion={DESCRIPCION_TORNEOS_SUPER_ADMIN}>
         <ListaTorneos
           torneos={torneos}
           hrefNuevo="/super-admin/torneos/nuevo"
           hrefTorneo="/super-admin/torneos"
           puedeGestionar
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

@@ -4,6 +4,7 @@ import { resumenInicioClub } from "@/datos/consultas/inicio-club";
 import { predioDeLaUnicaSede } from "@/datos/consultas/predio";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
 import { DESCRIPCION_INICIO_CLUB } from "@/ui/compartidos/descripciones-panel";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { InicioClub } from "@/ui/features/club/inicio-club";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -52,7 +53,7 @@ export default async function PaginaClub({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-6">
+      <SeccionDePanel>
         <InicioClub
           slug={club.slug}
           descripcion={DESCRIPCION_INICIO_CLUB}
@@ -75,7 +76,7 @@ export default async function PaginaClub({
             className="border-t border-border pt-6"
           />
         ) : null}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

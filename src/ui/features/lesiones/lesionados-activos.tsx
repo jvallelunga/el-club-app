@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ETIQUETAS_ESTADO_LESION, ETIQUETAS_ZONA_CUERPO, type EstadoOperativo } from "@/dominio/lesiones";
 import { coincideBusqueda } from "@/dominio/busqueda";
 import { BarraDeLista, FiltroDeLista, VacioDeLista } from "@/ui/compartidos/lista";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import {
   filtrarLesionados,
   opcionesDeFiltroLesionados,
@@ -54,7 +55,7 @@ export function LesionadosActivos({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <SeccionDePanel>
       <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre o apellido">
         <FiltroDeLista
           etiqueta="Deporte"
@@ -180,6 +181,6 @@ export function LesionadosActivos({
           })}
         </ul>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

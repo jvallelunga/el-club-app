@@ -10,6 +10,7 @@ import {
   TarjetaDeLista,
   VacioDeLista,
 } from "@/ui/compartidos/lista";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 export function ListaSedes({
   sedes,
@@ -30,7 +31,7 @@ export function ListaSedes({
   );
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <SeccionDePanel>
       <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre o dirección" />
       {visibles.length === 0 ? (
         <VacioDeLista>
@@ -63,6 +64,6 @@ export function ListaSedes({
           ))}
         </GrillaDeLista>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

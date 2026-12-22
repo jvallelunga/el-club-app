@@ -5,6 +5,7 @@ import {
 import { FormularioInstalacion } from "@/ui/features/sedes/formulario-instalacion";
 import { actualizarInstalacion, eliminarInstalacion } from "@/datos/comandos/sedes";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { instalacionPorId, sedePorId } from "@/datos/consultas/sedes";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -70,10 +71,7 @@ export default async function PaginaEditarInstalacion({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-6">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Podés cambiar el tipo, el nombre y las notas.
-        </p>
+      <SeccionDePanel descripcion="Podés cambiar el tipo, el nombre y las notas.">
         <FormularioInstalacion
           destino={`/c/${club.slug}/sedes/${sede.id}`}
           inicial={{
@@ -94,7 +92,7 @@ export default async function PaginaEditarInstalacion({
             </BotonEliminar>
           }
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

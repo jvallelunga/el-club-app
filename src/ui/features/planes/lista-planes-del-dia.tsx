@@ -14,6 +14,7 @@ import {
   VacioDeLista,
 } from "@/ui/compartidos/lista";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 export function ListaPlanesDelDia({
   slug,
@@ -47,8 +48,7 @@ export function ListaPlanesDelDia({
   );
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      {enTopBar ? null : accion}
+    <SeccionDePanel accion={enTopBar ? null : accion}>
       <BarraDeLista
         busqueda={busqueda}
         onBuscar={setBusqueda}
@@ -80,6 +80,6 @@ export function ListaPlanesDelDia({
           ))}
         </GrillaDeLista>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

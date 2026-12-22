@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import {
@@ -47,7 +48,7 @@ export default async function PaginaClubNoAfiliado({
       activo="clubes"
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         <AccionesClubPropuesto
           club={elegido}
           existentes={lista.filter((item) => item.estado === "aprobado")}
@@ -69,7 +70,7 @@ export default async function PaginaClubNoAfiliado({
             tipoCancha: deporte.tipoCancha,
           }))}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

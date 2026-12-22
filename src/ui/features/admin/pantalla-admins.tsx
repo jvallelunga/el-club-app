@@ -25,7 +25,7 @@ import {
 } from "@/ui/nativos/dialog";
 import { BotonPrincipal } from "@/ui/compartidos/marco";
 import { DESCRIPCION_ADMINS } from "@/ui/compartidos/descripciones-panel";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { avisoTrasInvitar } from "@/dominio/ingreso-email";
@@ -240,22 +240,20 @@ export function PantallaAdminsReal({
       activo="admins"
       barraSuperior={barraSuperior}
     >
-      <div className="flex w-full flex-col gap-6">
-        <div className="flex items-center gap-3">
-          <EscudoClub club={club} />
-          <div className="min-w-0">
-            <EncabezadoPanel>{DESCRIPCION_ADMINS}</EncabezadoPanel>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {textoCantidadAdmins(admins.length, invitaciones.length)}
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={agregar} className="flex flex-col gap-3">
+      <SeccionDePanel
+        media={<EscudoClub club={club} />}
+        descripcion={DESCRIPCION_ADMINS}
+        detalle={
+          <p className="text-sm text-muted-foreground">
+            {textoCantidadAdmins(admins.length, invitaciones.length)}
+          </p>
+        }
+      >
+        <form onSubmit={agregar} className="flex flex-col gap-1.5">
           <Label htmlFor="email-admin" className="text-sm">
             Agregar Admin por email
           </Label>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               id="email-admin"
               type="email"
@@ -343,7 +341,7 @@ export function PantallaAdminsReal({
                 titulo={invitacion.email}
               >
                 <p className="text-xs text-muted-foreground">Invitación pendiente</p>
-                <div className="mt-1 flex flex-wrap gap-1">
+                <div className="mt-1 flex flex-wrap gap-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -367,7 +365,7 @@ export function PantallaAdminsReal({
             ))}
           </GrillaDeLista>
         )}
-      </div>
+      </SeccionDePanel>
 
       <Dialog
         open={Boolean(aQuitar)}

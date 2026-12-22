@@ -1,6 +1,7 @@
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { FormularioSede } from "@/ui/features/sedes/formulario-sede";
 import { crearSede } from "@/datos/comandos/sedes";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
@@ -58,19 +59,16 @@ export default async function PaginaNuevaSede({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-6">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          El nombre identifica la sede. La dirección y el link de Google Maps
-          son opcionales; si el link trae coordenadas, se muestra una vista
-          previa con un pin (sin API).
-        </p>
+      <SeccionDePanel
+        descripcion="El nombre identifica la sede. La dirección y el link de Google Maps son opcionales; si el link trae coordenadas, se muestra una vista previa con un pin (sin API)."
+      >
         <FormularioSede
           destino={`/c/${slugClub}/sedes`}
           rutaSedes={`/c/${slugClub}/sedes`}
           cancelarHref={`/c/${slugClub}/sedes`}
           guardar={guardar}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }
