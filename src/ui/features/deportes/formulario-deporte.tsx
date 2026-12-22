@@ -20,6 +20,9 @@ import { IconoDeporte } from "./icono-deporte";
 
 const CAMPO = "h-12 rounded-xl px-3 text-base";
 
+// Se guarda desde la barra fija, así que el resultado puede quedar fuera de la vista.
+const traerALaVista = (mensaje: HTMLElement | null) => mensaje?.scrollIntoView({ block: "center" });
+
 /** Alta (sin `inicial`) y edición de los datos básicos de un deporte. */
 export function FormularioDeporte({
   inicial,
@@ -148,12 +151,12 @@ export function FormularioDeporte({
       </div>
 
       {error ? (
-        <p className="text-sm text-destructive" role="alert">
+        <p ref={traerALaVista} className="text-sm text-destructive" role="alert">
           {error}
         </p>
       ) : null}
       {guardado ? (
-        <p className="text-sm text-muted-foreground" role="status">
+        <p ref={traerALaVista} className="text-sm text-muted-foreground" role="status">
           Cambios guardados.
         </p>
       ) : null}

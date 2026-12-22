@@ -529,7 +529,7 @@ export function CatalogoDesignSystem() {
             clubesPorDeporte={{ rugby: 1, hockey: 1 }}
             jugadoresPorDeporte={{ rugby: 18, hockey: 12 }}
             borrar={okCatalogo}
-            rutaDeportes="/super-admin/deportes"
+            rutaDeportes="#deportes"
           />
           <p className="text-sm text-muted-foreground">
             El alta y el detalle de un deporte: datos básicos con la barra de abajo y,
