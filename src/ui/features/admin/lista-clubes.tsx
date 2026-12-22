@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, Pencil, Trash2 } from "lucide-react";
 import type { ClubConAvatar } from "@/dominio/avatar-club";
+import type { ClubDelListado } from "@/dominio/filtro-clubes-super-admin";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import type { RivalExternoEnLista } from "@/dominio/rival-externo";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { Badge } from "@/ui/nativos/badge";
@@ -19,17 +21,20 @@ export type ClubDeLaLista = ClubConAvatar & {
 };
 
 /**
- * Los clubes del Panel del Super Admin: se entra al portal del club (el mismo
- * destino que el selector de panel), se edita o se elimina (soft delete, con
- * confirmación). Los eliminados quedan en «Ver eliminados» y se pueden restaurar.
+ * Los clubes del Panel del Super Admin, afiliados y no afiliados en una sola
+ * grilla. Al afiliado se entra por su portal (el mismo destino que el selector de
+ * panel), se edita o se elimina (soft delete, con confirmación). Los eliminados
+ * quedan en «Ver eliminados» y se pueden restaurar. Al no afiliado se lo edita.
  */
 export function ListaClubes({
   clubes,
+  vacio,
   eliminados,
   eliminar,
   restaurar,
 }: {
-  clubes: ClubDeLaLista[];
+  clubes: ClubDelListado<ClubDeLaLista, RivalExternoEnLista>[];
+  vacio: string;
   eliminados: ClubDeLaLista[];
   eliminar: (clubId: string) => Promise<ResultadoSimple>;
   restaurar: (clubId: string) => Promise<ResultadoSimple>;
@@ -71,58 +76,25 @@ export function ListaClubes({
   return (
     <div className="flex flex-col gap-6">
       {clubes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Todavía no hay clubes. Creá el primero para empezar.
-        </p>
+        <p className="text-sm text-muted-foreground">{vacio}</p>
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {clubes.map((club) => (
+          {clubes.map((item) => (
             <li
-              key={club.id}
+              key={`${item.tipo}-${item.club.id}`}
               className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-3"
             >
-              <EscudoClub club={club} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{club.nombre}</p>
-                <p className="text-xs text-muted-foreground">{club.textoAdmins}</p>
-                <div className="mt-1">
-                  <Badge variant="outline">Afiliado</Badge>
-                </div>
-              </div>
-              <div className="flex shrink-0 gap-1">
-                <Button asChild variant="ghost" size="icon" className="size-10">
-                  <Link
-                    href={`/c/${club.slug}`}
-                    aria-label={`Entrar a ${club.nombre}`}
-                    title="Entrar al club"
-                  >
-                    <LogIn />
-                  </Link>
-                </Button>
-                <Button asChild variant="ghost" size="icon" className="size-10">
-                  <Link
-                    href={`/super-admin/clubes/${club.slug}`}
-                    aria-label={`Editar ${club.nombre}`}
-                    title="Editar"
-                  >
-                    <Pencil />
-                  </Link>
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-10 text-destructive hover:text-destructive"
-                  aria-label={`Eliminar ${club.nombre}`}
-                  title="Eliminar"
-                  onClick={() => {
+              {item.tipo === "afiliado" ? (
+                <ClubAfiliado
+                  club={item.club}
+                  onEliminar={() => {
                     setErrorEliminar(null);
-                    setAEliminar(club);
+                    setAEliminar(item.club);
                   }}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
+                />
+              ) : (
+                <ClubNoAfiliado club={item.club} />
+              )}
             </li>
           ))}
         </ul>
@@ -181,5 +153,75 @@ export function ListaClubes({
         <p>Lo podés restaurar desde «Ver eliminados».</p>
       </DialogoConfirmar>
     </div>
+  );
+}
+
+function ClubAfiliado({ club, onEliminar }: { club: ClubDeLaLista; onEliminar: () => void }) {
+  return (
+    <>
+      <EscudoClub club={club} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{club.nombre}</p>
+        <p className="text-xs text-muted-foreground">{club.textoAdmins}</p>
+        <div className="mt-1">
+          <Badge variant="outline">Afiliado</Badge>
+        </div>
+      </div>
+      <div className="flex shrink-0 gap-1">
+        <Button asChild variant="ghost" size="icon" className="size-10">
+          <Link
+            href={`/c/${club.slug}`}
+            aria-label={`Entrar a ${club.nombre}`}
+            title="Entrar al club"
+          >
+            <LogIn />
+          </Link>
+        </Button>
+        <Button asChild variant="ghost" size="icon" className="size-10">
+          <Link
+            href={`/super-admin/clubes/${club.slug}`}
+            aria-label={`Editar ${club.nombre}`}
+            title="Editar"
+          >
+            <Pencil />
+          </Link>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-10 text-destructive hover:text-destructive"
+          aria-label={`Eliminar ${club.nombre}`}
+          title="Eliminar"
+          onClick={onEliminar}
+        >
+          <Trash2 />
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function ClubNoAfiliado({ club }: { club: RivalExternoEnLista }) {
+  return (
+    <>
+      <EscudoClub club={{ ...club, escudo: club.logoUrl }} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{club.nombre}</p>
+        <div className="mt-1 flex flex-wrap gap-1">
+          <Badge variant="outline">No afiliado</Badge>
+          {club.estado === "propuesto" ? <Badge variant="secondary">Propuesto</Badge> : null}
+        </div>
+      </div>
+      <Button asChild variant="ghost" size="icon" className="size-10">
+        <Link
+          href={`/super-admin/clubes/no-afiliados/${club.id}`}
+          aria-label={`Editar ${club.nombre}`}
+          title="Editar"
+        >
+          <Pencil />
+        </Link>
+      </Button>
+    </>
   );
 }

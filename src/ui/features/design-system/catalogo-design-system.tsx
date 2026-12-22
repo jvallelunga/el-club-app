@@ -926,8 +926,27 @@ export function CatalogoDesignSystem() {
                 color2: "#c4a035",
                 textoAdmins: "1 Admin",
               },
+              {
+                id: "club-demo-2",
+                slug: "sportivo-ejemplo",
+                nombre: "Sportivo Ejemplo",
+                escudo: null,
+                colorPrincipal: "#7c2d12",
+                color2: null,
+                textoAdmins: "Sin Admins",
+              },
             ]}
-            eliminados={[]}
+            eliminados={[
+              {
+                id: "club-eliminado-demo",
+                slug: "union-ejemplo",
+                nombre: "Unión Ejemplo",
+                escudo: null,
+                colorPrincipal: null,
+                color2: null,
+                textoAdmins: "Sin Admins",
+              },
+            ]}
             noAfiliados={[
               {
                 id: "rival-aprobado",
