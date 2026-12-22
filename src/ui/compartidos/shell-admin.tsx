@@ -560,9 +560,10 @@ export function ShellAdmin({
           {barraVisible ? (
             <div
               className={cn(
-                "flex items-center justify-end gap-2 border-t border-border bg-background px-5 md:px-8",
+                "flex items-center justify-end gap-2 border-t border-border bg-background px-3 sm:px-5 md:px-8",
                 CLASE_ALTO_BLOQUE_USUARIO,
                 CLASE_BOTONES_DE_BARRA,
+                "max-sm:[&>div]:flex-nowrap max-sm:[&>div]:gap-1.5 max-sm:[&_[data-slot=button]]:px-2 max-sm:[&_[data-slot=button]]:tracking-normal",
                 llenarMarco
                   ? "absolute inset-x-0 bottom-0 z-20 lg:left-64"
                   : "fixed inset-x-0 bottom-0 z-20 lg:left-64",
