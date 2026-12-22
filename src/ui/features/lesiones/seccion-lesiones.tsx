@@ -184,9 +184,9 @@ export function SeccionLesiones({
 
 function TimelineEvolucion({ lesion }: { lesion: LesionConEvolucion }) {
   return (
-    <ol className="relative ml-2 border-l border-border pl-4">
+    <ol className="relative ml-2 flex flex-col gap-2 border-l border-border pl-4">
       {lesion.evolucion.map((e, i) => (
-        <li key={`${e.fechaHora}-${i}`} className="relative mb-2 text-xs last:mb-0">
+        <li key={`${e.fechaHora}-${i}`} className="relative text-xs">
           <span className="absolute -left-[1.35rem] top-1 size-2 rounded-full bg-foreground" />
           <span className="tabular-nums text-muted-foreground">{fechaHoraCorta(e.fechaHora)}</span>{" "}
           <span className="font-medium">{e.autorNombre ?? "—"}</span>{" "}

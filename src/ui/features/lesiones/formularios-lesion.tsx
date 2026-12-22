@@ -77,7 +77,7 @@ export function FormularioNuevaLesion({
       </div>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">Estado</legend>
-        <div className="flex gap-4 pt-1.5">
+        <div className="flex gap-4">
           {ESTADOS_INICIALES_LESION.map((estado, i) => (
             <label key={estado} className="flex items-center gap-2 text-sm">
               <input type="radio" name="estado" value={estado} required defaultChecked={i === 0} />

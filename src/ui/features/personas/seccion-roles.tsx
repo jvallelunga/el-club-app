@@ -466,91 +466,89 @@ function FormularioAsignar({
   return (
     <form onSubmit={enviar} className="flex flex-col gap-4 rounded-xl border border-border p-4">
       <p className="text-sm font-medium">Asignar rol</p>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="rolId">Rol</Label>
+        <select
+          id="rolId"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          value={rolId}
+          onChange={(e) => setRolId(e.target.value)}
+        >
+          {opciones.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
+      {alcance === "deporte_club" ? (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="rolId">Rol</Label>
+          <Label htmlFor="deporteId">Deporte del club</Label>
           <select
-            id="rolId"
+            id="deporteId"
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-            value={rolId}
-            onChange={(e) => setRolId(e.target.value)}
+            value={deporteId}
+            onChange={(e) => setDeporteId(e.target.value)}
           >
-            {opciones.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nombre}
+            {deportesEditables.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.etiqueta}
               </option>
             ))}
           </select>
         </div>
-        {alcance === "deporte_club" ? (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="deporteId">Deporte del club</Label>
-            <select
-              id="deporteId"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              value={deporteId}
-              onChange={(e) => setDeporteId(e.target.value)}
-            >
-              {deportesEditables.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.etiqueta}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-        {alcance === "actividad" ? (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="actividadId">Actividad</Label>
-            <select
-              id="actividadId"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              value={actividadId}
-              onChange={(e) => setActividadId(e.target.value)}
-            >
-              {actividadesEditables.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.etiqueta}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-        {alcance === "division_anio" ? (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="divisionAnioId">División-año</Label>
-            <select
-              id="divisionAnioId"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              value={divisionAnioId}
-              onChange={(e) => setDivisionAnioId(e.target.value)}
-            >
-              {divisionesEditables.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.etiqueta}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
+      ) : null}
+      {alcance === "actividad" ? (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="alta">Desde</Label>
-          <Input
-            id="alta"
-            type="date"
-            value={alta}
-            onChange={(e) => setAlta(e.target.value)}
-          />
+          <Label htmlFor="actividadId">Actividad</Label>
+          <select
+            id="actividadId"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            value={actividadId}
+            onChange={(e) => setActividadId(e.target.value)}
+          >
+            {actividadesEditables.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.etiqueta}
+              </option>
+            ))}
+          </select>
         </div>
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onCancelar}>
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={pendiente || !rolId}>
-            {pendiente ? "Asignando…" : "Asignar"}
-          </Button>
+      ) : null}
+      {alcance === "division_anio" ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="divisionAnioId">División-año</Label>
+          <select
+            id="divisionAnioId"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            value={divisionAnioId}
+            onChange={(e) => setDivisionAnioId(e.target.value)}
+          >
+            {divisionesEditables.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.etiqueta}
+              </option>
+            ))}
+          </select>
         </div>
+      ) : null}
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="alta">Desde</Label>
+        <Input
+          id="alta"
+          type="date"
+          value={alta}
+          onChange={(e) => setAlta(e.target.value)}
+        />
+      </div>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={onCancelar}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={pendiente || !rolId}>
+          {pendiente ? "Asignando…" : "Asignar"}
+        </Button>
       </div>
     </form>
   );
@@ -584,29 +582,27 @@ function FormularioAcceso({
   return (
     <form onSubmit={enviar} className="flex flex-col gap-4 rounded-xl border border-border p-4">
       <p className="text-sm font-medium">Habilitar acceso</p>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email-acceso">Email</Label>
-          <Input
-            id="email-acceso"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Podrá entrar con:{" "}
-          {rolesActivos.map((r) => r.nombreRol).join(", ") || "sus roles activos"}
-        </p>
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onCancelar}>
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={pendiente}>
-            {pendiente ? "Habilitando…" : "Habilitar"}
-          </Button>
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="email-acceso">Email</Label>
+        <Input
+          id="email-acceso"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Podrá entrar con:{" "}
+        {rolesActivos.map((r) => r.nombreRol).join(", ") || "sus roles activos"}
+      </p>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={onCancelar}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={pendiente}>
+          {pendiente ? "Habilitando…" : "Habilitar"}
+        </Button>
       </div>
     </form>
   );

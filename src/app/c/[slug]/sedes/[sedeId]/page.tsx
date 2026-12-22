@@ -169,7 +169,7 @@ export default async function PaginaSede({
           <BloquePredio
             predio={visor}
             sedeNombre={sede.nombre}
-            className="border-t border-border pt-8"
+            className="border-t border-border pt-6"
           />
         ) : null}
       </SeccionDePanel>

@@ -260,7 +260,6 @@ export default async function PaginaDivisionAnio({
       }
     >
       {abierta.ok ? (
-        <SeccionDePanel>
         <SeccionesDeLaDivision
           anio={abierta.vista.anio}
           anios={abierta.vista.anios}
@@ -445,7 +444,6 @@ export default async function PaginaDivisionAnio({
             />
           }
         />
-        </SeccionDePanel>
       ) : (
         <p className="text-sm text-destructive" role="alert">
           {abierta.error}

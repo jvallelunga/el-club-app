@@ -290,7 +290,7 @@ export function PersonasMasterDetail({
                   <span className="block text-sm font-medium">
                     {p.apellido}, {p.nombre}
                   </span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                  <span className="mt-1 block text-xs text-muted-foreground">
                     DNI {p.documento}
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
@@ -479,8 +479,8 @@ export function PersonasMasterDetail({
                 />
               ) : null}
 
-              <div>
-                <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="flex flex-col gap-4">
+                <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Historial
                 </h3>
                 {eventos.length === 0 ? (

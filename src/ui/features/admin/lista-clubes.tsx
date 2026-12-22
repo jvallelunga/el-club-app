@@ -10,7 +10,6 @@ import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { GrillaDeLista, TarjetaDeLista, VacioDeLista } from "@/ui/compartidos/lista";
-import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 
@@ -48,7 +47,7 @@ export function ListaClubes({
   }
 
   return (
-    <SeccionDePanel>
+    <div className="flex flex-col gap-6">
       {clubes.length === 0 ? (
         <VacioDeLista>{vacio}</VacioDeLista>
       ) : (
@@ -120,6 +119,6 @@ export function ListaClubes({
           {errorRestaurar ? <p className="text-sm text-destructive">{errorRestaurar}</p> : null}
         </section>
       ) : null}
-    </SeccionDePanel>
+    </div>
   );
 }

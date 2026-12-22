@@ -76,7 +76,7 @@ export function CuerpoPlanCampos({
         </Button>
       </fieldset>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <p className="text-sm font-medium">Actividades</p>
         {filas.map((fila, i) => (
           <div key={i} className="grid gap-4 rounded-md border border-border p-3 md:grid-cols-2">

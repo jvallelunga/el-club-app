@@ -56,7 +56,8 @@ Cinco niveles. Se elige por **lo que separa**, no por cómo se ve en una pantall
 
 - La separación va en el contenedor, con `gap-*`. No se usan `space-y-*` ni `space-x-*`, ni márgenes para separar bloques.
 - Fuera de la escala no hay nada: ni `gap-0.5`, ni `gap-2.5`, `gap-5` o `gap-10`, ni valores entre corchetes. Lo corta el lint (`eslint.config.mjs`).
-- `<legend>` lleva `mb-1.5`: el `gap` de un `fieldset` no la separa de lo que sigue.
+- El `gap` de un `fieldset` no separa la `<legend>` de lo que sigue: lleva `mb-1.5` si etiqueta un campo, y `mb-4` si es el título de una sección.
+- Excepción: en el celular, los botones de la barra de abajo van a 6px para que entren en un renglón.
 
 **`SeccionDePanel`** (`src/ui/compartidos/seccion-de-panel.tsx`) es la raíz de toda pantalla de los dos paneles y pone los 24px. La descripción, el ícono o escudo (`media`), el conteo (`detalle`) y la acción que no está en el top bar van por prop; el buscador y el contenido van adentro, sin `<div>` ni márgenes alrededor:
 
@@ -67,7 +68,7 @@ Cinco niveles. Se elige por **lo que separa**, no por cómo se ve en una pantall
 </SeccionDePanel>
 ```
 
-Una lista que trae su propio buscador también usa `SeccionDePanel` como raíz, aunque la descripción la ponga la página.
+Una lista que trae su propio buscador, o el contenido de una solapa, también usa `SeccionDePanel` como raíz, aunque la descripción la ponga la página.
 
 ## Avatar de club
 

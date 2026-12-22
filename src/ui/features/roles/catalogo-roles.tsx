@@ -339,7 +339,7 @@ function FormularioRol({
             ))}
           </fieldset>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <p className="text-sm font-medium">Permisos</p>
             {MODULOS_PERMISOS.map((modulo) => {
               const delModulo = permisosVisibles.filter((p) => p.modulo === modulo.clave);

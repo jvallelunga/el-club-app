@@ -49,7 +49,7 @@ export function SeleccionDeDeportes({
         }
       }}
     >
-      <legend className="mb-1.5 text-sm font-medium">{titulo}</legend>
+      <legend className="mb-4 text-sm font-medium">{titulo}</legend>
       {ayuda ? <p className="text-xs text-muted-foreground">{ayuda}</p> : null}
       <BarraDeLista
         busqueda={busqueda}
