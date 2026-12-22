@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  deporteEditable,
   deporteParaGuardar,
   esClaveIconoDeporte,
   ICONO_DEPORTE_POR_DEFECTO,
@@ -152,6 +153,22 @@ describe("separarBorrados", () => {
     ]);
     expect(activos.map((d) => d.nombre)).toEqual(["Atletismo", "rugby", "Vóley"]);
     expect(borrados.map((d) => d.nombre)).toEqual(["Básquet", "Hockey"]);
+  });
+});
+
+describe("deporteEditable", () => {
+  const catalogo = [deporte("Rugby"), deporte("Hockey", "2026-11-19T12:00:00Z")];
+
+  it("devuelve el deporte del catálogo que se puede editar", () => {
+    expect(deporteEditable(catalogo, "Rugby")?.nombre).toBe("Rugby");
+  });
+
+  it("no deja editar un deporte borrado", () => {
+    expect(deporteEditable(catalogo, "Hockey")).toBeNull();
+  });
+
+  it("no encuentra un deporte que no está en el catálogo", () => {
+    expect(deporteEditable(catalogo, "Vóley")).toBeNull();
   });
 });
 

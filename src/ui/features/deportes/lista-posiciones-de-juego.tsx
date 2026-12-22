@@ -45,10 +45,10 @@ export function ListaPosicionesDeJuego({
   }
 
   return (
-    <div className="border-t border-border bg-muted/20 px-4 py-3">
-      <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+    <section className="rounded-md border border-border bg-muted/20 px-4 py-3">
+      <h2 className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
         Posiciones de juego
-      </p>
+      </h2>
       {posiciones.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">
           {nombreDeporte} todavía no tiene posiciones de juego.
@@ -135,6 +135,6 @@ export function ListaPosicionesDeJuego({
         </Button>
       </form>
       {error ? <p className="mt-2 text-sm text-destructive">{error}</p> : null}
-    </div>
+    </section>
   );
 }

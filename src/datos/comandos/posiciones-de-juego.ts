@@ -14,7 +14,7 @@ import { cargarSesion } from "../consultas/sesion";
 import { posicionesPorDeporte } from "../consultas/posiciones-de-juego";
 import { supabaseServidor } from "../supabase-servidor";
 
-const RUTA_CATALOGO = "/super-admin/deportes";
+const RUTA_DETALLE = "/super-admin/deportes/[deporteId]";
 const NOMBRE_REPETIDO = "23505";
 
 async function errorDePermiso(): Promise<string | null> {
@@ -56,7 +56,7 @@ export async function crearPosicionDeJuego(
     return { ok: false, error: "No se pudo sumar la posición de juego. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
 
@@ -101,7 +101,7 @@ export async function renombrarPosicionDeJuego(
     return { ok: false, error: "No se pudo renombrar la posición de juego. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
 
@@ -134,7 +134,7 @@ export async function reordenarPosicionDeJuego(
     }
   }
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
 
@@ -155,7 +155,7 @@ export async function ofrecerPosicionDeJuego(
     return { ok: false, error: "No se pudo actualizar la posición de juego. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
 
@@ -195,6 +195,6 @@ export async function borrarPosicionDeJuego(
     return { ok: false, error: "No se pudo borrar la posición de juego. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
