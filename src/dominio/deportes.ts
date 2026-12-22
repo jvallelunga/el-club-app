@@ -212,6 +212,13 @@ export function separarBorrados(deportes: Deporte[]): {
   };
 }
 
+/** El deporte que abre la pantalla de detalle. Null si no está o está borrado. */
+export function deporteEditable(catalogo: Deporte[], deporteId: string): Deporte | null {
+  return (
+    catalogo.find((deporte) => deporte.id === deporteId && deporte.borradoEn === null) ?? null
+  );
+}
+
 /** Un deporte habilitado en el club. */
 export type DeporteElegido = {
   deporteId: string;

@@ -91,6 +91,12 @@ const CABECERA_ESCRITORIO =
 export const CLASE_ALTO_BLOQUE_USUARIO = "h-[4.75rem]";
 
 /**
+ * Lo que la barra fija tapa al final de la pantalla: su mismo alto. Va en la
+ * columna y no en <main>, para que el padding de <main> quede como aire.
+ */
+const CLASE_LUGAR_DE_LA_BARRA = "pb-[4.75rem]";
+
+/**
  * Tamaño de los botones del top bar y de la barra de alta y edición. Se aplica
  * desde el contenedor para que todas las pantallas usen el mismo.
  */
@@ -605,7 +611,12 @@ export function ShellAdmin({
           <ContenidoBarra {...propsBarra} />
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 flex-col",
+            barraVisible && CLASE_LUGAR_DE_LA_BARRA,
+          )}
+        >
           <header
             className={cn(
               CABECERA_ESCRITORIO,
@@ -628,12 +639,7 @@ export function ShellAdmin({
               ) : null}
             </div>
           </header>
-          <main
-            className={cn(
-              "flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8",
-              barraVisible && "pb-[4.75rem]",
-            )}
-          >
+          <main className="flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8">
             {children}
           </main>
           {barraVisible ? (

@@ -94,6 +94,9 @@ import { SeccionRoles } from "@/ui/features/personas/seccion-roles";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import { DivisionesDelDeporte } from "@/ui/features/deportes/divisiones-del-deporte";
 import { CatalogoDeportes } from "@/ui/features/deportes/catalogo-deportes";
+import { FormularioDeporte } from "@/ui/features/deportes/formulario-deporte";
+import { ListaFormatosDeDeporte } from "@/ui/features/deportes/lista-formatos-de-deporte";
+import { ListaPosicionesDeJuego } from "@/ui/features/deportes/lista-posiciones-de-juego";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 import type { Deporte, DeporteDelClub, FormatoDeporte } from "@/dominio/deportes";
@@ -525,19 +528,27 @@ export function CatalogoDesignSystem() {
             deportes={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
             clubesPorDeporte={{ rugby: 1, hockey: 1 }}
             jugadoresPorDeporte={{ rugby: 18, hockey: 12 }}
-            crear={okCatalogoConId}
+            borrar={okCatalogo}
+            rutaDeportes="/super-admin/deportes"
+          />
+          <p className="text-sm text-muted-foreground">
+            El alta y el detalle de un deporte: datos básicos con la barra de abajo y,
+            en el detalle, formatos y posiciones de juego que se guardan en el momento.
+          </p>
+          <FormularioDeporte guardar={okCatalogoConId} cancelarHref="/design-system" />
+          <FormularioDeporte
+            inicial={DEPORTE_RUGBY_CATALOGO}
+            guardar={okCatalogo}
+            cancelarHref="/design-system"
+          />
+          <ListaFormatosDeDeporte
+            deporteId="rugby"
+            nombreDeporte="Rugby"
+            tipoCanchaDeporte="Cancha de rugby"
+            formatos={FORMATOS_RUGBY_CATALOGO}
+            crear={okCatalogo}
             editar={okCatalogo}
             borrar={okCatalogo}
-            posicionesPorDeporte={{ rugby: POSICIONES_RUGBY_CATALOGO }}
-            formatosPorDeporte={{ rugby: FORMATOS_RUGBY_CATALOGO }}
-            crearPosicion={okCatalogo}
-            renombrarPosicion={okCatalogo}
-            reordenarPosicion={okCatalogo}
-            ofrecerPosicion={okCatalogo}
-            borrarPosicion={okCatalogo}
-            crearFormato={okCatalogo}
-            editarFormato={okCatalogo}
-            borrarFormato={okCatalogo}
           />
           <DeportesDelClub
             nombreClub="Club Atlético Ejemplo"
@@ -580,16 +591,16 @@ export function CatalogoDesignSystem() {
           <p className="text-sm text-muted-foreground">
             Lista del catálogo de un deporte: orden, nombre y acciones en la misma fila.
           </p>
-          <ol className="divide-y divide-border rounded-md border border-border bg-card">
-            <li className="flex items-center gap-2 px-3 py-2 text-sm">
-              <span className="w-5 text-xs text-muted-foreground">1</span>
-              Pilar
-            </li>
-            <li className="flex items-center gap-2 px-3 py-2 text-sm">
-              <span className="w-5 text-xs text-muted-foreground">2</span>
-              Hooker
-            </li>
-          </ol>
+          <ListaPosicionesDeJuego
+            deporteId="rugby"
+            nombreDeporte="Rugby"
+            posiciones={POSICIONES_RUGBY_CATALOGO}
+            crear={okCatalogo}
+            renombrar={okCatalogo}
+            reordenar={okCatalogo}
+            ofrecer={okCatalogo}
+            borrar={okCatalogo}
+          />
           <p className="text-sm text-muted-foreground">
             En el plantel, la lista de la Persona se ve en chips y se edita en el lugar.
           </p>

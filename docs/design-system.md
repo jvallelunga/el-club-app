@@ -46,6 +46,10 @@ Solo avatares de personas, fotos de perfil y puntos de estado usan círculo (`ro
 
 Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra la imagen. Sin escudo, las iniciales con texto de contraste AA sobre el color principal (3/4 superior) y el secundario (1/4 inferior). Sin secundario va todo en principal; sin colores, fondo neutro. Usa los colores del modo claro en ambos modos, igual que el escudo no cambia con el tema.
 
+## Listas desplegables
+
+El chevron de los `<select>` sale de `globals.css`, con su espacio a la derecha ya resuelto: no agregues otro ícono ni cambies el `padding-right`.
+
 ## Ancho
 
 El contenido de los paneles (Super Admin y club) usa **todo el ancho** del área principal. No centres la página con `max-w-*`. Un párrafo de ayuda puede acotar su propio texto; la lista, la ficha y el formulario ocupan el ancho disponible.

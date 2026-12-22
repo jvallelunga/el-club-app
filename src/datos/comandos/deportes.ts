@@ -12,6 +12,7 @@ import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
 const RUTA_CATALOGO = "/super-admin/deportes";
+const RUTA_DETALLE = "/super-admin/deportes/[deporteId]";
 
 /** Violación de unicidad de Postgres: ya hay un deporte activo con ese nombre. */
 const NOMBRE_REPETIDO = "23505";
@@ -108,6 +109,7 @@ export async function editarDeporte(
   }
 
   revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
 
@@ -132,5 +134,6 @@ export async function borrarDeporte(deporteId: string): Promise<ResultadoSimple>
   }
 
   revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
