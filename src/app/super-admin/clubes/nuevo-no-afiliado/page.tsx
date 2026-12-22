@@ -33,6 +33,8 @@ export default async function PaginaNuevoClubNoAfiliado() {
           deportes={activos.map((deporte) => ({
             id: deporte.id,
             nombre: deporte.nombre,
+            icono: deporte.icono,
+            tipoCancha: deporte.tipoCancha,
           }))}
         />
       </div>

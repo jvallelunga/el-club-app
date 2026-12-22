@@ -9,10 +9,13 @@ import {
   type RivalExternoDetalle,
 } from "@/dominio/rival-externo";
 import type { SedeInput } from "@/dominio/sedes";
-import { Casilla } from "@/ui/compartidos/casilla";
 import { CampoImagen } from "@/ui/compartidos/campo-imagen";
 import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 import { CampoColor } from "@/ui/features/club/campo-color";
+import {
+  SeleccionDeDeportes,
+  type DeporteElegible,
+} from "@/ui/features/deportes/seleccion-de-deportes";
 import { MapaEstatico } from "@/ui/features/sedes/mapa-estatico";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
@@ -38,7 +41,7 @@ export function FormularioRivalExterno({
   puedeEditar: boolean;
   volverHref: string;
   guardar: (formData: FormData) => Promise<ResultadoConId | ResultadoSimple>;
-  deportes?: readonly { id: string; nombre: string }[];
+  deportes?: readonly DeporteElegible[];
   deportesFijos?: boolean;
   textoGuardar?: string;
   usarBarra?: boolean;
@@ -150,25 +153,13 @@ export function FormularioRivalExterno({
       <Campo id="rival-ubicacion" etiqueta="Ubicación" valor={ubicacion} onChange={setUbicacion} disabled={!puedeEditar || pendiente} />
 
       {deportes && deportes.length > 0 ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Deportes</legend>
-          {deportes.map((deporte) => (
-            <label key={deporte.id} className="flex items-center gap-2 text-sm">
-              <Casilla
-                checked={deporteIds.includes(deporte.id)}
-                disabled={!puedeEditar || pendiente || deportesFijos}
-                onChange={(evento) =>
-                  setDeporteIds((lista) =>
-                    evento.target.checked
-                      ? [...lista, deporte.id]
-                      : lista.filter((id) => id !== deporte.id),
-                  )
-                }
-              />
-              {deporte.nombre}
-            </label>
-          ))}
-        </fieldset>
+        <SeleccionDeDeportes
+          titulo="Deportes"
+          deportes={deportes}
+          elegidos={deporteIds}
+          onCambiar={setDeporteIds}
+          deshabilitado={!puedeEditar || pendiente || deportesFijos}
+        />
       ) : null}
 
       <SeccionDeFormulario titulo="Redes">

@@ -82,8 +82,13 @@ export function FiltroDeLista({
   );
 }
 
+/** Las columnas dependen del ancho disponible: la grilla también va en formularios angostos. */
 export function GrillaDeLista({ children }: { children: ReactNode }) {
-  return <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{children}</ul>;
+  return (
+    <div className="@container">
+      <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">{children}</ul>
+    </div>
+  );
 }
 
 const CLASE_ABRIR =

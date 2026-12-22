@@ -26,8 +26,10 @@ import {
   validarArchivoEscudo,
   validarDatosNuevoClub,
 } from "@/dominio/nuevo-club";
-import type { Deporte } from "@/dominio/deportes";
-import { Casilla } from "@/ui/compartidos/casilla";
+import {
+  SeleccionDeDeportes,
+  type DeporteElegible,
+} from "@/ui/features/deportes/seleccion-de-deportes";
 import { CampoImagen } from "@/ui/compartidos/campo-imagen";
 import { CLASE_CAMPO, CLASE_OPCION, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 
@@ -64,7 +66,7 @@ export function FormularioNuevoClubReal({
   puedeEditarRutas?: boolean;
   despuesDeGuardar?: string;
   cancelarHref?: string;
-  deportesCatalogo?: readonly Pick<Deporte, "id" | "nombre">[];
+  deportesCatalogo?: readonly DeporteElegible[];
   /** Al editar, cierra la columna de campos. Va fuera del <form>: guarda al instante. */
   deportesDelClub?: ReactNode;
   /** Va a la izquierda de la barra inferior. */
@@ -492,34 +494,14 @@ export function FormularioNuevoClubReal({
           </div>
 
           {!esEdicion && deportesCatalogo.length > 0 ? (
-            <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-medium">Deportes habilitados</legend>
-              <p className="text-xs text-muted-foreground">
-                El Super Admin habilita los deportes al crear el club. Después se
-                pueden cambiar desde la ficha o desde Deportes del club.
-              </p>
-              <ul className="divide-y divide-border rounded-md border border-border bg-card">
-                {deportesCatalogo.map((deporte) => {
-                  const elegido = deportesElegidos.includes(deporte.id);
-                  return (
-                    <li key={deporte.id} className="flex items-center gap-3 px-3 py-2">
-                      <Casilla
-                        checked={elegido}
-                        onChange={() =>
-                          setDeportesElegidos((actuales) =>
-                            elegido
-                              ? actuales.filter((id) => id !== deporte.id)
-                              : [...actuales, deporte.id],
-                          )
-                        }
-                        aria-label={deporte.nombre}
-                      />
-                      <span className="text-sm">{deporte.nombre}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </fieldset>
+            <SeleccionDeDeportes
+              titulo="Deportes habilitados"
+              ayuda="El Super Admin habilita los deportes al crear el club. Después se pueden cambiar desde la ficha o desde Deportes del club."
+              deportes={deportesCatalogo}
+              elegidos={deportesElegidos}
+              onCambiar={setDeportesElegidos}
+              deshabilitado={pending}
+            />
           ) : null}
 
           <div className="flex flex-col gap-3 empty:hidden">
