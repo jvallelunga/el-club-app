@@ -59,7 +59,7 @@ export function SelectorPanel({
         aria-expanded={abierto}
         aria-haspopup="true"
         aria-label="Cambiar de panel"
-        className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-muted/60"
+        className="flex w-full items-center gap-3 rounded-lg py-1.5 pr-3 pl-2 text-left hover:bg-muted/60"
       >
         {children}
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
