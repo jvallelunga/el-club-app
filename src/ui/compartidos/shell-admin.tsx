@@ -612,7 +612,8 @@ export function ShellAdmin({
       <div className="flex flex-1 flex-col lg:flex-row">
         <aside
           className={cn(
-            "sticky top-0 hidden w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
+            // Sus menús se salen del ancho: tienen que quedar sobre la barra de abajo.
+            "sticky top-0 z-30 hidden w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
             llenarMarco ? "h-full" : "h-svh",
           )}
         >

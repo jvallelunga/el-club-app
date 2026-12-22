@@ -589,7 +589,7 @@ function MenuAcciones({ clubSlug }: { clubSlug: string }) {
       {abierto ? (
         <div
           role="menu"
-          className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-border bg-card p-1 shadow-lg"
+          className="absolute right-0 z-30 mt-1 w-72 rounded-xl border border-border bg-card p-1 shadow-lg"
         >
           <ul className="flex flex-col text-sm">
             <ItemMenu
