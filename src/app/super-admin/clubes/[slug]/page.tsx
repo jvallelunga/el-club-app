@@ -84,22 +84,27 @@ export default async function PaginaEditarClub({
             dominioBase: club.dominio_base,
           }}
           despuesDeGuardar="/super-admin/clubes"
-        />
-        <DeportesDelClub
-          nombreClub={club.nombre}
-          slugClub={club.slug}
-          deportes={deportesParaHabilitar(catalogo, elegidos)}
-          jugadoresPorDeporte={cantidadJugadoresPorDeporteEnElAnio(
-            participaciones,
-            anioEnCurso,
-          )}
-          divisionesPorDeporte={divisionesPorDeporte}
-          actividadesPorDeporte={actividadesPorDeporte}
-          vinculosJugador={participaciones}
-          deportesConPlantel={plantel.deporteIds}
-          puedeHabilitar
-          sumar={sumarDeporteAlClub.bind(null, club.id)}
-          quitar={quitarDeporteDelClub.bind(null, club.id)}
+          deportesDelClub={
+            <section className="flex flex-col gap-2">
+              <h2 className="text-sm font-medium">Deportes habilitados</h2>
+              <DeportesDelClub
+                nombreClub={club.nombre}
+                slugClub={club.slug}
+                deportes={deportesParaHabilitar(catalogo, elegidos)}
+                jugadoresPorDeporte={cantidadJugadoresPorDeporteEnElAnio(
+                  participaciones,
+                  anioEnCurso,
+                )}
+                divisionesPorDeporte={divisionesPorDeporte}
+                actividadesPorDeporte={actividadesPorDeporte}
+                vinculosJugador={participaciones}
+                deportesConPlantel={plantel.deporteIds}
+                puedeHabilitar
+                sumar={sumarDeporteAlClub.bind(null, club.id)}
+                quitar={quitarDeporteDelClub.bind(null, club.id)}
+              />
+            </section>
+          }
         />
       </div>
     </ShellAdmin>

@@ -1087,6 +1087,24 @@ export function CatalogoDesignSystem() {
             rutaClubNoAfiliado="/design-system"
           />
           <FormularioRivalExterno
+            inicial={{
+              id: "rival-demo",
+              nombre: "Once Unidos",
+              logoUrl: "/marca/logo-icon.svg",
+              logoRuta: null,
+              colorPrincipal: "#1d4ed8",
+              color2: "#facc15",
+              estado: "aprobado",
+              creadoPorClubId: null,
+              telefono: "",
+              email: "",
+              direccion: "",
+              web: "",
+              ubicacion: "",
+              redes: [],
+              sedes: [],
+              deporteIds: ["rugby"],
+            }}
             puedeEditar
             volverHref="/design-system"
             guardar={async () => ({ ok: true })}

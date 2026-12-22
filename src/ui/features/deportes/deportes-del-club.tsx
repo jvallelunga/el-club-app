@@ -113,7 +113,7 @@ export function DeportesDelClub({
   const archivados = deportes.filter((deporte) => deporte.archivado);
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="@container flex w-full flex-col gap-6">
       <div>
         <EncabezadoPanel>
           {puedeHabilitar
@@ -159,7 +159,7 @@ export function DeportesDelClub({
               <li
                 key={deporte.id}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3",
+                  "flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 @lg:flex-nowrap",
                   borrado && "text-muted-foreground",
                 )}
               >
@@ -177,7 +177,7 @@ export function DeportesDelClub({
                   <div className="min-w-0 flex-1">{texto}</div>
                 )}
                 {deporte.enClub ? (
-                  <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-1">
+                  <div className="order-last flex w-full flex-wrap items-center gap-1 pl-11 @lg:order-none @lg:w-auto @lg:shrink-0 @lg:flex-nowrap @lg:pl-0">
                     <Link
                       href={rutaDivisiones(deporte.id)}
                       className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
