@@ -50,7 +50,8 @@ export function DialogoConfirmar({
         if (!valor && !pendiente) onCerrar();
       }}
     >
-      <DialogContent showCloseButton={!pendiente}>
+      {/* Va encima de los paneles: también se abre desde adentro de uno. */}
+      <DialogContent showCloseButton={!pendiente} overlayClassName="z-[60]" className="z-[60]">
         <DialogHeader>
           <DialogTitle>{titulo}</DialogTitle>
           <DialogDescription asChild>
