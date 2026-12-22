@@ -8,6 +8,7 @@ Un **club no afiliado** es un club que no usa la app. Solo el nombre es obligato
 2. En **Equipos**, tocá **Crear un club no afiliado**.
 3. Completá **Nombre**.
 4. Si querés, sumá **Escudo opcional**, **Color principal**, **Segundo color**, **Teléfono**, **Email**, **Dirección**, **Web** y **Ubicación**.
+   Al elegir el escudo, al costado ves su miniatura.
 5. En **Redes**, tocá **Agregar red**, elegí la red y escribí el usuario, el link o el número. Si la red es otra, completá **Nombre de la red**.
 6. En **Sedes**, tocá **Agregar sede**. Cada sede tiene **Nombre**, **Dirección** y **Ubicación (link de Google Maps)**.
 7. Tocá **Crear y sumar al torneo**.
