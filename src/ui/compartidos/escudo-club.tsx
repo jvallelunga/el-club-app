@@ -33,7 +33,7 @@ export function EscudoClub({
         <img
           src={club.escudo}
           alt=""
-          className={cn("size-full object-contain p-0.5", CLASE_FOTO_COLOR)}
+          className={cn("size-full object-contain", CLASE_FOTO_COLOR)}
         />
       </div>
     );

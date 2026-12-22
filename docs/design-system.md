@@ -44,7 +44,7 @@ Solo avatares de personas, fotos de perfil y puntos de estado usan círculo (`ro
 
 ## Avatar de club
 
-Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra la imagen. Sin escudo, las iniciales con texto de contraste AA sobre el color principal (3/4 superior) y el secundario (1/4 inferior). Sin secundario va todo en principal; sin colores, fondo neutro. Usa los colores del modo claro en ambos modos, igual que el escudo no cambia con el tema.
+Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra la imagen, sin margen interno: ocupa todo el cuadrado. Sin escudo, las iniciales con texto de contraste AA sobre el color principal (3/4 superior) y el secundario (1/4 inferior). Sin secundario va todo en principal; sin colores, fondo neutro. Usa los colores del modo claro en ambos modos, igual que el escudo no cambia con el tema.
 
 ## Listas desplegables
 
