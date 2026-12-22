@@ -3,7 +3,7 @@ import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
-import { EliminarClub } from "@/ui/features/admin/eliminar-club";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import { actualizarClub, eliminarClub } from "@/datos/comandos/clubes";
 import {
@@ -92,7 +92,19 @@ export default async function PaginaEditarClub({
             dominioBase: club.dominio_base,
           }}
           despuesDeGuardar="/super-admin/clubes"
-          accionEliminar={<EliminarClub nombre={club.nombre} eliminar={eliminar} />}
+          accionEliminar={
+            <BotonEliminar
+              etiqueta="Eliminar club"
+              titulo={`¿Eliminar ${club.nombre}?`}
+              eliminar={eliminar}
+            >
+              <p>
+                Sus Admins dejan de verlo y de administrarlo, y su sitio deja de estar a la vista.
+                Sus datos quedan guardados.
+              </p>
+              <p>Lo podés restaurar desde «Ver eliminados», en Clubes.</p>
+            </BotonEliminar>
+          }
           deportesDelClub={
             <section className="flex flex-col gap-2">
               <h2 className="text-sm font-medium">Deportes habilitados</h2>

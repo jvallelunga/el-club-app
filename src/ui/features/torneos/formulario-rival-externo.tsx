@@ -10,7 +10,8 @@ import {
 } from "@/dominio/rival-externo";
 import type { SedeInput } from "@/dominio/sedes";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { CampoConEscudo } from "@/ui/compartidos/campo-con-escudo";
+import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { MapaEstatico } from "@/ui/features/sedes/mapa-estatico";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
@@ -59,24 +60,8 @@ export function FormularioRivalExterno({
     inicial?.sedes.length ? inicial.sedes : [],
   );
   const [deporteIds, setDeporteIds] = useState<string[]>(inicial?.deporteIds ?? []);
-  const [escudoElegido, setEscudoElegido] = useState<string | null>(null);
-  const [quitarEscudo, setQuitarEscudo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
-  const miniatura = escudoElegido ?? (quitarEscudo ? null : (inicial?.logoUrl ?? null));
-
-  function elegirEscudo(archivo: File | undefined) {
-    if (!archivo) {
-      setEscudoElegido(null);
-      return;
-    }
-    setQuitarEscudo(false);
-    const lector = new FileReader();
-    lector.onload = () => {
-      if (typeof lector.result === "string") setEscudoElegido(lector.result);
-    };
-    lector.readAsDataURL(archivo);
-  }
 
   return (
     <form
@@ -114,6 +99,7 @@ export function FormularioRivalExterno({
       <div className="flex flex-col gap-2">
         <Label htmlFor="rival-nombre">Nombre</Label>
         <Input
+          className={CLASE_CAMPO}
           id="rival-nombre"
           value={nombre}
           onChange={(evento) => setNombre(evento.target.value)}
@@ -123,39 +109,16 @@ export function FormularioRivalExterno({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="logo">Escudo opcional</Label>
-        <CampoConEscudo club={{ nombre, escudo: miniatura, colorPrincipal, color2 }}>
-          <Input
-            id="logo"
-            name="logo"
-            type="file"
-            accept={LOGO_RIVAL_ACCEPT}
-            disabled={!puedeEditar || pendiente}
-            onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
-            className="h-12 py-3"
-          />
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales.
-          </p>
-        </CampoConEscudo>
-        {inicial?.logoUrl && puedeEditar ? (
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="quitarLogo"
-              value="si"
-              checked={quitarEscudo}
-              disabled={pendiente}
-              onChange={(evento) => {
-                setQuitarEscudo(evento.target.checked);
-                if (!evento.target.checked) return;
-                setEscudoElegido(null);
-                const archivo = evento.target.form?.elements.namedItem("logo");
-                if (archivo instanceof HTMLInputElement) archivo.value = "";
-              }}
-            />
-            Quitar el escudo
-          </label>
-        ) : null}
+        <CampoImagen
+          id="logo"
+          name="logo"
+          nombreQuitar="quitarLogo"
+          accept={LOGO_RIVAL_ACCEPT}
+          actual={inicial?.logoUrl ?? null}
+          club={{ nombre, colorPrincipal, color2 }}
+          ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
+          disabled={!puedeEditar || pendiente}
+        />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -208,11 +171,11 @@ export function FormularioRivalExterno({
         </fieldset>
       ) : null}
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">Redes</legend>
+      <SeccionDeFormulario titulo="Redes">
         {redes.map((red, indice) => (
           <div key={`red-${indice}`} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
             <Select
+              className={CLASE_CAMPO}
               value={red.red}
               disabled={!puedeEditar || pendiente}
               onChange={(evento) =>
@@ -230,6 +193,7 @@ export function FormularioRivalExterno({
               ))}
             </Select>
             <Input
+              className={CLASE_CAMPO}
               value={red.valor}
               disabled={!puedeEditar || pendiente}
               placeholder="Usuario, link o número"
@@ -243,6 +207,7 @@ export function FormularioRivalExterno({
             />
             {red.red === "otra" ? (
               <Input
+                className={CLASE_CAMPO}
                 value={red.etiqueta ?? ""}
                 disabled={!puedeEditar || pendiente}
                 placeholder="Nombre de la red"
@@ -267,13 +232,13 @@ export function FormularioRivalExterno({
             Agregar red
           </Button>
         ) : null}
-      </fieldset>
+      </SeccionDeFormulario>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="text-sm font-medium">Sedes</legend>
+      <SeccionDeFormulario titulo="Sedes">
         {sedes.map((sede, indice) => (
           <div key={`sede-${indice}`} className="flex flex-col gap-2 rounded-md border border-border p-3">
             <Input
+              className={CLASE_CAMPO}
               value={sede.nombre}
               disabled={!puedeEditar || pendiente}
               placeholder="Nombre"
@@ -286,6 +251,7 @@ export function FormularioRivalExterno({
               }
             />
             <Input
+              className={CLASE_CAMPO}
               value={sede.direccion}
               disabled={!puedeEditar || pendiente}
               placeholder="Dirección"
@@ -298,6 +264,7 @@ export function FormularioRivalExterno({
               }
             />
             <Input
+              className={CLASE_CAMPO}
               value={sede.mapsUrl}
               disabled={!puedeEditar || pendiente}
               placeholder="Ubicación (link de Google Maps)"
@@ -322,7 +289,7 @@ export function FormularioRivalExterno({
             Agregar sede
           </Button>
         ) : null}
-      </fieldset>
+      </SeccionDeFormulario>
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -362,6 +329,7 @@ function Campo({
         {etiqueta} <span className="font-normal text-muted-foreground">(opcional)</span>
       </Label>
       <Input
+        className={CLASE_CAMPO}
         id={id}
         value={valor}
         disabled={disabled}

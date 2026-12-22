@@ -1,6 +1,5 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { CatalogoDeportes } from "@/ui/features/deportes/catalogo-deportes";
-import { borrarDeporte } from "@/datos/comandos/deportes";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { listarDeportes } from "@/datos/consultas/deportes";
@@ -29,7 +28,6 @@ export default async function PaginaDeportes() {
         deportes={deportes}
         clubesPorDeporte={clubes}
         jugadoresPorDeporte={jugadores}
-        borrar={borrarDeporte}
         rutaDeportes="/super-admin/deportes"
       />
     </ShellAdmin>

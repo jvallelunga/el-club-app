@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { Lock, Plus, ShieldCheck } from "lucide-react";
 import {
   CATALOGO_PERMISOS,
   MODULOS_PERMISOS,
@@ -19,7 +19,16 @@ import {
   type AsignacionActivaResumen,
   type Rol,
 } from "@/dominio/roles";
-import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { coincideBusqueda } from "@/dominio/busqueda";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
+import {
+  BarraDeLista,
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -63,10 +72,7 @@ export function CatalogoRoles({
 }) {
   const router = useRouter();
   const [editando, setEditando] = useState<Edicion | null>(null);
-  const [menuId, setMenuId] = useState<string | null>(null);
-  const [aEliminar, setAEliminar] = useState<Rol | null>(null);
-  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
-  const [eliminando, startEliminar] = useTransition();
+  const [busqueda, setBusqueda] = useState("");
 
   const abrirNuevo = useCallback(() => {
     setEditando({
@@ -90,8 +96,6 @@ export function CatalogoRoles({
   const accionEnTopBar = useAccionDeLista(accionNuevo);
 
   function abrirEditar(rol: Rol) {
-    if (rol.fijo) return;
-    setMenuId(null);
     setEditando({
       id: rol.id,
       nombre: rol.nombre,
@@ -101,23 +105,11 @@ export function CatalogoRoles({
     });
   }
 
-  function confirmarEliminar() {
-    if (!aEliminar) return;
-    const id = aEliminar.id;
-    startEliminar(async () => {
-      const resultado = await eliminar(id);
-      if (!resultado.ok) {
-        setErrorEliminar(resultado.error);
-        return;
-      }
-      setAEliminar(null);
-      router.refresh();
-    });
-  }
-
-  const asignaciones = aEliminar
-    ? (asignacionesPorRol[aEliminar.id] ?? [])
-    : [];
+  const visibles = roles.filter((rol) =>
+    coincideBusqueda(busqueda, [rol.nombre, rol.descripcion, textoAlcanceRol(rol.alcance)]),
+  );
+  const rolEditado = roles.find((rol) => rol.id === editando?.id);
+  const asignaciones = rolEditado ? (asignacionesPorRol[rolEditado.id] ?? []) : [];
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -126,81 +118,40 @@ export function CatalogoRoles({
         {accionEnTopBar ? null : accionNuevo}
       </div>
 
-      <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
-        {roles.map((rol) => {
-          const cantidad = rol.permisos.length;
-          return (
-            <li
-              key={rol.id}
-              className="flex items-center gap-3 px-4 py-3"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  {rol.fijo ? (
-                    <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                  ) : null}
-                  <span className="font-medium">{rol.nombre}</span>
-                  {rol.fijo ? (
-                    <span className="text-xs text-muted-foreground">
-                      Fijo · todos los permisos · todos los clubes
-                    </span>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">
-                      Nivel: {textoAlcanceRol(rol.alcance)}
-                      {" · "}
-                      {cantidad} {cantidad === 1 ? "permiso" : "permisos"}
-                    </span>
-                  )}
-                </div>
+      <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre o nivel" />
+
+      {visibles.length === 0 ? (
+        <VacioDeLista>Ningún rol coincide con la búsqueda.</VacioDeLista>
+      ) : (
+        <GrillaDeLista>
+          {visibles.map((rol) => {
+            const cantidad = rol.permisos.length;
+            return (
+              <TarjetaDeLista
+                key={rol.id}
+                onAbrir={!rol.fijo && puedeEditar ? () => abrirEditar(rol) : undefined}
+                media={
+                  <IconoDeLista>
+                    {rol.fijo ? <Lock aria-hidden /> : <ShieldCheck aria-hidden />}
+                  </IconoDeLista>
+                }
+                titulo={rol.nombre}
+              >
+                <p className="truncate text-xs text-muted-foreground">
+                  {rol.fijo
+                    ? "Fijo · todos los permisos · todos los clubes"
+                    : `Nivel: ${textoAlcanceRol(rol.alcance)} · ${cantidad} ${
+                        cantidad === 1 ? "permiso" : "permisos"
+                      }`}
+                </p>
                 {rol.descripcion && !rol.fijo ? (
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {rol.descripcion}
-                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{rol.descripcion}</p>
                 ) : null}
-              </div>
-              {!rol.fijo && puedeEditar ? (
-                <div className="relative shrink-0">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-9"
-                    aria-label={`Acciones de ${rol.nombre}`}
-                    onClick={() =>
-                      setMenuId((actual) => (actual === rol.id ? null : rol.id))
-                    }
-                  >
-                    <MoreHorizontal className="size-4" />
-                  </Button>
-                  {menuId === rol.id ? (
-                    <div className="absolute right-0 z-10 mt-1 min-w-36 rounded-lg border border-border bg-popover py-1 shadow-md">
-                      <button
-                        type="button"
-                        className="block w-full px-3 py-1.5 text-left text-sm hover:bg-muted"
-                        onClick={() => abrirEditar(rol)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        type="button"
-                        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-destructive hover:bg-muted"
-                        onClick={() => {
-                          setMenuId(null);
-                          setErrorEliminar(null);
-                          setAEliminar(rol);
-                        }}
-                      >
-                        <Trash2 className="size-3.5" />
-                        Eliminar
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+              </TarjetaDeLista>
+            );
+          })}
+        </GrillaDeLista>
+      )}
 
       {editando ? (
         <FormularioRol
@@ -208,58 +159,51 @@ export function CatalogoRoles({
           onClose={() => setEditando(null)}
           crear={crear}
           editar={editar}
+          accionEliminar={
+            rolEditado ? (
+              <BotonEliminar
+                etiqueta="Eliminar rol"
+                titulo={`¿Eliminar «${rolEditado.nombre}»?`}
+                eliminar={async () =>
+                  asignaciones.length > 0
+                    ? {
+                        ok: false,
+                        error: `${textoAsignaciones(asignaciones.length)}. Revocalas antes de eliminarlo.`,
+                      }
+                    : eliminar(rolEditado.id)
+                }
+                alEliminar={() => {
+                  setEditando(null);
+                  router.refresh();
+                }}
+              >
+                {asignaciones.length > 0 ? (
+                  <div className="flex flex-col gap-2">
+                    <p>
+                      {textoAsignaciones(asignaciones.length)}. Revocalas antes de eliminarlo.
+                    </p>
+                    <ul className="list-inside list-disc text-sm">
+                      {asignaciones.slice(0, 8).map((a, i) => (
+                        <li key={`${a.personaNombre}-${i}`}>
+                          {a.personaNombre} · {a.detalle}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p>Se elimina de los roles de este club. Esta acción no se puede deshacer.</p>
+                )}
+              </BotonEliminar>
+            ) : null
+          }
         />
       ) : null}
-
-      <DialogoConfirmar
-        abierto={Boolean(aEliminar)}
-        onCerrar={() => {
-          if (eliminando) return;
-          setAEliminar(null);
-          setErrorEliminar(null);
-        }}
-        titulo={aEliminar ? `¿Eliminar «${aEliminar.nombre}»?` : "¿Eliminar rol?"}
-        accion="Eliminar"
-        accionPendiente="Eliminando…"
-        pendiente={eliminando}
-        error={errorEliminar}
-        onConfirmar={() => {
-          if (asignaciones.length > 0) {
-            setErrorEliminar(
-              `Este rol tiene ${asignaciones.length} ${
-                asignaciones.length === 1
-                  ? "asignación activa"
-                  : "asignaciones activas"
-              }. Revocalas antes de eliminarlo.`,
-            );
-            return;
-          }
-          confirmarEliminar();
-        }}
-      >
-        {asignaciones.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <p>
-              Este rol tiene {asignaciones.length}{" "}
-              {asignaciones.length === 1
-                ? "asignación activa"
-                : "asignaciones activas"}
-              . Revocalas antes de eliminarlo.
-            </p>
-            <ul className="list-inside list-disc text-sm">
-              {asignaciones.slice(0, 8).map((a, i) => (
-                <li key={`${a.personaNombre}-${i}`}>
-                  {a.personaNombre} · {a.detalle}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <p>Se elimina de los roles de este club. Esta acción no se puede deshacer.</p>
-        )}
-      </DialogoConfirmar>
     </div>
   );
+}
+
+function textoAsignaciones(cantidad: number): string {
+  return `Este rol tiene ${cantidad} ${cantidad === 1 ? "asignación activa" : "asignaciones activas"}`;
 }
 
 function FormularioRol({
@@ -267,7 +211,9 @@ function FormularioRol({
   onClose,
   crear,
   editar,
+  accionEliminar,
 }: {
+  accionEliminar: ReactNode;
   edicion: Edicion;
   onClose: () => void;
   crear: (formData: FormData) => Promise<ResultadoConId>;
@@ -358,6 +304,7 @@ function FormularioRol({
             <Label htmlFor="rol-nombre">Nombre</Label>
             <Input
               id="rol-nombre"
+              className={CLASE_CAMPO}
               value={nombre}
               maxLength={LARGO_MAXIMO_NOMBRE_ROL}
               onChange={(e) => setNombre(e.target.value)}
@@ -368,6 +315,7 @@ function FormularioRol({
             <Label htmlFor="rol-descripcion">Descripción</Label>
             <Input
               id="rol-descripcion"
+              className={CLASE_CAMPO}
               value={descripcion}
               maxLength={LARGO_MAXIMO_DESCRIPCION_ROL}
               onChange={(e) => setDescripcion(e.target.value)}
@@ -479,7 +427,8 @@ function FormularioRol({
           ) : null}
         </div>
 
-        <SheetFooter className="gap-2 border-t border-border px-4 py-3 sm:flex-row">
+        <SheetFooter className="flex-row justify-end gap-2 border-t border-border px-4 py-3">
+          <div className="mr-auto">{accionEliminar}</div>
           <Button
             type="button"
             variant="outline"

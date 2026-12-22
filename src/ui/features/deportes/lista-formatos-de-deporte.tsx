@@ -9,6 +9,7 @@ import {
   type FormatoDeporte,
 } from "@/dominio/deportes";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 
@@ -99,15 +100,15 @@ export function ListaFormatosDeDeporte({
               <span className="text-xs text-muted-foreground">
                 {tipoCanchaEfectivo(tipoCanchaDeporte, formato.tipoCancha) ?? "Sin tipo de cancha"}
               </span>
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                disabled={pendiente}
-                onClick={() => correr(() => borrar(formato.id))}
+              <BotonEliminar
+                etiqueta="Eliminar"
+                titulo={`¿Eliminar «${formato.nombre}»?`}
+                tamano="sm"
+                eliminar={() => borrar(formato.id)}
+                alEliminar={() => router.refresh()}
               >
-                Borrar
-              </Button>
+                <p>Se quita de los formatos de {nombreDeporte}. No se puede deshacer.</p>
+              </BotonEliminar>
             </li>
           ))}
         </ul>

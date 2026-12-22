@@ -3,6 +3,15 @@
 import { useMemo, useState, useTransition } from "react";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Mail } from "lucide-react";
+import { coincideBusqueda } from "@/dominio/busqueda";
+import {
+  BarraDeLista,
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -97,6 +106,7 @@ export function PantallaAdminsReal({
   const searchParams = useSearchParams();
   const confirmarId = searchParams.get("confirmar");
   const [email, setEmail] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [mensaje, setMensaje] = useState<
     { tipo: "aviso" | "error"; texto: string } | null
   >(null);
@@ -184,6 +194,13 @@ export function PantallaAdminsReal({
       router.refresh();
     });
   }
+
+  const adminsVisibles = admins.filter((admin) =>
+    coincideBusqueda(busqueda, [admin.nombre, admin.email]),
+  );
+  const invitacionesVisibles = invitaciones.filter((invitacion) =>
+    coincideBusqueda(busqueda, [invitacion.email]),
+  );
 
   function agregar(evento: React.FormEvent) {
     evento.preventDefault();
@@ -274,63 +291,63 @@ export function PantallaAdminsReal({
           </p>
         ) : null}
 
-        {admins.length === 0 && invitaciones.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Todavía no hay Admins en este club.
-          </p>
+        <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre o email" />
+
+        {adminsVisibles.length === 0 && invitacionesVisibles.length === 0 ? (
+          <VacioDeLista>
+            {admins.length === 0 && invitaciones.length === 0
+              ? "Todavía no hay Admins en este club."
+              : "Nadie coincide con la búsqueda."}
+          </VacioDeLista>
         ) : (
-          <ul className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
-            {admins.map((admin, indice) => (
-              <li
+          <GrillaDeLista>
+            {adminsVisibles.map((admin) => (
+              <TarjetaDeLista
                 key={admin.usuarioId}
-                className={
-                  indice === 0 ? "flex items-center gap-3 px-3 py-3" : "flex items-center gap-3 border-t border-border px-3 py-3"
+                media={
+                  <IconoDeLista>
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {inicialesDesdeNombre(admin.nombre)}
+                    </span>
+                  </IconoDeLista>
+                }
+                titulo={admin.nombre}
+                accion={
+                  errorAlQuitarAdmin({
+                    actorUsuarioId: usuarioId,
+                    objetivoUsuarioId: admin.usuarioId,
+                    esSuperAdmin: paneles.esSuperAdmin,
+                  }) ? null : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="h-11 px-3 text-sm text-destructive"
+                      onClick={() => pedirQuitar(admin)}
+                    >
+                      Quitar
+                    </Button>
+                  )
                 }
               >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
-                  {inicialesDesdeNombre(admin.nombre)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{admin.nombre}</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {admin.email}
-                  </p>
-                </div>
-                {errorAlQuitarAdmin({
-                  actorUsuarioId: usuarioId,
-                  objetivoUsuarioId: admin.usuarioId,
-                  esSuperAdmin: paneles.esSuperAdmin,
-                }) ? null : (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-11 px-3 text-sm"
-                    onClick={() => pedirQuitar(admin)}
-                  >
-                    Quitar
-                  </Button>
-                )}
-              </li>
+                <p className="truncate text-xs text-muted-foreground">{admin.email}</p>
+              </TarjetaDeLista>
             ))}
-            {invitaciones.map((invitacion) => (
-              <li
+            {invitacionesVisibles.map((invitacion) => (
+              <TarjetaDeLista
                 key={invitacion.id}
-                className="flex items-center gap-3 border-t border-border px-3 py-3"
+                media={
+                  <IconoDeLista>
+                    <Mail aria-hidden />
+                  </IconoDeLista>
+                }
+                titulo={invitacion.email}
               >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
-                  @
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{invitacion.email}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Invitación pendiente
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
+                <p className="text-xs text-muted-foreground">Invitación pendiente</p>
+                <div className="mt-1 flex flex-wrap gap-1">
                   <Button
                     type="button"
-                    variant="ghost"
-                    className="h-11 px-3 text-sm"
+                    variant="outline"
+                    size="sm"
                     onClick={() => reenviarLink(invitacion)}
                     disabled={pending}
                   >
@@ -339,16 +356,16 @@ export function PantallaAdminsReal({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="h-11 px-3 text-sm"
+                    size="sm"
                     onClick={() => cancelarInvitacion(invitacion)}
                     disabled={pending}
                   >
                     Cancelar
                   </Button>
                 </div>
-              </li>
+              </TarjetaDeLista>
             ))}
-          </ul>
+          </GrillaDeLista>
         )}
       </div>
 

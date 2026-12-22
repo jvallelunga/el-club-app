@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   ICONO_DEPORTE_POR_DEFECTO,
@@ -12,13 +12,12 @@ import {
 } from "@/dominio/deportes";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
+import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Textarea } from "@/ui/nativos/textarea";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
-
-const CAMPO = "h-12 rounded-xl px-3 text-base";
 
 // Se guarda desde la barra fija, así que el resultado puede quedar fuera de la vista.
 const traerALaVista = (mensaje: HTMLElement | null) => mensaje?.scrollIntoView({ block: "center" });
@@ -29,12 +28,15 @@ export function FormularioDeporte({
   guardar,
   rutaDeportes,
   cancelarHref,
+  accionEliminar,
 }: {
   inicial?: Deporte;
   guardar: (formData: FormData) => Promise<ResultadoSimple | ResultadoConId>;
   /** Al crear, se va a `${rutaDeportes}/${id}`. */
   rutaDeportes?: string;
   cancelarHref: string;
+  /** Va a la izquierda de la barra inferior. */
+  accionEliminar?: ReactNode;
 }) {
   const router = useRouter();
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
@@ -89,7 +91,7 @@ export function FormularioDeporte({
           placeholder="Rugby masculino"
           maxLength={LARGO_MAXIMO_NOMBRE_DEPORTE}
           required
-          className={CAMPO}
+          className={CLASE_CAMPO}
         />
       </div>
 
@@ -146,7 +148,7 @@ export function FormularioDeporte({
           onChange={(e) => setTipoCancha(e.target.value)}
           placeholder="Cancha de rugby"
           maxLength={LARGO_MAXIMO_TIPO_CANCHA}
-          className={CAMPO}
+          className={CLASE_CAMPO}
         />
       </div>
 
@@ -166,6 +168,7 @@ export function FormularioDeporte({
         etiqueta={inicial ? "Guardar cambios" : "Guardar"}
         pendiente={pendiente}
         deshabilitado={!nombre.trim()}
+        izquierda={accionEliminar}
       />
     </form>
   );

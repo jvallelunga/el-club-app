@@ -14,12 +14,24 @@ import {
   type VinculoJugador,
 } from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { coincideBusqueda } from "@/dominio/busqueda";
+import {
+  BarraDeLista,
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
+import { Badge } from "@/ui/nativos/badge";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { Interruptor } from "@/ui/compartidos/interruptor";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
+
+const CLASE_ENLACE =
+  "rounded-md text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /**
  * Los deportes del club. El Admin ve los que el Super Admin habilitó.
@@ -57,6 +69,7 @@ export function DeportesDelClub({
   const [aQuitar, setAQuitar] = useState<DeporteDelClub | null>(null);
   const [errorQuitar, setErrorQuitar] = useState<string | null>(null);
   const [quitando, startQuitar] = useTransition();
+  const [busqueda, setBusqueda] = useState("");
   const [sumando, setSumando] = useState<string | null>(null);
   const [errorSumar, setErrorSumar] = useState<string | null>(null);
   const [, startSumar] = useTransition();
@@ -111,13 +124,16 @@ export function DeportesDelClub({
     ? textoConfirmacionQuitarDeporte(impactoAlQuitarDeporte(vinculosJugador, aQuitar.id))
     : null;
   const tuvoPlantel = aQuitar ? deportesConPlantel.includes(aQuitar.id) : false;
-  const visibles = puedeHabilitar
+  const delClub = puedeHabilitar
     ? deportes.filter((deporte) => !deporte.archivado)
     : deportes.filter((deporte) => deporte.enClub && !deporte.archivado);
-  const archivados = deportes.filter((deporte) => deporte.archivado);
+  const coinciden = (deporte: DeporteDelClub) =>
+    coincideBusqueda(busqueda, [deporte.nombre, deporte.tipoCancha]);
+  const visibles = delClub.filter(coinciden);
+  const archivados = deportes.filter((deporte) => deporte.archivado && coinciden(deporte));
 
   return (
-    <div className="@container flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <EncabezadoPanel>
           {puedeHabilitar
@@ -137,94 +153,77 @@ export function DeportesDelClub({
         </p>
       ) : null}
 
+      <BarraDeLista
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
+        placeholder="Nombre o tipo de cancha"
+      />
+
       {visibles.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-          {puedeHabilitar
-            ? "Todavía no hay deportes en el catálogo. Los crea el Super Admin."
-            : "Todavía no hay deportes habilitados. Los habilita el Super Admin."}
-        </p>
+        <VacioDeLista>
+          {delClub.length > 0
+            ? "Ningún deporte coincide con la búsqueda."
+            : puedeHabilitar
+              ? "Todavía no hay deportes en el catálogo. Los crea el Super Admin."
+              : "Todavía no hay deportes habilitados. Los habilita el Super Admin."}
+        </VacioDeLista>
       ) : (
-        <ul className="divide-y divide-border rounded-md border border-border bg-card">
+        <GrillaDeLista>
           {visibles.map((deporte) => {
             const borrado = deporte.borradoEn !== null;
-            const texto = (
-              <>
-                <span className={cn("block font-medium", borrado && "line-through")}>
-                  {deporte.nombre}
-                </span>
-                <span className="block text-xs text-muted-foreground">
+            return (
+              <TarjetaDeLista
+                key={deporte.id}
+                href={deporte.enClub ? rutaDivisiones(deporte.id) : undefined}
+                className={cn(borrado && "text-muted-foreground")}
+                media={
+                  <IconoDeLista>
+                    <IconoDeporte clave={deporte.icono} />
+                  </IconoDeLista>
+                }
+                titulo={<span className={cn(borrado && "line-through")}>{deporte.nombre}</span>}
+                accion={
+                  borrado ? (
+                    <Badge variant="outline">Borrado</Badge>
+                  ) : puedeHabilitar ? (
+                    <Interruptor
+                      encendido={deporte.enClub}
+                      pendiente={sumando === deporte.id}
+                      etiqueta={`${deporte.nombre} en el club`}
+                      onClick={() => {
+                        if (deporte.enClub) {
+                          setErrorQuitar(null);
+                          setAQuitar(deporte);
+                        } else {
+                          sumarDeporte(deporte);
+                        }
+                      }}
+                    />
+                  ) : null
+                }
+              >
+                <p className="truncate text-xs text-muted-foreground">
                   {borrado
                     ? "Borrado del catálogo: ya no se puede volver a habilitar."
-                    : deporte.tipoCancha ?? "Sin tipo de cancha"}
-                </span>
-              </>
-            );
-            return (
-              <li
-                key={deporte.id}
-                className={cn(
-                  "flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 @lg:flex-nowrap",
-                  borrado && "text-muted-foreground",
-                )}
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-                  <IconoDeporte clave={deporte.icono} className="size-5" />
-                </span>
+                    : (deporte.tipoCancha ?? "Sin tipo de cancha")}
+                </p>
                 {deporte.enClub ? (
-                  <Link
-                    href={rutaDivisiones(deporte.id)}
-                    className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    {texto}
-                  </Link>
-                ) : (
-                  <div className="min-w-0 flex-1">{texto}</div>
-                )}
-                {deporte.enClub ? (
-                  <div className="order-last flex w-full flex-wrap items-center gap-1 pl-11 @lg:order-none @lg:w-auto @lg:shrink-0 @lg:flex-nowrap @lg:pl-0">
-                    <Link
-                      href={rutaDivisiones(deporte.id)}
-                      className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
+                  <div className="relative z-10 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                    <Link href={rutaDivisiones(deporte.id)} className={CLASE_ENLACE}>
                       {textoCantidadActividades(cantidadActividades(deporte.id))}
                     </Link>
-                    <Link
-                      href={rutaDivisiones(deporte.id)}
-                      className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
+                    <Link href={rutaDivisiones(deporte.id)} className={CLASE_ENLACE}>
                       {textoCantidadDivisiones(cantidadDivisiones(deporte.id))}
                     </Link>
-                    <Link
-                      href={rutaJugadores(deporte.id)}
-                      className="rounded-md px-2 py-1 text-xs font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
+                    <Link href={rutaJugadores(deporte.id)} className={CLASE_ENLACE}>
                       {textoJugadores(cantidadJugadores(deporte.id))}
                     </Link>
                   </div>
                 ) : null}
-                {borrado ? (
-                  <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs">
-                    Borrado
-                  </span>
-                ) : puedeHabilitar ? (
-                  <Interruptor
-                    encendido={deporte.enClub}
-                    pendiente={sumando === deporte.id}
-                    etiqueta={`${deporte.nombre} en el club`}
-                    onClick={() => {
-                      if (deporte.enClub) {
-                        setErrorQuitar(null);
-                        setAQuitar(deporte);
-                      } else {
-                        sumarDeporte(deporte);
-                      }
-                    }}
-                  />
-                ) : null}
-              </li>
+              </TarjetaDeLista>
             );
           })}
-        </ul>
+        </GrillaDeLista>
       )}
 
       {archivados.length > 0 ? (
@@ -236,27 +235,25 @@ export function DeportesDelClub({
               lectura.
             </p>
           </div>
-          <ul className="divide-y divide-border rounded-md border border-border bg-card">
+          <GrillaDeLista>
             {archivados.map((deporte) => (
-              <li key={deporte.id} className="flex items-center gap-3 px-4 py-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-                  <IconoDeporte clave={deporte.icono} className="size-5" />
-                </span>
-                <Link
-                  href={rutaDivisiones(deporte.id)}
-                  className="min-w-0 flex-1 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span className="block font-medium">{deporte.nombre}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    {textoCantidadDivisiones(cantidadDivisiones(deporte.id))}
-                  </span>
-                </Link>
-                <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                  Archivado
-                </span>
-              </li>
+              <TarjetaDeLista
+                key={deporte.id}
+                href={rutaDivisiones(deporte.id)}
+                media={
+                  <IconoDeLista>
+                    <IconoDeporte clave={deporte.icono} />
+                  </IconoDeLista>
+                }
+                titulo={deporte.nombre}
+                accion={<Badge variant="outline">Archivado</Badge>}
+              >
+                <p className="text-xs text-muted-foreground">
+                  {textoCantidadDivisiones(cantidadDivisiones(deporte.id))}
+                </p>
+              </TarjetaDeLista>
             ))}
-          </ul>
+          </GrillaDeLista>
         </section>
       ) : null}
 

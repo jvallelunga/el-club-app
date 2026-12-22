@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -29,7 +29,9 @@ export function FormularioInstalacion({
   guardar,
   inicial,
   etiquetaBoton,
+  accionEliminar,
 }: {
+  accionEliminar?: ReactNode;
   destino: string;
   guardar: (formData: FormData) => Promise<ResultadoGuardarInstalacion>;
   inicial?: InicialInstalacion;
@@ -146,6 +148,7 @@ export function FormularioInstalacion({
         cancelarHref={destino}
         etiqueta={textoBoton}
         pendiente={pending}
+        izquierda={accionEliminar}
       />
     </form>
   );

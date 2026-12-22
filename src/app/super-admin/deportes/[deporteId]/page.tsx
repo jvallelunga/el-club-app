@@ -3,7 +3,10 @@ import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { FormularioDeporte } from "@/ui/features/deportes/formulario-deporte";
 import { ListaFormatosDeDeporte } from "@/ui/features/deportes/lista-formatos-de-deporte";
 import { ListaPosicionesDeJuego } from "@/ui/features/deportes/lista-posiciones-de-juego";
-import { editarDeporte } from "@/datos/comandos/deportes";
+import { borrarDeporte, editarDeporte } from "@/datos/comandos/deportes";
+import { clubesPorDeporte } from "@/datos/consultas/deportes-del-club";
+import { jugadoresPorDeporte } from "@/datos/consultas/jugadores";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import {
   borrarFormato,
   crearFormato,
@@ -21,7 +24,7 @@ import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { listarDeportes } from "@/datos/consultas/deportes";
 import { formatosDelDeporte } from "@/datos/consultas/formatos";
 import { posicionesPorDeporte } from "@/datos/consultas/posiciones-de-juego";
-import { deporteEditable } from "@/dominio/deportes";
+import { deporteEditable, textoUso } from "@/dominio/deportes";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +38,11 @@ export default async function PaginaDeporte({
   const paneles = await panelesDeLaSesion(sesion);
   const deporte = deporteEditable(await listarDeportes(), deporteId);
   if (!deporte) notFound();
-  const [formatos, posiciones] = await Promise.all([
+  const [formatos, posiciones, clubes, jugadores] = await Promise.all([
     formatosDelDeporte(deporte.id),
     posicionesPorDeporte(),
+    clubesPorDeporte(),
+    jugadoresPorDeporte(),
   ]);
 
   return (
@@ -53,6 +58,21 @@ export default async function PaginaDeporte({
           inicial={deporte}
           guardar={editarDeporte.bind(null, deporte.id)}
           cancelarHref="/super-admin/deportes"
+          accionEliminar={
+            <BotonEliminar
+              etiqueta="Eliminar deporte"
+              titulo={`¿Eliminar «${deporte.nombre}» del catálogo?`}
+              eliminar={borrarDeporte.bind(null, deporte.id)}
+              volverHref="/super-admin/deportes"
+            >
+              <p>{textoUso(clubes[deporte.id] ?? 0, jugadores[deporte.id] ?? 0)}</p>
+              <p>
+                Los clubes ya no lo van a poder elegir, y los que lo tienen lo ven marcado como
+                borrado. Los vínculos con clubes y jugadores no se cortan. Queda en «Ver borrados»
+                y ya no se puede editar.
+              </p>
+            </BotonEliminar>
+          }
         />
         <ListaFormatosDeDeporte
           deporteId={deporte.id}

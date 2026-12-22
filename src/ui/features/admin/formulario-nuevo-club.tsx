@@ -28,7 +28,8 @@ import {
 } from "@/dominio/nuevo-club";
 import type { Deporte } from "@/dominio/deportes";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { CampoConEscudo } from "@/ui/compartidos/campo-con-escudo";
+import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { CLASE_CAMPO, CLASE_OPCION, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 
 export type ResultadoCrearClubCliente =
   | { ok: true; slug: string }
@@ -77,10 +78,7 @@ export function FormularioNuevoClubReal({
   const [editaSlug, setEditaSlug] = useState(esEdicion);
   const [escudoArchivo, setEscudoArchivo] = useState<File | null>(null);
   const [escudo, setEscudo] = useState<string | null>(inicial?.escudo ?? null);
-  const [nombreArchivo, setNombreArchivo] = useState<string | null>(
-    esEdicion && inicial?.escudo ? "Escudo actual" : null,
-  );
-  const [errorEscudo, setErrorEscudo] = useState<string | null>(null);
+  const [quitarEscudo, setQuitarEscudo] = useState(false);
   const [marca, setMarca] = useState<string>(
     inicial?.colorPrincipal ?? COLOR_MARCA_VACIO,
   );
@@ -137,29 +135,8 @@ export function FormularioNuevoClubReal({
     marcaOscuro,
     secundarioOscuro: color2Oscuro,
   });
-  if (errorEscudo) errores.escudo = errorEscudo;
   const hayErrores = Object.keys(errores).length > 0;
   const mostrarErrores = intento;
-
-  function elegirEscudo(archivo: File | undefined) {
-    if (!archivo) return;
-    const error = validarArchivoEscudo(archivo.type, archivo.size);
-    if (error) {
-      setEscudoArchivo(null);
-      setNombreArchivo(archivo.name);
-      setEscudo(inicial?.escudo ?? null);
-      setErrorEscudo(error);
-      return;
-    }
-    setErrorEscudo(null);
-    setEscudoArchivo(archivo);
-    setNombreArchivo(archivo.name);
-    const lector = new FileReader();
-    lector.onload = () => {
-      if (typeof lector.result === "string") setEscudo(lector.result);
-    };
-    lector.readAsDataURL(archivo);
-  }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -185,6 +162,7 @@ export function FormularioNuevoClubReal({
       formData.set("dominioBase", dominioBase.trim().toLowerCase());
     }
     if (escudoArchivo) formData.set("escudo", escudoArchivo);
+    if (quitarEscudo) formData.set("quitarEscudo", "si");
     if (!esEdicion) {
       for (const deporteId of deportesElegidos) {
         formData.append("deporteId", deporteId);
@@ -228,7 +206,7 @@ export function FormularioNuevoClubReal({
               placeholder="Nombre del club"
               autoComplete="off"
               aria-invalid={mostrarErrores && Boolean(errores.nombre)}
-              className="h-12 px-3 text-base"
+              className={CLASE_CAMPO}
             />
             {mostrarErrores && errores.nombre ? (
               <p className="text-sm text-destructive" role="alert">
@@ -261,8 +239,8 @@ export function FormularioNuevoClubReal({
               aria-invalid={mostrarErrores && Boolean(errores.slug)}
               className={
                 esEdicion
-                  ? "h-12 bg-muted px-3 font-mono text-base"
-                  : "h-12 px-3 font-mono text-base"
+                  ? `${CLASE_CAMPO} bg-muted font-mono`
+                  : `${CLASE_CAMPO} font-mono`
               }
             />
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -297,48 +275,28 @@ export function FormularioNuevoClubReal({
             <Label htmlFor="escudo-club" className="text-sm">
               Escudo
             </Label>
-            <CampoConEscudo
+            <CampoImagen
+              id="escudo-club"
+              name="escudo"
+              nombreQuitar="quitarEscudo"
+              accept={ESCUDO_ACCEPT}
+              actual={inicial?.escudo ?? null}
               club={{
                 nombre,
-                escudo,
                 colorPrincipal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
                 color2,
               }}
-            >
-              <label
-                htmlFor="escudo-club"
-                className="flex h-12 cursor-pointer items-center gap-3 border border-input bg-background px-3 text-sm"
-              >
-                <span className="shrink-0 rounded-lg bg-muted px-3 py-1.5 font-medium whitespace-nowrap">
-                  {esEdicion ? "Reemplazar imagen" : "Subir imagen"}
-                </span>
-                <span className="min-w-0 truncate text-muted-foreground">
-                  {nombreArchivo ?? "Ningún archivo elegido"}
-                </span>
-                <input
-                  id="escudo-club"
-                  name="escudo"
-                  type="file"
-                  accept={ESCUDO_ACCEPT}
-                  onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
-                  className="sr-only"
-                />
-              </label>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales.
-              </p>
-            </CampoConEscudo>
-            {mostrarErrores && errores.escudo ? (
-              <p className="text-sm text-destructive" role="alert">
-                {errores.escudo}
-              </p>
-            ) : null}
+              ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
+              validar={(archivo) => validarArchivoEscudo(archivo.type, archivo.size)}
+              onCambiar={({ archivo, vista, quitar }) => {
+                setEscudoArchivo(archivo);
+                setEscudo(vista);
+                setQuitarEscudo(quitar);
+              }}
+            />
           </div>
 
-          <div className="flex flex-col gap-4 rounded-md border border-border p-4">
-            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              Modo de color del club
-            </p>
+          <SeccionDeFormulario titulo="Modo de color del club">
             <div className="grid gap-2">
               {(
                 [
@@ -350,7 +308,7 @@ export function FormularioNuevoClubReal({
               ).map(([valor, etiqueta]) => (
                 <label
                   key={valor}
-                  className="flex cursor-pointer items-center gap-3 rounded-md border border-border px-3 py-2 hover:bg-muted"
+                  className={CLASE_OPCION}
                 >
                   <input
                     type="radio"
@@ -358,7 +316,7 @@ export function FormularioNuevoClubReal({
                     checked={modoColor === valor}
                     onChange={() => setModoColor(valor)}
                   />
-                  <span className="text-sm">{etiqueta}</span>
+                  <span>{etiqueta}</span>
                 </label>
               ))}
             </div>
@@ -368,12 +326,9 @@ export function FormularioNuevoClubReal({
                 igual.
               </p>
             ) : null}
-          </div>
+          </SeccionDeFormulario>
 
-          <div className="flex flex-col gap-4 rounded-md border border-border p-4">
-            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              Colores
-            </p>
+          <SeccionDeFormulario titulo="Colores">
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -455,7 +410,7 @@ export function FormularioNuevoClubReal({
                 texto sobre el acento se calculan solos, con contraste AA.
               </p>
             )}
-          </div>
+          </SeccionDeFormulario>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="dominio-club" className="text-sm">
@@ -479,8 +434,8 @@ export function FormularioNuevoClubReal({
               aria-invalid={mostrarErrores && Boolean(errores.dominioBase)}
               className={
                 dominioSoloLectura
-                  ? "h-12 bg-muted px-3 font-mono text-base"
-                  : "h-12 px-3 font-mono text-base"
+                  ? `${CLASE_CAMPO} bg-muted font-mono`
+                  : `${CLASE_CAMPO} font-mono`
               }
             />
             <p className="text-xs leading-relaxed text-muted-foreground">

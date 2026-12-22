@@ -72,7 +72,18 @@ import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
 import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
-import { EliminarClub } from "@/ui/features/admin/eliminar-club";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
+import {
+  BarraDeLista,
+  FiltroDeLista,
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
+import { ListaSedes } from "@/ui/features/sedes/lista-sedes";
 import { AccionesClubPropuesto } from "@/ui/features/admin/acciones-club-propuesto";
 import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
 import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
@@ -519,6 +530,8 @@ export function CatalogoDesignSystem() {
           </div>
         </section>
 
+        <EjemploDeListadosYFormularios />
+
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Deportes y actividades</h2>
           <p className="text-sm text-muted-foreground">
@@ -529,7 +542,6 @@ export function CatalogoDesignSystem() {
             deportes={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
             clubesPorDeporte={{ rugby: 1, hockey: 1 }}
             jugadoresPorDeporte={{ rugby: 18, hockey: 12 }}
-            borrar={okCatalogo}
             rutaDeportes="#deportes"
           />
           <p className="text-sm text-muted-foreground">
@@ -916,7 +928,6 @@ export function CatalogoDesignSystem() {
             puedeEditar
             guardar={async () => ({ ok: true })}
           />
-          <EliminarClub nombre="Club Atlético Ejemplo" eliminar={async () => ({ ok: true })} />
           <ListaClubesSuperAdmin
             afiliados={[
               {
@@ -1598,6 +1609,91 @@ export function CatalogoDesignSystem() {
         </section>
       </div>
     </ProveedorPaleta>
+  );
+}
+
+function EjemploDeListadosYFormularios() {
+  const [busqueda, setBusqueda] = useState("");
+  const [estado, setEstado] = useState("");
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="font-display text-2xl uppercase">Listados y formularios</h2>
+      <p className="text-sm text-muted-foreground">
+        Todo listado: buscador primero, filtros después y una grilla de tarjetas. Se toca la
+        tarjeta para entrar a editar; eliminar vive en la edición, en rojo y a la izquierda.
+      </p>
+      <BarraDeLista
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
+        placeholder="Nombre"
+        resumen="2 clubes"
+      >
+        <FiltroDeLista etiqueta="Mostrar" valor={estado} onCambiar={setEstado}>
+          <option value="">Todos</option>
+          <option value="activos">Activos</option>
+        </FiltroDeLista>
+      </BarraDeLista>
+      <GrillaDeLista>
+        <TarjetaDeLista
+          href="#listados"
+          media={<EscudoClub club={AVATARES_CATALOGO[1]} tamano="lg" />}
+          titulo="Tarjeta con avatar"
+        >
+          <p className="text-xs text-muted-foreground">Toda la tarjeta es el link.</p>
+        </TarjetaDeLista>
+        <TarjetaDeLista
+          onAbrir={() => {}}
+          media={
+            <IconoDeLista>
+              <span aria-hidden>Ab</span>
+            </IconoDeLista>
+          }
+          titulo="Tarjeta con acción aparte"
+          accion={<Badge variant="outline">Archivado</Badge>}
+        >
+          <p className="text-xs text-muted-foreground">Abre un panel de edición.</p>
+        </TarjetaDeLista>
+      </GrillaDeLista>
+      <VacioDeLista>Ningún resultado coincide con la búsqueda.</VacioDeLista>
+      <ListaSedes
+        sedes={[
+          {
+            id: "predio",
+            nombre: "Predio",
+            direccion: "Ruta 226",
+            cantidadInstalaciones: 3,
+          },
+        ]}
+        hrefSede="#sedes"
+      />
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="catalogo-campo">Campo de formulario</Label>
+          <Input id="catalogo-campo" className={CLASE_CAMPO} placeholder="Nombre" />
+        </div>
+        <CampoImagen
+          id="catalogo-imagen"
+          name="imagenDeEjemplo"
+          nombreQuitar="quitarImagenDeEjemplo"
+          accept="image/png,image/jpeg"
+          actual="/marca/logo-icon.svg"
+          ayuda="PNG o JPG."
+        />
+        <SeccionDeFormulario titulo="Sección de formulario">
+          <p className="text-sm text-muted-foreground">Agrupa campos relacionados.</p>
+        </SeccionDeFormulario>
+        <div>
+          <BotonEliminar
+            etiqueta="Eliminar club"
+            titulo="¿Eliminar Club Atlético Ejemplo?"
+            siempreConTexto
+            eliminar={async () => ({ ok: true })}
+          >
+            <p>Esta acción no se puede deshacer.</p>
+          </BotonEliminar>
+        </div>
+      </div>
+    </section>
   );
 }
 

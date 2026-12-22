@@ -3,7 +3,8 @@ import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { FormularioInstalacion } from "@/ui/features/sedes/formulario-instalacion";
-import { actualizarInstalacion } from "@/datos/comandos/sedes";
+import { actualizarInstalacion, eliminarInstalacion } from "@/datos/comandos/sedes";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { instalacionPorId, sedePorId } from "@/datos/consultas/sedes";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -34,6 +35,11 @@ export default async function PaginaEditarInstalacion({
   async function guardar(formData: FormData) {
     "use server";
     return actualizarInstalacion(clubId, sedeId, instalacionId, formData);
+  }
+
+  async function eliminar() {
+    "use server";
+    return eliminarInstalacion(clubId, sedeId, instalacionId);
   }
 
   return (
@@ -77,6 +83,16 @@ export default async function PaginaEditarInstalacion({
           }}
           guardar={guardar}
           etiquetaBoton="Guardar instalación"
+          accionEliminar={
+            <BotonEliminar
+              etiqueta="Eliminar instalación"
+              titulo={`¿Eliminar «${instalacion.nombre}»?`}
+              eliminar={eliminar}
+              volverHref={`/c/${club.slug}/sedes/${sede.id}`}
+            >
+              <p>Se quita de la sede. Esta acción no se puede deshacer.</p>
+            </BotonEliminar>
+          }
         />
       </div>
     </ShellAdmin>

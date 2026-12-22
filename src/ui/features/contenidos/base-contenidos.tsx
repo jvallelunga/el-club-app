@@ -2,12 +2,15 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import {
   filtrarContenidos,
   quienesSubieron,
   tagsDeLaBase,
   type ContenidoEnLista,
 } from "@/dominio/contenidos";
+import { coincideBusqueda } from "@/dominio/busqueda";
+import { BarraDeLista, FiltroDeLista, VacioDeLista } from "@/ui/compartidos/lista";
 import type { ResultadoConId } from "@/dominio/resultado";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
@@ -20,7 +23,6 @@ import {
 } from "@/ui/nativos/dialog";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
-import { Select } from "@/ui/nativos/select";
 import { Textarea } from "@/ui/nativos/textarea";
 import { CLASE_GRILLA_CONTENIDOS } from "./grilla-contenidos";
 import { TarjetaContenido } from "./tarjeta-contenido";
@@ -35,6 +37,7 @@ export function BaseContenidos({
   cargar: (formData: FormData) => Promise<ResultadoConId>;
 }) {
   const router = useRouter();
+  const [busqueda, setBusqueda] = useState("");
   const [tag, setTag] = useState("");
   const [subidoPor, setSubidoPor] = useState("");
   const [abierto, setAbierto] = useState(false);
@@ -48,13 +51,16 @@ export function BaseContenidos({
       filtrarContenidos(contenidos, {
         tags: tag ? [tag] : [],
         subidoPorUsuarioId: subidoPor || null,
-      }),
-    [contenidos, tag, subidoPor],
+      }).filter((contenido) =>
+        coincideBusqueda(busqueda, [contenido.titulo, contenido.descripcion, ...contenido.tags]),
+      ),
+    [contenidos, busqueda, tag, subidoPor],
   );
   const accionCargar = useMemo(
     () =>
       puedeGestionar ? (
         <Button type="button" onClick={() => setAbierto(true)}>
+          <Plus className="size-4" />
           Cargar contenido
         </Button>
       ) : null,
@@ -76,41 +82,30 @@ export function BaseContenidos({
   }
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-        <div className="grid w-full gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
-          <div className="flex flex-col gap-1.5 sm:w-56">
-            <Label htmlFor="filtro-tag">Tag</Label>
-            <Select
-              id="filtro-tag"
-              value={tag}
-              onChange={(e) => setTag(e.target.value)}
-            >
-              <option value="">Todos</option>
-              {tags.map((nombre) => (
-                <option key={nombre} value={nombre}>
-                  {nombre}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5 sm:w-56">
-            <Label htmlFor="filtro-autor">Quién lo subió</Label>
-            <Select
-              id="filtro-autor"
-              value={subidoPor}
-              onChange={(e) => setSubidoPor(e.target.value)}
-            >
-              <option value="">Todos</option>
-              {autores.map((autor) => (
-                <option key={autor.usuarioId} value={autor.usuarioId}>
-                  {autor.nombre}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        {puedeGestionar ? (
+    <div className="flex w-full flex-col gap-6">
+      <BarraDeLista
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
+        placeholder="Título, descripción o tag"
+      >
+        <FiltroDeLista etiqueta="Tag" valor={tag} onCambiar={setTag}>
+          <option value="">Todos</option>
+          {tags.map((nombre) => (
+            <option key={nombre} value={nombre}>
+              {nombre}
+            </option>
+          ))}
+        </FiltroDeLista>
+        <FiltroDeLista etiqueta="Quién lo subió" valor={subidoPor} onCambiar={setSubidoPor}>
+          <option value="">Todos</option>
+          {autores.map((autor) => (
+            <option key={autor.usuarioId} value={autor.usuarioId}>
+              {autor.nombre}
+            </option>
+          ))}
+        </FiltroDeLista>
+      </BarraDeLista>
+      {puedeGestionar ? (
           <Dialog open={abierto} onOpenChange={setAbierto}>
             {enTopBar ? null : (
               <Button type="button" className="w-full sm:w-auto" onClick={() => setAbierto(true)}>
@@ -169,14 +164,13 @@ export function BaseContenidos({
             </DialogContent>
           </Dialog>
         ) : null}
-      </div>
 
       {visibles.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <VacioDeLista>
           {contenidos.length === 0
             ? "Todavía no hay contenidos en la base del club."
-            : "Ningún contenido coincide con los filtros."}
-        </p>
+            : "Ningún contenido coincide con la búsqueda."}
+        </VacioDeLista>
       ) : (
         <div className={CLASE_GRILLA_CONTENIDOS}>
           {visibles.map((contenido) => (

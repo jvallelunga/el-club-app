@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 
@@ -100,15 +101,15 @@ export function ListaPosicionesDeJuego({
               >
                 {posicion.ofrecida ? "Dejar de ofrecer" : "Volver a ofrecer"}
               </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                disabled={pendiente}
-                onClick={() => correr(() => borrar(posicion.id))}
+              <BotonEliminar
+                etiqueta="Eliminar"
+                titulo={`¿Eliminar «${posicion.nombre}»?`}
+                tamano="sm"
+                eliminar={() => borrar(posicion.id)}
+                alEliminar={() => router.refresh()}
               >
-                Borrar
-              </Button>
+                <p>Se quita de las posiciones de {nombreDeporte}. No se puede deshacer.</p>
+              </BotonEliminar>
             </li>
           ))}
         </ol>

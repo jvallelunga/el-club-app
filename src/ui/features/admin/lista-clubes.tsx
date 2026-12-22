@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
-import type { ClubConAvatar } from "@/dominio/avatar-club";
-import Link from "next/link";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type {
   ClubAfiliadoEnLista,
@@ -11,6 +9,7 @@ import type {
 import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
+import { GrillaDeLista, TarjetaDeLista, VacioDeLista } from "@/ui/compartidos/lista";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 
@@ -50,36 +49,39 @@ export function ListaClubes({
   return (
     <div className="flex flex-col gap-6">
       {clubes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{vacio}</p>
+        <VacioDeLista>{vacio}</VacioDeLista>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {clubes.map((item) => (
-            <li key={`${item.tipo}-${item.club.id}`}>
-              {item.tipo === "afiliado" ? (
-                <Tarjeta href={`/super-admin/clubes/${item.club.slug}`} avatar={item.club}>
-                  <p className="truncate font-medium">{item.club.nombre}</p>
-                  <p className="text-xs text-muted-foreground">{item.club.textoAdmins}</p>
-                  <div className="mt-1">
-                    <Badge variant="outline">Afiliado</Badge>
-                  </div>
-                </Tarjeta>
-              ) : (
-                <Tarjeta
-                  href={`/super-admin/clubes/no-afiliados/${item.club.id}`}
-                  avatar={{ ...item.club, escudo: item.club.logoUrl }}
-                >
-                  <p className="truncate font-medium">{item.club.nombre}</p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    <Badge variant="outline">No afiliado</Badge>
-                    {item.club.estado === "propuesto" ? (
-                      <Badge variant="secondary">Propuesto</Badge>
-                    ) : null}
-                  </div>
-                </Tarjeta>
-              )}
-            </li>
-          ))}
-        </ul>
+        <GrillaDeLista>
+          {clubes.map((item) =>
+            item.tipo === "afiliado" ? (
+              <TarjetaDeLista
+                key={`${item.tipo}-${item.club.id}`}
+                href={`/super-admin/clubes/${item.club.slug}`}
+                media={<EscudoClub club={item.club} />}
+                titulo={item.club.nombre}
+              >
+                <p className="text-xs text-muted-foreground">{item.club.textoAdmins}</p>
+                <div className="mt-1">
+                  <Badge variant="outline">Afiliado</Badge>
+                </div>
+              </TarjetaDeLista>
+            ) : (
+              <TarjetaDeLista
+                key={`${item.tipo}-${item.club.id}`}
+                href={`/super-admin/clubes/no-afiliados/${item.club.id}`}
+                media={<EscudoClub club={{ ...item.club, escudo: item.club.logoUrl }} />}
+                titulo={item.club.nombre}
+              >
+                <div className="mt-1 flex flex-wrap gap-1">
+                  <Badge variant="outline">No afiliado</Badge>
+                  {item.club.estado === "propuesto" ? (
+                    <Badge variant="secondary">Propuesto</Badge>
+                  ) : null}
+                </div>
+              </TarjetaDeLista>
+            ),
+          )}
+        </GrillaDeLista>
       )}
 
       {eliminados.length > 0 ? (
@@ -93,50 +95,33 @@ export function ListaClubes({
             {verEliminados ? "Ocultar" : "Ver"} eliminados ({eliminados.length})
           </button>
           {verEliminados ? (
-            <ul className="divide-y divide-border overflow-hidden rounded-md border border-border">
+            <GrillaDeLista>
               {eliminados.map((club) => (
-                <li key={club.id} className="flex items-center gap-3 px-3 py-3">
-                  <EscudoClub club={club} tamano="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-muted-foreground">{club.nombre}</p>
-                    <p className="text-xs text-muted-foreground">Eliminado</p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10 text-sm"
-                    disabled={restaurando}
-                    onClick={() => restaurarClub(club)}
-                  >
-                    Restaurar
-                  </Button>
-                </li>
+                <TarjetaDeLista
+                  key={club.id}
+                  className="text-muted-foreground"
+                  media={<EscudoClub club={club} />}
+                  titulo={club.nombre}
+                  accion={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-10 text-sm"
+                      disabled={restaurando}
+                      onClick={() => restaurarClub(club)}
+                    >
+                      Restaurar
+                    </Button>
+                  }
+                >
+                  <p className="text-xs">Eliminado</p>
+                </TarjetaDeLista>
               ))}
-            </ul>
+            </GrillaDeLista>
           ) : null}
           {errorRestaurar ? <p className="text-sm text-destructive">{errorRestaurar}</p> : null}
         </section>
       ) : null}
     </div>
-  );
-}
-
-function Tarjeta({
-  href,
-  avatar,
-  children,
-}: {
-  href: string;
-  avatar: ClubConAvatar;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className="flex h-full items-center gap-3 rounded-md border border-border bg-card px-3 py-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      <EscudoClub club={avatar} />
-      <div className="min-w-0 flex-1">{children}</div>
-    </Link>
   );
 }
