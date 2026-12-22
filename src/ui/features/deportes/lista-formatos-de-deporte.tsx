@@ -54,10 +54,10 @@ export function ListaFormatosDeDeporte({
   }
 
   return (
-    <div className="border-t border-border bg-muted/20 px-4 py-3">
-      <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+    <section className="rounded-md border border-border bg-muted/20 px-4 py-3">
+      <h2 className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
         Formatos
-      </p>
+      </h2>
       {formatos.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">
           {nombreDeporte} todavía no tiene formatos. El formato es opcional.
@@ -148,6 +148,6 @@ export function ListaFormatosDeDeporte({
         </Button>
       </form>
       {error ? <p className="mt-2 text-sm text-destructive">{error}</p> : null}
-    </div>
+    </section>
   );
 }

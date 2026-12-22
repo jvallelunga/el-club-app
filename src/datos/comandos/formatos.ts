@@ -12,7 +12,7 @@ import { formatosDelDeporte } from "../consultas/formatos";
 import { cargarSesion } from "../consultas/sesion";
 import { supabaseServidor } from "../supabase-servidor";
 
-const RUTA_CATALOGO = "/super-admin/deportes";
+const RUTA_DETALLE = "/super-admin/deportes/[deporteId]";
 const NOMBRE_REPETIDO = "23505";
 const MENSAJE_NOMBRE_REPETIDO = "Ya hay un formato con ese nombre en este deporte.";
 
@@ -52,7 +52,7 @@ export async function crearFormato(
     return { ok: false, error: "No se pudo crear el formato. Probá de nuevo." };
   }
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
 
@@ -85,7 +85,7 @@ export async function editarFormato(
   }
   if (!data?.length) return { ok: false, error: "Ese formato ya no está." };
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
 
@@ -115,6 +115,6 @@ export async function borrarFormato(formatoId: string): Promise<ResultadoSimple>
   }
   if (!data?.length) return { ok: false, error: "Ese formato ya no estaba." };
 
-  revalidatePath(RUTA_CATALOGO);
+  revalidatePath(RUTA_DETALLE, "page");
   return { ok: true };
 }
