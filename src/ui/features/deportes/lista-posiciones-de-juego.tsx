@@ -61,7 +61,7 @@ export function ListaPosicionesDeJuego({
               <input
                 aria-label={`Nombre de ${posicion.nombre}`}
                 defaultValue={posicion.nombre}
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+                className="min-w-32 flex-1 bg-transparent text-sm outline-none"
                 onBlur={(evento) => {
                   const valor = evento.target.value;
                   if (valor.trim() === posicion.nombre) return;
