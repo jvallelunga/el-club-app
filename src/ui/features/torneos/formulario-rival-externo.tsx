@@ -10,6 +10,7 @@ import {
 } from "@/dominio/rival-externo";
 import type { SedeInput } from "@/dominio/sedes";
 import { Casilla } from "@/ui/compartidos/casilla";
+import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { MapaEstatico } from "@/ui/features/sedes/mapa-estatico";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
@@ -58,8 +59,24 @@ export function FormularioRivalExterno({
     inicial?.sedes.length ? inicial.sedes : [],
   );
   const [deporteIds, setDeporteIds] = useState<string[]>(inicial?.deporteIds ?? []);
+  const [escudoElegido, setEscudoElegido] = useState<string | null>(null);
+  const [quitarEscudo, setQuitarEscudo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
+  const miniatura = escudoElegido ?? (quitarEscudo ? null : (inicial?.logoUrl ?? null));
+
+  function elegirEscudo(archivo: File | undefined) {
+    if (!archivo) {
+      setEscudoElegido(null);
+      return;
+    }
+    setQuitarEscudo(false);
+    const lector = new FileReader();
+    lector.onload = () => {
+      if (typeof lector.result === "string") setEscudoElegido(lector.result);
+    };
+    lector.readAsDataURL(archivo);
+  }
 
   return (
     <form
@@ -105,21 +122,41 @@ export function FormularioRivalExterno({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="logo">Escudo opcional</Label>
-        {inicial?.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={inicial.logoUrl} alt="" className="h-16 w-16 rounded-md object-contain" />
-        ) : null}
-        <Input
-          id="logo"
-          name="logo"
-          type="file"
-          accept={LOGO_RIVAL_ACCEPT}
-          disabled={!puedeEditar || pendiente}
-        />
+        <div className="flex items-end gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Label htmlFor="logo">Escudo opcional</Label>
+            <Input
+              id="logo"
+              name="logo"
+              type="file"
+              accept={LOGO_RIVAL_ACCEPT}
+              disabled={!puedeEditar || pendiente}
+              onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
+            />
+          </div>
+          {miniatura ? (
+            <EscudoClub
+              club={{ nombre, escudo: miniatura, colorPrincipal: null, color2: null }}
+              className="size-[3.375rem]"
+            />
+          ) : null}
+        </div>
         {inicial?.logoUrl && puedeEditar ? (
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="quitarLogo" value="si" disabled={pendiente} />
+            <input
+              type="checkbox"
+              name="quitarLogo"
+              value="si"
+              checked={quitarEscudo}
+              disabled={pendiente}
+              onChange={(evento) => {
+                setQuitarEscudo(evento.target.checked);
+                if (!evento.target.checked) return;
+                setEscudoElegido(null);
+                const archivo = evento.target.form?.elements.namedItem("logo");
+                if (archivo instanceof HTMLInputElement) archivo.value = "";
+              }}
+            />
             Quitar el escudo
           </label>
         ) : null}
