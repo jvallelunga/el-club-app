@@ -28,6 +28,7 @@ import { Select } from "@/ui/nativos/select";
 import { Textarea } from "@/ui/nativos/textarea";
 import { Badge } from "@/ui/nativos/badge";
 import { Casilla } from "@/ui/compartidos/casilla";
+import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import {
   Card,
   CardContent,
@@ -102,6 +103,44 @@ import type { Deporte, DeporteDelClub, FormatoDeporte } from "@/dominio/deportes
 import type { Actividad } from "@/dominio/actividades";
 import type { Division } from "@/dominio/divisiones";
 import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
+
+const AVATARES_CATALOGO = [
+  {
+    caso: "Con escudo",
+    nombre: "Club Ejemplo",
+    escudo: "/marca/logo-icon.svg",
+    colorPrincipal: "#1f4b3a",
+    color2: "#c4a035",
+  },
+  {
+    caso: "Dos colores",
+    nombre: "Club Ejemplo",
+    escudo: null,
+    colorPrincipal: "#1f4b3a",
+    color2: "#c4a035",
+  },
+  {
+    caso: "Sin secundario",
+    nombre: "Once Unidos",
+    escudo: null,
+    colorPrincipal: "#7a1f2b",
+    color2: null,
+  },
+  {
+    caso: "Sin colores",
+    nombre: "Club del Valle",
+    escudo: null,
+    colorPrincipal: null,
+    color2: null,
+  },
+  {
+    caso: "Sin nombre",
+    nombre: "",
+    escudo: null,
+    colorPrincipal: "#1d4ed8",
+    color2: "#facc15",
+  },
+];
 
 const PALETAS = {
   producto: { etiqueta: "Producto", paleta: paletaProducto },
@@ -447,7 +486,7 @@ export function CatalogoDesignSystem() {
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Radios</h2>
           <p className="text-sm text-muted-foreground">
-            Superficies rectangulares: 4px. Círculo solo en avatares y puntos.
+            Superficies rectangulares: 4px. Círculo solo en avatares de personas y puntos.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex h-16 w-40 items-end rounded-md border border-border bg-card p-2 text-xs">
@@ -455,6 +494,27 @@ export function CatalogoDesignSystem() {
             </div>
             <Button>Botón 4px</Button>
             <div className="size-12 rounded-full bg-muted" aria-hidden />
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Avatar de club</h2>
+          <p className="text-sm text-muted-foreground">
+            Cuadrado de 4px, nunca circular. Sin escudo, las iniciales sobre el color principal
+            con una franja inferior del secundario.
+          </p>
+          <ul className="flex flex-wrap items-end gap-4">
+            {AVATARES_CATALOGO.map(({ caso, ...club }) => (
+              <li key={caso} className="flex flex-col items-center gap-1.5 text-xs">
+                <EscudoClub club={club} tamano="lg" />
+                {caso}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-end gap-3">
+            {(["xs", "sm", "md", "lg", "xl"] as const).map((tamano) => (
+              <EscudoClub key={tamano} club={AVATARES_CATALOGO[1]} tamano={tamano} />
+            ))}
           </div>
         </section>
 
@@ -647,6 +707,8 @@ export function CatalogoDesignSystem() {
             nombre="Club Atlético Ejemplo"
             slug="club-atletico-ejemplo"
             escudo={null}
+            colorPrincipal={paleta.marca}
+            color2={paleta.secundarioExplicito ? paleta.secundario : null}
             paleta={paleta}
             paletaOscuro={paleta}
             dominioBase="clubejemplo.com.ar"
@@ -859,8 +921,9 @@ export function CatalogoDesignSystem() {
                 id: "club-demo",
                 slug: "club-ejemplo",
                 nombre: "Club Atlético Ejemplo",
-                iniciales: "CA",
                 escudo: null,
+                colorPrincipal: "#1f4b3a",
+                color2: "#c4a035",
                 textoAdmins: "1 Admin",
               },
             ]}
@@ -1403,15 +1466,22 @@ export function CatalogoDesignSystem() {
                     principal={<Button>Guardar</Button>}
                   />
                 }
-                club={{ slug: "club-ejemplo", nombre: "Club Ejemplo" }}
+                club={{
+                  slug: "club-ejemplo",
+                  nombre: "Club Ejemplo",
+                  escudo: null,
+                  colorPrincipal: "#1f4b3a",
+                  color2: "#c4a035",
+                }}
                 paneles={{
                   esSuperAdmin: true,
                   clubes: [
                     {
                       slug: "club-ejemplo",
                       nombre: "Club Ejemplo",
-                      iniciales: "CE",
                       escudo: null,
+                      colorPrincipal: "#1f4b3a",
+                      color2: "#c4a035",
                     },
                   ],
                 }}

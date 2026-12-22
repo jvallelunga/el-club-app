@@ -15,7 +15,6 @@ import { emailValido, normalizarEmail } from "@/dominio/email";
 import { MarcaElClub } from "@/ui/marca/logo-el-club";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { destinoTrasIngreso } from "@/dominio/permisos";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { hayConfiguracionSupabase, urlYClaveAnon } from "@/datos/env-supabase";
 import { cargarSesion } from "@/datos/consultas/sesion";
@@ -81,7 +80,8 @@ export default async function PaginaIngreso({
         club={{
           nombre: club.nombre,
           escudo: escudoClub,
-          iniciales: inicialesDesdeNombre(club.nombre),
+          colorPrincipal: club.color_principal,
+          color2: club.color_2,
         }}
       />
       <p className="text-sm font-medium tracking-wide">{club.nombre}</p>

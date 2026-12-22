@@ -4,7 +4,9 @@ import { itemsNav, migasDeLaPantalla, opcionesSelector, RUTAS_SHELL_APP } from "
 const CLUB = {
   slug: "club-de-ejemplo-del-norte",
   nombre: "Club de ejemplo del Norte",
-  iniciales: "EN",
+  escudo: null,
+  colorPrincipal: null,
+  color2: null,
 };
 
 describe("itemsNav", () => {
@@ -212,8 +214,9 @@ describe("itemsNav", () => {
 const clubDeEjemplo = (n: number) => ({
   slug: `club-${n}`,
   nombre: `Club ${n}`,
-  iniciales: `C${n}`,
-  escudo: null as string | null,
+  escudo: null,
+  colorPrincipal: null,
+  color2: null,
 });
 
 describe("opcionesSelector", () => {

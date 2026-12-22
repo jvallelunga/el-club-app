@@ -2,7 +2,6 @@ import "server-only";
 
 import type { PanelesSesion, SesionApp } from "@/dominio/permisos";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 import { urlYClaveAnon } from "../env-supabase";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -14,7 +13,7 @@ export async function panelesDeLaSesion(sesion: SesionApp): Promise<PanelesSesio
   const supabase = await supabaseServidor();
   let consulta = supabase
     .from("club")
-    .select("slug, nombre, escudo_ruta")
+    .select("slug, nombre, escudo_ruta, color_principal, color_2")
     .is("borrado_en", null)
     .order("nombre", { ascending: true });
   if (!sesion.esSuperAdmin) {
@@ -32,8 +31,9 @@ export async function panelesDeLaSesion(sesion: SesionApp): Promise<PanelesSesio
     clubes: (data ?? []).map((club) => ({
       slug: club.slug,
       nombre: club.nombre,
-      iniciales: inicialesDesdeNombre(club.nombre),
       escudo: urlEscudoPublico(supabaseUrl, club.escudo_ruta),
+      colorPrincipal: club.color_principal,
+      color2: club.color_2,
     })),
   };
 }

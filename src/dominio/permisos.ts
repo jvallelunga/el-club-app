@@ -1,3 +1,4 @@
+import type { ClubConAvatar } from "./avatar-club";
 import { rutaFallbackClub, type SuperficieApp } from "./host";
 
 export type RolClub = "admin";
@@ -29,12 +30,7 @@ export {
 } from "./permisos-efectivos";
 
 /** Un club al que se puede ir con el selector de panel. */
-export type ClubDelSelector = {
-  slug: string;
-  nombre: string;
-  iniciales: string;
-  escudo: string | null;
-};
+export type ClubDelSelector = ClubConAvatar & { slug: string };
 
 /**
  * Los paneles a los que puede ir quien está en sesión: el Panel del Super

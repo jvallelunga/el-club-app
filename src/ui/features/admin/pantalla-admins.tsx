@@ -20,7 +20,7 @@ import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { avisoTrasInvitar } from "@/dominio/ingreso-email";
-import { errorAlQuitarAdmin, type PanelesSesion } from "@/dominio/permisos";
+import { errorAlQuitarAdmin, type PanelesSesion, type ClubDelSelector } from "@/dominio/permisos";
 import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
 import { inicialesDesdeNombre } from "@/dominio/slug";
 
@@ -35,12 +35,7 @@ export type InvitacionVisible = {
   email: string;
 };
 
-type ClubVisible = {
-  id: string;
-  slug: string;
-  nombre: string;
-  escudo: string | null;
-};
+type ClubVisible = ClubDelSelector & { id: string };
 
 /** Cuenta solo Admins reales; las invitaciones pendientes van aparte. */
 function textoCantidadAdmins(admins: number, invitaciones: number): string {
@@ -217,19 +212,12 @@ export function PantallaAdminsReal({
     });
   }
 
-  const clubShell = {
-    slug: club.slug,
-    nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
-    escudo: club.escudo,
-  };
-
   return (
     <ShellAdmin
       titulo="Admins"
       subtitulo={subtitulo}
       atras={atras}
-      club={clubShell}
+      club={club}
       paneles={paneles}
       secciones={secciones}
       activo="admins"
@@ -237,7 +225,7 @@ export function PantallaAdminsReal({
     >
       <div className="flex w-full flex-col gap-6">
         <div className="flex items-center gap-3">
-          <EscudoClub club={clubShell} />
+          <EscudoClub club={club} />
           <div className="min-w-0">
             <EncabezadoPanel>{DESCRIPCION_ADMINS}</EncabezadoPanel>
             <p className="mt-2 text-sm text-muted-foreground">
