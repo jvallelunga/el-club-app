@@ -6,6 +6,8 @@
  * acepta estas claves en `instalacion.tipo`.
  */
 
+import { normalizarBusqueda } from "./busqueda";
+
 /** Forma con la que se dibuja el tipo en el predio 3D. */
 export type FormaInstalacion = "cancha" | "pileta" | "edificio" | "bloque";
 
@@ -114,6 +116,16 @@ export const TIPOS_INSTALACION = [
 ] as const satisfies readonly TipoInstalacion[];
 
 export type ClaveTipoInstalacion = (typeof TIPOS_INSTALACION)[number]["clave"];
+
+/** Los tipos de cancha con modelo 3D: los que puede usar un deporte. */
+export const MODELOS_DE_CANCHA = TIPOS_INSTALACION.filter((tipo) => tipo.forma === "cancha");
+
+/** El modelo 3D de la cancha de un deporte, si su «tipo de cancha» nombra uno. */
+export function modeloDeCancha(tipoCancha: string | null): ClaveTipoInstalacion | null {
+  const nombre = normalizarBusqueda(tipoCancha ?? "");
+  const modelo = MODELOS_DE_CANCHA.find((tipo) => normalizarBusqueda(tipo.nombre) === nombre);
+  return modelo?.clave ?? null;
+}
 
 export const CLAVE_TIPO_OTRA = "otra" satisfies ClaveTipoInstalacion;
 

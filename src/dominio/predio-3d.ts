@@ -14,7 +14,11 @@ import {
   type Punto,
   type ReferenciaUbicada,
 } from "./predio";
-import { tipoInstalacion, type ClaveTipoInstalacion } from "./tipos-instalacion";
+import {
+  medidasPorDefecto,
+  tipoInstalacion,
+  type ClaveTipoInstalacion,
+} from "./tipos-instalacion";
 import {
   esClaveTipoLinea,
   tipoLinea,
@@ -140,6 +144,37 @@ export function predioParaVisor(
     )
     .sort((a, b) => a.numero - b.numero);
   return { area: vigente.area, instalaciones, referencias, lineas, leyenda };
+}
+
+/** Pasto que rodea a la instalación en la vista previa, en metros. */
+const MARGEN_MUESTRA = 8;
+
+/**
+ * Un predio con una sola instalación de ese tipo, con sus medidas por defecto,
+ * para ver cómo se va a dibujar.
+ */
+export function predioDeMuestra(tipo: ClaveTipoInstalacion): PredioEnVisor {
+  const medidas = medidasPorDefecto(tipo);
+  const x = medidas.largo / 2 + (medidas.ingoal ?? 0) + MARGEN_MUESTRA;
+  const z = medidas.ancho / 2 + MARGEN_MUESTRA;
+  return {
+    area: [[-x, -z], [x, -z], [x, z], [-x, z]],
+    instalaciones: [
+      {
+        id: "muestra",
+        tipo,
+        nombre: tipoInstalacion(tipo).nombre,
+        posicion: [0, 0],
+        rotacion: 0,
+        medidas,
+        descripcion: null,
+        numero: null,
+      },
+    ],
+    referencias: [],
+    lineas: [],
+    leyenda: [],
+  };
 }
 
 // ---------------------------------------------------------------------------

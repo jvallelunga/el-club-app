@@ -11,13 +11,23 @@ import {
   type Deporte,
 } from "@/dominio/deportes";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
+import {
+  MODELOS_DE_CANCHA,
+  modeloDeCancha,
+  tipoInstalacion,
+  type ClaveTipoInstalacion,
+} from "@/dominio/tipos-instalacion";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
+import { ConVistaPrevia } from "@/ui/features/predio/vista-previa-instalacion";
 import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { Select } from "@/ui/nativos/select";
 import { Textarea } from "@/ui/nativos/textarea";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
+
+const OTRA_CANCHA = "otra";
 
 // Se guarda desde la barra fija, así que el resultado puede quedar fuera de la vista.
 const traerALaVista = (mensaje: HTMLElement | null) => mensaje?.scrollIntoView({ block: "center" });
@@ -43,10 +53,23 @@ export function FormularioDeporte({
   const [icono, setIcono] = useState(inicial?.icono ?? ICONO_DEPORTE_POR_DEFECTO);
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? "");
   const [tipoCancha, setTipoCancha] = useState(inicial?.tipoCancha ?? "");
+  const [otraCancha, setOtraCancha] = useState(
+    Boolean(inicial?.tipoCancha) && !modeloDeCancha(inicial?.tipoCancha ?? null),
+  );
+  const modelo = modeloDeCancha(tipoCancha);
   const [error, setError] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
   const [pendiente, startTransition] = useTransition();
   const formId = inicial ? "formulario-deporte" : "formulario-nuevo-deporte";
+
+  function elegirCancha(valor: string) {
+    setOtraCancha(valor === OTRA_CANCHA);
+    setTipoCancha(
+      valor === "" || valor === OTRA_CANCHA
+        ? ""
+        : tipoInstalacion(valor as ClaveTipoInstalacion).nombre,
+    );
+  }
 
   function enviar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -74,102 +97,123 @@ export function FormularioDeporte({
   }
 
   return (
-    <form
-      id={formId}
-      onSubmit={enviar}
-      onChange={() => setGuardado(false)}
-      className="flex flex-col gap-5"
+    <ConVistaPrevia
+      tipo={modelo}
+      textoSinModelo="Elegí un tipo de cancha para ver cómo se ve en el predio."
     >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${formId}-nombre`} className="text-sm">
-          Nombre
-        </Label>
-        <Input
-          id={`${formId}-nombre`}
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          placeholder="Rugby masculino"
-          maxLength={LARGO_MAXIMO_NOMBRE_DEPORTE}
-          required
-          className={CLASE_CAMPO}
-        />
-      </div>
-
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium">Ícono</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {ICONOS_DEPORTE.map((opcion) => {
-            const elegido = icono === opcion.clave;
-            return (
-              <button
-                key={opcion.clave}
-                type="button"
-                aria-label={opcion.nombre}
-                aria-pressed={elegido}
-                title={opcion.nombre}
-                onClick={() => {
-                  setIcono(opcion.clave);
-                  setGuardado(false);
-                }}
-                className={cn(
-                  "flex size-11 items-center justify-center rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  elegido ? "border-primary bg-primary/10" : "border-border hover:bg-muted",
-                )}
-              >
-                <IconoDeporte clave={opcion.clave} className="size-5" />
-              </button>
-            );
-          })}
+      <form
+        id={formId}
+        onSubmit={enviar}
+        onChange={() => setGuardado(false)}
+        className="flex flex-col gap-5"
+      >
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${formId}-nombre`} className="text-sm">
+            Nombre
+          </Label>
+          <Input
+            id={`${formId}-nombre`}
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Rugby masculino"
+            maxLength={LARGO_MAXIMO_NOMBRE_DEPORTE}
+            required
+            className={CLASE_CAMPO}
+          />
         </div>
-      </fieldset>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${formId}-descripcion`} className="text-sm">
-          Descripción <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
-        <Textarea
-          id={`${formId}-descripcion`}
-          value={descripcion}
-          onChange={(e) => setDescripcion(e.target.value)}
-          placeholder="Rugby XV para varones, de infantiles a plantel superior."
-          maxLength={LARGO_MAXIMO_DESCRIPCION_DEPORTE}
-          rows={3}
-          className="min-h-20 rounded-xl px-3 py-2.5"
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-sm font-medium">Ícono</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {ICONOS_DEPORTE.map((opcion) => {
+              const elegido = icono === opcion.clave;
+              return (
+                <button
+                  key={opcion.clave}
+                  type="button"
+                  aria-label={opcion.nombre}
+                  aria-pressed={elegido}
+                  title={opcion.nombre}
+                  onClick={() => {
+                    setIcono(opcion.clave);
+                    setGuardado(false);
+                  }}
+                  className={cn(
+                    "flex size-11 items-center justify-center rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    elegido ? "border-primary bg-primary/10" : "border-border hover:bg-muted",
+                  )}
+                >
+                  <IconoDeporte clave={opcion.clave} className="size-5" />
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${formId}-descripcion`} className="text-sm">
+            Descripción <span className="font-normal text-muted-foreground">(opcional)</span>
+          </Label>
+          <Textarea
+            id={`${formId}-descripcion`}
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+            placeholder="Rugby XV para varones, de infantiles a plantel superior."
+            maxLength={LARGO_MAXIMO_DESCRIPCION_DEPORTE}
+            rows={3}
+            className="min-h-20 rounded-xl px-3 py-2.5"
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${formId}-tipo-cancha`} className="text-sm">
+            Tipo de cancha <span className="font-normal text-muted-foreground">(opcional)</span>
+          </Label>
+          <Select
+            id={`${formId}-tipo-cancha`}
+            value={otraCancha ? OTRA_CANCHA : (modelo ?? "")}
+            onChange={(e) => elegirCancha(e.target.value)}
+            className={CLASE_CAMPO}
+          >
+            <option value="">Sin tipo de cancha</option>
+            {MODELOS_DE_CANCHA.map((opcion) => (
+              <option key={opcion.clave} value={opcion.clave}>
+                {opcion.nombre}
+              </option>
+            ))}
+            <option value={OTRA_CANCHA}>Otra (sin modelo 3D)</option>
+          </Select>
+          {otraCancha ? (
+            <Input
+              aria-label="Nombre de la cancha"
+              value={tipoCancha}
+              onChange={(e) => setTipoCancha(e.target.value)}
+              placeholder="Cancha de vóley"
+              maxLength={LARGO_MAXIMO_TIPO_CANCHA}
+              className={CLASE_CAMPO}
+            />
+          ) : null}
+        </div>
+
+        {error ? (
+          <p ref={traerALaVista} className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {guardado ? (
+          <p ref={traerALaVista} className="text-sm text-muted-foreground" role="status">
+            Cambios guardados.
+          </p>
+        ) : null}
+        <BotoneraDeFormulario
+          formId={formId}
+          cancelarHref={cancelarHref}
+          etiqueta={inicial ? "Guardar cambios" : "Guardar"}
+          pendiente={pendiente}
+          deshabilitado={!nombre.trim()}
+          izquierda={accionEliminar}
         />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${formId}-tipo-cancha`} className="text-sm">
-          Tipo de cancha <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
-        <Input
-          id={`${formId}-tipo-cancha`}
-          value={tipoCancha}
-          onChange={(e) => setTipoCancha(e.target.value)}
-          placeholder="Cancha de rugby"
-          maxLength={LARGO_MAXIMO_TIPO_CANCHA}
-          className={CLASE_CAMPO}
-        />
-      </div>
-
-      {error ? (
-        <p ref={traerALaVista} className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {guardado ? (
-        <p ref={traerALaVista} className="text-sm text-muted-foreground" role="status">
-          Cambios guardados.
-        </p>
-      ) : null}
-      <BotoneraDeFormulario
-        formId={formId}
-        cancelarHref={cancelarHref}
-        etiqueta={inicial ? "Guardar cambios" : "Guardar"}
-        pendiente={pendiente}
-        deshabilitado={!nombre.trim()}
-        izquierda={accionEliminar}
-      />
-    </form>
+      </form>
+    </ConVistaPrevia>
   );
 }

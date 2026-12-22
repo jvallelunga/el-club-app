@@ -11,6 +11,8 @@ Las instalaciones son lo que tu club usa en una sede: canchas, house, pileta, ve
 5. Si querés, agregá **Notas**, por ejemplo «Césped natural, con iluminación».
 6. Abajo, tocá **Agregar instalación**. **Cancelar** vuelve a la sede.
 
+Al lado del formulario (en el celular, abajo), **Vista previa** muestra cómo se va a ver ese tipo en el [predio 3D](Ver-el-predio-3D), con medidas estándar.
+
 ## Editar o eliminar una instalación
 
 1. En la pantalla de la sede, buscá la instalación en **Instalaciones**.
