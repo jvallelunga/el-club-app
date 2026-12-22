@@ -42,6 +42,10 @@ Todas las superficies rectangulares usan el mismo radio: **4px** (`--radius`, `r
 
 Solo avatares, fotos de perfil y puntos de estado usan círculo (`rounded-full`).
 
+## Listas desplegables
+
+El chevron de los `<select>` sale de `globals.css`, con su espacio a la derecha ya resuelto: no agregues otro ícono ni cambies el `padding-right`.
+
 ## Ancho
 
 El contenido de los paneles (Super Admin y club) usa **todo el ancho** del área principal. No centres la página con `max-w-*`. Un párrafo de ayuda puede acotar su propio texto; la lista, la ficha y el formulario ocupan el ancho disponible.
