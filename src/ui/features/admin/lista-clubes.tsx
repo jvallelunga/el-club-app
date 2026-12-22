@@ -61,9 +61,6 @@ export function ListaClubes({
                 titulo={item.club.nombre}
               >
                 <p className="text-xs text-muted-foreground">{item.club.textoAdmins}</p>
-                <div className="mt-1">
-                  <Badge variant="outline">Afiliado</Badge>
-                </div>
               </TarjetaDeLista>
             ) : (
               <TarjetaDeLista
@@ -73,9 +70,9 @@ export function ListaClubes({
                 titulo={item.club.nombre}
               >
                 <div className="mt-1 flex flex-wrap gap-1">
-                  <Badge variant="outline">No afiliado</Badge>
+                  <Badge variant="warning">No afiliado</Badge>
                   {item.club.estado === "propuesto" ? (
-                    <Badge variant="secondary">Propuesto</Badge>
+                    <Badge variant="warning">Propuesto</Badge>
                   ) : null}
                 </div>
               </TarjetaDeLista>
