@@ -90,6 +90,13 @@ const CABECERA_ESCRITORIO =
  */
 export const CLASE_ALTO_BLOQUE_USUARIO = "h-[4.75rem]";
 
+/**
+ * Tamaño de los botones del top bar y de la barra de alta y edición. Se aplica
+ * desde el contenedor para que todas las pantallas usen el mismo.
+ */
+const CLASE_BOTONES_DE_BARRA =
+  "[&_[data-slot=button]]:h-10 [&_[data-slot=button]]:px-3 [&_[data-slot=button]]:text-sm [&_[data-slot=button]]:tracking-wide [&_[data-slot=button]]:uppercase";
+
 const AccionListaContext = createContext<((node: ReactNode | null) => void) | null>(
   null,
 );
@@ -176,7 +183,12 @@ export function AccionesEnFila({
   principal?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-end gap-2",
+        CLASE_BOTONES_DE_BARRA,
+      )}
+    >
       {secundaria}
       {principal}
     </div>
@@ -458,7 +470,7 @@ export function ShellAdmin({
           className="border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden"
         >
           <div
-            className="flex items-center gap-2 px-3 py-2 pr-3"
+            className="flex flex-wrap items-center gap-2 px-3 py-2 pr-3 md:flex-nowrap"
           >
             <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
               <ContenidoBarra {...propsBarra} enMovil />
@@ -487,7 +499,16 @@ export function ShellAdmin({
                 </p>
               ) : null}
             </div>
-            {accionVisible ? <div className="shrink-0">{accionVisible}</div> : null}
+            {accionVisible ? (
+              <div
+                className={cn(
+                  "order-last flex w-full max-md:[&_[data-slot=button]]:flex-1 max-md:[&>div]:w-full md:order-none md:w-auto md:shrink-0",
+                  CLASE_BOTONES_DE_BARRA,
+                )}
+              >
+                {accionVisible}
+              </div>
+            ) : null}
             <MenuCuenta hacia="abajo" className="shrink-0" />
           </div>
         </header>
@@ -521,7 +542,11 @@ export function ShellAdmin({
                   </p>
                 ) : null}
               </div>
-              {accionVisible}
+              {accionVisible ? (
+                <div className={cn("shrink-0", CLASE_BOTONES_DE_BARRA)}>
+                  {accionVisible}
+                </div>
+              ) : null}
             </div>
           </header>
           <main
@@ -537,6 +562,7 @@ export function ShellAdmin({
               className={cn(
                 "flex items-center justify-end gap-2 border-t border-border bg-background px-5 md:px-8",
                 CLASE_ALTO_BLOQUE_USUARIO,
+                CLASE_BOTONES_DE_BARRA,
                 llenarMarco
                   ? "absolute inset-x-0 bottom-0 z-20 lg:left-64"
                   : "fixed inset-x-0 bottom-0 z-20 lg:left-64",
