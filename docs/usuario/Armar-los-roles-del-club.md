@@ -13,7 +13,7 @@ La pantalla dice: «Los roles del club, con su nivel y sus permisos. Los crean y
 
 ## Crear un rol
 
-1. Tocá **Nuevo rol** en la barra de arriba, a la derecha.
+1. Tocá **Nuevo rol** en la barra de arriba.
 2. Completá el **Nombre**. La **Descripción** es opcional.
 3. Elegí el **Nivel**: **Club**, **Deporte del club**, **Actividad** o **División-año**.
 4. En **Permisos**, abrí cada módulo y marcá lo que ese rol puede hacer. **Seleccionar todo el módulo** marca los de ese módulo. **Limpiar** los saca.

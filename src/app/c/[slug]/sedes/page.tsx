@@ -54,7 +54,7 @@ export default async function PaginaSedes({
       }
       accion={
         puedeEditar ? (
-          <Button asChild className="h-11 rounded-xl px-4">
+          <Button asChild>
             <Link href={`/c/${club.slug}/sedes/nueva`}>
               <Plus className="size-4" />
               Nueva sede
