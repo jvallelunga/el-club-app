@@ -28,7 +28,7 @@ import {
 } from "@/dominio/nuevo-club";
 import type { Deporte } from "@/dominio/deportes";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { EscudoClub } from "@/ui/compartidos/escudo-club";
+import { CampoConEscudo } from "@/ui/compartidos/campo-con-escudo";
 
 export type ResultadoCrearClubCliente =
   | { ok: true; slug: string }
@@ -55,6 +55,7 @@ export function FormularioNuevoClubReal({
   cancelarHref,
   deportesCatalogo = [],
   deportesDelClub,
+  accionEliminar,
 }: {
   crear: (formData: FormData) => Promise<ResultadoCrearClubCliente>;
   inicial?: DatosInicialesClub;
@@ -65,6 +66,8 @@ export function FormularioNuevoClubReal({
   deportesCatalogo?: readonly Pick<Deporte, "id" | "nombre">[];
   /** Al editar, cierra la columna de campos. Va fuera del <form>: guarda al instante. */
   deportesDelClub?: ReactNode;
+  /** Va a la izquierda de la barra inferior. */
+  accionEliminar?: ReactNode;
 }) {
   const esEdicion = modo === "editar";
   const dominioSoloLectura = esEdicion && !puedeEditarRutas;
@@ -291,54 +294,40 @@ export function FormularioNuevoClubReal({
           </div>
 
           <div className="flex flex-col gap-2">
-            <div className="flex items-end gap-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Label htmlFor="escudo-club" className="text-sm">
-                  Escudo
-                </Label>
-                <label
-                  htmlFor="escudo-club"
-                  className="flex h-12 cursor-pointer items-center gap-3 border border-input bg-background px-3 text-sm"
-                >
-                  <span className="shrink-0 rounded-lg bg-muted px-3 py-1.5 font-medium whitespace-nowrap">
-                    {esEdicion ? "Reemplazar imagen" : "Subir imagen"}
-                  </span>
-                  <span className="min-w-0 truncate text-muted-foreground">
-                    {nombreArchivo ?? "Ningún archivo elegido"}
-                  </span>
-                  <input
-                    id="escudo-club"
-                    name="escudo"
-                    type="file"
-                    accept={ESCUDO_ACCEPT}
-                    onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
-                    className="sr-only"
-                  />
-                </label>
-              </div>
-              {escudo ? (
-                <EscudoClub
-                  club={{ nombre, escudo, colorPrincipal: null, color2: null }}
-                  className="size-19"
+            <Label htmlFor="escudo-club" className="text-sm">
+              Escudo
+            </Label>
+            <CampoConEscudo
+              club={{
+                nombre,
+                escudo,
+                colorPrincipal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
+                color2,
+              }}
+            >
+              <label
+                htmlFor="escudo-club"
+                className="flex h-12 cursor-pointer items-center gap-3 border border-input bg-background px-3 text-sm"
+              >
+                <span className="shrink-0 rounded-lg bg-muted px-3 py-1.5 font-medium whitespace-nowrap">
+                  {esEdicion ? "Reemplazar imagen" : "Subir imagen"}
+                </span>
+                <span className="min-w-0 truncate text-muted-foreground">
+                  {nombreArchivo ?? "Ningún archivo elegido"}
+                </span>
+                <input
+                  id="escudo-club"
+                  name="escudo"
+                  type="file"
+                  accept={ESCUDO_ACCEPT}
+                  onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
+                  className="sr-only"
                 />
-              ) : null}
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {esEdicion ? (
-                <>
-                  Si no subís otra imagen, se mantiene el escudo actual. Si subís
-                  una nueva (PNG, JPG, WebP o GIF, hasta 2 MB), reemplaza a la
-                  anterior. Si no hay escudo, se muestran las iniciales del
-                  nombre.
-                </>
-              ) : (
-                <>
-                  Un archivo a color, PNG si podés (también JPG, WebP o GIF,
-                  hasta 2 MB). Si no hay escudo, se muestran las iniciales del
-                  nombre.
-                </>
-              )}
-            </p>
+              </label>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales.
+              </p>
+            </CampoConEscudo>
             {mostrarErrores && errores.escudo ? (
               <p className="text-sm text-destructive" role="alert">
                 {errores.escudo}
@@ -393,10 +382,10 @@ export function FormularioNuevoClubReal({
               />
               Usar los mismos colores en claro y oscuro
             </label>
-            <div className="grid grid-cols-1 gap-4">
+            <GrupoDeColores modo="claro">
               <CampoColor
                 id="color-1"
-                etiqueta={mismosColores ? "Color principal" : "Principal · modo claro"}
+                etiqueta="Principal"
                 valor={marca}
                 invalido={mostrarErrores && Boolean(errores.marca)}
                 onChange={setMarca}
@@ -404,9 +393,7 @@ export function FormularioNuevoClubReal({
               />
               <CampoColor
                 id="color-2"
-                etiqueta={
-                  mismosColores ? "Color secundario" : "Secundario · modo claro"
-                }
+                etiqueta="Secundario"
                 opcional
                 valor={color2}
                 sugerido={paleta.secundario}
@@ -414,29 +401,42 @@ export function FormularioNuevoClubReal({
                 onChange={setColor2}
                 ayuda="Opcional. Solo detalles puntuales y gráficos. Si lo dejás vacío, esos detalles usan un gris."
               />
-              {mismosColores ? null : (
-                <>
-                  <CampoColor
-                    id="color-1-oscuro"
-                    etiqueta="Principal · modo oscuro"
-                    valor={marcaOscuro}
-                    invalido={mostrarErrores && Boolean(errores.marcaOscuro)}
-                    onChange={setMarcaOscuro}
-                    ayuda="Obligatorio si cargás colores distintos para el modo oscuro."
-                  />
-                  <CampoColor
-                    id="color-2-oscuro"
-                    etiqueta="Secundario · modo oscuro"
-                    opcional
-                    valor={color2Oscuro}
-                    sugerido={paletaOscuro.secundario}
-                    invalido={mostrarErrores && Boolean(errores.secundarioOscuro)}
-                    onChange={setColor2Oscuro}
-                    ayuda="Opcional. Si lo dejás vacío, usa el secundario del modo claro; si tampoco hay, un gris."
-                  />
-                </>
-              )}
-            </div>
+            </GrupoDeColores>
+            <GrupoDeColores modo="oscuro">
+              {mismosColores ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Son los mismos que en modo claro. Destildá la casilla para elegir otros.
+                </p>
+              ) : null}
+              <CampoColor
+                id="color-1-oscuro"
+                etiqueta="Principal"
+                valor={mismosColores ? marca : marcaOscuro}
+                invalido={mostrarErrores && !mismosColores && Boolean(errores.marcaOscuro)}
+                onChange={mismosColores ? setMarca : setMarcaOscuro}
+                ayuda={
+                  mismosColores
+                    ? undefined
+                    : "Obligatorio si cargás colores distintos para el modo oscuro."
+                }
+              />
+              <CampoColor
+                id="color-2-oscuro"
+                etiqueta="Secundario"
+                opcional
+                valor={mismosColores ? color2 : color2Oscuro}
+                sugerido={paletaOscuro.secundario}
+                invalido={
+                  mostrarErrores && !mismosColores && Boolean(errores.secundarioOscuro)
+                }
+                onChange={mismosColores ? setColor2 : setColor2Oscuro}
+                ayuda={
+                  mismosColores
+                    ? undefined
+                    : "Opcional. Si lo dejás vacío, usa el secundario del modo claro; si tampoco hay, un gris."
+                }
+              />
+            </GrupoDeColores>
             {mostrarErrores &&
             (errores.marca ||
               errores.secundario ||
@@ -583,6 +583,7 @@ export function FormularioNuevoClubReal({
               cancelarHref={cancelarHref}
               etiqueta={esEdicion ? "Guardar cambios" : "Crear club"}
               pendiente={pending}
+              izquierda={accionEliminar}
             />
           </div>
         </form>
@@ -611,10 +612,26 @@ export function FormularioNuevoClubReal({
             color2={color2}
             paleta={paleta}
             paletaOscuro={paletaOscuro}
+            empiezaEnOscuro={modoColor === "fijo-oscuro"}
             dominioBase={dominioBase}
           />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Cada grupo se pinta con el fondo de su modo, para juzgar el contraste ahí mismo. */
+function GrupoDeColores({ modo, children }: { modo: "claro" | "oscuro"; children: ReactNode }) {
+  const titulo = modo === "claro" ? "Modo claro" : "Modo oscuro";
+  return (
+    <div
+      role="group"
+      aria-label={titulo}
+      className={`${modo === "claro" ? "modo-claro" : "modo-oscuro"} flex flex-col gap-4 rounded-md border border-border bg-background p-4 text-foreground`}
+    >
+      <p className="text-sm font-medium">{titulo}</p>
+      {children}
     </div>
   );
 }

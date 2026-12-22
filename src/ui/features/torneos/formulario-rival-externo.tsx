@@ -10,7 +10,7 @@ import {
 } from "@/dominio/rival-externo";
 import type { SedeInput } from "@/dominio/sedes";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { EscudoClub } from "@/ui/compartidos/escudo-club";
+import { CampoConEscudo } from "@/ui/compartidos/campo-con-escudo";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { MapaEstatico } from "@/ui/features/sedes/mapa-estatico";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
@@ -122,25 +122,21 @@ export function FormularioRivalExterno({
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex items-end gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <Label htmlFor="logo">Escudo opcional</Label>
-            <Input
-              id="logo"
-              name="logo"
-              type="file"
-              accept={LOGO_RIVAL_ACCEPT}
-              disabled={!puedeEditar || pendiente}
-              onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
-            />
-          </div>
-          {miniatura ? (
-            <EscudoClub
-              club={{ nombre, escudo: miniatura, colorPrincipal: null, color2: null }}
-              className="size-13.5"
-            />
-          ) : null}
-        </div>
+        <Label htmlFor="logo">Escudo opcional</Label>
+        <CampoConEscudo club={{ nombre, escudo: miniatura, colorPrincipal, color2 }}>
+          <Input
+            id="logo"
+            name="logo"
+            type="file"
+            accept={LOGO_RIVAL_ACCEPT}
+            disabled={!puedeEditar || pendiente}
+            onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
+            className="h-12 py-3"
+          />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales.
+          </p>
+        </CampoConEscudo>
         {inicial?.logoUrl && puedeEditar ? (
           <label className="flex items-center gap-2 text-sm">
             <input

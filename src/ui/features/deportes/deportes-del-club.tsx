@@ -17,6 +17,7 @@ import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
+import { Interruptor } from "@/ui/compartidos/interruptor";
 import { cn } from "@/lib/utils";
 import { IconoDeporte } from "./icono-deporte";
 
@@ -34,6 +35,7 @@ export function DeportesDelClub({
   vinculosJugador,
   deportesConPlantel = [],
   puedeHabilitar = false,
+  enPanelSuperAdmin = false,
   sumar,
   quitar,
 }: {
@@ -46,6 +48,8 @@ export function DeportesDelClub({
   vinculosJugador: VinculoJugador[];
   deportesConPlantel?: readonly string[];
   puedeHabilitar?: boolean;
+  /** Ahí todo es del Super Admin: la etiqueta que lo aclara sobra. */
+  enPanelSuperAdmin?: boolean;
   sumar: (deporteId: string) => Promise<ResultadoSimple>;
   quitar: (deporteId: string) => Promise<ResultadoSimple>;
 }) {
@@ -120,7 +124,7 @@ export function DeportesDelClub({
             ? `Habilitá los deportes de ${nombreClub}. El Admin arma las actividades y las divisiones.`
             : `Los deportes habilitados en ${nombreClub}. En cada uno se arman las actividades y las divisiones.`}
         </EncabezadoPanel>
-        {puedeHabilitar ? (
+        {puedeHabilitar && !enPanelSuperAdmin ? (
           <div className="mt-2">
             <EtiquetaSoloSuperAdmin />
           </div>
@@ -280,40 +284,5 @@ export function DeportesDelClub({
         ) : null}
       </DialogoConfirmar>
     </div>
-  );
-}
-
-function Interruptor({
-  encendido,
-  pendiente,
-  etiqueta,
-  onClick,
-}: {
-  encendido: boolean;
-  pendiente: boolean;
-  etiqueta: string;
-  onClick: () => void;
-}) {
-  const seVeEncendido = encendido || pendiente;
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={encendido}
-      aria-label={etiqueta}
-      disabled={pendiente}
-      onClick={onClick}
-      className={cn(
-        "relative h-6 w-11 shrink-0 rounded-full outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-70",
-        seVeEncendido ? "bg-primary" : "bg-muted-foreground/30",
-      )}
-    >
-      <span
-        className={cn(
-          "absolute top-0.5 size-5 rounded-full bg-background shadow transition-all",
-          seVeEncendido ? "left-[22px]" : "left-0.5",
-        )}
-      />
-    </button>
   );
 }

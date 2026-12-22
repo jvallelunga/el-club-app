@@ -4,15 +4,15 @@ En **Club y estética** cambiás el nombre, el escudo, el modo de color y los co
 
 1. En el menú, entrá a **Club**. También podés tocar **Club y estética** en el **Inicio**.
 2. En **Nombre**, escribí el nombre del club.
-3. En **Escudo**, tocá **Subir imagen** o, si ya tenés uno, **Reemplazar imagen**. Al costado ves la miniatura del escudo. Si no subís otra imagen, se mantiene la actual.
+3. En **Escudo**, tocá **Subir imagen** o, si ya tenés uno, **Reemplazar imagen**. A la izquierda del campo ves el escudo o, si no hay, las iniciales del club con sus colores. Si no subís otra imagen, se mantiene la actual.
 4. En **Modo de color del club**, elegí una opción:
    - **Las personas eligen claro, oscuro o sistema**
    - **Fijar modo claro**
    - **Fijar modo oscuro**
    - **Fijar según el sistema**
-5. En **Colores**, dejá tildado **Usar los mismos colores en claro y oscuro**, o destildalo para cargar por separado **Principal · modo claro**, **Secundario · modo claro**, **Principal · modo oscuro** y **Secundario · modo oscuro**.
-6. Completá el color principal (obligatorio) y, si querés, el secundario. Si el secundario queda vacío, los detalles usan un gris.
-7. En el celular, **Ver vista previa** muestra cómo queda. Al costado, en la computadora, la **Vista previa** muestra el modo **Claro** y el **Oscuro**, y queda a la vista mientras completás los datos de arriba. Si no entra entera, tiene su propio desplazamiento.
+5. En **Colores** hay un grupo **Modo claro**, sobre fondo blanco, y otro **Modo oscuro**, sobre fondo negro, para que veas cómo contrasta cada color. Dejá tildado **Usar los mismos colores en claro y oscuro**, o destildalo para elegir otros en el modo oscuro.
+6. Completá el color **Principal** (obligatorio) y, si querés, el **Secundario**. Si el secundario queda vacío, los detalles usan un gris.
+7. La **Vista previa** muestra cómo queda tu club. Cambiá entre claro y oscuro con el interruptor que está al lado del título, entre el sol y la luna. En la computadora queda al costado, a la vista mientras completás los datos de arriba. En el celular está al final, y **Ocultar vista previa** la esconde.
 8. Abajo, tocá **Guardar cambios**. **Cancelar** vuelve al inicio del club.
 
 ## Notas

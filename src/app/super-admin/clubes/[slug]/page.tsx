@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
+import { EliminarClub } from "@/ui/features/admin/eliminar-club";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
-import { actualizarClub } from "@/datos/comandos/clubes";
+import { actualizarClub, eliminarClub } from "@/datos/comandos/clubes";
 import {
   quitarDeporteDelClub,
   sumarDeporteAlClub,
@@ -54,6 +55,13 @@ export default async function PaginaEditarClub({
     return actualizarClub(clubId, formData);
   }
 
+  async function eliminar() {
+    "use server";
+    const resultado = await eliminarClub(clubId);
+    if (!resultado.ok) return resultado;
+    redirect("/super-admin/clubes");
+  }
+
   return (
     <ShellAdmin
       titulo="Editar club"
@@ -84,6 +92,7 @@ export default async function PaginaEditarClub({
             dominioBase: club.dominio_base,
           }}
           despuesDeGuardar="/super-admin/clubes"
+          accionEliminar={<EliminarClub nombre={club.nombre} eliminar={eliminar} />}
           deportesDelClub={
             <section className="flex flex-col gap-2">
               <h2 className="text-sm font-medium">Deportes habilitados</h2>
@@ -100,6 +109,7 @@ export default async function PaginaEditarClub({
                 vinculosJugador={participaciones}
                 deportesConPlantel={plantel.deporteIds}
                 puedeHabilitar
+                enPanelSuperAdmin
                 sumar={sumarDeporteAlClub.bind(null, club.id)}
                 quitar={quitarDeporteDelClub.bind(null, club.id)}
               />

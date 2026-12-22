@@ -22,13 +22,11 @@ export function ListaClubesSuperAdmin({
   afiliados,
   eliminados,
   noAfiliados,
-  eliminar,
   restaurar,
 }: {
   afiliados: ClubAfiliadoEnLista[];
   eliminados: ClubAfiliadoEnLista[];
   noAfiliados: RivalExternoEnLista[];
-  eliminar: (clubId: string) => Promise<ResultadoSimple>;
   restaurar: (clubId: string) => Promise<ResultadoSimple>;
 }) {
   const [filtro, setFiltro] = useState<FiltroClubesSuperAdmin>("todos");
@@ -67,7 +65,6 @@ export function ListaClubesSuperAdmin({
         clubes={clubesDelListado(afiliados, noAfiliados, filtro)}
         vacio={VACIO_FILTRO_CLUBES[filtro]}
         eliminados={filtroMuestraEliminados(filtro) ? eliminados : []}
-        eliminar={eliminar}
         restaurar={restaurar}
       />
     </div>

@@ -15,7 +15,7 @@ import {
   listarClubesEliminados,
 } from "@/datos/consultas/clubes";
 import { listarRivalesExternos } from "@/datos/consultas/rivales-externos";
-import { eliminarClub, restaurarClub } from "@/datos/comandos/clubes";
+import { restaurarClub } from "@/datos/comandos/clubes";
 import type { Club } from "@/datos/tipos";
 import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
 
@@ -83,7 +83,6 @@ export default async function PaginaClubes() {
           afiliados={clubes.map(clubDeLaLista)}
           eliminados={eliminados.map(clubDeLaLista)}
           noAfiliados={noAfiliados}
-          eliminar={eliminarClub}
           restaurar={restaurarClub}
         />
       </div>

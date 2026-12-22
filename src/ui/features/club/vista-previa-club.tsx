@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Moon, Sun } from "lucide-react";
 import type { ClubConAvatar } from "@/dominio/avatar-club";
 import {
   ESTADOS_SISTEMA,
@@ -8,6 +9,7 @@ import {
   type PaletaDerivada,
 } from "@/dominio/paleta";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
+import { Interruptor } from "@/ui/compartidos/interruptor";
 
 export function VistaPreviaClub({
   nombre,
@@ -17,6 +19,7 @@ export function VistaPreviaClub({
   color2,
   paleta,
   paletaOscuro,
+  empiezaEnOscuro = false,
   dominioBase,
 }: {
   nombre: string;
@@ -27,44 +30,47 @@ export function VistaPreviaClub({
   color2: string | null;
   paleta: PaletaDerivada;
   paletaOscuro?: PaletaDerivada;
+  /** Qué modo se ve mientras no se toca el interruptor. */
+  empiezaEnOscuro?: boolean;
   dominioBase: string;
 }) {
   const hayNombre = Boolean(nombre.trim());
   const visible = hayNombre ? nombre.trim() : "Nombre del club";
   const avatar = { nombre, escudo, colorPrincipal, color2 };
   const rival = "Rival de ejemplo";
+  const [elegido, setElegido] = useState<boolean | null>(null);
+  const oscuro = Boolean(paletaOscuro) && (elegido ?? empiezaEnOscuro);
 
   return (
     <aside className="flex flex-col gap-3">
-      <p className="text-sm font-medium">Vista previa</p>
+      <div className="flex min-h-6 items-center justify-between gap-3">
+        <p className="text-sm font-medium">Vista previa</p>
+        {paletaOscuro ? (
+          <div className="flex items-center gap-2">
+            <Sun className="size-4 text-muted-foreground" aria-hidden />
+            <Interruptor
+              encendido={oscuro}
+              etiqueta="Ver la vista previa en modo oscuro"
+              onClick={() => setElegido(!oscuro)}
+            />
+            <Moon className="size-4 text-muted-foreground" aria-hidden />
+          </div>
+        ) : null}
+      </div>
       <MarcoPreview
-        etiqueta="Claro"
         visible={visible}
         avatar={avatar}
-        paleta={paleta}
+        paleta={oscuro && paletaOscuro ? paletaOscuro : paleta}
         rival={rival}
         slug={slug}
         dominioBase={dominioBase}
-        estados="claro"
+        estados={oscuro ? "oscuro" : "claro"}
       />
-      {paletaOscuro ? (
-        <MarcoPreview
-          etiqueta="Oscuro"
-          visible={visible}
-          avatar={avatar}
-          paleta={paletaOscuro}
-          rival={rival}
-          slug={slug}
-          dominioBase={dominioBase}
-          estados="oscuro"
-        />
-      ) : null}
     </aside>
   );
 }
 
 function MarcoPreview({
-  etiqueta,
   visible,
   avatar,
   paleta,
@@ -73,7 +79,6 @@ function MarcoPreview({
   dominioBase,
   estados,
 }: {
-  etiqueta: string;
   visible: string;
   avatar: ClubConAvatar;
   paleta: PaletaDerivada;
@@ -90,9 +95,6 @@ function MarcoPreview({
           : "modo-claro overflow-hidden rounded-md border border-border bg-card shadow-sm"
       }
     >
-      <p className="border-b border-border px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {etiqueta}
-      </p>
       <EncabezadoPreview visible={visible} avatar={avatar} paleta={paleta} />
       <div className="flex flex-col gap-3 bg-background p-3">
         <FilaColores paleta={paleta} />

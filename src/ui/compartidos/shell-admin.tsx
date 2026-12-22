@@ -149,6 +149,7 @@ export function BotoneraDeFormulario({
   pendiente = false,
   deshabilitado = false,
   activa = true,
+  izquierda,
 }: {
   formId: string;
   cancelarHref?: string;
@@ -156,10 +157,13 @@ export function BotoneraDeFormulario({
   pendiente?: boolean;
   deshabilitado?: boolean;
   activa?: boolean;
+  /** Una acción aparte, como eliminar. Tiene que ser un nodo estable. */
+  izquierda?: ReactNode;
 }) {
   const barra = useMemo(
     () => (
       <AccionesEnFila
+        izquierda={izquierda}
         secundaria={
           cancelarHref ? (
             <Button variant="outline" asChild>
@@ -174,7 +178,7 @@ export function BotoneraDeFormulario({
         }
       />
     ),
-    [cancelarHref, formId, pendiente, deshabilitado, etiqueta],
+    [cancelarHref, formId, pendiente, deshabilitado, etiqueta, izquierda],
   );
   const enBarra = useBarraDeFormulario(activa ? barra : null);
   if (!activa || !enBarra) return barra;
@@ -182,9 +186,11 @@ export function BotoneraDeFormulario({
 }
 
 export function AccionesEnFila({
+  izquierda,
   secundaria,
   principal,
 }: {
+  izquierda?: ReactNode;
   secundaria?: ReactNode;
   principal?: ReactNode;
 }) {
@@ -192,9 +198,11 @@ export function AccionesEnFila({
     <div
       className={cn(
         "flex flex-wrap items-center justify-end gap-2",
+        izquierda ? "w-full" : null,
         CLASE_BOTONES_DE_BARRA,
       )}
     >
+      {izquierda ? <div className="mr-auto">{izquierda}</div> : null}
       {secundaria}
       {principal}
     </div>

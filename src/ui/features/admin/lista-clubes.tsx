@@ -1,60 +1,39 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import type { ClubConAvatar } from "@/dominio/avatar-club";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogIn, Pencil, Trash2 } from "lucide-react";
 import type {
   ClubAfiliadoEnLista,
   ClubDelListado,
 } from "@/dominio/filtro-clubes-super-admin";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
-import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 
 /**
  * Los clubes del Panel del Super Admin, afiliados y no afiliados en una sola
- * grilla. Al afiliado se entra por su portal (el mismo destino que el selector de
- * panel), se edita o se elimina (soft delete, con confirmación). Los eliminados
- * quedan en «Ver eliminados» y se pueden restaurar. Al no afiliado se lo edita.
+ * grilla. Cada tarjeta lleva a la edición del club. Los eliminados quedan en
+ * «Ver eliminados» y se pueden restaurar.
  */
 export function ListaClubes({
   clubes,
   vacio,
   eliminados,
-  eliminar,
   restaurar,
 }: {
   clubes: ClubDelListado<ClubAfiliadoEnLista, RivalExternoEnLista>[];
   vacio: string;
   eliminados: ClubAfiliadoEnLista[];
-  eliminar: (clubId: string) => Promise<ResultadoSimple>;
   restaurar: (clubId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
-  const [aEliminar, setAEliminar] = useState<ClubAfiliadoEnLista | null>(null);
-  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
-  const [eliminando, iniciarEliminar] = useTransition();
   const [verEliminados, setVerEliminados] = useState(false);
   const [restaurando, iniciarRestaurar] = useTransition();
   const [errorRestaurar, setErrorRestaurar] = useState<string | null>(null);
-
-  function confirmarEliminar() {
-    if (!aEliminar) return;
-    const club = aEliminar;
-    iniciarEliminar(async () => {
-      const resultado = await eliminar(club.id);
-      if (!resultado.ok) {
-        setErrorEliminar(resultado.error);
-        return;
-      }
-      setAEliminar(null);
-      router.refresh();
-    });
-  }
 
   function restaurarClub(club: ClubAfiliadoEnLista) {
     setErrorRestaurar(null);
@@ -75,20 +54,28 @@ export function ListaClubes({
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {clubes.map((item) => (
-            <li
-              key={`${item.tipo}-${item.club.id}`}
-              className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-3"
-            >
+            <li key={`${item.tipo}-${item.club.id}`}>
               {item.tipo === "afiliado" ? (
-                <ClubAfiliado
-                  club={item.club}
-                  onEliminar={() => {
-                    setErrorEliminar(null);
-                    setAEliminar(item.club);
-                  }}
-                />
+                <Tarjeta href={`/super-admin/clubes/${item.club.slug}`} avatar={item.club}>
+                  <p className="truncate font-medium">{item.club.nombre}</p>
+                  <p className="text-xs text-muted-foreground">{item.club.textoAdmins}</p>
+                  <div className="mt-1">
+                    <Badge variant="outline">Afiliado</Badge>
+                  </div>
+                </Tarjeta>
               ) : (
-                <ClubNoAfiliado club={item.club} />
+                <Tarjeta
+                  href={`/super-admin/clubes/no-afiliados/${item.club.id}`}
+                  avatar={{ ...item.club, escudo: item.club.logoUrl }}
+                >
+                  <p className="truncate font-medium">{item.club.nombre}</p>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    <Badge variant="outline">No afiliado</Badge>
+                    {item.club.estado === "propuesto" ? (
+                      <Badge variant="secondary">Propuesto</Badge>
+                    ) : null}
+                  </div>
+                </Tarjeta>
               )}
             </li>
           ))}
@@ -130,93 +117,26 @@ export function ListaClubes({
           {errorRestaurar ? <p className="text-sm text-destructive">{errorRestaurar}</p> : null}
         </section>
       ) : null}
-
-      <DialogoConfirmar
-        abierto={aEliminar !== null}
-        onCerrar={() => setAEliminar(null)}
-        titulo={`¿Eliminar ${aEliminar?.nombre ?? "el club"}?`}
-        accion="Eliminar club"
-        accionPendiente="Eliminando…"
-        pendiente={eliminando}
-        error={errorEliminar}
-        onConfirmar={confirmarEliminar}
-      >
-        <p>
-          Sus Admins dejan de verlo y de administrarlo, y su sitio deja de estar a la vista. Sus
-          datos quedan guardados.
-        </p>
-        <p>Lo podés restaurar desde «Ver eliminados».</p>
-      </DialogoConfirmar>
     </div>
   );
 }
 
-function ClubAfiliado({ club, onEliminar }: { club: ClubAfiliadoEnLista; onEliminar: () => void }) {
+function Tarjeta({
+  href,
+  avatar,
+  children,
+}: {
+  href: string;
+  avatar: ClubConAvatar;
+  children: ReactNode;
+}) {
   return (
-    <>
-      <EscudoClub club={club} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{club.nombre}</p>
-        <p className="text-xs text-muted-foreground">{club.textoAdmins}</p>
-        <div className="mt-1">
-          <Badge variant="outline">Afiliado</Badge>
-        </div>
-      </div>
-      <div className="flex shrink-0 gap-1">
-        <Button asChild variant="ghost" size="icon" className="size-10">
-          <Link
-            href={`/c/${club.slug}`}
-            aria-label={`Entrar a ${club.nombre}`}
-            title="Entrar al club"
-          >
-            <LogIn />
-          </Link>
-        </Button>
-        <Button asChild variant="ghost" size="icon" className="size-10">
-          <Link
-            href={`/super-admin/clubes/${club.slug}`}
-            aria-label={`Editar ${club.nombre}`}
-            title="Editar"
-          >
-            <Pencil />
-          </Link>
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-10 text-destructive hover:text-destructive"
-          aria-label={`Eliminar ${club.nombre}`}
-          title="Eliminar"
-          onClick={onEliminar}
-        >
-          <Trash2 />
-        </Button>
-      </div>
-    </>
-  );
-}
-
-function ClubNoAfiliado({ club }: { club: RivalExternoEnLista }) {
-  return (
-    <>
-      <EscudoClub club={{ ...club, escudo: club.logoUrl }} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{club.nombre}</p>
-        <div className="mt-1 flex flex-wrap gap-1">
-          <Badge variant="outline">No afiliado</Badge>
-          {club.estado === "propuesto" ? <Badge variant="secondary">Propuesto</Badge> : null}
-        </div>
-      </div>
-      <Button asChild variant="ghost" size="icon" className="size-10">
-        <Link
-          href={`/super-admin/clubes/no-afiliados/${club.id}`}
-          aria-label={`Editar ${club.nombre}`}
-          title="Editar"
-        >
-          <Pencil />
-        </Link>
-      </Button>
-    </>
+    <Link
+      href={href}
+      className="flex h-full items-center gap-3 rounded-md border border-border bg-card px-3 py-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <EscudoClub club={avatar} />
+      <div className="min-w-0 flex-1">{children}</div>
+    </Link>
   );
 }

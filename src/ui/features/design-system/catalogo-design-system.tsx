@@ -72,6 +72,7 @@ import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
 import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
+import { EliminarClub } from "@/ui/features/admin/eliminar-club";
 import { AccionesClubPropuesto } from "@/ui/features/admin/acciones-club-propuesto";
 import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
 import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
@@ -915,6 +916,7 @@ export function CatalogoDesignSystem() {
             puedeEditar
             guardar={async () => ({ ok: true })}
           />
+          <EliminarClub nombre="Club Atlético Ejemplo" eliminar={async () => ({ ok: true })} />
           <ListaClubesSuperAdmin
             afiliados={[
               {
@@ -967,7 +969,6 @@ export function CatalogoDesignSystem() {
                 creadoPorClubId: "club-demo",
               },
             ]}
-            eliminar={async () => ({ ok: true })}
             restaurar={async () => ({ ok: true })}
           />
           <AccionesClubPropuesto
