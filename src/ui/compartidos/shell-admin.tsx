@@ -257,6 +257,83 @@ export function itemsNav({
     .map((entrada) => item(entrada.etiqueta, entrada.href, entrada.clave));
 }
 
+export type Miga = { etiqueta: string; href: string };
+
+/**
+ * Los niveles de arriba de la pantalla actual, para el breadcrumb. Una pantalla
+ * es de adentro cuando su «atrás» no es el Inicio del panel: ahí el camino
+ * empieza en la sección del menú y sigue con los niveles intermedios.
+ */
+export function migasDeLaPantalla({
+  club,
+  activo,
+  atras,
+  camino = [],
+  rutas,
+  secciones,
+}: {
+  club?: { slug: string };
+  activo?: ActivoShell;
+  atras?: { href: string };
+  camino?: readonly Miga[];
+  rutas: RutasShell;
+  secciones?: readonly SeccionNavClub[];
+}): Miga[] {
+  const inicio = club ? rutas.inicioClub(club.slug) : rutas.superAdmin;
+  if (!atras || atras.href === inicio) return [];
+  const seccion = itemsNav({ club, activo, rutas, secciones }).find(
+    (item) => item.activo,
+  );
+  return [
+    ...(seccion ? [{ etiqueta: seccion.etiqueta, href: seccion.href }] : []),
+    ...camino,
+  ];
+}
+
+/**
+ * El camino con links y, al final, la pantalla actual como título. En el
+ * celular pasa de renglón; en escritorio se corta el nombre de la pantalla.
+ */
+function Breadcrumb({
+  migas,
+  titulo,
+  className,
+}: {
+  migas: readonly Miga[];
+  titulo: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 flex-wrap items-baseline gap-x-2 font-display uppercase tracking-tight lg:flex-nowrap",
+        className,
+      )}
+    >
+      {migas.length > 0 ? (
+        <nav aria-label="Breadcrumb" className="min-w-0 max-w-full lg:shrink-0">
+          <ol className="flex min-w-0 flex-wrap items-baseline gap-x-2 lg:flex-nowrap">
+            {migas.map((miga) => (
+              <li key={miga.href} className="flex min-w-0 items-baseline gap-x-2">
+                <Link
+                  href={miga.href}
+                  className="truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:max-w-56"
+                >
+                  {miga.etiqueta}
+                </Link>
+                <span aria-hidden className="text-muted-foreground">
+                  /
+                </span>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
+      <h1 className="min-w-0 truncate">{titulo}</h1>
+    </div>
+  );
+}
+
 export type OpcionesSelector = {
   panelSuperAdmin: { href: string; activo: boolean } | null;
   clubes: (ClubDelSelector & { href: string; activo: boolean })[];
@@ -396,6 +473,7 @@ export function ShellAdmin({
   subtitulo,
   subtituloMobile,
   atras,
+  camino,
   club,
   paneles,
   activo,
@@ -413,6 +491,8 @@ export function ShellAdmin({
   subtitulo?: string;
   subtituloMobile?: string;
   atras?: { href: string; etiqueta?: string };
+  /** Niveles del breadcrumb entre la sección del menú y esta pantalla. */
+  camino?: readonly Miga[];
   club?: ClubConEscudo & { slug: string };
   /** A qué paneles puede ir quien está en sesión (ver `panelesDeLaSesion`). */
   paneles: PanelesSesion;
@@ -441,6 +521,7 @@ export function ShellAdmin({
   const accionVisible = accion ?? accionRegistrada;
   const barraVisible = barraAcciones ?? barraRegistrada;
   const items = itemsNav({ club, activo, rutas, secciones });
+  const migas = migasDeLaPantalla({ club, activo, atras, camino, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
   const descripcionMenu = textoRol(paneles);
   const panelSuperAdmin = !club;
@@ -488,11 +569,11 @@ export function ShellAdmin({
               </Button>
             ) : null}
             <div className="min-w-0 flex-1">
-              <h1
-                className="truncate font-display text-base uppercase tracking-tight"
-              >
-                {tituloMobile ?? titulo}
-              </h1>
+              <Breadcrumb
+                migas={migas}
+                titulo={tituloMobile ?? titulo}
+                className="text-base"
+              />
               {(subtituloMobile ?? subtitulo) ? (
                 <p className="truncate text-xs text-muted-foreground">
                   {subtituloMobile ?? subtitulo}
@@ -533,9 +614,7 @@ export function ShellAdmin({
           >
             <div className="flex w-full items-center gap-3">
               <div className="min-w-0 flex-1">
-                <h1 className="truncate font-display text-lg uppercase tracking-tight">
-                  {titulo}
-                </h1>
+                <Breadcrumb migas={migas} titulo={titulo} className="text-lg" />
                 {subtitulo ? (
                   <p className="truncate text-xs text-muted-foreground">
                     {subtitulo}

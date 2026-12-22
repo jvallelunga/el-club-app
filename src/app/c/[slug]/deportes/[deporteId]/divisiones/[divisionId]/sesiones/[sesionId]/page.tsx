@@ -95,6 +95,13 @@ export default async function PaginaPaseDeAsistencia({
       titulo="Asistencia"
       subtitulo={subtitulo}
       atras={{ href: volver, etiqueta: `Sesiones · ${division.nombre} ${anio}` }}
+      camino={[
+        {
+          etiqueta: "Actividades",
+          href: `/c/${club.slug}/deportes/${deporteId}/divisiones`,
+        },
+        { etiqueta: division.nombre, href: volver },
+      ]}
       club={clubShell}
       paneles={paneles}
       secciones={secciones}
