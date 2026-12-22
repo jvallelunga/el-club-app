@@ -9,7 +9,7 @@ Una **Persona** tiene datos personales y un historial de jugador, staff, roles y
 1. En el menú, entrá a **Personas**.
 2. A la izquierda está el listado; a la derecha, la ficha de quien elegís.
 
-Buscá por nombre, apellido o documento en **Buscar por nombre, apellido o documento…**. Filtrá por **Deporte**, **División**, **Rol** y **Vínculo** (**Todas**, **Con vínculo** o **Sin vínculo**). Los filtros se combinan con la búsqueda. El número de cada opción es cuántas personas quedarían con esa opción y el resto de los filtros.
+Buscá por nombre, apellido o documento en **Buscar**. Filtrá por **Deporte**, **División**, **Rol** y **Vínculo** (**Todas**, **Con vínculo** o **Sin vínculo**). Los filtros se combinan con la búsqueda. El número de cada opción es cuántas personas quedarían con esa opción y el resto de los filtros.
 
 Cada fila muestra el DNI y, si hay, los vínculos vigentes del año: jugador, staff de una división-año y roles del club.
 
@@ -40,11 +40,12 @@ La ficha tiene **Datos**, **Divisiones**, **Posiciones de juego**, **Staff**, **
 
 En **Acciones ▾** podés anotar a la persona como jugador o como parte del staff (te lleva a Deportes).
 
-## Borrar
+## Eliminar
 
-1. En la ficha, tocá **Borrar**.
-2. El diálogo pregunta «¿Borrar a …?» y avisa que no se puede deshacer. Si es jugador, también dice en qué deporte deja de contar.
-3. Confirmá con **Borrar persona**, o tocá **Cancelar**.
+1. En la ficha, tocá **Editar**.
+2. Abajo a la izquierda, tocá **Eliminar persona** (en el celular, el tacho rojo).
+3. El diálogo pregunta «¿Eliminar a …?» y avisa que no se puede deshacer. Si es jugador, también dice en qué deporte deja de contar.
+4. Confirmá con **Eliminar persona**, o tocá **Cancelar**.
 
 ## Historial
 

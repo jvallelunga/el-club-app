@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type {
   ActividadParaRol,
@@ -37,7 +37,9 @@ import {
   LesionesDeLaPersona,
   type FichaCargada,
 } from "@/ui/features/lesiones/lesiones-de-la-persona";
-import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
+import { BarraDeLista, FiltroDeLista } from "@/ui/compartidos/lista";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
@@ -46,8 +48,7 @@ import { Label } from "@/ui/nativos/label";
 
 export type { PersonaEnFicha, VinculoHistorial } from "@/dominio/personas";
 
-const SELECT =
-  "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
+const SELECT = `${CLASE_CAMPO} border border-input bg-transparent`;
 
 type Props = {
   personas: PersonaEnFicha[];
@@ -127,9 +128,6 @@ export function PersonasMasterDetail({
   const [alta, setAlta] = useState(false);
   const [editando, setEditando] = useState(false);
   const [seccion, setSeccion] = useState<SeccionFicha>("Datos");
-  const [aBorrar, setABorrar] = useState<PersonaEnFicha | null>(null);
-  const [errorBorrar, setErrorBorrar] = useState<string | null>(null);
-  const [borrando, startBorrar] = useTransition();
 
   const filtro = useMemo<FiltroListaPersonas>(
     () => ({
@@ -229,77 +227,54 @@ export function PersonasMasterDetail({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar por nombre, apellido o documento…"
-        />
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Deporte
-            <select
-              className={SELECT}
-              value={deporteId}
-              onChange={(e) => {
-                setDeporteId(e.target.value);
-                setDivisionId("");
-              }}
-            >
-              <option value="">Todos</option>
-              {opciones.deportes.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.nombre} ({d.cantidad})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            División
-            <select
-              className={SELECT}
-              value={divisionId}
-              onChange={(e) => setDivisionId(e.target.value)}
-            >
-              <option value="">Todas</option>
-              {divisionesVisibles.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.nombre} ({d.cantidad})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Rol
-            <select
-              className={SELECT}
-              value={rol}
-              onChange={(e) => setRol(e.target.value)}
-            >
-              <option value="">Todos</option>
-              {opciones.roles.map((r) => (
-                <option key={r.nombre} value={r.nombre}>
-                  {r.nombre} ({r.cantidad})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Vínculo
-            <select
-              className={SELECT}
-              value={vinculo}
-              onChange={(e) =>
-                setVinculo(e.target.value as NonNullable<FiltroListaPersonas["vinculo"]>)
-              }
-            >
-              <option value="todas">Todas ({conteos.todas})</option>
-              <option value="con">Con vínculo ({conteos.conVinculo})</option>
-              <option value="sin">Sin vínculo ({conteos.sinVinculo})</option>
-            </select>
-          </label>
-        </div>
-      </div>
+      <BarraDeLista
+        busqueda={q}
+        onBuscar={setQ}
+        placeholder="Nombre, apellido o documento"
+      >
+        <FiltroDeLista
+          etiqueta="Deporte"
+          valor={deporteId}
+          onCambiar={(valor) => {
+            setDeporteId(valor);
+            setDivisionId("");
+          }}
+        >
+          <option value="">Todos</option>
+          {opciones.deportes.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.nombre} ({d.cantidad})
+            </option>
+          ))}
+        </FiltroDeLista>
+        <FiltroDeLista etiqueta="División" valor={divisionId} onCambiar={setDivisionId}>
+          <option value="">Todas</option>
+          {divisionesVisibles.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.nombre} ({d.cantidad})
+            </option>
+          ))}
+        </FiltroDeLista>
+        <FiltroDeLista etiqueta="Rol" valor={rol} onCambiar={setRol}>
+          <option value="">Todos</option>
+          {opciones.roles.map((r) => (
+            <option key={r.nombre} value={r.nombre}>
+              {r.nombre} ({r.cantidad})
+            </option>
+          ))}
+        </FiltroDeLista>
+        <FiltroDeLista
+          etiqueta="Vínculo"
+          valor={vinculo}
+          onCambiar={(valor) =>
+            setVinculo(valor as NonNullable<FiltroListaPersonas["vinculo"]>)
+          }
+        >
+          <option value="todas">Todas ({conteos.todas})</option>
+          <option value="con">Con vínculo ({conteos.conVinculo})</option>
+          <option value="sin">Sin vínculo ({conteos.sinVinculo})</option>
+        </FiltroDeLista>
+      </BarraDeLista>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
         <aside className="flex max-h-[70vh] flex-col gap-2 rounded-xl border border-border bg-card p-3">
@@ -351,7 +326,25 @@ export function PersonasMasterDetail({
             <p className="text-sm text-muted-foreground">Elegí una persona.</p>
           ) : editando ? (
             <FormularioEditar
+              key={sel.id}
               persona={sel}
+              accionEliminar={
+                <BotonEliminar
+                  etiqueta="Eliminar persona"
+                  titulo={`¿Eliminar a ${sel.apellido}, ${sel.nombre}?`}
+                  eliminar={() => borrar(sel.id)}
+                  alEliminar={() => {
+                    setEditando(false);
+                    setSelId(null);
+                    router.refresh();
+                  }}
+                >
+                  <p>Esta acción no se puede deshacer.</p>
+                  {textoConfirmacionBorrarPersona(sel.nombresDeportes) ? (
+                    <p>{textoConfirmacionBorrarPersona(sel.nombresDeportes)}</p>
+                  ) : null}
+                </BotonEliminar>
+              }
               onCancelar={() => setEditando(false)}
               onGuardar={async (formData) => {
                 const r = await editar(sel.id, formData);
@@ -383,18 +376,6 @@ export function PersonasMasterDetail({
                     onClick={() => setEditando(true)}
                   >
                     Editar
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="text-destructive"
-                    onClick={() => {
-                      setErrorBorrar(null);
-                      setABorrar(sel);
-                    }}
-                  >
-                    Borrar
                   </Button>
                   <MenuAcciones key={sel.id} clubSlug={clubSlug} />
                 </div>
@@ -541,41 +522,6 @@ export function PersonasMasterDetail({
           )}
         </section>
       </div>
-
-      <DialogoConfirmar
-        abierto={Boolean(aBorrar)}
-        onCerrar={() => {
-          if (!borrando) setABorrar(null);
-        }}
-        titulo={
-          aBorrar
-            ? `¿Borrar a ${aBorrar.apellido}, ${aBorrar.nombre}?`
-            : "¿Borrar a esta persona?"
-        }
-        accion="Borrar persona"
-        accionPendiente="Borrando…"
-        pendiente={borrando}
-        error={errorBorrar}
-        onConfirmar={() => {
-          if (!aBorrar) return;
-          startBorrar(async () => {
-            setErrorBorrar(null);
-            const r = await borrar(aBorrar.id);
-            if (!r.ok) {
-              setErrorBorrar(r.error);
-              return;
-            }
-            setABorrar(null);
-            setSelId(null);
-            router.refresh();
-          });
-        }}
-      >
-        <p>Esta acción no se puede deshacer.</p>
-        {aBorrar && textoConfirmacionBorrarPersona(aBorrar.nombresDeportes) ? (
-          <p>{textoConfirmacionBorrarPersona(aBorrar.nombresDeportes)}</p>
-        ) : null}
-      </DialogoConfirmar>
     </div>
   );
 }
@@ -643,7 +589,7 @@ function MenuAcciones({ clubSlug }: { clubSlug: string }) {
       {abierto ? (
         <div
           role="menu"
-          className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-border bg-card p-1 shadow-lg"
+          className="absolute right-0 z-30 mt-1 w-72 rounded-xl border border-border bg-card p-1 shadow-lg"
         >
           <ul className="flex flex-col text-sm">
             <ItemMenu
@@ -751,7 +697,9 @@ function FormularioEditar({
   persona,
   onGuardar,
   onCancelar,
+  accionEliminar,
 }: {
+  accionEliminar: ReactNode;
   persona: Persona;
   onGuardar: (formData: FormData) => Promise<ResultadoSimple>;
   onCancelar: () => void;
@@ -788,7 +736,7 @@ function FormularioEditar({
           id="sexo-editar"
           name="sexo"
           required
-          className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+          className={SELECT}
           defaultValue={persona.sexo}
         >
           <option value="M">Masculino</option>
@@ -803,6 +751,7 @@ function FormularioEditar({
       />
       {error ? <p className="text-sm text-destructive sm:col-span-2">{error}</p> : null}
       <div className="flex justify-end gap-2 sm:col-span-2">
+        <div className="mr-auto">{accionEliminar}</div>
         <Button type="button" variant="ghost" onClick={onCancelar}>
           Cancelar
         </Button>
@@ -836,6 +785,7 @@ function Campo({
         type={type}
         required={required}
         defaultValue={defaultValue}
+        className={CLASE_CAMPO}
       />
     </div>
   );

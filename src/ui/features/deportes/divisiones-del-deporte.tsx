@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
 import {
   CONDICION_VACIA,
   describirCondicion,
@@ -19,7 +19,11 @@ import type { ClaveIconoDeporte, FormatoDeporte } from "@/dominio/deportes";
 import { LARGO_MAXIMO_NOMBRE_DIVISION, type Division } from "@/dominio/divisiones";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
-import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
+import { BarraDeLista, VacioDeLista } from "@/ui/compartidos/lista";
+import { coincideBusqueda } from "@/dominio/busqueda";
+import { cn } from "@/lib/utils";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
@@ -131,11 +135,8 @@ export function DivisionesDelDeporte({
   const router = useRouter();
   const [editandoDivision, setEditandoDivision] = useState<EdicionDivision | null>(null);
   const [editandoActividad, setEditandoActividad] = useState<EdicionActividad | null>(null);
-  const [aBorrarDivision, setABorrarDivision] = useState<Division | null>(null);
-  const [aBorrarActividad, setABorrarActividad] = useState<Actividad | null>(null);
-  const [errorBorrar, setErrorBorrar] = useState<string | null>(null);
+  const [busqueda, setBusqueda] = useState("");
   const [errorLista, setErrorLista] = useState<string | null>(null);
-  const [borrando, startBorrar] = useTransition();
   const [reordenando, setReordenando] = useState<string | null>(null);
   const [, startReordenar] = useTransition();
 
@@ -146,41 +147,6 @@ export function DivisionesDelDeporte({
     })),
     deporteArchivado,
   );
-
-  const tuvoPlantelDivision = aBorrarDivision
-    ? idsConPlantel.includes(aBorrarDivision.id)
-    : false;
-  const tuvoPlantelActividad = aBorrarActividad
-    ? idsActividadesConPlantel.includes(aBorrarActividad.id)
-    : false;
-
-  function confirmarBorradoDivision() {
-    if (!aBorrarDivision) return;
-    const id = aBorrarDivision.id;
-    startBorrar(async () => {
-      const resultado = await borrar(id);
-      if (!resultado.ok) {
-        setErrorBorrar(resultado.error);
-        return;
-      }
-      setABorrarDivision(null);
-      router.refresh();
-    });
-  }
-
-  function confirmarBorradoActividad() {
-    if (!aBorrarActividad) return;
-    const id = aBorrarActividad.id;
-    startBorrar(async () => {
-      const resultado = await borrarActividad(id);
-      if (!resultado.ok) {
-        setErrorBorrar(resultado.error);
-        return;
-      }
-      setABorrarActividad(null);
-      router.refresh();
-    });
-  }
 
   function mover(division: Division, delta: -1 | 1) {
     if (reordenando) return;
@@ -214,6 +180,26 @@ export function DivisionesDelDeporte({
   );
   const accionEnTopBar = useAccionDeLista(accionNueva);
 
+  const buscando = busqueda.trim() !== "";
+
+  /** Si coincide la actividad se ven todas sus divisiones; si no, las que coinciden. */
+  function divisionesVisibles(actividad: Actividad) {
+    const deLaActividad = divisiones.filter((division) => division.actividadId === actividad.id);
+    if (coincideBusqueda(busqueda, [actividad.nombre])) return deLaActividad;
+    return deLaActividad.filter((division) =>
+      coincideBusqueda(busqueda, [actividad.nombre, division.nombre]),
+    );
+  }
+
+  function coincide(actividad: Actividad) {
+    return (
+      coincideBusqueda(busqueda, [actividad.nombre]) || divisionesVisibles(actividad).length > 0
+    );
+  }
+
+  const hayResultados =
+    actividadesListas.paraArmar.some(coincide) || actividadesListas.archivados.some(coincide);
+
   function formatoDe(actividad: Actividad) {
     return formatos.find((formato) => formato.id === actividad.formatoId)?.nombre ?? null;
   }
@@ -233,6 +219,12 @@ export function DivisionesDelDeporte({
         {accionEnTopBar ? null : accionNueva}
       </div>
 
+      <BarraDeLista
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
+        placeholder="Actividad o división"
+      />
+
       {errorLista ? (
         <p className="text-sm text-destructive" role="alert">
           {errorLista}
@@ -245,12 +237,12 @@ export function DivisionesDelDeporte({
           «{nombreDeporte} infantil». Si no querés agrupar, alcanza con una sola actividad
           para este deporte.
         </p>
+      ) : !hayResultados ? (
+        <VacioDeLista>Ninguna actividad ni división coincide con la búsqueda.</VacioDeLista>
       ) : (
         <div className="flex flex-col gap-6">
-          {actividadesListas.paraArmar.map((actividad) => {
-            const deLaActividad = divisiones.filter(
-              (division) => division.actividadId === actividad.id,
-            );
+          {actividadesListas.paraArmar.filter(coincide).map((actividad) => {
+            const deLaActividad = divisionesVisibles(actividad);
             const listas = listasParaElAnioEnCurso(
               deLaActividad.map((division) => ({
                 ...division,
@@ -291,19 +283,6 @@ export function DivisionesDelDeporte({
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-9"
-                      aria-label={`Quitar ${actividad.nombre}`}
-                      onClick={() => {
-                        setErrorBorrar(null);
-                        setABorrarActividad(actividad);
-                      }}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
                       variant="outline"
                       size="sm"
                       onClick={() =>
@@ -333,7 +312,7 @@ export function DivisionesDelDeporte({
                         className="rounded-md border border-border"
                       >
                         <div className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
-                          <div className="flex shrink-0 flex-col">
+                          <div className={cn("flex shrink-0 flex-col", buscando && "hidden")}>
                             <button
                               type="button"
                               disabled={indice === 0 || reordenando === division.id}
@@ -382,19 +361,6 @@ export function DivisionesDelDeporte({
                           >
                             <Pencil className="size-4" />
                           </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-9 shrink-0"
-                            aria-label={`Borrar ${division.nombre}`}
-                            onClick={() => {
-                              setErrorBorrar(null);
-                              setABorrarDivision(division);
-                            }}
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
                         </div>
                         {asignarStaff && quitarStaff && editarFichaStaff ? (
                           <div className="px-3 pb-3 sm:px-4">
@@ -440,7 +406,7 @@ export function DivisionesDelDeporte({
         </div>
       )}
 
-      {actividadesListas.archivados.length > 0 ? (
+      {actividadesListas.archivados.filter(coincide).length > 0 ? (
         <section className="flex flex-col gap-3">
           <div>
             <h2 className="text-sm font-medium">Actividades archivadas</h2>
@@ -450,7 +416,7 @@ export function DivisionesDelDeporte({
             </p>
           </div>
           <ul className="divide-y divide-border rounded-md border border-border bg-card">
-            {actividadesListas.archivados.map((actividad) => (
+            {actividadesListas.archivados.filter(coincide).map((actividad) => (
               <li key={actividad.id} className="flex flex-col gap-2 px-4 py-3">
                 <div className="flex items-center gap-3">
                   <span className="min-w-0 flex-1 font-medium">{actividad.nombre}</span>
@@ -459,9 +425,7 @@ export function DivisionesDelDeporte({
                   </span>
                 </div>
                 <ul className="flex flex-col gap-1">
-                  {divisiones
-                    .filter((division) => division.actividadId === actividad.id)
-                    .map((division) => (
+                  {divisionesVisibles(actividad).map((division) => (
                       <li key={division.id}>
                         <Link
                           href={`${baseRuta}/${division.id}?anio=${anioPasado ?? ""}`}
@@ -489,6 +453,38 @@ export function DivisionesDelDeporte({
               inicial={editandoActividad}
               nombreDeporte={nombreDeporte}
               formatos={formatos}
+              eliminar={
+                editandoActividad.id ? (
+                  <BotonEliminar
+                    etiqueta={
+                      idsActividadesConPlantel.includes(editandoActividad.id)
+                        ? "Archivar actividad"
+                        : "Eliminar actividad"
+                    }
+                    titulo={`¿${
+                      idsActividadesConPlantel.includes(editandoActividad.id)
+                        ? "Archivar"
+                        : "Eliminar"
+                    } «${editandoActividad.nombre}»?`}
+                    accionPendiente={
+                      idsActividadesConPlantel.includes(editandoActividad.id)
+                        ? "Archivando…"
+                        : "Eliminando…"
+                    }
+                    eliminar={() => borrarActividad(editandoActividad.id!)}
+                    alEliminar={() => {
+                      setEditandoActividad(null);
+                      router.refresh();
+                    }}
+                  >
+                    <p>
+                      {textoAlRetirarActividad(
+                        idsActividadesConPlantel.includes(editandoActividad.id),
+                      )}
+                    </p>
+                  </BotonEliminar>
+                ) : null
+              }
               guardar={(input) =>
                 editandoActividad.id
                   ? editarActividad(editandoActividad.id, input)
@@ -514,6 +510,30 @@ export function DivisionesDelDeporte({
               key={editandoDivision.id ?? "nueva"}
               inicial={editandoDivision}
               nombreDeporte={nombreDeporte}
+              eliminar={
+                editandoDivision.id ? (
+                  <BotonEliminar
+                    etiqueta={
+                      idsConPlantel.includes(editandoDivision.id)
+                        ? "Archivar división"
+                        : "Eliminar división"
+                    }
+                    titulo={`¿${
+                      idsConPlantel.includes(editandoDivision.id) ? "Archivar" : "Eliminar"
+                    } «${editandoDivision.nombre}»?`}
+                    accionPendiente={
+                      idsConPlantel.includes(editandoDivision.id) ? "Archivando…" : "Eliminando…"
+                    }
+                    eliminar={() => borrar(editandoDivision.id!)}
+                    alEliminar={() => {
+                      setEditandoDivision(null);
+                      router.refresh();
+                    }}
+                  >
+                    <p>{textoAlRetirarDivision(idsConPlantel.includes(editandoDivision.id))}</p>
+                  </BotonEliminar>
+                ) : null
+              }
               guardar={(input) =>
                 editandoDivision.id
                   ? editar(editandoDivision.id, input)
@@ -528,40 +548,6 @@ export function DivisionesDelDeporte({
           ) : null}
         </SheetContent>
       </Sheet>
-
-      <DialogoConfirmar
-        abierto={aBorrarDivision !== null}
-        onCerrar={() => setABorrarDivision(null)}
-        titulo={
-          tuvoPlantelDivision
-            ? `¿Archivar «${aBorrarDivision?.nombre ?? ""}»?`
-            : `¿Borrar «${aBorrarDivision?.nombre ?? ""}»?`
-        }
-        accion={tuvoPlantelDivision ? "Archivar" : "Borrar división"}
-        accionPendiente={tuvoPlantelDivision ? "Archivando…" : "Borrando…"}
-        pendiente={borrando}
-        error={errorBorrar}
-        onConfirmar={confirmarBorradoDivision}
-      >
-        <p>{textoAlRetirarDivision(tuvoPlantelDivision)}</p>
-      </DialogoConfirmar>
-
-      <DialogoConfirmar
-        abierto={aBorrarActividad !== null}
-        onCerrar={() => setABorrarActividad(null)}
-        titulo={
-          tuvoPlantelActividad
-            ? `¿Archivar «${aBorrarActividad?.nombre ?? ""}»?`
-            : `¿Borrar «${aBorrarActividad?.nombre ?? ""}»?`
-        }
-        accion={tuvoPlantelActividad ? "Archivar" : "Borrar actividad"}
-        accionPendiente={tuvoPlantelActividad ? "Archivando…" : "Borrando…"}
-        pendiente={borrando}
-        error={errorBorrar}
-        onConfirmar={confirmarBorradoActividad}
-      >
-        <p>{textoAlRetirarActividad(tuvoPlantelActividad)}</p>
-      </DialogoConfirmar>
     </div>
   );
 }
@@ -570,10 +556,12 @@ function FormularioActividad({
   inicial,
   nombreDeporte,
   formatos,
+  eliminar,
   guardar,
   onListo,
   onCancelar,
 }: {
+  eliminar: ReactNode;
   inicial: EdicionActividad;
   nombreDeporte: string;
   formatos: FormatoDeporte[];
@@ -627,6 +615,7 @@ function FormularioActividad({
           </Label>
           <Input
             id="actividad-nombre"
+            className={CLASE_CAMPO}
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Rugby infantil"
@@ -643,6 +632,7 @@ function FormularioActividad({
           </Label>
           <Select
             id="actividad-formato"
+            className={CLASE_CAMPO}
             value={formatoId}
             onChange={(e) => setFormatoId(e.target.value)}
           >
@@ -676,6 +666,7 @@ function FormularioActividad({
       </div>
 
       <SheetFooter className="flex-row justify-end border-t border-border">
+        <div className="mr-auto">{eliminar}</div>
         <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
           Cancelar
         </Button>
@@ -690,10 +681,12 @@ function FormularioActividad({
 function FormularioDivision({
   inicial,
   nombreDeporte,
+  eliminar,
   guardar,
   onListo,
   onCancelar,
 }: {
+  eliminar: ReactNode;
   inicial: EdicionDivision;
   nombreDeporte: string;
   guardar: (input: {
@@ -741,6 +734,7 @@ function FormularioDivision({
           </Label>
           <Input
             id="division-nombre"
+            className={CLASE_CAMPO}
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Los Charitos"
@@ -770,6 +764,7 @@ function FormularioDivision({
       </div>
 
       <SheetFooter className="flex-row justify-end border-t border-border">
+        <div className="mr-auto">{eliminar}</div>
         <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
           Cancelar
         </Button>

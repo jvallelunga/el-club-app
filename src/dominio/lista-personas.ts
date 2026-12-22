@@ -15,6 +15,7 @@ export type PlantelDelAnio = {
   division: string;
 };
 
+import { coincideBusqueda } from "./busqueda";
 import type { AlcanceRol } from "./roles";
 
 export type AsignacionDelAnio = {
@@ -144,9 +145,11 @@ export function filtrarListaPersonas<T extends PersonaEnLista>(
   personas: readonly T[],
   filtro: FiltroListaPersonas,
 ): T[] {
-  const needle = filtro.busqueda?.trim().toLowerCase() ?? "";
+  const consulta = filtro.busqueda ?? "";
   return personas.filter((persona) => {
-    if (!coincideBusqueda(persona, needle)) return false;
+    if (!coincideBusqueda(consulta, [persona.apellido, persona.nombre, persona.documento])) {
+      return false;
+    }
     if (filtro.vinculo === "con" && persona.vinculos.length === 0) return false;
     if (filtro.vinculo === "sin" && persona.vinculos.length > 0) return false;
     if (filtro.deporteId && !persona.vinculos.some((v) => v.deporteId === filtro.deporteId)) {
@@ -245,15 +248,6 @@ export function opcionesFiltroLista(
       .filter((opcion) => opcion.cantidad > 0 || opcion.nombre === filtro.rol)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
   };
-}
-
-function coincideBusqueda(persona: PersonaEnLista, needle: string): boolean {
-  if (!needle) return true;
-  return (
-    persona.apellido.toLowerCase().includes(needle) ||
-    persona.nombre.toLowerCase().includes(needle) ||
-    persona.documento.includes(needle)
-  );
 }
 
 function asignacionVigente(

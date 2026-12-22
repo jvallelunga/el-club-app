@@ -5,6 +5,8 @@ import {
   CLAVE_TIPO_OTRA,
   esClaveTipoInstalacion,
   medidasPorDefecto,
+  modeloDeCancha,
+  MODELOS_DE_CANCHA,
   TIPOS_INSTALACION,
   tipoInstalacion,
 } from "./tipos-instalacion";
@@ -102,5 +104,28 @@ describe("tipos de instalación", () => {
     const lista = check.slice(inicio, check.indexOf(")", inicio));
     const claves = [...lista.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
     expect(claves).toEqual(TIPOS_INSTALACION.map((tipo) => tipo.clave));
+  });
+});
+
+describe("modeloDeCancha", () => {
+  it("solo ofrece canchas", () => {
+    expect(MODELOS_DE_CANCHA.map((tipo) => tipo.clave)).toEqual([
+      "cancha_rugby",
+      "cancha_hockey",
+      "cancha_tenis",
+      "cancha_futbol",
+    ]);
+  });
+
+  it("reconoce el nombre sin mirar acentos ni mayúsculas", () => {
+    expect(modeloDeCancha("Cancha de rugby")).toBe("cancha_rugby");
+    expect(modeloDeCancha("  cancha de FUTBOL ")).toBe("cancha_futbol");
+  });
+
+  it("no inventa un modelo para otra cancha", () => {
+    expect(modeloDeCancha("Cancha de vóley")).toBeNull();
+    expect(modeloDeCancha("Cancha de rugby 7")).toBeNull();
+    expect(modeloDeCancha("")).toBeNull();
+    expect(modeloDeCancha(null)).toBeNull();
   });
 });

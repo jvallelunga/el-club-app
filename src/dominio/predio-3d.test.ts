@@ -18,6 +18,7 @@ import {
   predioArmado,
   predioParaVisor,
   type Pieza,
+  predioDeMuestra,
 } from "./predio-3d";
 
 const AREA: DatosPredio["area"] = [
@@ -443,6 +444,20 @@ describe("piezasDeReferencia", () => {
       const [x, , z] = ocupan(piezasDeReferencia(tipo, medidas));
       expect(x).toBeCloseTo(largo, 6);
       expect(z).toBeCloseTo(ancho, 6);
+    },
+  );
+});
+
+describe("predioDeMuestra", () => {
+  it.each(TIPOS_INSTALACION.map((t) => [t.nombre, t.clave] as const))(
+    "arma un predio que contiene %s entera y sin número",
+    (_nombre, clave) => {
+      const { area, instalaciones, leyenda } = predioDeMuestra(clave);
+      const { largo, ancho, ingoal = 0 } = medidasPorDefecto(clave);
+      expect(Math.max(...area.map(([este]) => este))).toBeGreaterThan(largo / 2 + ingoal);
+      expect(Math.max(...area.map(([, norte]) => norte))).toBeGreaterThan(ancho / 2);
+      expect(instalaciones).toMatchObject([{ tipo: clave, posicion: [0, 0], numero: null }]);
+      expect(leyenda).toEqual([]);
     },
   );
 });

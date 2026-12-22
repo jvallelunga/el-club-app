@@ -31,7 +31,7 @@ Al guardar, la app arma una sesión por cada día elegido entre el inicio y el f
 ## Editar o eliminar
 
 1. En la tarjeta del esquema, tocá **Editar**. Cambiá lo que haga falta y tocá **Guardar**.
-2. Para sacarlo, tocá la X (**Eliminar esquema**). El diálogo **Eliminar esquema** dice que se borra este esquema: las sesiones futuras sin asistencia que siguen iguales al esquema se van con él, y las pasadas, las que ya modificaste o suspendiste, y las que ya tienen asistencia cargada quedan. Confirmá con **Eliminar esquema**.
+2. Para sacarlo, tocá **Editar** y después **Eliminar esquema**, abajo a la izquierda (en el celular, el tacho rojo). El diálogo pregunta «¿Eliminar este esquema?» y dice que se borra este esquema: las sesiones futuras sin asistencia que siguen iguales al esquema se van con él, y las pasadas, las que ya modificaste o suspendiste, y las que ya tienen asistencia cargada quedan. Confirmá con **Eliminar esquema**.
 
 Al editar, las sesiones futuras que siguen iguales al esquema toman el horario y el lugar que guardaste. Una sesión pasada, una **Modificada**, una **Suspendida** o una que ya tiene al menos una marca en el [pase de asistencia](Pasar-la-asistencia) queda como está. El esquema no pregunta si la pisás.
 
@@ -49,6 +49,6 @@ Que una termine cuando la otra empieza no cuenta como cancha compartida.
 - La nota del lugar puede tener hasta 120 caracteres. El nombre del lugar externo, hasta 200.
 - Si el club no tiene sedes, **Sede** dice «Sin sedes». Si la sede no tiene instalaciones, **Instalación** dice «Esta sede no tiene instalaciones».
 - El año se graba al guardar el primer esquema, aunque el plantel siga vacío.
-- En un año pasado no están **Agregar esquema**, **Editar** ni la X. El cartel dice «Año pasado: solo lectura.»
+- En un año pasado no están **Agregar esquema** ni **Editar**. El cartel dice «Año pasado: solo lectura.»
 - Si la división o el deporte están archivados, cualquier año dice «Archivado: se consulta en solo lectura.» y tampoco se edita el esquema.
 - Solo un Admin del club configura el esquema.

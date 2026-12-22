@@ -390,7 +390,7 @@ export function SesionesDeLaDivision({
                     {menuId === sesion.id ? (
                       <div
                         role="menu"
-                        className="absolute right-0 z-10 mt-1 flex w-52 flex-col rounded-md border border-border bg-card p-1 shadow"
+                        className="absolute right-0 z-30 mt-1 flex w-52 flex-col rounded-md border border-border bg-card p-1 shadow"
                       >
                         <button
                           type="button"

@@ -11,11 +11,13 @@ Las instalaciones son lo que tu club usa en una sede: canchas, house, pileta, ve
 5. Si querés, agregá **Notas**, por ejemplo «Césped natural, con iluminación».
 6. Abajo, tocá **Agregar instalación**. **Cancelar** vuelve a la sede.
 
+Al lado del formulario (en el celular, abajo), **Vista previa** muestra cómo se va a ver ese tipo en el [predio 3D](Ver-el-predio-3D), con medidas estándar.
+
 ## Editar o eliminar una instalación
 
 1. En la pantalla de la sede, buscá la instalación en **Instalaciones**.
-2. Tocá **Editar** para cambiar el tipo, el nombre o las notas. Abajo, tocá **Guardar instalación**. **Cancelar** vuelve a la sede.
-3. Tocá **Eliminar** para borrarla. Te pide confirmar antes. Si estaba en el [predio 3D](Ver-el-predio-3D), también sale de ahí.
+2. Tocá su tarjeta para cambiar el tipo, el nombre o las notas. Abajo, tocá **Guardar instalación**. **Cancelar** vuelve a la sede.
+3. Para sacarla, en esa misma pantalla tocá **Eliminar instalación**, abajo a la izquierda (en el celular, el tacho rojo). Te pide confirmar antes. Si estaba en el [predio 3D](Ver-el-predio-3D), también sale de ahí.
 
 ## Notas
 

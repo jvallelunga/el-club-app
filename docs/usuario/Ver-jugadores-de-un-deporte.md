@@ -10,8 +10,8 @@ Un **jugador** de un deporte de tu club, en un año, es una Persona que está en
 ## Ver otro año
 
 1. En **Año**, elegí el año. Arranca en el año en curso. El selector va desde cinco años atrás hasta dos adelante.
-2. Arriba ves cuántos jugadores hay en ese año.
-3. Cada fila muestra el nombre, el sexo, la edad que cumple en ese año, las divisiones de cuyo plantel forma parte y sus **posiciones de juego**. Cómo cargarlas está en [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego). En un año pasado ves la lista al 31/12, en solo lectura.
+2. Arriba ves cuántos jugadores hay en ese año. **Buscar** encuentra por nombre o división.
+3. Cada tarjeta muestra el nombre, el sexo, la edad que cumple en ese año, las divisiones de cuyo plantel forma parte y sus **posiciones de juego**. Cómo cargarlas está en [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego). En un año pasado ves la lista al 31/12, en solo lectura.
 
 El número de **Jugadores** en **Deportes** es el del año en curso. En otro año la lista puede ser otra.
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 
@@ -45,10 +46,10 @@ export function ListaPosicionesDeJuego({
   }
 
   return (
-    <div className="border-t border-border bg-muted/20 px-4 py-3">
-      <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+    <section className="rounded-md border border-border bg-muted/20 px-4 py-3">
+      <h2 className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
         Posiciones de juego
-      </p>
+      </h2>
       {posiciones.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">
           {nombreDeporte} todavía no tiene posiciones de juego.
@@ -61,7 +62,7 @@ export function ListaPosicionesDeJuego({
               <input
                 aria-label={`Nombre de ${posicion.nombre}`}
                 defaultValue={posicion.nombre}
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+                className="min-w-32 flex-1 bg-transparent text-sm outline-none"
                 onBlur={(evento) => {
                   const valor = evento.target.value;
                   if (valor.trim() === posicion.nombre) return;
@@ -100,15 +101,15 @@ export function ListaPosicionesDeJuego({
               >
                 {posicion.ofrecida ? "Dejar de ofrecer" : "Volver a ofrecer"}
               </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                disabled={pendiente}
-                onClick={() => correr(() => borrar(posicion.id))}
+              <BotonEliminar
+                etiqueta="Eliminar"
+                titulo={`¿Eliminar «${posicion.nombre}»?`}
+                tamano="sm"
+                eliminar={() => borrar(posicion.id)}
+                alEliminar={() => router.refresh()}
               >
-                Borrar
-              </Button>
+                <p>Se quita de las posiciones de {nombreDeporte}. No se puede deshacer.</p>
+              </BotonEliminar>
             </li>
           ))}
         </ol>
@@ -135,6 +136,6 @@ export function ListaPosicionesDeJuego({
         </Button>
       </form>
       {error ? <p className="mt-2 text-sm text-destructive">{error}</p> : null}
-    </div>
+    </section>
   );
 }

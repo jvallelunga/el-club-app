@@ -28,6 +28,7 @@ import {
 } from "@/dominio/jugador-partido-torneo";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { Badge } from "@/ui/nativos/badge";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -476,6 +477,7 @@ function FichaPartido({
     personaId: string,
   ) => Promise<ResultadoSimple>;
 }) {
+  const router = useRouter();
   const confirmado = partido.resultado !== null;
   const puedeEnviar =
     Boolean(enviar) && local && visitante
@@ -569,6 +571,25 @@ function FichaPartido({
 
       {edita ? (
         <div className="flex flex-wrap gap-2">
+          {puedeBorrarPartido({
+            confirmado,
+            hayPropuestaPendiente: partido.propuestas.length > 0,
+          }) ? (
+            <div className="mr-auto">
+              <BotonEliminar
+                etiqueta="Eliminar partido"
+                titulo="¿Eliminar este partido?"
+                siempreConTexto
+                eliminar={() => borrar(partido.id)}
+                alEliminar={() => router.refresh()}
+              >
+                <p>
+                  {nombre(partido.localId)} vs {nombre(partido.visitanteId)}, {partido.fecha}. No
+                  se puede deshacer.
+                </p>
+              </BotonEliminar>
+            </div>
+          ) : null}
           {!confirmado ? (
             <>
               <BotonNoPresentacion
@@ -618,19 +639,6 @@ function FichaPartido({
               onClick={() => correr(() => borrarResultado(partido.id))}
             >
               Borrar resultado
-            </Button>
-          ) : null}
-          {puedeBorrarPartido({
-            confirmado,
-            hayPropuestaPendiente: partido.propuestas.length > 0,
-          }) ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pendiente}
-              onClick={() => correr(() => borrar(partido.id))}
-            >
-              Borrar partido
             </Button>
           ) : null}
         </div>

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus, X } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import {
   DIAS_DE_SEMANA,
   TEXTO_SIN_ESQUEMA,
@@ -20,7 +20,7 @@ import {
 } from "@/dominio/esquema-semanal";
 import type { PeriodoDeActividades } from "@/dominio/division-anio";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
-import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { CampoLugarExterno, EnlaceMaps } from "@/ui/features/deportes/campo-lugar-externo";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -151,10 +151,7 @@ export function EntrenamientosDeLaDivision({
   const router = useRouter();
   const [borrador, setBorrador] = useState<Borrador | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [aEliminar, setAEliminar] = useState<EsquemaEnLista | null>(null);
-  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
   const [guardando, startGuardar] = useTransition();
-  const [eliminando, startEliminar] = useTransition();
 
   const sedeElegida = sedes.find((sede) => sede.id === borrador?.sedeId);
   const aviso = borrador ? avisoDelBorrador(periodo, divisionAnioId, nombreDivision, borrador, otros) : null;
@@ -216,21 +213,6 @@ export function EntrenamientosDeLaDivision({
     });
   }
 
-  function confirmarEliminar() {
-    if (!aEliminar || eliminando) return;
-    const id = aEliminar.id;
-    startEliminar(async () => {
-      const resultado = await eliminar(id);
-      if (!resultado.ok) {
-        setErrorEliminar(resultado.error);
-        return;
-      }
-      setAEliminar(null);
-      setErrorEliminar(null);
-      router.refresh();
-    });
-  }
-
   return (
     <section className="rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
@@ -271,18 +253,6 @@ export function EntrenamientosDeLaDivision({
                     >
                       <Pencil className="size-3.5" />
                       Editar
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setErrorEliminar(null);
-                        setAEliminar(esquema);
-                      }}
-                    >
-                      <X className="size-3.5" />
-                      <span className="sr-only">Eliminar esquema</span>
                     </Button>
                   </div>
                 )}
@@ -443,7 +413,27 @@ export function EntrenamientosDeLaDivision({
                   </p>
                 ) : null}
               </div>
-              <SheetFooter>
+              <SheetFooter className="flex-row justify-end border-t border-border">
+                {borrador.id ? (
+                  <div className="mr-auto">
+                    <BotonEliminar
+                      etiqueta="Eliminar esquema"
+                      titulo="¿Eliminar este esquema?"
+                      eliminar={() => eliminar(borrador.id!)}
+                      alEliminar={() => {
+                        setBorrador(null);
+                        setError(null);
+                        router.refresh();
+                      }}
+                    >
+                      <p>
+                        Se borra este esquema. Las sesiones futuras sin asistencia que siguen
+                        iguales al esquema se van con él. Las pasadas, las que ya modificaste o
+                        suspendiste, y las que ya tienen asistencia cargada quedan.
+                      </p>
+                    </BotonEliminar>
+                  </div>
+                ) : null}
                 <Button
                   type="button"
                   variant="outline"
@@ -463,28 +453,6 @@ export function EntrenamientosDeLaDivision({
           ) : null}
         </SheetContent>
       </Sheet>
-
-      <DialogoConfirmar
-        abierto={aEliminar !== null}
-        onCerrar={() => {
-          if (!eliminando) {
-            setAEliminar(null);
-            setErrorEliminar(null);
-          }
-        }}
-        titulo="Eliminar esquema"
-        accion="Eliminar esquema"
-        accionPendiente="Eliminando…"
-        pendiente={eliminando}
-        error={errorEliminar}
-        onConfirmar={confirmarEliminar}
-      >
-        <p>
-          Se borra este esquema. Las sesiones futuras sin asistencia que siguen iguales al
-          esquema se van con él. Las pasadas, las que ya modificaste o suspendiste, y las que
-          ya tienen asistencia cargada quedan.
-        </p>
-      </DialogoConfirmar>
     </section>
   );
 }

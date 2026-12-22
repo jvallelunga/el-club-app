@@ -9,8 +9,8 @@ import {
 } from "@/ui/compartidos/marco";
 import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { destinoTrasIngreso } from "@/dominio/permisos";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 import { sesionRequerida } from "@/datos/consultas/acceso";
+import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { Etiqueta, Titular } from "@/ui/compartidos/estetica";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +28,7 @@ export default async function PaginaElegirClub() {
     );
   }
 
+  const paneles = await panelesDeLaSesion(sesion);
   const primerNombre = sesion.nombre.split(" ")[0] ?? sesion.nombre;
 
   return (
@@ -52,19 +53,13 @@ export default async function PaginaElegirClub() {
         </div>
 
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {clubes.map((club) => (
+          {paneles.clubes.map((club) => (
             <li key={club.slug}>
               <Link
                 href={`/c/${club.slug}`}
                 className="flex min-h-16 items-center gap-3 rounded-md border border-border bg-card px-3 py-3 transition-colors hover:bg-muted/50"
               >
-                <EscudoClub
-                  club={{
-                    nombre: club.nombre,
-                    iniciales: inicialesDesdeNombre(club.nombre),
-                    escudo: null,
-                  }}
-                />
+                <EscudoClub club={club} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{club.nombre}</p>
                   <p className="text-xs text-muted-foreground">Admin</p>

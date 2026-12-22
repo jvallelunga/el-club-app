@@ -7,7 +7,7 @@ La lista dice: «El plan de cada fecha, con objetivos, bloques y actividades. Pu
 ## Ver los planes
 
 1. En el menú del club, tocá **Planes**.
-2. Tocá la fecha y las divisiones del plan para abrirlo.
+2. Tocá la tarjeta del plan para abrirlo. **Buscar** lo encuentra por fecha, división u objetivo.
 
 Si todavía no hay ninguno, la lista dice «Todavía no hay planes del día.» La vista se llama **Plan del día** y muestra la fecha, cada división con el horario de su sesión, los objetivos y las actividades. En el celular cada actividad es una tarjeta; en escritorio es una tabla. Si una actividad tiene un contenido de la base y podés ver contenidos, aparece «Contenido:» y el título.
 

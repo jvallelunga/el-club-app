@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import {
@@ -14,6 +14,7 @@ import {
   simularPersonaDelClub,
   salirDeSimulacionDelClub,
 } from "@/datos/comandos/simulacion";
+import { ListaSedes } from "@/ui/features/sedes/lista-sedes";
 
 export const dynamic = "force-dynamic";
 
@@ -73,56 +74,7 @@ export default async function PaginaSedes({
           </EncabezadoPanel>
         </div>
 
-        {sedes.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 rounded-md border border-dashed border-border px-5 py-10">
-            <MapPin className="size-6 text-muted-foreground" />
-            <div className="max-w-md">
-              <h2 className="text-base font-medium">Todavía no hay sedes</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Agregá la primera sede del club: un campo de deportes, una sede
-                social o el lugar que usen.
-              </p>
-            </div>
-            {puedeEditar ? (
-              <Button asChild className="h-11 rounded-xl px-4">
-                <Link href={`/c/${club.slug}/sedes/nueva`}>
-                  <Plus className="size-4" />
-                  Nueva sede
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        ) : (
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {sedes.map((sede) => (
-              <li key={sede.id}>
-                <Link
-                  href={`/c/${club.slug}/sedes/${sede.id}`}
-                  className="flex h-full flex-col gap-3 rounded-md border border-border bg-card p-5 transition-colors hover:bg-muted/40"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h2 className="truncate text-base font-medium tracking-tight">
-                        {sede.nombre}
-                      </h2>
-                      {sede.direccion ? (
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                          {sede.direccion}
-                        </p>
-                      ) : null}
-                    </div>
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {sede.cantidadInstalaciones === 1
-                      ? "1 instalación"
-                      : `${sede.cantidadInstalaciones} instalaciones`}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ListaSedes sedes={sedes} hrefSede={`/c/${club.slug}/sedes`} />
       </div>
     </ShellAdmin>
   );

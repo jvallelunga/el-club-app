@@ -271,7 +271,8 @@ export async function actualizarClub(
     }
   }
 
-  let escudoRuta = club.escudo_ruta;
+  const quitarEscudo = !escudo && textoForm(formData, "quitarEscudo") === "si";
+  let escudoRuta = quitarEscudo ? null : club.escudo_ruta;
   let rutaSubida: string | null = null;
 
   if (escudo) {
@@ -330,7 +331,9 @@ export async function actualizarClub(
 
   const rutaVieja = rutaSubida
     ? rutaEscudoObsoleta(club.escudo_ruta, rutaSubida)
-    : null;
+    : quitarEscudo
+      ? club.escudo_ruta
+      : null;
   if (rutaVieja) {
     await supabase.storage.from(BUCKET_ESCUDOS).remove([rutaVieja]);
   }

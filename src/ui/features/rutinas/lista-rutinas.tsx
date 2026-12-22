@@ -1,10 +1,20 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Dumbbell, Plus } from "lucide-react";
+import { coincideBusqueda } from "@/dominio/busqueda";
 import type { RutinaRatosLibresEnLista } from "@/dominio/rutina-ratos-libres";
 import type { RutinaPorPosicionEnLista } from "@/dominio/rutina-por-posicion-de-juego";
+import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
+import {
+  BarraDeLista,
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
 import { AccionesEnFila, useAccionDeLista } from "@/ui/compartidos/shell-admin";
 
 export function ListaRutinas({
@@ -18,7 +28,7 @@ export function ListaRutinas({
   rutinasPosicion: readonly RutinaPorPosicionEnLista[];
   puedeGestionar: boolean;
 }) {
-  const vacia = rutinasGrupo.length === 0 && rutinasPosicion.length === 0;
+  const [busqueda, setBusqueda] = useState("");
   const accion = useMemo(
     () =>
       puedeGestionar ? (
@@ -26,13 +36,17 @@ export function ListaRutinas({
           secundaria={
             <Button asChild variant="outline">
               <Link href={`/c/${slug}/rutinas/nueva-por-posicion`}>
+                <Plus className="size-4" />
                 Armar rutina por posición de juego
               </Link>
             </Button>
           }
           principal={
             <Button asChild>
-              <Link href={`/c/${slug}/rutinas/nueva`}>Armar rutina de un grupo</Link>
+              <Link href={`/c/${slug}/rutinas/nueva`}>
+                <Plus className="size-4" />
+                Armar rutina de un grupo
+              </Link>
             </Button>
           }
         />
@@ -40,38 +54,62 @@ export function ListaRutinas({
     [puedeGestionar, slug],
   );
   const enTopBar = useAccionDeLista(accion);
+
+  const rutinas = [
+    ...rutinasPosicion.map((rutina) => ({
+      id: rutina.id,
+      tipo: "Por posición",
+      titulo: rutina.posiciones.join(" · "),
+      detalle: [...rutina.divisiones, ...rutina.objetivos].join(" · "),
+    })),
+    ...rutinasGrupo.map((rutina) => ({
+      id: rutina.id,
+      tipo: "De un grupo",
+      titulo: rutina.jugadores.map((j) => j.nombre).join(" · "),
+      detalle: [
+        ...new Set(rutina.jugadores.map((j) => j.divisionNombre)),
+        ...rutina.objetivos,
+      ].join(" · "),
+    })),
+  ];
+  const visibles = rutinas.filter((rutina) =>
+    coincideBusqueda(busqueda, [rutina.titulo, rutina.detalle]),
+  );
+
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-6">
       {enTopBar ? null : accion}
-      {vacia ? (
-        <p className="text-sm text-muted-foreground">Todavía no hay rutinas para ratos libres.</p>
+      <BarraDeLista
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
+        placeholder="Jugador, posición u objetivo"
+      />
+      {visibles.length === 0 ? (
+        <VacioDeLista>
+          {rutinas.length === 0
+            ? "Todavía no hay rutinas para ratos libres."
+            : "Ninguna rutina coincide con la búsqueda."}
+        </VacioDeLista>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {rutinasPosicion.map((rutina) => (
-            <li key={rutina.id} className="rounded-md border border-border bg-card px-4 py-3">
-              <Link href={`/c/${slug}/rutinas/${rutina.id}`} className="font-medium hover:underline">
-                {rutina.posiciones.join(" · ")}
-              </Link>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {rutina.divisiones.join(" · ")}
-                {" · "}
-                {rutina.objetivos.join(" · ")}
-              </p>
-            </li>
+        <GrillaDeLista>
+          {visibles.map((rutina) => (
+            <TarjetaDeLista
+              key={rutina.id}
+              href={`/c/${slug}/rutinas/${rutina.id}`}
+              media={
+                <IconoDeLista>
+                  <Dumbbell aria-hidden />
+                </IconoDeLista>
+              }
+              titulo={rutina.titulo}
+            >
+              <p className="truncate text-xs text-muted-foreground">{rutina.detalle}</p>
+              <div className="mt-1">
+                <Badge variant="outline">{rutina.tipo}</Badge>
+              </div>
+            </TarjetaDeLista>
           ))}
-          {rutinasGrupo.map((rutina) => (
-            <li key={rutina.id} className="rounded-md border border-border bg-card px-4 py-3">
-              <Link href={`/c/${slug}/rutinas/${rutina.id}`} className="font-medium hover:underline">
-                {rutina.jugadores.map((j) => j.nombre).join(" · ")}
-              </Link>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {rutina.jugadores.map((j) => j.divisionNombre).filter((n, i, a) => a.indexOf(n) === i).join(" · ")}
-                {" · "}
-                {rutina.objetivos.join(" · ")}
-              </p>
-            </li>
-          ))}
-        </ul>
+        </GrillaDeLista>
       )}
     </div>
   );

@@ -9,8 +9,13 @@ import {
   type RivalExternoDetalle,
 } from "@/dominio/rival-externo";
 import type { SedeInput } from "@/dominio/sedes";
-import { Casilla } from "@/ui/compartidos/casilla";
+import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 import { CampoColor } from "@/ui/features/club/campo-color";
+import {
+  SeleccionDeDeportes,
+  type DeporteElegible,
+} from "@/ui/features/deportes/seleccion-de-deportes";
 import { MapaEstatico } from "@/ui/features/sedes/mapa-estatico";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
@@ -36,7 +41,7 @@ export function FormularioRivalExterno({
   puedeEditar: boolean;
   volverHref: string;
   guardar: (formData: FormData) => Promise<ResultadoConId | ResultadoSimple>;
-  deportes?: readonly { id: string; nombre: string }[];
+  deportes?: readonly DeporteElegible[];
   deportesFijos?: boolean;
   textoGuardar?: string;
   usarBarra?: boolean;
@@ -97,6 +102,7 @@ export function FormularioRivalExterno({
       <div className="flex flex-col gap-2">
         <Label htmlFor="rival-nombre">Nombre</Label>
         <Input
+          className={CLASE_CAMPO}
           id="rival-nombre"
           value={nombre}
           onChange={(evento) => setNombre(evento.target.value)}
@@ -106,23 +112,16 @@ export function FormularioRivalExterno({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="logo">Escudo opcional</Label>
-        {inicial?.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={inicial.logoUrl} alt="" className="h-16 w-16 rounded-md object-contain" />
-        ) : null}
-        <Input
+        <CampoImagen
           id="logo"
           name="logo"
-          type="file"
+          nombreQuitar="quitarLogo"
           accept={LOGO_RIVAL_ACCEPT}
+          actual={inicial?.logoUrl ?? null}
+          club={{ nombre, colorPrincipal, color2 }}
+          ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
           disabled={!puedeEditar || pendiente}
         />
-        {inicial?.logoUrl && puedeEditar ? (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="quitarLogo" value="si" disabled={pendiente} />
-            Quitar el escudo
-          </label>
-        ) : null}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -154,32 +153,20 @@ export function FormularioRivalExterno({
       <Campo id="rival-ubicacion" etiqueta="Ubicación" valor={ubicacion} onChange={setUbicacion} disabled={!puedeEditar || pendiente} />
 
       {deportes && deportes.length > 0 ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Deportes</legend>
-          {deportes.map((deporte) => (
-            <label key={deporte.id} className="flex items-center gap-2 text-sm">
-              <Casilla
-                checked={deporteIds.includes(deporte.id)}
-                disabled={!puedeEditar || pendiente || deportesFijos}
-                onChange={(evento) =>
-                  setDeporteIds((lista) =>
-                    evento.target.checked
-                      ? [...lista, deporte.id]
-                      : lista.filter((id) => id !== deporte.id),
-                  )
-                }
-              />
-              {deporte.nombre}
-            </label>
-          ))}
-        </fieldset>
+        <SeleccionDeDeportes
+          titulo="Deportes"
+          deportes={deportes}
+          elegidos={deporteIds}
+          onCambiar={setDeporteIds}
+          deshabilitado={!puedeEditar || pendiente || deportesFijos}
+        />
       ) : null}
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">Redes</legend>
+      <SeccionDeFormulario titulo="Redes">
         {redes.map((red, indice) => (
           <div key={`red-${indice}`} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
             <Select
+              className={CLASE_CAMPO}
               value={red.red}
               disabled={!puedeEditar || pendiente}
               onChange={(evento) =>
@@ -197,6 +184,7 @@ export function FormularioRivalExterno({
               ))}
             </Select>
             <Input
+              className={CLASE_CAMPO}
               value={red.valor}
               disabled={!puedeEditar || pendiente}
               placeholder="Usuario, link o número"
@@ -210,6 +198,7 @@ export function FormularioRivalExterno({
             />
             {red.red === "otra" ? (
               <Input
+                className={CLASE_CAMPO}
                 value={red.etiqueta ?? ""}
                 disabled={!puedeEditar || pendiente}
                 placeholder="Nombre de la red"
@@ -234,13 +223,13 @@ export function FormularioRivalExterno({
             Agregar red
           </Button>
         ) : null}
-      </fieldset>
+      </SeccionDeFormulario>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="text-sm font-medium">Sedes</legend>
+      <SeccionDeFormulario titulo="Sedes">
         {sedes.map((sede, indice) => (
           <div key={`sede-${indice}`} className="flex flex-col gap-2 rounded-md border border-border p-3">
             <Input
+              className={CLASE_CAMPO}
               value={sede.nombre}
               disabled={!puedeEditar || pendiente}
               placeholder="Nombre"
@@ -253,6 +242,7 @@ export function FormularioRivalExterno({
               }
             />
             <Input
+              className={CLASE_CAMPO}
               value={sede.direccion}
               disabled={!puedeEditar || pendiente}
               placeholder="Dirección"
@@ -265,6 +255,7 @@ export function FormularioRivalExterno({
               }
             />
             <Input
+              className={CLASE_CAMPO}
               value={sede.mapsUrl}
               disabled={!puedeEditar || pendiente}
               placeholder="Ubicación (link de Google Maps)"
@@ -289,7 +280,7 @@ export function FormularioRivalExterno({
             Agregar sede
           </Button>
         ) : null}
-      </fieldset>
+      </SeccionDeFormulario>
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -329,6 +320,7 @@ function Campo({
         {etiqueta} <span className="font-normal text-muted-foreground">(opcional)</span>
       </Label>
       <Input
+        className={CLASE_CAMPO}
         id={id}
         value={valor}
         disabled={disabled}

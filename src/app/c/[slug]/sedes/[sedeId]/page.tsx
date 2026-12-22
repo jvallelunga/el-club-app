@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plus } from "lucide-react";
+import { LandPlot, Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { FormularioSede } from "@/ui/features/sedes/formulario-sede";
-import { BotonEliminarInstalacion } from "@/ui/features/sedes/boton-eliminar-instalacion";
+import {
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
 import { SeccionPredio } from "@/ui/features/predio/seccion-predio";
-import { actualizarSede, eliminarInstalacion } from "@/datos/comandos/sedes";
+import { actualizarSede } from "@/datos/comandos/sedes";
 import { guardarPredio } from "@/datos/comandos/predio";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { predioEnVisorDeSede, predioParaEditor } from "@/datos/consultas/predio";
@@ -45,11 +50,6 @@ export default async function PaginaSede({
   async function guardar(formData: FormData) {
     "use server";
     return actualizarSede(clubId, sedeId, formData);
-  }
-
-  async function eliminar(instalacionId: string) {
-    "use server";
-    return eliminarInstalacion(clubId, sedeId, instalacionId);
   }
 
   async function guardarElPredio(datos: DatosPredio) {
@@ -131,45 +131,27 @@ export default async function PaginaSede({
           </div>
 
           {sede.instalaciones.length === 0 ? (
-            <p className="rounded-md border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
-              Esta sede todavía no tiene instalaciones.
-            </p>
+            <VacioDeLista>Esta sede todavía no tiene instalaciones.</VacioDeLista>
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
-              {sede.instalaciones.map((item) => {
-                return (
-                  <li
-                    key={item.id}
-                    className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium">{item.nombre}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {item.tipoNombre}
-                      </p>
-                      {item.notas ? (
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {item.notas}
-                        </p>
-                      ) : null}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <Button asChild variant="ghost" className="h-10">
-                        <Link
-                          href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/${item.id}`}
-                        >
-                          Editar
-                        </Link>
-                      </Button>
-                      <BotonEliminarInstalacion
-                        nombre={item.nombre}
-                        eliminar={eliminar.bind(null, item.id)}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <GrillaDeLista>
+              {sede.instalaciones.map((item) => (
+                <TarjetaDeLista
+                  key={item.id}
+                  href={`/c/${club.slug}/sedes/${sede.id}/instalaciones/${item.id}`}
+                  media={
+                    <IconoDeLista>
+                      <LandPlot aria-hidden />
+                    </IconoDeLista>
+                  }
+                  titulo={item.nombre}
+                >
+                  <p className="text-xs text-muted-foreground">{item.tipoNombre}</p>
+                  {item.notas ? (
+                    <p className="truncate text-xs text-muted-foreground">{item.notas}</p>
+                  ) : null}
+                </TarjetaDeLista>
+              ))}
+            </GrillaDeLista>
           )}
         </section>
 

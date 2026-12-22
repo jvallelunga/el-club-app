@@ -9,6 +9,7 @@
  * cumplen esa condición y todavía no están.
  */
 
+import { normalizarBusqueda } from "./busqueda";
 import {
   condicionEfectiva,
   cumpleCondicionEfectiva,
@@ -381,18 +382,14 @@ export function sociosParaAgregar(
     }));
 }
 
-function sinAcentos(texto: string): string {
-  return texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
-}
-
 /** Coincidencias del buscador. Sin texto, no lista el padrón entero. */
 export function filtrarParaAgregar<T extends SocioParaAgregar>(
   socios: readonly T[],
   texto: string,
 ): T[] {
-  const consulta = sinAcentos(texto.trim());
+  const consulta = normalizarBusqueda(texto);
   if (!consulta) return [];
-  return socios.filter((socio) => sinAcentos(socio.nombre).includes(consulta));
+  return socios.filter((socio) => normalizarBusqueda(socio.nombre).includes(consulta));
 }
 
 /** Lo que ve el Admin al abrir una división en un año: plantel y candidatos. */

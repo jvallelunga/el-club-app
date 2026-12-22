@@ -1,66 +1,59 @@
 import { cn } from "@/lib/utils";
-import { inicialesDesdeNombre } from "@/dominio/slug";
+import { avatarDeClub, type ClubConAvatar } from "@/dominio/avatar-club";
+import { CLASE_FOTO_COLOR } from "@/ui/fundamentos/imagenes";
 
-export type ClubConEscudo = {
-  nombre: string;
-  escudo?: string | null;
-  iniciales?: string;
-};
+const TAMANOS = {
+  xs: "size-7 text-[10px]",
+  sm: "size-10 text-xs",
+  md: "size-12 text-sm",
+  lg: "size-16 text-lg",
+  xl: "size-28 text-2xl",
+} as const;
 
+/** El avatar de un club: su escudo o, si no tiene, las iniciales sobre sus colores. */
 export function EscudoClub({
   club,
   tamano = "md",
+  className,
 }: {
-  club: ClubConEscudo;
-  tamano?: "xs" | "sm" | "md" | "lg" | "xl";
+  club: ClubConAvatar;
+  tamano?: keyof typeof TAMANOS;
+  className?: string;
 }) {
-  const medida =
-    tamano === "xl"
-      ? "size-28"
-      : tamano === "lg"
-        ? "size-16"
-        : tamano === "sm"
-          ? "size-10"
-          : tamano === "xs"
-            ? "size-7"
-            : "size-12";
-  const texto =
-    tamano === "xl"
-      ? "text-2xl"
-      : tamano === "lg"
-        ? "text-lg"
-        : tamano === "sm"
-          ? "text-xs"
-          : tamano === "xs"
-            ? "text-[10px]"
-            : "text-sm";
+  const marco = cn(
+    "flex shrink-0 items-center justify-center overflow-hidden rounded-md ring-1 ring-foreground/10",
+    TAMANOS[tamano],
+    className,
+  );
 
-  return (
-    <div
-      className={cn(
-        club.escudo
-          ? "flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-background ring-1 ring-foreground/10"
-          : "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted ring-1 ring-foreground/10",
-        medida,
-      )}
-    >
-      {club.escudo ? (
-        // eslint-disable-next-line @next/next/no-img-element
+  if (club.escudo) {
+    return (
+      <div className={cn(marco, "bg-background")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={club.escudo}
           alt=""
-          className="size-full object-contain p-0.5"
+          className={cn("size-full object-contain", CLASE_FOTO_COLOR)}
         />
-      ) : (
-        <span
-          className={cn(
-            "font-medium tracking-tight text-muted-foreground",
-            texto,
-          )}
-        >
-          {club.iniciales ?? inicialesDesdeNombre(club.nombre)}
-        </span>
-      )}
+      </div>
+    );
+  }
+
+  const { iniciales, colores } = avatarDeClub(club);
+  return (
+    <div
+      aria-hidden
+      className={cn(marco, "font-medium tracking-tight", !colores && "bg-muted text-muted-foreground")}
+      style={
+        colores
+          ? {
+              background: `linear-gradient(to bottom, ${colores.fondo} 75%, ${colores.franja} 75%)`,
+              color: colores.texto,
+            }
+          : undefined
+      }
+    >
+      {iniciales}
     </div>
   );
 }

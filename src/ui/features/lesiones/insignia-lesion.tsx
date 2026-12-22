@@ -40,7 +40,7 @@ export function InsigniaDeLesion({
         <Badge variant={variante}>{etiqueta}</Badge>
       </button>
       {abierto ? (
-        <div className="absolute left-0 z-10 mt-1 flex w-64 flex-col gap-2 rounded-lg border border-border bg-card p-3 text-xs shadow-md">
+        <div className="absolute left-0 z-30 mt-1 flex w-64 flex-col gap-2 rounded-lg border border-border bg-card p-3 text-xs shadow-md">
           <p className="font-medium">{nombre} · Lesión activa</p>
           {insignia.detalle.map((d, i) => (
             <div key={i} className="flex flex-col gap-0.5">

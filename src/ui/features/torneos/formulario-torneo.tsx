@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CONDICION_VACIA, describirCondicion, type Condicion } from "@/dominio/condicion";
@@ -21,6 +21,10 @@ import {
 } from "@/dominio/torneo";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
 import { AccionesEnFila, useBarraDeFormulario } from "@/ui/compartidos/shell-admin";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { Casilla } from "@/ui/compartidos/casilla";
+import { CLASE_CAMPO, CLASE_OPCION, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -115,46 +119,39 @@ export function FormularioTorneo({
     (criterio) => !desempate.includes(criterio),
   );
 
-  const borrarTorneo = useCallback(() => {
-    if (!borrar) return;
-    setError(null);
-    startTransition(async () => {
-      const resultado = await borrar();
-      if (!resultado.ok) {
-        setError(resultado.error);
-        return;
-      }
-      router.push(volverHref);
-      router.refresh();
-    });
-  }, [borrar, router, volverHref]);
+  const eliminar = useMemo(
+    () =>
+      puedeBorrar && borrar ? (
+        <BotonEliminar
+          etiqueta="Eliminar torneo"
+          titulo={`¿Eliminar ${inicial?.nombre ?? "el torneo"}?`}
+          eliminar={borrar}
+          volverHref={volverHref}
+        />
+      ) : null,
+    [puedeBorrar, borrar, inicial?.nombre, volverHref],
+  );
 
   const barra = useMemo(() => {
-    if (soloLectura && !(puedeBorrar && borrar)) return null;
+    if (soloLectura && !eliminar) return null;
     return (
       <AccionesEnFila
+        izquierda={eliminar}
         secundaria={
-          <>
-            {puedeBorrar && borrar ? (
-              <Button type="button" variant="outline" disabled={pendiente} onClick={borrarTorneo}>
-                Borrar torneo
-              </Button>
-            ) : null}
-            <Button variant="outline" asChild>
-              <Link href={volverHref}>Cancelar</Link>
-            </Button>
-          </>
+          <Button variant="outline" asChild>
+            <Link href={volverHref}>Cancelar</Link>
+          </Button>
         }
         principal={
           soloLectura ? undefined : (
             <Button type="submit" form={ID_FORMULARIO_TORNEO} disabled={pendiente || deportes.length === 0}>
-              {pendiente ? "Guardando…" : "Guardar"}
+              {pendiente ? "Guardando…" : inicial ? "Guardar cambios" : "Crear torneo"}
             </Button>
           )
         }
       />
     );
-  }, [soloLectura, puedeBorrar, borrar, pendiente, borrarTorneo, volverHref, deportes.length]);
+  }, [soloLectura, eliminar, pendiente, volverHref, deportes.length, inicial]);
   const enBarra = useBarraDeFormulario(barra);
 
   return (
@@ -192,11 +189,11 @@ export function FormularioTorneo({
         </p>
       ) : null}
 
-      <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4">
-        <h2 className="font-display text-xl uppercase">Datos del torneo</h2>
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
           <Label htmlFor="nombre">Nombre</Label>
           <Input
+            className={CLASE_CAMPO}
             id="nombre"
             name="nombre"
             value={nombre}
@@ -204,10 +201,11 @@ export function FormularioTorneo({
             onChange={(evento) => setNombre(evento.target.value)}
           />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="deporteId">Deporte</Label>
             <Select
+              className={CLASE_CAMPO}
               id="deporteId"
               name="deporteId"
               value={deporteId}
@@ -222,9 +220,10 @@ export function FormularioTorneo({
             </Select>
             {deporteFijo ? <input type="hidden" name="deporteId" value={deporteId} /> : null}
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="anio">Año</Label>
             <Select
+              className={CLASE_CAMPO}
               id="anio"
               name="anio"
               value={anio}
@@ -242,24 +241,22 @@ export function FormularioTorneo({
             {deporteFijo ? <input type="hidden" name="anio" value={anio} /> : null}
           </div>
         </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="logo">Logo opcional</Label>
-          {inicial?.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={inicial.logoUrl} alt="" className="h-16 w-16 rounded-md object-contain" />
-          ) : null}
-          <Input id="logo" name="logo" type="file" accept={LOGO_TORNEO_ACCEPT} disabled={bloqueado} />
-          {inicial?.logoUrl && !soloLectura ? (
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="quitarLogo" value="si" disabled={bloqueado} />
-              Quitar el logo
-            </label>
-          ) : null}
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="logo">
+            Logo <span className="font-normal text-muted-foreground">(opcional)</span>
+          </Label>
+          <CampoImagen
+            id="logo"
+            name="logo"
+            nombreQuitar="quitarLogo"
+            accept={LOGO_TORNEO_ACCEPT}
+            actual={inicial?.logoUrl ?? null}
+            disabled={bloqueado}
+          />
         </div>
-      </section>
+      </div>
 
-      <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4">
-        <h2 className="font-display text-xl uppercase">Condición</h2>
+      <SeccionDeFormulario titulo="Condición">
         <p className="text-sm text-muted-foreground">
           Sin chequeos, puede jugar cualquier jugador de ese deporte en ese año.
         </p>
@@ -277,10 +274,9 @@ export function FormularioTorneo({
             onChange={setCondicion}
           />
         )}
-      </section>
+      </SeccionDeFormulario>
 
-      <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4">
-        <h2 className="font-display text-xl uppercase">Puntuación</h2>
+      <SeccionDeFormulario titulo="Puntuación">
         <div className="grid gap-3 sm:grid-cols-3">
           <CampoNumero
             id="ganado"
@@ -306,7 +302,7 @@ export function FormularioTorneo({
         </div>
         <fieldset className="flex flex-col gap-2" disabled={bloqueado}>
           <legend className="text-sm font-medium">Bonus ofensivo</legend>
-          <label className="flex items-center gap-2 text-sm">
+          <label className={CLASE_OPCION}>
             <input
               type="radio"
               name="bonusOfensivo"
@@ -316,7 +312,7 @@ export function FormularioTorneo({
             />
             Sin bonus ofensivo
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className={CLASE_OPCION}>
             <input
               type="radio"
               name="bonusOfensivo"
@@ -326,7 +322,7 @@ export function FormularioTorneo({
             />
             Al menos N tries
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className={CLASE_OPCION}>
             <input
               type="radio"
               name="bonusOfensivo"
@@ -374,9 +370,8 @@ export function FormularioTorneo({
             <input type="hidden" name="bonusOfensivoPuntos" value="1" />
           </>
         )}
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+        <label className={CLASE_OPCION}>
+          <Casilla
             name="bonusDefensivo"
             value="si"
             checked={puntuacion.bonusDefensivo !== null}
@@ -424,10 +419,9 @@ export function FormularioTorneo({
             />
           </div>
         ) : null}
-      </section>
+      </SeccionDeFormulario>
 
-      <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4">
-        <h2 className="font-display text-xl uppercase">Desempate</h2>
+      <SeccionDeFormulario titulo="Desempate">
         <ol className="flex flex-col gap-2">
           {desempate.map((criterio, indice) => (
             <li
@@ -474,7 +468,7 @@ export function FormularioTorneo({
             ))}
           </div>
         ) : null}
-      </section>
+      </SeccionDeFormulario>
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -501,9 +495,10 @@ function CampoNumero({
   onChange: (valor: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{etiqueta}</Label>
       <Input
+        className={CLASE_CAMPO}
         id={id}
         name={id}
         inputMode="numeric"

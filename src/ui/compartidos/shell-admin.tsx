@@ -13,7 +13,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import { cn } from "@/lib/utils";
-import { EscudoClub, type ClubConEscudo } from "./escudo-club";
+import { EscudoClub } from "./escudo-club";
 import { LogoElClub } from "@/ui/marca/logo-el-club";
 import type { ClubDelSelector, PanelesSesion } from "@/dominio/permisos";
 import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
@@ -91,6 +91,12 @@ const CABECERA_ESCRITORIO =
 export const CLASE_ALTO_BLOQUE_USUARIO = "h-[4.75rem]";
 
 /**
+ * Lo que la barra fija tapa al final de la pantalla: su mismo alto. Va en la
+ * columna y no en <main>, para que el padding de <main> quede como aire.
+ */
+const CLASE_LUGAR_DE_LA_BARRA = "pb-[4.75rem]";
+
+/**
  * Tamaño de los botones del top bar y de la barra de alta y edición. Se aplica
  * desde el contenedor para que todas las pantallas usen el mismo.
  */
@@ -143,6 +149,7 @@ export function BotoneraDeFormulario({
   pendiente = false,
   deshabilitado = false,
   activa = true,
+  izquierda,
 }: {
   formId: string;
   cancelarHref?: string;
@@ -150,10 +157,13 @@ export function BotoneraDeFormulario({
   pendiente?: boolean;
   deshabilitado?: boolean;
   activa?: boolean;
+  /** Una acción aparte, como eliminar. Tiene que ser un nodo estable. */
+  izquierda?: ReactNode;
 }) {
   const barra = useMemo(
     () => (
       <AccionesEnFila
+        izquierda={izquierda}
         secundaria={
           cancelarHref ? (
             <Button variant="outline" asChild>
@@ -168,7 +178,7 @@ export function BotoneraDeFormulario({
         }
       />
     ),
-    [cancelarHref, formId, pendiente, deshabilitado, etiqueta],
+    [cancelarHref, formId, pendiente, deshabilitado, etiqueta, izquierda],
   );
   const enBarra = useBarraDeFormulario(activa ? barra : null);
   if (!activa || !enBarra) return barra;
@@ -176,9 +186,11 @@ export function BotoneraDeFormulario({
 }
 
 export function AccionesEnFila({
+  izquierda,
   secundaria,
   principal,
 }: {
+  izquierda?: ReactNode;
   secundaria?: ReactNode;
   principal?: ReactNode;
 }) {
@@ -186,9 +198,11 @@ export function AccionesEnFila({
     <div
       className={cn(
         "flex flex-wrap items-center justify-end gap-2",
+        izquierda ? "w-full" : null,
         CLASE_BOTONES_DE_BARRA,
       )}
     >
+      {izquierda ? <div className="mr-auto">{izquierda}</div> : null}
       {secundaria}
       {principal}
     </div>
@@ -375,7 +389,7 @@ function CabeceraBarra({
   paneles,
   rutas,
 }: {
-  club?: ClubConEscudo & { slug: string };
+  club?: ClubDelSelector;
   paneles: PanelesSesion;
   rutas: RutasShell;
 }) {
@@ -443,7 +457,7 @@ function ContenidoBarra({
   enMovil = false,
   panelSuperAdmin = false,
 }: {
-  club?: ClubConEscudo & { slug: string };
+  club?: ClubDelSelector;
   paneles: PanelesSesion;
   rutas: RutasShell;
   items: ItemNav[];
@@ -493,7 +507,7 @@ export function ShellAdmin({
   atras?: { href: string; etiqueta?: string };
   /** Niveles del breadcrumb entre la sección del menú y esta pantalla. */
   camino?: readonly Miga[];
-  club?: ClubConEscudo & { slug: string };
+  club?: ClubDelSelector;
   /** A qué paneles puede ir quien está en sesión (ver `panelesDeLaSesion`). */
   paneles: PanelesSesion;
   activo?: ActivoShell;
@@ -598,14 +612,20 @@ export function ShellAdmin({
       <div className="flex flex-1 flex-col lg:flex-row">
         <aside
           className={cn(
-            "sticky top-0 hidden w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
+            // Sus menús se salen del ancho: tienen que quedar sobre la barra de abajo.
+            "sticky top-0 z-30 hidden w-64 shrink-0 flex-col border-r border-border bg-background lg:flex",
             llenarMarco ? "h-full" : "h-svh",
           )}
         >
           <ContenidoBarra {...propsBarra} />
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 flex-col",
+            barraVisible && CLASE_LUGAR_DE_LA_BARRA,
+          )}
+        >
           <header
             className={cn(
               CABECERA_ESCRITORIO,
@@ -628,12 +648,7 @@ export function ShellAdmin({
               ) : null}
             </div>
           </header>
-          <main
-            className={cn(
-              "flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8",
-              barraVisible && "pb-[4.75rem]",
-            )}
-          >
+          <main className="flex flex-1 flex-col px-5 py-6 md:px-8 md:py-8">
             {children}
           </main>
           {barraVisible ? (

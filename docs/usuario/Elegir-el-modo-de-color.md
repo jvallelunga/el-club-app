@@ -1,9 +1,9 @@
 # Elegir el modo de color
 
-El modo de color se elige en la configuración de la cuenta. Si tu club deja elegir, ves **Claro**, **Oscuro** y **Sistema**. La primera vez la app sigue el modo del sistema. La elección queda guardada en este navegador.
+El modo de color se elige en la configuración de la cuenta. Si tu club deja elegir, ves tres íconos: un sol (**Claro**), una luna (**Oscuro**) y un monitor (**Sistema**). La primera vez la app sigue el modo del sistema. La elección queda guardada en este navegador.
 
 1. Tocá el avatar de tu cuenta. En la computadora está al pie del menú. En el celular está arriba a la derecha, y también al pie del menú.
-2. Tocá **Claro**, **Oscuro** o **Sistema**.
+2. Tocá el sol, la luna o el monitor.
 
 ## Notas
 

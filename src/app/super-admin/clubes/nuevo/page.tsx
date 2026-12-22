@@ -35,6 +35,8 @@ export default async function PaginaNuevoClub() {
           deportesCatalogo={activos.map((deporte) => ({
             id: deporte.id,
             nombre: deporte.nombre,
+            icono: deporte.icono,
+            tipoCancha: deporte.tipoCancha,
           }))}
         />
       </div>

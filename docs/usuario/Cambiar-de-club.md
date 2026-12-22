@@ -10,5 +10,6 @@ Cuando ingresás a la app, si sos Admin de más de un club, primero elegís a cu
 
 - Si sos Admin de un solo club, la cabecera solo muestra tu club, sin ⇅ ni lista.
 - La lista tiene solo los clubes en los que sos Admin.
+- Un club sin escudo se muestra con sus iniciales sobre sus colores.
 - Si tenés muchos clubes, arriba de la lista aparece **Buscar club** para encontrarlo por el nombre.
 - Cómo se elige el modo de color adentro del club está en [Elegir el modo de color](Elegir-el-modo-de-color).

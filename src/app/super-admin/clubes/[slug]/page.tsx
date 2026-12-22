@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
-import { actualizarClub } from "@/datos/comandos/clubes";
+import { actualizarClub, eliminarClub } from "@/datos/comandos/clubes";
 import {
   quitarDeporteDelClub,
   sumarDeporteAlClub,
@@ -54,6 +55,13 @@ export default async function PaginaEditarClub({
     return actualizarClub(clubId, formData);
   }
 
+  async function eliminar() {
+    "use server";
+    const resultado = await eliminarClub(clubId);
+    if (!resultado.ok) return resultado;
+    redirect("/super-admin/clubes");
+  }
+
   return (
     <ShellAdmin
       titulo="Editar club"
@@ -84,22 +92,41 @@ export default async function PaginaEditarClub({
             dominioBase: club.dominio_base,
           }}
           despuesDeGuardar="/super-admin/clubes"
-        />
-        <DeportesDelClub
-          nombreClub={club.nombre}
-          slugClub={club.slug}
-          deportes={deportesParaHabilitar(catalogo, elegidos)}
-          jugadoresPorDeporte={cantidadJugadoresPorDeporteEnElAnio(
-            participaciones,
-            anioEnCurso,
-          )}
-          divisionesPorDeporte={divisionesPorDeporte}
-          actividadesPorDeporte={actividadesPorDeporte}
-          vinculosJugador={participaciones}
-          deportesConPlantel={plantel.deporteIds}
-          puedeHabilitar
-          sumar={sumarDeporteAlClub.bind(null, club.id)}
-          quitar={quitarDeporteDelClub.bind(null, club.id)}
+          accionEliminar={
+            <BotonEliminar
+              etiqueta="Eliminar club"
+              titulo={`¿Eliminar ${club.nombre}?`}
+              eliminar={eliminar}
+            >
+              <p>
+                Sus Admins dejan de verlo y de administrarlo, y su sitio deja de estar a la vista.
+                Sus datos quedan guardados.
+              </p>
+              <p>Lo podés restaurar desde «Ver eliminados», en Clubes.</p>
+            </BotonEliminar>
+          }
+          deportesDelClub={
+            <section className="flex flex-col gap-2">
+              <h2 className="text-sm font-medium">Deportes habilitados</h2>
+              <DeportesDelClub
+                nombreClub={club.nombre}
+                slugClub={club.slug}
+                deportes={deportesParaHabilitar(catalogo, elegidos)}
+                jugadoresPorDeporte={cantidadJugadoresPorDeporteEnElAnio(
+                  participaciones,
+                  anioEnCurso,
+                )}
+                divisionesPorDeporte={divisionesPorDeporte}
+                actividadesPorDeporte={actividadesPorDeporte}
+                vinculosJugador={participaciones}
+                deportesConPlantel={plantel.deporteIds}
+                puedeHabilitar
+                enPanelSuperAdmin
+                sumar={sumarDeporteAlClub.bind(null, club.id)}
+                quitar={quitarDeporteDelClub.bind(null, club.id)}
+              />
+            </section>
+          }
         />
       </div>
     </ShellAdmin>

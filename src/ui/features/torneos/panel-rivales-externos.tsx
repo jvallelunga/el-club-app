@@ -4,6 +4,7 @@ import type {
   RivalExternoDetalle,
   RivalExternoEnLista,
 } from "@/dominio/rival-externo";
+import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { Button } from "@/ui/nativos/button";
 import { FormularioRivalExterno } from "./formulario-rival-externo";
 
@@ -47,15 +48,7 @@ export function PanelRivalesExternos({
                   href={hrefRival(rival.id)}
                   className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2"
                 >
-                  {rival.logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={rival.logoUrl} alt="" className="size-8 rounded-md object-contain" />
-                  ) : (
-                    <span
-                      className="size-8 rounded-md border border-border"
-                      style={{ background: rival.colorPrincipal ?? "transparent" }}
-                    />
-                  )}
+                  <EscudoClub club={{ ...rival, escudo: rival.logoUrl }} tamano="sm" />
                   <span className="font-medium">{rival.nombre}</span>
                 </Link>
               </li>

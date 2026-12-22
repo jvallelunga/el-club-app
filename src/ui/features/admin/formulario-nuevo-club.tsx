@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent } from "react";
+import {
+  useMemo,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/ui/nativos/input";
@@ -20,8 +26,12 @@ import {
   validarArchivoEscudo,
   validarDatosNuevoClub,
 } from "@/dominio/nuevo-club";
-import type { Deporte } from "@/dominio/deportes";
-import { Casilla } from "@/ui/compartidos/casilla";
+import {
+  SeleccionDeDeportes,
+  type DeporteElegible,
+} from "@/ui/features/deportes/seleccion-de-deportes";
+import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { CLASE_CAMPO, CLASE_OPCION, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 
 export type ResultadoCrearClubCliente =
   | { ok: true; slug: string }
@@ -47,6 +57,8 @@ export function FormularioNuevoClubReal({
   despuesDeGuardar = "/super-admin/clubes",
   cancelarHref,
   deportesCatalogo = [],
+  deportesDelClub,
+  accionEliminar,
 }: {
   crear: (formData: FormData) => Promise<ResultadoCrearClubCliente>;
   inicial?: DatosInicialesClub;
@@ -54,7 +66,11 @@ export function FormularioNuevoClubReal({
   puedeEditarRutas?: boolean;
   despuesDeGuardar?: string;
   cancelarHref?: string;
-  deportesCatalogo?: readonly Pick<Deporte, "id" | "nombre">[];
+  deportesCatalogo?: readonly DeporteElegible[];
+  /** Al editar, cierra la columna de campos. Va fuera del <form>: guarda al instante. */
+  deportesDelClub?: ReactNode;
+  /** Va a la izquierda de la barra inferior. */
+  accionEliminar?: ReactNode;
 }) {
   const esEdicion = modo === "editar";
   const dominioSoloLectura = esEdicion && !puedeEditarRutas;
@@ -64,10 +80,7 @@ export function FormularioNuevoClubReal({
   const [editaSlug, setEditaSlug] = useState(esEdicion);
   const [escudoArchivo, setEscudoArchivo] = useState<File | null>(null);
   const [escudo, setEscudo] = useState<string | null>(inicial?.escudo ?? null);
-  const [nombreArchivo, setNombreArchivo] = useState<string | null>(
-    esEdicion && inicial?.escudo ? "Escudo actual" : null,
-  );
-  const [errorEscudo, setErrorEscudo] = useState<string | null>(null);
+  const [quitarEscudo, setQuitarEscudo] = useState(false);
   const [marca, setMarca] = useState<string>(
     inicial?.colorPrincipal ?? COLOR_MARCA_VACIO,
   );
@@ -124,28 +137,8 @@ export function FormularioNuevoClubReal({
     marcaOscuro,
     secundarioOscuro: color2Oscuro,
   });
-  if (errorEscudo) errores.escudo = errorEscudo;
   const hayErrores = Object.keys(errores).length > 0;
   const mostrarErrores = intento;
-
-  function elegirEscudo(archivo: File | undefined) {
-    if (!archivo) return;
-    const error = validarArchivoEscudo(archivo.type, archivo.size);
-    if (error) {
-      setEscudoArchivo(null);
-      setNombreArchivo(archivo.name);
-      setErrorEscudo(error);
-      return;
-    }
-    setErrorEscudo(null);
-    setEscudoArchivo(archivo);
-    setNombreArchivo(archivo.name);
-    const lector = new FileReader();
-    lector.onload = () => {
-      if (typeof lector.result === "string") setEscudo(lector.result);
-    };
-    lector.readAsDataURL(archivo);
-  }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -171,6 +164,7 @@ export function FormularioNuevoClubReal({
       formData.set("dominioBase", dominioBase.trim().toLowerCase());
     }
     if (escudoArchivo) formData.set("escudo", escudoArchivo);
+    if (quitarEscudo) formData.set("quitarEscudo", "si");
     if (!esEdicion) {
       for (const deporteId of deportesElegidos) {
         formData.append("deporteId", deporteId);
@@ -194,359 +188,346 @@ export function FormularioNuevoClubReal({
   }
 
   return (
-    <form
-      id="formulario-club"
-      onSubmit={enviar}
-      className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
-      noValidate
-    >
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="nombre-club" className="text-sm">
-            Nombre
-          </Label>
-          <Input
-            id="nombre-club"
-            name="nombre"
-            value={nombre}
-            onChange={(evento) => setNombre(evento.target.value)}
-            placeholder="Nombre del club"
-            autoComplete="off"
-            aria-invalid={mostrarErrores && Boolean(errores.nombre)}
-            className="h-12 px-3 text-base"
-          />
-          {mostrarErrores && errores.nombre ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errores.nombre}
-            </p>
-          ) : null}
-        </div>
+    <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <form
+          id="formulario-club"
+          onSubmit={enviar}
+          className="flex flex-col gap-6"
+          noValidate
+        >
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="nombre-club" className="text-sm">
+              Nombre
+            </Label>
+            <Input
+              id="nombre-club"
+              name="nombre"
+              value={nombre}
+              onChange={(evento) => setNombre(evento.target.value)}
+              placeholder="Nombre del club"
+              autoComplete="off"
+              aria-invalid={mostrarErrores && Boolean(errores.nombre)}
+              className={CLASE_CAMPO}
+            />
+            {mostrarErrores && errores.nombre ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errores.nombre}
+              </p>
+            ) : null}
+          </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="slug-club" className="text-sm">
-            Identificador
-          </Label>
-          <Input
-            id="slug-club"
-            name="slug"
-            value={slug}
-            onChange={
-              esEdicion
-                ? undefined
-                : (evento) => {
-                    setEditaSlug(true);
-                    setSlugManual(evento.target.value.toLowerCase());
-                  }
-            }
-            placeholder="club-de-ejemplo"
-            autoComplete="off"
-            spellCheck={false}
-            readOnly={esEdicion}
-            aria-readonly={esEdicion || undefined}
-            aria-invalid={mostrarErrores && Boolean(errores.slug)}
-            className={
-              esEdicion
-                ? "h-12 bg-muted px-3 font-mono text-base"
-                : "h-12 px-3 font-mono text-base"
-            }
-          />
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {esEdicion ? (
-              <>
-                Es el identificador del club y no se puede cambiar. Aparece en
-                las URLs, por ejemplo{" "}
-                <span className="font-medium text-foreground">
-                  /c/{slug || "identificador"}
-                </span>
-                .
-              </>
-            ) : (
-              <>
-                Se sugiere a partir del nombre. Lo podés editar: aparece en las
-                URLs, por ejemplo{" "}
-                <span className="font-medium text-foreground">
-                  /c/{slug || "identificador"}
-                </span>
-                .
-              </>
-            )}
-          </p>
-          {mostrarErrores && errores.slug ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errores.slug}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="slug-club" className="text-sm">
+              Identificador
+            </Label>
+            <Input
+              id="slug-club"
+              name="slug"
+              value={slug}
+              onChange={
+                esEdicion
+                  ? undefined
+                  : (evento) => {
+                      setEditaSlug(true);
+                      setSlugManual(evento.target.value.toLowerCase());
+                    }
+              }
+              placeholder="club-de-ejemplo"
+              autoComplete="off"
+              spellCheck={false}
+              readOnly={esEdicion}
+              aria-readonly={esEdicion || undefined}
+              aria-invalid={mostrarErrores && Boolean(errores.slug)}
+              className={
+                esEdicion
+                  ? `${CLASE_CAMPO} bg-muted font-mono`
+                  : `${CLASE_CAMPO} font-mono`
+              }
+            />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {esEdicion ? (
+                <>
+                  Es el identificador del club y no se puede cambiar. Aparece en
+                  las URLs, por ejemplo{" "}
+                  <span className="font-medium text-foreground">
+                    /c/{slug || "identificador"}
+                  </span>
+                  .
+                </>
+              ) : (
+                <>
+                  Se sugiere a partir del nombre. Lo podés editar: aparece en las
+                  URLs, por ejemplo{" "}
+                  <span className="font-medium text-foreground">
+                    /c/{slug || "identificador"}
+                  </span>
+                  .
+                </>
+              )}
             </p>
-          ) : null}
-        </div>
+            {mostrarErrores && errores.slug ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errores.slug}
+              </p>
+            ) : null}
+          </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="escudo-club" className="text-sm">
-            Escudo
-          </Label>
-          <label
-            htmlFor="escudo-club"
-            className="flex h-12 cursor-pointer items-center gap-3 border border-input bg-background px-3 text-sm"
-          >
-            <span className="rounded-lg bg-muted px-3 py-1.5 font-medium">
-              {esEdicion ? "Reemplazar imagen" : "Subir imagen"}
-            </span>
-            <span className="min-w-0 truncate text-muted-foreground">
-              {nombreArchivo ?? "Ningún archivo elegido"}
-            </span>
-            <input
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="escudo-club" className="text-sm">
+              Escudo
+            </Label>
+            <CampoImagen
               id="escudo-club"
               name="escudo"
-              type="file"
+              nombreQuitar="quitarEscudo"
               accept={ESCUDO_ACCEPT}
-              onChange={(evento) => elegirEscudo(evento.target.files?.[0])}
-              className="sr-only"
+              actual={inicial?.escudo ?? null}
+              club={{
+                nombre,
+                colorPrincipal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
+                color2,
+              }}
+              ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
+              validar={(archivo) => validarArchivoEscudo(archivo.type, archivo.size)}
+              onCambiar={({ archivo, vista, quitar }) => {
+                setEscudoArchivo(archivo);
+                setEscudo(vista);
+                setQuitarEscudo(quitar);
+              }}
             />
-          </label>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {esEdicion ? (
-              <>
-                Si no subís otra imagen, se mantiene el escudo actual. Si subís
-                una nueva (PNG, JPG, WebP o GIF, hasta 2 MB), reemplaza a la
-                anterior. Si no hay escudo, se muestran las iniciales del
-                nombre.
-              </>
-            ) : (
-              <>
-                Un archivo a color, PNG si podés (también JPG, WebP o GIF,
-                hasta 2 MB). Si no hay escudo, se muestran las iniciales del
-                nombre.
-              </>
-            )}
-          </p>
-          {mostrarErrores && errores.escudo ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errores.escudo}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="flex flex-col gap-4 rounded-md border border-border p-4">
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Modo de color del club
-          </p>
-          <div className="grid gap-2">
-            {(
-              [
-                ["libre", "Las personas eligen claro, oscuro o sistema"],
-                ["fijo-claro", "Fijar modo claro"],
-                ["fijo-oscuro", "Fijar modo oscuro"],
-                ["fijo-sistema", "Fijar según el sistema"],
-              ] as const
-            ).map(([valor, etiqueta]) => (
-              <label
-                key={valor}
-                className="flex cursor-pointer items-center gap-3 rounded-md border border-border px-3 py-2 hover:bg-muted"
-              >
-                <input
-                  type="radio"
-                  name="modoColor"
-                  checked={modoColor === valor}
-                  onChange={() => setModoColor(valor)}
-                />
-                <span className="text-sm">{etiqueta}</span>
-              </label>
-            ))}
           </div>
-          {modoColor !== "libre" ? (
-            <p className="text-sm text-muted-foreground">
-              Con un modo fijo, el selector no se muestra: el club se ve siempre
-              igual.
-            </p>
-          ) : null}
-        </div>
 
-        <div className="flex flex-col gap-4 rounded-md border border-border p-4">
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Colores
-          </p>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={mismosColores}
-              onChange={(evento) => setMismosColores(evento.target.checked)}
-            />
-            Usar los mismos colores en claro y oscuro
-          </label>
-          <div className="grid grid-cols-1 gap-4">
-            <CampoColor
-              id="color-1"
-              etiqueta={mismosColores ? "Color principal" : "Principal · modo claro"}
-              valor={marca}
-              invalido={mostrarErrores && Boolean(errores.marca)}
-              onChange={setMarca}
-              ayuda="Obligatorio. Único acento: botones, ítem activo y destacados."
-            />
-            <CampoColor
-              id="color-2"
-              etiqueta={
-                mismosColores ? "Color secundario" : "Secundario · modo claro"
+          <SeccionDeFormulario titulo="Modo de color del club">
+            <div className="grid gap-2">
+              {(
+                [
+                  ["libre", "Las personas eligen claro, oscuro o sistema"],
+                  ["fijo-claro", "Fijar modo claro"],
+                  ["fijo-oscuro", "Fijar modo oscuro"],
+                  ["fijo-sistema", "Fijar según el sistema"],
+                ] as const
+              ).map(([valor, etiqueta]) => (
+                <label
+                  key={valor}
+                  className={CLASE_OPCION}
+                >
+                  <input
+                    type="radio"
+                    name="modoColor"
+                    checked={modoColor === valor}
+                    onChange={() => setModoColor(valor)}
+                  />
+                  <span>{etiqueta}</span>
+                </label>
+              ))}
+            </div>
+            {modoColor !== "libre" ? (
+              <p className="text-sm text-muted-foreground">
+                Con un modo fijo, el selector no se muestra: el club se ve siempre
+                igual.
+              </p>
+            ) : null}
+          </SeccionDeFormulario>
+
+          <SeccionDeFormulario titulo="Colores">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={mismosColores}
+                onChange={(evento) => setMismosColores(evento.target.checked)}
+              />
+              Usar los mismos colores en claro y oscuro
+            </label>
+            <GrupoDeColores modo="claro">
+              <CampoColor
+                id="color-1"
+                etiqueta="Principal"
+                valor={marca}
+                invalido={mostrarErrores && Boolean(errores.marca)}
+                onChange={setMarca}
+                ayuda="Obligatorio. Único acento: botones, ítem activo y destacados."
+              />
+              <CampoColor
+                id="color-2"
+                etiqueta="Secundario"
+                opcional
+                valor={color2}
+                sugerido={paleta.secundario}
+                invalido={mostrarErrores && Boolean(errores.secundario)}
+                onChange={setColor2}
+                ayuda="Opcional. Solo detalles puntuales y gráficos. Si lo dejás vacío, esos detalles usan un gris."
+              />
+            </GrupoDeColores>
+            <GrupoDeColores modo="oscuro">
+              {mismosColores ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Son los mismos que en modo claro. Destildá la casilla para elegir otros.
+                </p>
+              ) : null}
+              <CampoColor
+                id="color-1-oscuro"
+                etiqueta="Principal"
+                valor={mismosColores ? marca : marcaOscuro}
+                invalido={mostrarErrores && !mismosColores && Boolean(errores.marcaOscuro)}
+                onChange={mismosColores ? setMarca : setMarcaOscuro}
+                ayuda={
+                  mismosColores
+                    ? undefined
+                    : "Obligatorio si cargás colores distintos para el modo oscuro."
+                }
+              />
+              <CampoColor
+                id="color-2-oscuro"
+                etiqueta="Secundario"
+                opcional
+                valor={mismosColores ? color2 : color2Oscuro}
+                sugerido={paletaOscuro.secundario}
+                invalido={
+                  mostrarErrores && !mismosColores && Boolean(errores.secundarioOscuro)
+                }
+                onChange={mismosColores ? setColor2 : setColor2Oscuro}
+                ayuda={
+                  mismosColores
+                    ? undefined
+                    : "Opcional. Si lo dejás vacío, usa el secundario del modo claro; si tampoco hay, un gris."
+                }
+              />
+            </GrupoDeColores>
+            {mostrarErrores &&
+            (errores.marca ||
+              errores.secundario ||
+              errores.marcaOscuro ||
+              errores.secundarioOscuro) ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errores.marca ??
+                  errores.secundario ??
+                  errores.marcaOscuro ??
+                  errores.secundarioOscuro}
+              </p>
+            ) : (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                El principal es el único acento. El secundario es opcional; si
+                queda vacío, los detalles usan un gris. El hover, el pressed y el
+                texto sobre el acento se calculan solos, con contraste AA.
+              </p>
+            )}
+          </SeccionDeFormulario>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="dominio-club" className="text-sm">
+              Dominio del sitio web{" "}
+              <span className="font-normal text-muted-foreground">(opcional)</span>
+            </Label>
+            <Input
+              id="dominio-club"
+              name="dominioBase"
+              value={dominioBase}
+              onChange={
+                dominioSoloLectura
+                  ? undefined
+                  : (evento) => setDominioBase(evento.target.value)
               }
-              opcional
-              valor={color2}
-              sugerido={paleta.secundario}
-              invalido={mostrarErrores && Boolean(errores.secundario)}
-              onChange={setColor2}
-              ayuda="Opcional. Solo detalles puntuales y gráficos. Si lo dejás vacío, esos detalles usan un gris."
+              placeholder="clubejemplo.com.ar"
+              autoComplete="off"
+              spellCheck={false}
+              readOnly={dominioSoloLectura}
+              aria-readonly={dominioSoloLectura || undefined}
+              aria-invalid={mostrarErrores && Boolean(errores.dominioBase)}
+              className={
+                dominioSoloLectura
+                  ? `${CLASE_CAMPO} bg-muted font-mono`
+                  : `${CLASE_CAMPO} font-mono`
+              }
             />
-            {mismosColores ? null : (
-              <>
-                <CampoColor
-                  id="color-1-oscuro"
-                  etiqueta="Principal · modo oscuro"
-                  valor={marcaOscuro}
-                  invalido={mostrarErrores && Boolean(errores.marcaOscuro)}
-                  onChange={setMarcaOscuro}
-                  ayuda="Obligatorio si cargás colores distintos para el modo oscuro."
-                />
-                <CampoColor
-                  id="color-2-oscuro"
-                  etiqueta="Secundario · modo oscuro"
-                  opcional
-                  valor={color2Oscuro}
-                  sugerido={paletaOscuro.secundario}
-                  invalido={mostrarErrores && Boolean(errores.secundarioOscuro)}
-                  onChange={setColor2Oscuro}
-                  ayuda="Opcional. Si lo dejás vacío, usa el secundario del modo claro; si tampoco hay, un gris."
-                />
-              </>
-            )}
-          </div>
-          {mostrarErrores &&
-          (errores.marca ||
-            errores.secundario ||
-            errores.marcaOscuro ||
-            errores.secundarioOscuro) ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errores.marca ??
-                errores.secundario ??
-                errores.marcaOscuro ??
-                errores.secundarioOscuro}
-            </p>
-          ) : (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              El principal es el único acento. El secundario es opcional; si
-              queda vacío, los detalles usan un gris. El hover, el pressed y el
-              texto sobre el acento se calculan solos, con contraste AA.
+              {dominioSoloLectura ? (
+                <>
+                  Es el dominio del sitio web del club. Solo el Super Admin puede
+                  cambiarlo.{" "}
+                  {dominioBase.trim() ? (
+                    <>
+                      La app usa{" "}
+                      <span className="font-medium text-foreground">
+                        admin.{dominioBase.trim()}
+                      </span>{" "}
+                      y{" "}
+                      <span className="font-medium text-foreground">
+                        vivo.{dominioBase.trim()}
+                      </span>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Todavía no tiene dominio propio: se entra por{" "}
+                      <span className="font-medium text-foreground">
+                        /c/{slug || "identificador"}
+                      </span>
+                      .
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  Es el dominio del sitio web del club, sin https ni www. La app usa
+                  subdominios:{" "}
+                  <span className="font-medium text-foreground">
+                    admin.{dominioBase.trim() || "dominio"}
+                  </span>{" "}
+                  y{" "}
+                  <span className="font-medium text-foreground">
+                    vivo.{dominioBase.trim() || "dominio"}
+                  </span>
+                  . Si todavía no tiene, se entra por{" "}
+                  <span className="font-medium text-foreground">
+                    /c/{slug || "identificador"}
+                  </span>
+                  .
+                </>
+              )}
             </p>
-          )}
-        </div>
+            {mostrarErrores && errores.dominioBase ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errores.dominioBase}
+              </p>
+            ) : null}
+          </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="dominio-club" className="text-sm">
-            Dominio del sitio web{" "}
-            <span className="font-normal text-muted-foreground">(opcional)</span>
-          </Label>
-          <Input
-            id="dominio-club"
-            name="dominioBase"
-            value={dominioBase}
-            onChange={
-              dominioSoloLectura
-                ? undefined
-                : (evento) => setDominioBase(evento.target.value)
-            }
-            placeholder="clubejemplo.com.ar"
-            autoComplete="off"
-            spellCheck={false}
-            readOnly={dominioSoloLectura}
-            aria-readonly={dominioSoloLectura || undefined}
-            aria-invalid={mostrarErrores && Boolean(errores.dominioBase)}
-            className={
-              dominioSoloLectura
-                ? "h-12 bg-muted px-3 font-mono text-base"
-                : "h-12 px-3 font-mono text-base"
-            }
-          />
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {dominioSoloLectura ? (
-              <>
-                Es el dominio del sitio web del club. Solo el Super Admin puede
-                cambiarlo.{" "}
-                {dominioBase.trim() ? (
-                  <>
-                    La app usa{" "}
-                    <span className="font-medium text-foreground">
-                      admin.{dominioBase.trim()}
-                    </span>{" "}
-                    y{" "}
-                    <span className="font-medium text-foreground">
-                      vivo.{dominioBase.trim()}
-                    </span>
-                    .
-                  </>
-                ) : (
-                  <>
-                    Todavía no tiene dominio propio: se entra por{" "}
-                    <span className="font-medium text-foreground">
-                      /c/{slug || "identificador"}
-                    </span>
-                    .
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                Es el dominio del sitio web del club, sin https ni www. La app usa
-                subdominios:{" "}
-                <span className="font-medium text-foreground">
-                  admin.{dominioBase.trim() || "dominio"}
-                </span>{" "}
-                y{" "}
-                <span className="font-medium text-foreground">
-                  vivo.{dominioBase.trim() || "dominio"}
-                </span>
-                . Si todavía no tiene, se entra por{" "}
-                <span className="font-medium text-foreground">
-                  /c/{slug || "identificador"}
-                </span>
-                .
-              </>
-            )}
-          </p>
-          {mostrarErrores && errores.dominioBase ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errores.dominioBase}
-            </p>
+          {!esEdicion && deportesCatalogo.length > 0 ? (
+            <SeleccionDeDeportes
+              titulo="Deportes habilitados"
+              ayuda="El Super Admin habilita los deportes al crear el club. Después se pueden cambiar desde la ficha o desde Deportes del club."
+              deportes={deportesCatalogo}
+              elegidos={deportesElegidos}
+              onCambiar={setDeportesElegidos}
+              deshabilitado={pending}
+            />
           ) : null}
-        </div>
+
+          <div className="flex flex-col gap-3 empty:hidden">
+            {mostrarErrores && hayErrores && primerError(errores) ? (
+              <p className="text-sm text-destructive md:hidden" role="alert">
+                Revisá los campos marcados.
+              </p>
+            ) : null}
+            {errorServidor ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errorServidor}
+              </p>
+            ) : null}
+            <BotoneraDeFormulario
+              formId="formulario-club"
+              cancelarHref={cancelarHref}
+              etiqueta={esEdicion ? "Guardar cambios" : "Crear club"}
+              pendiente={pending}
+              izquierda={accionEliminar}
+            />
+          </div>
+        </form>
+        {deportesDelClub}
       </div>
 
-      {!esEdicion && deportesCatalogo.length > 0 ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Deportes habilitados</legend>
-          <p className="text-xs text-muted-foreground">
-            El Super Admin habilita los deportes al crear el club. Después se
-            pueden cambiar desde la ficha o desde Deportes del club.
-          </p>
-          <ul className="divide-y divide-border rounded-md border border-border bg-card">
-            {deportesCatalogo.map((deporte) => {
-              const elegido = deportesElegidos.includes(deporte.id);
-              return (
-                <li key={deporte.id} className="flex items-center gap-3 px-3 py-2">
-                  <Casilla
-                    checked={elegido}
-                    onChange={() =>
-                      setDeportesElegidos((actuales) =>
-                        elegido
-                          ? actuales.filter((id) => id !== deporte.id)
-                          : [...actuales, deporte.id],
-                      )
-                    }
-                    aria-label={deporte.nombre}
-                  />
-                  <span className="text-sm">{deporte.nombre}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </fieldset>
-      ) : null}
-
-      <div className="flex flex-col gap-3 md:sticky md:top-6">
+      <div className="flex flex-col gap-3 md:sticky md:top-20 md:max-h-[calc(100dvh-10.75rem)] md:overflow-y-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-11.25rem)]">
         <button
           type="button"
           onClick={() => setPreviewAbierta((abierta) => !abierta)}
@@ -564,31 +545,30 @@ export function FormularioNuevoClubReal({
             nombre={nombre}
             slug={slug}
             escudo={escudo}
+            colorPrincipal={normalizarHex(marca) ?? COLOR_MARCA_VACIO}
+            color2={color2}
             paleta={paleta}
             paletaOscuro={paletaOscuro}
+            empiezaEnOscuro={modoColor === "fijo-oscuro"}
             dominioBase={dominioBase}
           />
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div className="flex flex-col gap-3 md:col-span-2">
-        {mostrarErrores && hayErrores && primerError(errores) ? (
-          <p className="text-sm text-destructive md:hidden" role="alert">
-            Revisá los campos marcados.
-          </p>
-        ) : null}
-        {errorServidor ? (
-          <p className="text-sm text-destructive" role="alert">
-            {errorServidor}
-          </p>
-        ) : null}
-        <BotoneraDeFormulario
-          formId="formulario-club"
-          cancelarHref={cancelarHref}
-          etiqueta={esEdicion ? "Guardar cambios" : "Crear club"}
-          pendiente={pending}
-        />
-      </div>
-    </form>
+/** Cada grupo se pinta con el fondo de su modo, para juzgar el contraste ahí mismo. */
+function GrupoDeColores({ modo, children }: { modo: "claro" | "oscuro"; children: ReactNode }) {
+  const titulo = modo === "claro" ? "Modo claro" : "Modo oscuro";
+  return (
+    <div
+      role="group"
+      aria-label={titulo}
+      className={`${modo === "claro" ? "modo-claro" : "modo-oscuro"} flex flex-col gap-4 rounded-md border border-border bg-background p-4 text-foreground`}
+    >
+      <p className="text-sm font-medium">{titulo}</p>
+      {children}
+    </div>
   );
 }

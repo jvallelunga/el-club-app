@@ -28,6 +28,7 @@ import { Select } from "@/ui/nativos/select";
 import { Textarea } from "@/ui/nativos/textarea";
 import { Badge } from "@/ui/nativos/badge";
 import { Casilla } from "@/ui/compartidos/casilla";
+import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import {
   Card,
   CardContent,
@@ -71,6 +72,18 @@ import { FormularioTorneo } from "@/ui/features/torneos/formulario-torneo";
 import { ListaTorneos } from "@/ui/features/torneos/lista-torneos";
 import { PanelRivalesExternos } from "@/ui/features/torneos/panel-rivales-externos";
 import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
+import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
+import {
+  BarraDeLista,
+  FiltroDeLista,
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
+import { ListaSedes } from "@/ui/features/sedes/lista-sedes";
 import { AccionesClubPropuesto } from "@/ui/features/admin/acciones-club-propuesto";
 import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
 import { TablaParticipantesTorneo } from "@/ui/features/torneos/tabla-participantes-torneo";
@@ -93,12 +106,53 @@ import { SeccionRoles } from "@/ui/features/personas/seccion-roles";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import { DivisionesDelDeporte } from "@/ui/features/deportes/divisiones-del-deporte";
 import { CatalogoDeportes } from "@/ui/features/deportes/catalogo-deportes";
+import { FormularioDeporte } from "@/ui/features/deportes/formulario-deporte";
+import { ListaFormatosDeDeporte } from "@/ui/features/deportes/lista-formatos-de-deporte";
+import { ListaPosicionesDeJuego } from "@/ui/features/deportes/lista-posiciones-de-juego";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 import type { Deporte, DeporteDelClub, FormatoDeporte } from "@/dominio/deportes";
 import type { Actividad } from "@/dominio/actividades";
 import type { Division } from "@/dominio/divisiones";
 import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
+
+const AVATARES_CATALOGO = [
+  {
+    caso: "Con escudo",
+    nombre: "Club Ejemplo",
+    escudo: "/marca/logo-icon.svg",
+    colorPrincipal: "#1f4b3a",
+    color2: "#c4a035",
+  },
+  {
+    caso: "Dos colores",
+    nombre: "Club Ejemplo",
+    escudo: null,
+    colorPrincipal: "#1f4b3a",
+    color2: "#c4a035",
+  },
+  {
+    caso: "Sin secundario",
+    nombre: "Once Unidos",
+    escudo: null,
+    colorPrincipal: "#7a1f2b",
+    color2: null,
+  },
+  {
+    caso: "Sin colores",
+    nombre: "Club del Valle",
+    escudo: null,
+    colorPrincipal: null,
+    color2: null,
+  },
+  {
+    caso: "Sin nombre",
+    nombre: "",
+    escudo: null,
+    colorPrincipal: "#1d4ed8",
+    color2: "#facc15",
+  },
+];
 
 const PALETAS = {
   producto: { etiqueta: "Producto", paleta: paletaProducto },
@@ -444,7 +498,7 @@ export function CatalogoDesignSystem() {
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Radios</h2>
           <p className="text-sm text-muted-foreground">
-            Superficies rectangulares: 4px. Círculo solo en avatares y puntos.
+            Superficies rectangulares: 4px. Círculo solo en avatares de personas y puntos.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex h-16 w-40 items-end rounded-md border border-border bg-card p-2 text-xs">
@@ -456,6 +510,29 @@ export function CatalogoDesignSystem() {
         </section>
 
         <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl uppercase">Avatar de club</h2>
+          <p className="text-sm text-muted-foreground">
+            Cuadrado de 4px, nunca circular. Sin escudo, las iniciales sobre el color principal
+            con una franja inferior del secundario.
+          </p>
+          <ul className="flex flex-wrap items-end gap-4">
+            {AVATARES_CATALOGO.map(({ caso, ...club }) => (
+              <li key={caso} className="flex flex-col items-center gap-1.5 text-xs">
+                <EscudoClub club={club} tamano="lg" />
+                {caso}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-end gap-3">
+            {(["xs", "sm", "md", "lg", "xl"] as const).map((tamano) => (
+              <EscudoClub key={tamano} club={AVATARES_CATALOGO[1]} tamano={tamano} />
+            ))}
+          </div>
+        </section>
+
+        <EjemploDeListadosYFormularios />
+
+        <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl uppercase">Deportes y actividades</h2>
           <p className="text-sm text-muted-foreground">
             El deporte del catálogo no tiene condición: muestra tipo de cancha y formatos.
@@ -465,19 +542,26 @@ export function CatalogoDesignSystem() {
             deportes={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
             clubesPorDeporte={{ rugby: 1, hockey: 1 }}
             jugadoresPorDeporte={{ rugby: 18, hockey: 12 }}
-            crear={okCatalogoConId}
+            rutaDeportes="#deportes"
+          />
+          <p className="text-sm text-muted-foreground">
+            El alta y el detalle de un deporte: datos básicos con la barra de abajo y,
+            en el detalle, formatos y posiciones de juego que se guardan en el momento.
+          </p>
+          <FormularioDeporte guardar={okCatalogoConId} cancelarHref="/design-system" />
+          <FormularioDeporte
+            inicial={DEPORTE_RUGBY_CATALOGO}
+            guardar={okCatalogo}
+            cancelarHref="/design-system"
+          />
+          <ListaFormatosDeDeporte
+            deporteId="rugby"
+            nombreDeporte="Rugby"
+            tipoCanchaDeporte="Cancha de rugby"
+            formatos={FORMATOS_RUGBY_CATALOGO}
+            crear={okCatalogo}
             editar={okCatalogo}
             borrar={okCatalogo}
-            posicionesPorDeporte={{ rugby: POSICIONES_RUGBY_CATALOGO }}
-            formatosPorDeporte={{ rugby: FORMATOS_RUGBY_CATALOGO }}
-            crearPosicion={okCatalogo}
-            renombrarPosicion={okCatalogo}
-            reordenarPosicion={okCatalogo}
-            ofrecerPosicion={okCatalogo}
-            borrarPosicion={okCatalogo}
-            crearFormato={okCatalogo}
-            editarFormato={okCatalogo}
-            borrarFormato={okCatalogo}
           />
           <DeportesDelClub
             nombreClub="Club Atlético Ejemplo"
@@ -508,10 +592,7 @@ export function CatalogoDesignSystem() {
           />
           <FormularioNuevoClubReal
             crear={async () => ({ ok: true, slug: "club-atletico-ejemplo" })}
-            deportesCatalogo={[
-              { id: "rugby", nombre: "Rugby" },
-              { id: "hockey", nombre: "Hockey" },
-            ]}
+            deportesCatalogo={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
           />
         </section>
 
@@ -520,16 +601,16 @@ export function CatalogoDesignSystem() {
           <p className="text-sm text-muted-foreground">
             Lista del catálogo de un deporte: orden, nombre y acciones en la misma fila.
           </p>
-          <ol className="divide-y divide-border rounded-md border border-border bg-card">
-            <li className="flex items-center gap-2 px-3 py-2 text-sm">
-              <span className="w-5 text-xs text-muted-foreground">1</span>
-              Pilar
-            </li>
-            <li className="flex items-center gap-2 px-3 py-2 text-sm">
-              <span className="w-5 text-xs text-muted-foreground">2</span>
-              Hooker
-            </li>
-          </ol>
+          <ListaPosicionesDeJuego
+            deporteId="rugby"
+            nombreDeporte="Rugby"
+            posiciones={POSICIONES_RUGBY_CATALOGO}
+            crear={okCatalogo}
+            renombrar={okCatalogo}
+            reordenar={okCatalogo}
+            ofrecer={okCatalogo}
+            borrar={okCatalogo}
+          />
           <p className="text-sm text-muted-foreground">
             En el plantel, la lista de la Persona se ve en chips y se edita en el lugar.
           </p>
@@ -570,6 +651,7 @@ export function CatalogoDesignSystem() {
             <Button variant="outline">Secundario</Button>
             <Button variant="ghost">Fantasma</Button>
             <Badge>Badge</Badge>
+            <Badge variant="warning">No afiliado</Badge>
           </div>
           <div className="max-w-xs">
             <BotonPrincipal type="button" className="tracking-wide uppercase">
@@ -636,6 +718,8 @@ export function CatalogoDesignSystem() {
             nombre="Club Atlético Ejemplo"
             slug="club-atletico-ejemplo"
             escudo={null}
+            colorPrincipal={paleta.marca}
+            color2={paleta.secundarioExplicito ? paleta.secundario : null}
             paleta={paleta}
             paletaOscuro={paleta}
             dominioBase="clubejemplo.com.ar"
@@ -848,12 +932,32 @@ export function CatalogoDesignSystem() {
                 id: "club-demo",
                 slug: "club-ejemplo",
                 nombre: "Club Atlético Ejemplo",
-                iniciales: "CA",
                 escudo: null,
+                colorPrincipal: "#1f4b3a",
+                color2: "#c4a035",
                 textoAdmins: "1 Admin",
               },
+              {
+                id: "club-demo-2",
+                slug: "sportivo-ejemplo",
+                nombre: "Sportivo Ejemplo",
+                escudo: null,
+                colorPrincipal: "#7c2d12",
+                color2: null,
+                textoAdmins: "Sin Admins",
+              },
             ]}
-            eliminados={[]}
+            eliminados={[
+              {
+                id: "club-eliminado-demo",
+                slug: "union-ejemplo",
+                nombre: "Unión Ejemplo",
+                escudo: null,
+                colorPrincipal: null,
+                color2: null,
+                textoAdmins: "Sin Admins",
+              },
+            ]}
             noAfiliados={[
               {
                 id: "rival-aprobado",
@@ -874,7 +978,6 @@ export function CatalogoDesignSystem() {
                 creadoPorClubId: "club-demo",
               },
             ]}
-            eliminar={async () => ({ ok: true })}
             restaurar={async () => ({ ok: true })}
           />
           <AccionesClubPropuesto
@@ -994,13 +1097,28 @@ export function CatalogoDesignSystem() {
             rutaClubNoAfiliado="/design-system"
           />
           <FormularioRivalExterno
+            inicial={{
+              id: "rival-demo",
+              nombre: "Once Unidos",
+              logoUrl: "/marca/logo-icon.svg",
+              logoRuta: null,
+              colorPrincipal: "#1d4ed8",
+              color2: "#facc15",
+              estado: "aprobado",
+              creadoPorClubId: null,
+              telefono: "",
+              email: "",
+              direccion: "",
+              web: "",
+              ubicacion: "",
+              redes: [],
+              sedes: [],
+              deporteIds: ["rugby"],
+            }}
             puedeEditar
             volverHref="/design-system"
             guardar={async () => ({ ok: true })}
-            deportes={[
-              { id: "rugby", nombre: "Rugby" },
-              { id: "hockey", nombre: "Hockey" },
-            ]}
+            deportes={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
           />
           <PartidosTorneo
             esCreador
@@ -1392,15 +1510,22 @@ export function CatalogoDesignSystem() {
                     principal={<Button>Guardar</Button>}
                   />
                 }
-                club={{ slug: "club-ejemplo", nombre: "Club Ejemplo" }}
+                club={{
+                  slug: "club-ejemplo",
+                  nombre: "Club Ejemplo",
+                  escudo: null,
+                  colorPrincipal: "#1f4b3a",
+                  color2: "#c4a035",
+                }}
                 paneles={{
                   esSuperAdmin: true,
                   clubes: [
                     {
                       slug: "club-ejemplo",
                       nombre: "Club Ejemplo",
-                      iniciales: "CE",
                       escudo: null,
+                      colorPrincipal: "#1f4b3a",
+                      color2: "#c4a035",
                     },
                   ],
                 }}
@@ -1479,6 +1604,91 @@ export function CatalogoDesignSystem() {
         </section>
       </div>
     </ProveedorPaleta>
+  );
+}
+
+function EjemploDeListadosYFormularios() {
+  const [busqueda, setBusqueda] = useState("");
+  const [estado, setEstado] = useState("");
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="font-display text-2xl uppercase">Listados y formularios</h2>
+      <p className="text-sm text-muted-foreground">
+        Todo listado: buscador primero, filtros después y una grilla de tarjetas. Se toca la
+        tarjeta para entrar a editar; eliminar vive en la edición, en rojo y a la izquierda.
+      </p>
+      <BarraDeLista
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
+        placeholder="Nombre"
+        resumen="2 clubes"
+      >
+        <FiltroDeLista etiqueta="Mostrar" valor={estado} onCambiar={setEstado}>
+          <option value="">Todos</option>
+          <option value="activos">Activos</option>
+        </FiltroDeLista>
+      </BarraDeLista>
+      <GrillaDeLista>
+        <TarjetaDeLista
+          href="#listados"
+          media={<EscudoClub club={AVATARES_CATALOGO[1]} tamano="lg" />}
+          titulo="Tarjeta con avatar"
+        >
+          <p className="text-xs text-muted-foreground">Toda la tarjeta es el link.</p>
+        </TarjetaDeLista>
+        <TarjetaDeLista
+          onAbrir={() => {}}
+          media={
+            <IconoDeLista>
+              <span aria-hidden>Ab</span>
+            </IconoDeLista>
+          }
+          titulo="Tarjeta con acción aparte"
+          accion={<Badge variant="outline">Archivado</Badge>}
+        >
+          <p className="text-xs text-muted-foreground">Abre un panel de edición.</p>
+        </TarjetaDeLista>
+      </GrillaDeLista>
+      <VacioDeLista>Ningún resultado coincide con la búsqueda.</VacioDeLista>
+      <ListaSedes
+        sedes={[
+          {
+            id: "predio",
+            nombre: "Predio",
+            direccion: "Ruta 226",
+            cantidadInstalaciones: 3,
+          },
+        ]}
+        hrefSede="#sedes"
+      />
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="catalogo-campo">Campo de formulario</Label>
+          <Input id="catalogo-campo" className={CLASE_CAMPO} placeholder="Nombre" />
+        </div>
+        <CampoImagen
+          id="catalogo-imagen"
+          name="imagenDeEjemplo"
+          nombreQuitar="quitarImagenDeEjemplo"
+          accept="image/png,image/jpeg"
+          actual="/marca/logo-icon.svg"
+          ayuda="PNG o JPG."
+        />
+        <SeccionDeFormulario titulo="Sección de formulario">
+          <p className="text-sm text-muted-foreground">Agrupa campos relacionados.</p>
+        </SeccionDeFormulario>
+        <div>
+          <BotonEliminar
+            etiqueta="Eliminar club"
+            titulo="¿Eliminar Club Atlético Ejemplo?"
+            siempreConTexto
+            eliminar={async () => ({ ok: true })}
+          >
+            <p>Esta acción no se puede deshacer.</p>
+          </BotonEliminar>
+        </div>
+      </div>
+    </section>
   );
 }
 

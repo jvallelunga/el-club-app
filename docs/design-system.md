@@ -40,7 +40,35 @@ La fuente única son las variables CSS de `src/app/globals.css`, mapeadas en `@t
 
 Todas las superficies rectangulares usan el mismo radio: **4px** (`--radius`, `rounded-md`, `rounded-lg` o `rounded-xl`). Botones, campos, tarjetas, listas y diálogos quedan iguales.
 
-Solo avatares, fotos de perfil y puntos de estado usan círculo (`rounded-full`).
+Solo avatares de personas, fotos de perfil y puntos de estado usan círculo (`rounded-full`).
+
+## Avatar de club
+
+Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra la imagen, sin margen interno: ocupa todo el cuadrado. Sin escudo, las iniciales con texto de contraste AA sobre el color principal (3/4 superior) y el secundario (1/4 inferior). Sin secundario va todo en principal; sin colores, fondo neutro. Usa los colores del modo claro en ambos modos, igual que el escudo no cambia con el tema. En los formularios va como miniatura a la izquierda del campo (`CampoImagen`).
+
+## Listados
+
+Todo listado de una sección usa las piezas de `src/ui/compartidos/lista.tsx`: `BarraDeLista` con **Buscar** primero y después los filtros (`FiltroDeLista`), y una `GrillaDeLista` de `TarjetaDeLista` (una, dos o tres columnas según el ancho), sin encabezado de tabla. Se toca la tarjeta para abrir o editar. La búsqueda usa `coincideBusqueda` (sin acentos ni mayúsculas). Las listas chicas dentro de una ficha (formatos, posiciones, participantes) no llevan buscador.
+
+## Formularios y eliminar
+
+Campos con `CLASE_CAMPO`, grupos con `SeccionDeFormulario`, imágenes con `CampoImagen` (permite quitar). Eliminar vive en la edición, nunca en el listado: `BotonEliminar`, en el color de peligro, abajo a la izquierda, con confirmación.
+
+## Avisos
+
+`Badge variant="warning"` (tokens `--warning` y `--warning-foreground`) marca lo que pide atención, como **No afiliado** y **Propuesto**. El estado normal no lleva badge.
+
+## Elegir deportes y ver canchas
+
+Dentro de un formulario, los deportes se eligen con `SeleccionDeDeportes`: las mismas tarjetas con interruptor que la ficha de un club. Donde se elige un tipo de instalación o de cancha, `ConVistaPrevia` muestra al lado el modelo 3D del predio.
+
+## Capas
+
+La barra de abajo (`z-20`) solo va por encima del contenido. El menú lateral, los menús desplegables (`z-30` o más), los paneles y los diálogos van por encima de ella.
+
+## Listas desplegables
+
+El chevron de los `<select>` sale de `globals.css`, con su espacio a la derecha ya resuelto: no agregues otro ícono ni cambies el `padding-right`.
 
 ## Ancho
 

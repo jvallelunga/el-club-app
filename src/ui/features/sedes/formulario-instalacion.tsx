@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
+import { ConVistaPrevia } from "@/ui/features/predio/vista-previa-instalacion";
 import { cn } from "@/lib/utils";
 import {
   TIPOS_INSTALACION,
@@ -29,7 +30,9 @@ export function FormularioInstalacion({
   guardar,
   inicial,
   etiquetaBoton,
+  accionEliminar,
 }: {
+  accionEliminar?: ReactNode;
   destino: string;
   guardar: (formData: FormData) => Promise<ResultadoGuardarInstalacion>;
   inicial?: InicialInstalacion;
@@ -53,100 +56,103 @@ export function FormularioInstalacion({
     etiquetaBoton ?? (inicial ? "Guardar instalación" : "Agregar instalación");
 
   return (
-    <form id="formulario-instalacion"
-      className="flex w-full flex-col gap-5"
-      onSubmit={(evento) => {
-        evento.preventDefault();
-        setIntento(true);
-        setErrorServidor(null);
-        if (errorNombre) return;
-        const formData = new FormData();
-        formData.set("tipo", tipo);
-        formData.set("nombre", nombre);
-        formData.set("notas", notas);
-        startTransition(async () => {
-          const resultado = await guardar(formData);
-          if (!resultado.ok) {
-            setErrorServidor(resultado.error);
-            return;
-          }
-          router.push(destino);
-          router.refresh();
-        });
-      }}
-    >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="ins-tipo" className="text-sm">
-          Tipo
-        </Label>
-        <select
-          id="ins-tipo"
-          value={tipo}
-          onChange={(e) => setTipo(e.target.value as ClaveTipoInstalacion)}
-          className={SELECT}
-        >
-          {TIPOS_INSTALACION.map((opcion) => (
-            <option key={opcion.clave} value={opcion.clave}>
-              {opcion.nombre}
-            </option>
-          ))}
-        </select>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          La lista es la misma para todos los clubes. Si no está, elegí «Otra»:
-          el nombre de la instalación dice qué es.
-        </p>
-      </div>
+    <ConVistaPrevia tipo={tipo}>
+      <form id="formulario-instalacion"
+        className="flex w-full flex-col gap-5"
+        onSubmit={(evento) => {
+          evento.preventDefault();
+          setIntento(true);
+          setErrorServidor(null);
+          if (errorNombre) return;
+          const formData = new FormData();
+          formData.set("tipo", tipo);
+          formData.set("nombre", nombre);
+          formData.set("notas", notas);
+          startTransition(async () => {
+            const resultado = await guardar(formData);
+            if (!resultado.ok) {
+              setErrorServidor(resultado.error);
+              return;
+            }
+            router.push(destino);
+            router.refresh();
+          });
+        }}
+      >
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="ins-tipo" className="text-sm">
+            Tipo
+          </Label>
+          <select
+            id="ins-tipo"
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value as ClaveTipoInstalacion)}
+            className={SELECT}
+          >
+            {TIPOS_INSTALACION.map((opcion) => (
+              <option key={opcion.clave} value={opcion.clave}>
+                {opcion.nombre}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            La lista es la misma para todos los clubes. Si no está, elegí «Otra»:
+            el nombre de la instalación dice qué es.
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="ins-nombre" className="text-sm">
-          Nombre
-        </Label>
-        <Input
-          id="ins-nombre"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          placeholder="Cancha 1"
-          className={CAMPO}
-          aria-invalid={intento && Boolean(errorNombre)}
-        />
-        {intento && errorNombre ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="ins-nombre" className="text-sm">
+            Nombre
+          </Label>
+          <Input
+            id="ins-nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Cancha 1"
+            className={CAMPO}
+            aria-invalid={intento && Boolean(errorNombre)}
+          />
+          {intento && errorNombre ? (
+            <p className="text-sm text-destructive" role="alert">
+              {errorNombre}
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Cómo la distinguen si hay más de una del mismo tipo.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="ins-notas" className="text-sm">
+            Notas{" "}
+            <span className="font-normal text-muted-foreground">(opcional)</span>
+          </Label>
+          <textarea
+            id="ins-notas"
+            value={notas}
+            onChange={(e) => setNotas(e.target.value)}
+            placeholder="Césped natural, con iluminación."
+            rows={4}
+            className="min-h-28 w-full rounded-xl border border-input bg-transparent px-3 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+          />
+        </div>
+
+        {errorServidor ? (
           <p className="text-sm text-destructive" role="alert">
-            {errorNombre}
+            {errorServidor}
           </p>
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            Cómo la distinguen si hay más de una del mismo tipo.
-          </p>
-        )}
-      </div>
+        ) : null}
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="ins-notas" className="text-sm">
-          Notas{" "}
-          <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
-        <textarea
-          id="ins-notas"
-          value={notas}
-          onChange={(e) => setNotas(e.target.value)}
-          placeholder="Césped natural, con iluminación."
-          rows={4}
-          className="min-h-28 w-full rounded-xl border border-input bg-transparent px-3 py-2.5 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+        <BotoneraDeFormulario
+          formId="formulario-instalacion"
+          cancelarHref={destino}
+          etiqueta={textoBoton}
+          pendiente={pending}
+          izquierda={accionEliminar}
         />
-      </div>
-
-      {errorServidor ? (
-        <p className="text-sm text-destructive" role="alert">
-          {errorServidor}
-        </p>
-      ) : null}
-
-      <BotoneraDeFormulario
-        formId="formulario-instalacion"
-        cancelarHref={destino}
-        etiqueta={textoBoton}
-        pendiente={pending}
-      />
-    </form>
+      </form>
+    </ConVistaPrevia>
   );
 }

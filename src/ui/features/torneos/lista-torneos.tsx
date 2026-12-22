@@ -1,9 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Plus, Trophy } from "lucide-react";
+import { coincideBusqueda } from "@/dominio/busqueda";
 import type { TorneoEnLista } from "@/dominio/torneo";
 import { Button } from "@/ui/nativos/button";
+import {
+  BarraDeLista,
+  GrillaDeLista,
+  IconoDeLista,
+  TarjetaDeLista,
+  VacioDeLista,
+} from "@/ui/compartidos/lista";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 
 export function ListaTorneos({
@@ -18,35 +27,56 @@ export function ListaTorneos({
   hrefTorneo: string;
   puedeGestionar: boolean;
 }) {
+  const [busqueda, setBusqueda] = useState("");
   const accion = useMemo(
     () =>
       puedeGestionar ? (
         <Button asChild>
-          <Link href={hrefNuevo}>Nuevo torneo</Link>
+          <Link href={hrefNuevo}>
+            <Plus className="size-4" />
+            Nuevo torneo
+          </Link>
         </Button>
       ) : null,
     [puedeGestionar, hrefNuevo],
   );
   const enTopBar = useAccionDeLista(accion);
+  const visibles = torneos.filter((torneo) =>
+    coincideBusqueda(busqueda, [torneo.nombre, torneo.deporteNombre, torneo.anio]),
+  );
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-6">
       {enTopBar ? null : accion}
-      {torneos.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Todavía no hay torneos.</p>
+      <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre, deporte o año" />
+      {visibles.length === 0 ? (
+        <VacioDeLista>
+          {torneos.length === 0 ? "Todavía no hay torneos." : "Ningún torneo coincide con la búsqueda."}
+        </VacioDeLista>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {torneos.map((torneo) => (
-            <li key={torneo.id} className="rounded-md border border-border bg-card px-4 py-3">
-              <Link href={`${hrefTorneo}/${torneo.id}`} className="font-medium hover:underline">
-                {torneo.nombre}
-              </Link>
-              <p className="mt-1 text-sm text-muted-foreground">
+        <GrillaDeLista>
+          {visibles.map((torneo) => (
+            <TarjetaDeLista
+              key={torneo.id}
+              href={`${hrefTorneo}/${torneo.id}`}
+              media={
+                <IconoDeLista>
+                  {torneo.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={torneo.logoUrl} alt="" className="size-full object-contain" />
+                  ) : (
+                    <Trophy aria-hidden />
+                  )}
+                </IconoDeLista>
+              }
+              titulo={torneo.nombre}
+            >
+              <p className="text-xs text-muted-foreground">
                 {torneo.deporteNombre} · {torneo.anio}
               </p>
-            </li>
+            </TarjetaDeLista>
           ))}
-        </ul>
+        </GrillaDeLista>
       )}
     </div>
   );

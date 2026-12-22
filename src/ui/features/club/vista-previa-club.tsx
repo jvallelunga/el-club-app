@@ -1,80 +1,86 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { inicialesDesdeNombre } from "@/dominio/slug";
+import { useState, type ReactNode } from "react";
+import { Moon, Sun } from "lucide-react";
+import type { ClubConAvatar } from "@/dominio/avatar-club";
 import {
   ESTADOS_SISTEMA,
   textoConContrasteAA,
   type PaletaDerivada,
 } from "@/dominio/paleta";
-import { CLASE_FOTO_COLOR } from "@/ui/fundamentos/imagenes";
+import { EscudoClub } from "@/ui/compartidos/escudo-club";
+import { Interruptor } from "@/ui/compartidos/interruptor";
 
 export function VistaPreviaClub({
   nombre,
   slug,
   escudo,
+  colorPrincipal,
+  color2,
   paleta,
   paletaOscuro,
+  empiezaEnOscuro = false,
   dominioBase,
 }: {
   nombre: string;
   slug: string;
   escudo: string | null;
+  /** Los colores tal como se guardan: el avatar no usa los ajustados de la paleta. */
+  colorPrincipal: string | null;
+  color2: string | null;
   paleta: PaletaDerivada;
   paletaOscuro?: PaletaDerivada;
+  /** Qué modo se ve mientras no se toca el interruptor. */
+  empiezaEnOscuro?: boolean;
   dominioBase: string;
 }) {
   const hayNombre = Boolean(nombre.trim());
   const visible = hayNombre ? nombre.trim() : "Nombre del club";
-  const iniciales = hayNombre ? inicialesDesdeNombre(visible) || "?" : "?";
+  const avatar = { nombre, escudo, colorPrincipal, color2 };
   const rival = "Rival de ejemplo";
+  const [elegido, setElegido] = useState<boolean | null>(null);
+  const oscuro = Boolean(paletaOscuro) && (elegido ?? empiezaEnOscuro);
 
   return (
     <aside className="flex flex-col gap-3">
-      <p className="text-sm font-medium">Vista previa</p>
+      <div className="flex min-h-6 items-center justify-between gap-3">
+        <p className="text-sm font-medium">Vista previa</p>
+        {paletaOscuro ? (
+          <div className="flex items-center gap-2">
+            <Sun className="size-4 text-muted-foreground" aria-hidden />
+            <Interruptor
+              encendido={oscuro}
+              etiqueta="Ver la vista previa en modo oscuro"
+              onClick={() => setElegido(!oscuro)}
+            />
+            <Moon className="size-4 text-muted-foreground" aria-hidden />
+          </div>
+        ) : null}
+      </div>
       <MarcoPreview
-        etiqueta="Claro"
         visible={visible}
-        iniciales={iniciales}
-        escudo={escudo}
-        paleta={paleta}
+        avatar={avatar}
+        paleta={oscuro && paletaOscuro ? paletaOscuro : paleta}
         rival={rival}
         slug={slug}
         dominioBase={dominioBase}
-        estados="claro"
+        estados={oscuro ? "oscuro" : "claro"}
       />
-      {paletaOscuro ? (
-        <MarcoPreview
-          etiqueta="Oscuro"
-          visible={visible}
-          iniciales={iniciales}
-          escudo={escudo}
-          paleta={paletaOscuro}
-          rival={rival}
-          slug={slug}
-          dominioBase={dominioBase}
-          estados="oscuro"
-        />
-      ) : null}
     </aside>
   );
 }
 
 function MarcoPreview({
-  etiqueta,
   visible,
-  iniciales,
-  escudo,
+  avatar,
   paleta,
   rival,
   slug,
   dominioBase,
   estados,
 }: {
-  etiqueta: string;
   visible: string;
-  iniciales: string;
-  escudo: string | null;
+  avatar: ClubConAvatar;
   paleta: PaletaDerivada;
   rival: string;
   slug: string;
@@ -89,15 +95,7 @@ function MarcoPreview({
           : "modo-claro overflow-hidden rounded-md border border-border bg-card shadow-sm"
       }
     >
-      <p className="border-b border-border px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {etiqueta}
-      </p>
-      <EncabezadoPreview
-        visible={visible}
-        iniciales={iniciales}
-        escudo={escudo}
-        paleta={paleta}
-      />
+      <EncabezadoPreview visible={visible} avatar={avatar} paleta={paleta} />
       <div className="flex flex-col gap-3 bg-background p-3">
         <FilaColores paleta={paleta} />
         <div className="flex gap-2">
@@ -171,13 +169,11 @@ function FilaColores({ paleta }: { paleta: PaletaDerivada }) {
 
 function EncabezadoPreview({
   visible,
-  iniciales,
-  escudo,
+  avatar,
   paleta,
 }: {
   visible: string;
-  iniciales: string;
-  escudo: string | null;
+  avatar: ClubConAvatar;
   paleta: PaletaDerivada;
 }) {
   return (
@@ -189,26 +185,8 @@ function EncabezadoPreview({
         borderColor: paleta.secundario,
       }}
     >
-      <div
-        className="flex size-10 shrink-0 items-center justify-center overflow-hidden bg-background ring-1 ring-foreground/10"
-        style={{ borderRadius: escudo ? "0.25rem" : "9999px" }}
-      >
-        {escudo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={escudo}
-            alt=""
-            className={`size-full object-contain p-0.5 ${CLASE_FOTO_COLOR}`}
-          />
-        ) : (
-          <span
-            className="text-xs font-medium"
-            style={{ color: paleta.marca }}
-          >
-            {iniciales}
-          </span>
-        )}
-      </div>
+      {/* El anillo separa el avatar de una cabecera del mismo color. */}
+      <EscudoClub club={avatar} tamano="sm" className="ring-2 ring-current/40" />
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{visible}</p>
         <p className="truncate text-xs opacity-80">Admin</p>

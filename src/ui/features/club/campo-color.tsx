@@ -21,7 +21,7 @@ export function CampoColor({
   valor: string;
   invalido?: boolean;
   onChange: (valor: string) => void;
-  ayuda: string;
+  ayuda?: string;
   opcional?: boolean;
   sugerido?: string;
   onQuitar?: () => void;
@@ -68,7 +68,7 @@ export function CampoColor({
           aria-label={`${etiqueta} en hexadecimal`}
         />
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">{ayuda}</p>
+      {ayuda ? <p className="text-xs leading-relaxed text-muted-foreground">{ayuda}</p> : null}
     </div>
   );
 }

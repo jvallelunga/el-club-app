@@ -369,6 +369,8 @@ export function VisorPredio({
           m.dispose();
         }
       });
+      // Los navegadores limitan los contextos WebGL vivos; dispose no lo suelta.
+      render.forceContextLoss();
       render.dispose();
       cont.removeChild(render.domElement);
       cont.removeChild(etiquetas.domElement);
