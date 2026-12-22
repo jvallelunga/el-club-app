@@ -44,6 +44,9 @@ export default async function PaginaEditarInstalacion({
         href: `/c/${club.slug}/sedes/${sede.id}`,
         etiqueta: "Volver a la sede",
       }}
+      camino={[
+        { etiqueta: sede.nombre, href: `/c/${club.slug}/sedes/${sede.id}` },
+      ]}
       club={clubShell}
       paneles={paneles}
       secciones={secciones}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itemsNav, opcionesSelector, RUTAS_SHELL_APP } from "./shell-admin";
+import { itemsNav, migasDeLaPantalla, opcionesSelector, RUTAS_SHELL_APP } from "./shell-admin";
 
 const CLUB = {
   slug: "club-de-ejemplo-del-norte",
@@ -277,5 +277,56 @@ describe("opcionesSelector", () => {
       })?.conBuscador;
     expect(conClubes(7)).toBe(false);
     expect(conClubes(8)).toBe(true);
+  });
+});
+
+describe("migasDeLaPantalla", () => {
+  it("en una sección del menú no hay camino", () => {
+    expect(
+      migasDeLaPantalla({ activo: "clubes", rutas: RUTAS_SHELL_APP }),
+    ).toEqual([]);
+    expect(
+      migasDeLaPantalla({
+        club: CLUB,
+        activo: "club",
+        atras: { href: `/c/${CLUB.slug}` },
+        rutas: RUTAS_SHELL_APP,
+      }),
+    ).toEqual([]);
+  });
+
+  it("en una pantalla de adentro, el camino empieza en su sección", () => {
+    expect(
+      migasDeLaPantalla({
+        activo: "clubes",
+        atras: { href: "/super-admin/clubes" },
+        rutas: RUTAS_SHELL_APP,
+      }),
+    ).toEqual([{ etiqueta: "Clubes", href: "/super-admin/clubes" }]);
+  });
+
+  it("suma los niveles intermedios después de la sección", () => {
+    const sede = { etiqueta: "Sede Norte", href: `/c/${CLUB.slug}/sedes/1` };
+    expect(
+      migasDeLaPantalla({
+        club: CLUB,
+        activo: "sedes",
+        atras: { href: sede.href },
+        camino: [sede],
+        rutas: RUTAS_SHELL_APP,
+      }),
+    ).toEqual([{ etiqueta: "Sedes", href: `/c/${CLUB.slug}/sedes` }, sede]);
+  });
+
+  it("no enlaza una sección que los permisos no muestran en el menú", () => {
+    expect(
+      migasDeLaPantalla({
+        club: CLUB,
+        activo: "torneos",
+        atras: { href: `/c/${CLUB.slug}/torneos` },
+        rutas: RUTAS_SHELL_APP,
+        secciones: ["inicio"],
+      }),
+    ).toEqual([]);
   });
 });

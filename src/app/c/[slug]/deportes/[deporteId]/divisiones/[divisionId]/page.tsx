@@ -235,6 +235,12 @@ export default async function PaginaDivisionAnio({
         href: `/c/${club.slug}/deportes/${deporteId}/divisiones`,
         etiqueta: "Volver a divisiones",
       }}
+      camino={[
+        {
+          etiqueta: "Actividades",
+          href: `/c/${club.slug}/deportes/${deporteId}/divisiones`,
+        },
+      ]}
       club={clubShell}
       paneles={paneles}
       secciones={secciones}

@@ -18,3 +18,4 @@ El **Inicio** es la primera pantalla del panel de tu club. Muestra un resumen de
 - Si un permiso de deporte, división-año o entrenamientos te limita a algunas divisiones, **Jugadores** cuenta solo a quienes están en esas divisiones.
 - Las sesiones suspendidas no entran en **Sesiones** ni en **Próximas sesiones**.
 - El corte de fecha y hora es el de Argentina.
+- En las pantallas de adentro de una sección, la barra de arriba muestra el camino, por ejemplo **Torneos / Nuevo torneo**. Tocá un nivel anterior para volver a esa pantalla.

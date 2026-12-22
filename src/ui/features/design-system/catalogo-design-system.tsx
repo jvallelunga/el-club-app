@@ -1352,18 +1352,20 @@ export function CatalogoDesignSystem() {
               }}
             >
               <ShellAdmin
-                titulo="Inicio"
+                titulo="Crear club"
                 subtitulo="Super Admin"
+                atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
                 accion={
                   <Button type="button">Nuevo deporte</Button>
                 }
                 paneles={{ esSuperAdmin: true, clubes: [] }}
-                activo="inicio"
+                activo="clubes"
                 llenarMarco
               >
                 <p className="text-sm text-muted-foreground">
-                  Panel del Super Admin. El avatar abre la configuración de la
-                  cuenta.
+                  Panel del Super Admin. En una pantalla de adentro, el
+                  breadcrumb muestra el camino y cada nivel de arriba es un
+                  link. El avatar abre la configuración de la cuenta.
                 </p>
               </ShellAdmin>
             </ProveedorCuenta>
