@@ -4,18 +4,16 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, Pencil, Trash2 } from "lucide-react";
+import type { ClubConAvatar } from "@/dominio/avatar-club";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 
-export type ClubDeLaLista = {
+export type ClubDeLaLista = ClubConAvatar & {
   id: string;
   slug: string;
-  nombre: string;
-  iniciales: string;
-  escudo: string | null;
   /** «Sin Admins», «1 Admin», «3 Admins». */
   textoAdmins: string;
 };

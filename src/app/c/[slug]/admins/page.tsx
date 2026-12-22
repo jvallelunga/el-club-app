@@ -36,6 +36,8 @@ export default async function PaginaAdminsDelClub({
     slug: club.slug,
     nombre: club.nombre,
     escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
+    colorPrincipal: club.color_principal,
+    color2: club.color_2,
   };
 
   const { admins, invitaciones } = await adminsYInvitaciones(clubId);

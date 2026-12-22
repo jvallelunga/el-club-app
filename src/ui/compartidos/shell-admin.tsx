@@ -13,7 +13,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import { cn } from "@/lib/utils";
-import { EscudoClub, type ClubConEscudo } from "./escudo-club";
+import { EscudoClub } from "./escudo-club";
 import { LogoElClub } from "@/ui/marca/logo-el-club";
 import type { ClubDelSelector, PanelesSesion } from "@/dominio/permisos";
 import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
@@ -375,7 +375,7 @@ function CabeceraBarra({
   paneles,
   rutas,
 }: {
-  club?: ClubConEscudo & { slug: string };
+  club?: ClubDelSelector;
   paneles: PanelesSesion;
   rutas: RutasShell;
 }) {
@@ -443,7 +443,7 @@ function ContenidoBarra({
   enMovil = false,
   panelSuperAdmin = false,
 }: {
-  club?: ClubConEscudo & { slug: string };
+  club?: ClubDelSelector;
   paneles: PanelesSesion;
   rutas: RutasShell;
   items: ItemNav[];
@@ -493,7 +493,7 @@ export function ShellAdmin({
   atras?: { href: string; etiqueta?: string };
   /** Niveles del breadcrumb entre la sección del menú y esta pantalla. */
   camino?: readonly Miga[];
-  club?: ClubConEscudo & { slug: string };
+  club?: ClubDelSelector;
   /** A qué paneles puede ir quien está en sesión (ver `panelesDeLaSesion`). */
   paneles: PanelesSesion;
   activo?: ActivoShell;

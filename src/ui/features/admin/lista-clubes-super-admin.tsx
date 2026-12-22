@@ -12,6 +12,7 @@ import {
 } from "@/dominio/filtro-clubes-super-admin";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
+import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import { Label } from "@/ui/nativos/label";
@@ -117,15 +118,7 @@ function ListaNoAfiliados({
           key={club.id}
           className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-3"
         >
-          {club.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={club.logoUrl} alt="" className="size-10 rounded-md object-contain" />
-          ) : (
-            <span
-              className="size-10 rounded-md border border-border"
-              style={{ background: club.colorPrincipal ?? "transparent" }}
-            />
-          )}
+          <EscudoClub club={{ ...club, escudo: club.logoUrl }} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{club.nombre}</p>
             <div className="mt-1 flex flex-wrap gap-1">

@@ -21,18 +21,15 @@ import {
   type SeccionNavClub,
 } from "@/dominio/permisos-efectivos";
 import { hayRolActivo, fechaHoyIso } from "@/dominio/asignacion-roles";
-import { puedeAdministrarClub, type PanelesSesion, type SesionApp } from "@/dominio/permisos";
+import {
+  puedeAdministrarClub,
+  type ClubDelSelector,
+  type PanelesSesion,
+  type SesionApp,
+} from "@/dominio/permisos";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 import { subtituloDelTopBar } from "@/dominio/top-bar";
 import { supabaseServidor } from "../supabase-servidor";
-
-export type ClubShell = {
-  slug: string;
-  nombre: string;
-  iniciales: string;
-  escudo: string | null;
-};
 
 export type { DatosBarraSimulacion };
 
@@ -42,7 +39,7 @@ export type PanelClubCargado = {
   efectivos: PermisosEfectivos;
   paneles: PanelesSesion;
   secciones: SeccionNavClub[];
-  clubShell: ClubShell;
+  clubShell: ClubDelSelector;
   simulacion: DatosBarraSimulacion | null;
   /** Rol bajo el nombre de la pantalla. */
   subtitulo: string;
@@ -107,8 +104,9 @@ export async function cargarPanelClub(params: {
     clubShell: {
       slug: club.slug,
       nombre: club.nombre,
-      iniciales: inicialesDesdeNombre(club.nombre),
       escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
+      colorPrincipal: club.color_principal,
+      color2: club.color_2,
     },
     simulacion,
     subtitulo,

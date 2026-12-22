@@ -4,7 +4,6 @@ import { AccionesEnFila, ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { DESCRIPCION_CLUBES } from "@/ui/compartidos/descripciones-panel";
 import { Button } from "@/ui/nativos/button";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
@@ -63,8 +62,9 @@ export default async function PaginaClubes() {
     id: club.id,
     slug: club.slug,
     nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
     escudo: urlEscudoPublico(supabaseUrl, club.escudo_ruta),
+    colorPrincipal: club.color_principal,
+    color2: club.color_2,
     textoAdmins: textoAdmins(conteo[club.id] ?? 0),
   });
 

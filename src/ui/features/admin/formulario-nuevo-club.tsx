@@ -564,6 +564,8 @@ export function FormularioNuevoClubReal({
             nombre={nombre}
             slug={slug}
             escudo={escudo}
+            colorPrincipal={normalizarHex(marca) ?? COLOR_MARCA_VACIO}
+            color2={color2}
             paleta={paleta}
             paletaOscuro={paletaOscuro}
             dominioBase={dominioBase}

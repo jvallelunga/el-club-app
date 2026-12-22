@@ -100,6 +100,8 @@ export default async function PaginaClubCreado({
             nombre={club.nombre}
             slug={club.slug}
             escudo={escudo}
+            colorPrincipal={club.color_principal}
+            color2={club.color_2}
             paleta={paletas.claro}
             paletaOscuro={paletas.oscuro}
             dominioBase={club.dominio_base ?? ""}

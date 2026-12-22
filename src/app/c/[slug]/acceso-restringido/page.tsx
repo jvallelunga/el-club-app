@@ -21,7 +21,6 @@ import {
   seccionesNavDelClub,
   tieneAccesoAlClub,
 } from "@/dominio/permisos-efectivos";
-import { inicialesDesdeNombre } from "@/dominio/slug";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
   simularCombinacionDeRoles,
@@ -56,8 +55,9 @@ export default async function PaginaAccesoRestringido({
   const clubShell = {
     slug: club.slug,
     nombre: club.nombre,
-    iniciales: inicialesDesdeNombre(club.nombre),
     escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
+    colorPrincipal: club.color_principal,
+    color2: club.color_2,
   };
 
   const simulacion = sesion.esSuperAdmin
