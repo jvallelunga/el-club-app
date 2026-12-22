@@ -15,7 +15,7 @@ Cada fila muestra el DNI y, si hay, los vínculos vigentes del año: jugador, st
 
 ## Cargar una persona
 
-1. Tocá **+ Nueva persona** en la barra de arriba, a la derecha.
+1. Tocá **+ Nueva persona** en la barra de arriba.
 2. Completá **Nombre**, **Apellido**, **Documento**, **Nacimiento** y **Sexo**.
 3. **Email (opcional)** y **Teléfono (opcional)** pueden quedar vacíos.
 4. Tocá **Guardar**.

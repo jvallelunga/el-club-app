@@ -15,7 +15,7 @@ En la rutina de un grupo, **Jugadores** muestra cada nombre y su división. En l
 
 ## Armar una rutina de un grupo
 
-1. En **Rutinas**, tocá **Armar rutina de un grupo** en la barra de arriba, a la derecha. La pantalla se llama **Armar rutina**.
+1. En **Rutinas**, tocá **Armar rutina de un grupo** en la barra de arriba. La pantalla se llama **Armar rutina**.
 2. En **Jugadores**, la ayuda dice: «Elegí el grupo en este momento, incluso un solo jugador. Pueden ser de varias divisiones. El grupo no se guarda para reutilizarlo.» Marcá a quiénes les llega.
 3. Los elegidos aparecen en **En el grupo**. Si la misma persona está en otra división, esa casilla queda deshabilitada.
 4. Si la lista es larga, buscá en el campo **Buscar por nombre**.
@@ -26,7 +26,7 @@ Los jugadores salen del plantel del año en curso de las divisiones que podés g
 
 ## Armar una rutina por posición de juego
 
-1. En **Rutinas**, tocá **Armar rutina por posición de juego** en la barra de arriba, a la izquierda de **Armar rutina de un grupo**.
+1. En **Rutinas**, tocá **Armar rutina por posición de juego** en la barra de arriba.
 2. En **Divisiones**, la ayuda dice: «La rutina puede abarcar varias divisiones del mismo deporte, como M17 y M19 juntas. Las posiciones de juego son de ese deporte.» Marcá una o varias.
 3. En **Posiciones de juego**, la ayuda dice: «Elegí una posición de juego o varias, en este momento. No se usan grupos de posiciones.» Marcá una o varias. Hasta elegir una división, dice «Elegí al menos una división.»
 4. **A quiénes les llega** dice, antes de elegir: «Cuando elijas divisiones y posiciones de juego, vas a ver a qué jugadores del plantel actual les llega.» Después muestra cada jugador, su división y las posiciones suyas que corresponden.

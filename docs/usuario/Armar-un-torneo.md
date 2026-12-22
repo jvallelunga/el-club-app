@@ -6,7 +6,7 @@ En el menú, **Torneos** abre la lista. La pantalla dice: «Los torneos que orga
 
 ## Crear un torneo
 
-1. En **Torneos**, tocá **Nuevo torneo** en la barra de arriba, a la derecha.
+1. En **Torneos**, tocá **Nuevo torneo** en la barra de arriba.
 2. En **Datos del torneo**, completá **Nombre**, **Deporte** y **Año**. **Logo opcional** es un archivo.
 3. En **Condición**, dejala sin chequeos o armalá los chequeos. Sin chequeos, puede jugar cualquier jugador de ese deporte en ese año. El editor es el mismo de las divisiones: **Todas (Y)**, **Alguna (O)**, **Chequeo** y **Grupo**.
 4. En **Puntuación**, completá **Ganado**, **Empate** y **Perdido**. El **Bonus ofensivo** puede ser **Sin bonus ofensivo**, **Al menos N tries** o **N tries más que el rival**, con **N** y **Puntos**. El **Bonus por perder por un margen o menos** pide **Perdió por, o menos** y **Puntos**.
