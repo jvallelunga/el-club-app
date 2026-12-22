@@ -92,6 +92,8 @@ La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en p
 
 En el panel del club, el Admin (y el Super Admin) puede dejar que las personas usen claro, oscuro o sistema, o fijar uno de esos modos: si está fijo, el selector no aparece. Puede cargar colores distintos para modo claro y para modo oscuro; si no carga los del oscuro, se usan los del claro. El mapa y el predio 3D conservan colores propios de la representación, documentados en el design system (#173 / #168, 18/12/2026).
 
+El espaciado tiene cinco niveles según lo que separa: 24px entre bloques de una pantalla, 16px dentro de una sección, 12px entre tarjetas y controles en fila, 8px entre acciones y 4–6px entre etiqueta y campo o título y subtítulo. Toda pantalla de los dos paneles usa `SeccionDePanel`, que pone los 24px, y un valor fuera de la escala no pasa el lint. Guía en [docs/design-system.md](docs/design-system.md) (#238, 22/12/2026).
+
 ### Personas
 
 La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y las fichas de staff (#113/#124). El historial cuelga de la Persona. Hasta #141 la membresía de Socio era por períodos (alta, baja nullable, motivo); permitía activos, ex-socios con re-alta y externos sin período (#141 / #67, 13/12/2026). La UI es master–detail con timeline unificado y menú Acciones (prototipo B aprobado).

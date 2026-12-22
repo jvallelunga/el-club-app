@@ -42,6 +42,33 @@ Todas las superficies rectangulares usan el mismo radio: **4px** (`--radius`, `r
 
 Solo avatares de personas, fotos de perfil y puntos de estado usan círculo (`rounded-full`).
 
+## Espaciado
+
+Cinco niveles. Se elige por **lo que separa**, no por cómo se ve en una pantalla:
+
+| Separación | Clase | Entre qué |
+| --- | --- | --- |
+| **24px** | `gap-6` | Bloques principales de una pantalla: descripción, `BarraDeLista`, cada `SeccionDeFormulario`, contenido |
+| **16px** | `gap-4` | Contenido dentro de una sección: campos de un formulario, columnas de controles, título de la sección y lo que sigue |
+| **12px** | `gap-3` | Tarjetas de una `GrillaDeLista`, controles en fila, avatar y texto |
+| **8px** | `gap-2` | Acciones y elementos chicos: botones, ícono y texto, chips, filas de una lista compacta |
+| **4–6px** | `gap-1.5` · `gap-1` | `gap-1.5` entre un `Label` y su campo; `gap-1` entre título y subtítulo, o badges chicos |
+
+- La separación va en el contenedor, con `gap-*`. No se usan `space-y-*` ni `space-x-*`, ni márgenes para separar bloques.
+- Fuera de la escala no hay nada: ni `gap-0.5`, ni `gap-2.5`, `gap-5` o `gap-10`, ni valores entre corchetes. Lo corta el lint (`eslint.config.mjs`).
+- `<legend>` lleva `mb-1.5`: el `gap` de un `fieldset` no la separa de lo que sigue.
+
+**`SeccionDePanel`** (`src/ui/compartidos/seccion-de-panel.tsx`) es la raíz de toda pantalla de los dos paneles y pone los 24px. La descripción, el ícono o escudo (`media`), el conteo (`detalle`) y la acción que no está en el top bar van por prop; el buscador y el contenido van adentro, sin `<div>` ni márgenes alrededor:
+
+```tsx
+<SeccionDePanel descripcion="Los torneos del club.">
+  <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre" />
+  <GrillaDeLista>…</GrillaDeLista>
+</SeccionDePanel>
+```
+
+Una lista que trae su propio buscador también usa `SeccionDePanel` como raíz, aunque la descripción la ponga la página.
+
 ## Avatar de club
 
 Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra la imagen, sin margen interno: ocupa todo el cuadrado. Sin escudo, las iniciales con texto de contraste AA sobre el color principal (3/4 superior) y el secundario (1/4 inferior). Sin secundario va todo en principal; sin colores, fondo neutro. Usa los colores del modo claro en ambos modos, igual que el escudo no cambia con el tema. En los formularios va como miniatura a la izquierda del campo (`CampoImagen`).
