@@ -58,7 +58,7 @@ export function FormularioInstalacion({
   return (
     <ConVistaPrevia tipo={tipo}>
       <form id="formulario-instalacion"
-        className="flex w-full flex-col gap-5"
+        className="flex w-full flex-col gap-4"
         onSubmit={(evento) => {
           evento.preventDefault();
           setIntento(true);
@@ -79,7 +79,7 @@ export function FormularioInstalacion({
           });
         }}
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="ins-tipo" className="text-sm">
             Tipo
           </Label>
@@ -101,7 +101,7 @@ export function FormularioInstalacion({
           </p>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="ins-nombre" className="text-sm">
             Nombre
           </Label>
@@ -124,7 +124,7 @@ export function FormularioInstalacion({
           )}
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="ins-notas" className="text-sm">
             Notas{" "}
             <span className="font-normal text-muted-foreground">(opcional)</span>

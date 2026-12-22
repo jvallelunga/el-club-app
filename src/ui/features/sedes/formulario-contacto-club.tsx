@@ -121,7 +121,7 @@ export function FormularioContactoClub({
       }}
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="contacto-telefono" className="text-sm">
             Teléfono{" "}
             <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -139,7 +139,7 @@ export function FormularioContactoClub({
             className={CAMPO}
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="contacto-email" className="text-sm">
             Email{" "}
             <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -157,7 +157,7 @@ export function FormularioContactoClub({
             className={CAMPO}
           />
         </div>
-        <div className="flex flex-col gap-2 md:col-span-2">
+        <div className="flex flex-col gap-1.5 md:col-span-2">
           <Label htmlFor="contacto-direccion" className="text-sm">
             Dirección{" "}
             <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -174,7 +174,7 @@ export function FormularioContactoClub({
             className={CAMPO}
           />
         </div>
-        <div className="flex flex-col gap-2 md:col-span-2">
+        <div className="flex flex-col gap-1.5 md:col-span-2">
           <Label htmlFor="contacto-web" className="text-sm">
             Web{" "}
             <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -194,7 +194,7 @@ export function FormularioContactoClub({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium">Redes sociales</p>
@@ -214,10 +214,10 @@ export function FormularioContactoClub({
             {redes.map((red, indice) => (
               <li
                 key={red.id}
-                className="flex flex-col gap-3 rounded-md border border-border bg-card p-3 sm:flex-row sm:items-start"
+                className="flex flex-col gap-4 rounded-md border border-border bg-card p-3 sm:flex-row sm:items-start"
               >
-                <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
-                  <div className="flex flex-col gap-2">
+                <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`red-${red.id}`} className="text-sm">
                       Red
                     </Label>
@@ -240,7 +240,7 @@ export function FormularioContactoClub({
                       ))}
                     </select>
                   </div>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`valor-${red.id}`} className="text-sm">
                       {red.red === "whatsapp" ? "Número o link" : "URL o usuario"}
                     </Label>
@@ -261,7 +261,7 @@ export function FormularioContactoClub({
                     />
                   </div>
                   {red.red === "otra" ? (
-                    <div className="flex flex-col gap-2 sm:col-span-2">
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
                       <Label htmlFor={`etiqueta-${red.id}`} className="text-sm">
                         Nombre de la red
                       </Label>

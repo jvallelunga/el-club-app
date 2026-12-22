@@ -97,7 +97,7 @@ export function SeccionRoles({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {BLOQUES.map((bloque) => {
         const items = asignaciones.filter((a) => a.alcance === bloque.alcance);
         const hayDestino = destinoDisponible({
@@ -131,8 +131,8 @@ export function SeccionRoles({
         );
       })}
 
-      <section>
-        <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <section className="flex flex-col gap-4">
+        <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Acceso a la app
         </h3>
         {usuarioId ? (
@@ -325,8 +325,8 @@ function BloqueLista({
   puedeRevocar: (item: AsignacionParaFicha) => boolean;
 }) {
   return (
-    <section>
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {titulo}
         </h3>
@@ -339,7 +339,7 @@ function BloqueLista({
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{vacio}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-3">
           {items.map((item) => {
             const estado = textoVigenciaAsignacion(item);
             const anioPasado =
@@ -464,14 +464,14 @@ function FormularioAsignar({
   }
 
   return (
-    <form onSubmit={enviar} className="rounded-xl border border-border p-4">
-      <p className="mb-3 text-sm font-medium">Asignar rol</p>
-      <div className="flex flex-col gap-3">
-        <div>
+    <form onSubmit={enviar} className="flex flex-col gap-4 rounded-xl border border-border p-4">
+      <p className="text-sm font-medium">Asignar rol</p>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="rolId">Rol</Label>
           <select
             id="rolId"
-            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             value={rolId}
             onChange={(e) => setRolId(e.target.value)}
           >
@@ -483,11 +483,11 @@ function FormularioAsignar({
           </select>
         </div>
         {alcance === "deporte_club" ? (
-          <div>
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="deporteId">Deporte del club</Label>
             <select
               id="deporteId"
-              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               value={deporteId}
               onChange={(e) => setDeporteId(e.target.value)}
             >
@@ -500,11 +500,11 @@ function FormularioAsignar({
           </div>
         ) : null}
         {alcance === "actividad" ? (
-          <div>
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="actividadId">Actividad</Label>
             <select
               id="actividadId"
-              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               value={actividadId}
               onChange={(e) => setActividadId(e.target.value)}
             >
@@ -517,11 +517,11 @@ function FormularioAsignar({
           </div>
         ) : null}
         {alcance === "division_anio" ? (
-          <div>
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="divisionAnioId">División-año</Label>
             <select
               id="divisionAnioId"
-              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               value={divisionAnioId}
               onChange={(e) => setDivisionAnioId(e.target.value)}
             >
@@ -533,7 +533,7 @@ function FormularioAsignar({
             </select>
           </div>
         ) : null}
-        <div>
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="alta">Desde</Label>
           <Input
             id="alta"
@@ -582,10 +582,10 @@ function FormularioAcceso({
   }
 
   return (
-    <form onSubmit={enviar} className="rounded-xl border border-border p-4">
-      <p className="mb-3 text-sm font-medium">Habilitar acceso</p>
-      <div className="flex flex-col gap-3">
-        <div>
+    <form onSubmit={enviar} className="flex flex-col gap-4 rounded-xl border border-border p-4">
+      <p className="text-sm font-medium">Habilitar acceso</p>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="email-acceso">Email</Label>
           <Input
             id="email-acceso"

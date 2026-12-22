@@ -24,7 +24,7 @@ export function CampoNombre({
   onNombre: (texto: string) => void;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+    <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
       Nombre (opcional)
       <input
         className="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground outline-none focus:border-foreground/40"
@@ -49,8 +49,8 @@ export function CamposLeyenda({
   onEnLeyenda: (entra: boolean) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+    <div className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
         Descripción (opcional, se ve en la leyenda)
         <textarea
           className="min-h-16 w-full resize-none rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground outline-none focus:border-foreground/40"
@@ -99,7 +99,7 @@ export function OrdenLeyenda({
     );
   }
   return (
-    <ol className="flex flex-col gap-0.5">
+    <ol className="flex flex-col gap-1">
       {leyenda.map((linea, i) => (
         <li
           key={linea.id}

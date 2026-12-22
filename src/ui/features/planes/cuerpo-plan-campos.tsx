@@ -47,9 +47,9 @@ export function CuerpoPlanCampos({
   }
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-6">
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">{etiquetaObjetivos}</legend>
+        <legend className="mb-1.5 text-sm font-medium">{etiquetaObjetivos}</legend>
         {objetivos.map((objetivo, i) => (
           <div key={i} className="flex flex-wrap gap-2">
             <Input
@@ -79,7 +79,7 @@ export function CuerpoPlanCampos({
       <div className="flex flex-col gap-3">
         <p className="text-sm font-medium">Actividades</p>
         {filas.map((fila, i) => (
-          <div key={i} className="grid gap-3 rounded-md border border-border p-3 md:grid-cols-2">
+          <div key={i} className="grid gap-4 rounded-md border border-border p-3 md:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={`${prefijo}-bloque-${i}`}>Bloque</Label>
               <Input
@@ -89,7 +89,7 @@ export function CuerpoPlanCampos({
                 onChange={(e) => cambiarFila(i, { bloque: e.target.value })}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor={`${prefijo}-minutos-${i}`}>Minutos</Label>
                 <Input

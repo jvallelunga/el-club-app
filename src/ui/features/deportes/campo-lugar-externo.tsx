@@ -46,7 +46,7 @@ export function CampoLugarExterno({
   onMapsUrl: (valor: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 pl-6">
+    <div className="flex flex-col gap-4 pl-6">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idBase}-externo`}>Nombre del lugar</Label>
         <Input

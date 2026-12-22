@@ -84,9 +84,9 @@ export function FormularioRutina({
   }
 
   return (
-    <form id="formulario-rutina" action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-rutina" action={enviar} className="flex w-full flex-col gap-6">
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">Jugadores</legend>
+        <legend className="mb-1.5 text-sm font-medium">Jugadores</legend>
         <p className="text-sm text-muted-foreground">
           Elegí el grupo en este momento, incluso un solo jugador. Pueden ser de
           varias divisiones. El grupo no se guarda para reutilizarlo.

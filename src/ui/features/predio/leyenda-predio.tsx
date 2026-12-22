@@ -78,13 +78,13 @@ export function ListaLeyenda({
   onElegir: (id: string) => void;
 }) {
   return (
-    <ol className="grid gap-x-6 gap-y-2 sm:grid-cols-2" aria-label="Leyenda del predio">
+    <ol className="grid gap-x-4 gap-y-2 sm:grid-cols-2" aria-label="Leyenda del predio">
       {leyenda.map((entrada) => (
         <li key={entrada.id}>
           <button
             type="button"
             onClick={() => onElegir(entrada.id)}
-            className={`flex w-full items-start gap-2.5 rounded-xl px-2 py-1.5 text-left hover:bg-muted ${
+            className={`flex w-full items-start gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-muted ${
               seleccion === entrada.id ? "bg-muted" : ""
             }`}
           >

@@ -105,9 +105,9 @@ export function FormularioDeporte({
         id={formId}
         onSubmit={enviar}
         onChange={() => setGuardado(false)}
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-4"
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${formId}-nombre`} className="text-sm">
             Nombre
           </Label>
@@ -124,7 +124,7 @@ export function FormularioDeporte({
 
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1.5 text-sm font-medium">Ícono</legend>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {ICONOS_DEPORTE.map((opcion) => {
               const elegido = icono === opcion.clave;
               return (
@@ -150,7 +150,7 @@ export function FormularioDeporte({
           </div>
         </fieldset>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${formId}-descripcion`} className="text-sm">
             Descripción <span className="font-normal text-muted-foreground">(opcional)</span>
           </Label>
@@ -165,7 +165,7 @@ export function FormularioDeporte({
           />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${formId}-tipo-cancha`} className="text-sm">
             Tipo de cancha <span className="font-normal text-muted-foreground">(opcional)</span>
           </Label>

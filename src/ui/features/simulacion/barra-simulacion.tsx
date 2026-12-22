@@ -130,7 +130,7 @@ export function BarraSimulacion({
                 </p>
               )}
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-2">
               {activa ? (
                 <>
                   <Button
@@ -323,7 +323,7 @@ function SelectorVerComo({
         </fieldset>
 
         {modo === "persona" ? (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="buscar-persona-sim">Buscar</Label>
               <Input
@@ -396,7 +396,7 @@ function SelectorVerComo({
             </div>
 
             {necesitaDa ? (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-4">
                 <p className="text-sm font-medium">División-año</p>
                 {[...rolesElegidos]
                   .map((id) => datos.roles.find((r) => r.id === id))

@@ -57,7 +57,7 @@ export function FormularioNuevaLesion({
 
   return (
     <form
-      className="grid gap-3 rounded-xl border border-dashed border-border bg-muted/30 p-4 sm:grid-cols-2"
+      className="grid gap-4 rounded-xl border border-dashed border-border bg-muted/30 p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -76,7 +76,7 @@ export function FormularioNuevaLesion({
         <Input id="les-fechaInicio" name="fechaInicio" type="date" required defaultValue={hoyIso()} />
       </div>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-sm font-medium">Estado</legend>
+        <legend className="mb-1.5 text-sm font-medium">Estado</legend>
         <div className="flex gap-4 pt-1.5">
           {ESTADOS_INICIALES_LESION.map((estado, i) => (
             <label key={estado} className="flex items-center gap-2 text-sm">
@@ -193,7 +193,7 @@ export function FormularioEvolucion({
 
   return (
     <form
-      className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3"
+      className="flex flex-col gap-4 rounded-lg border border-border bg-muted/30 p-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (modo === "alta" && !confirmando) {

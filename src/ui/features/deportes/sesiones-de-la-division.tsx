@@ -276,7 +276,7 @@ export function SesionesDeLaDivision({
   }
 
   return (
-    <section className="mt-6 rounded-xl border border-border bg-card">
+    <section className="rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <h2 className="text-sm font-medium">Sesiones</h2>
         <div className="flex flex-wrap items-center gap-2">
@@ -475,7 +475,7 @@ export function SesionesDeLaDivision({
                     onChange={(evento) => cambiarEntrada({ fecha: evento.target.value })}
                   />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="sesion-desde">Desde</Label>
                     <Input
@@ -495,8 +495,8 @@ export function SesionesDeLaDivision({
                     />
                   </div>
                 </div>
-                <fieldset className="flex flex-col gap-3">
-                  <legend className="text-sm font-medium">Lugar</legend>
+                <fieldset className="flex flex-col gap-4">
+                  <legend className="mb-1.5 text-sm font-medium">Lugar</legend>
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="radio"
@@ -507,7 +507,7 @@ export function SesionesDeLaDivision({
                     Instalación del club
                   </label>
                   {borrador.entrada.modoLugar === "instalacion" ? (
-                    <div className="flex flex-col gap-3 pl-6">
+                    <div className="flex flex-col gap-4 pl-6">
                       <div className="flex flex-col gap-1.5">
                         <Label htmlFor="sesion-sede">Sede</Label>
                         <select

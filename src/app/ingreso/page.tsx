@@ -103,7 +103,7 @@ export default async function PaginaIngreso({
         </div>
       }
     >
-      <Contenido className="justify-center gap-8 py-10 md:px-0 md:py-0">
+      <Contenido className="justify-center gap-6 py-10 md:px-0 md:py-0">
         <div className="md:hidden">{cabeceraMarca}</div>
 
         <div className="flex flex-col gap-3">
@@ -141,11 +141,11 @@ export default async function PaginaIngreso({
             </Button>
           </div>
         ) : (
-          <form action="/auth/email" method="post" className="flex flex-col gap-3">
+          <form action="/auth/email" method="post" className="flex flex-col gap-4">
             {params.siguiente ? (
               <input type="hidden" name="siguiente" value={params.siguiente} />
             ) : null}
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="email-ingreso" className="text-sm">
                 Email
               </Label>

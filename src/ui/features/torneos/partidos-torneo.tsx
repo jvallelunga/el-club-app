@@ -136,13 +136,13 @@ export function PartidosTorneo({
         />
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,18rem)_1fr]">
-        <div className="flex flex-col gap-2">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,18rem)_1fr]">
+        <div className="flex flex-col gap-4">
           <h2 className="text-sm font-medium">Partidos</h2>
           {partidos.length === 0 ? (
             <p className="text-sm text-muted-foreground">Todavía no hay partidos.</p>
           ) : (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-3">
               {partidos.map((partido) => {
                 const activo = actual?.id === partido.id;
                 return (
@@ -273,14 +273,14 @@ function FormularioPartido({
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-md border border-border p-4"
+      className="flex flex-col gap-4 rounded-md border border-border p-4"
       onSubmit={(evento) => {
         evento.preventDefault();
         enviar(new FormData(evento.currentTarget));
       }}
     >
       <h2 className="text-sm font-medium">{titulo}</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <CampoSelect
           id={`${titulo}-local`}
           nombre="localId"
@@ -297,7 +297,7 @@ function FormularioPartido({
           deshabilitado={participantesFijos}
           opciones={participantes.map((item) => ({ id: item.id, nombre: item.nombre }))}
         />
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${titulo}-fecha`}>Fecha</Label>
           <Input
             id={`${titulo}-fecha`}
@@ -307,7 +307,7 @@ function FormularioPartido({
             defaultValue={inicial?.fecha ?? ""}
           />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${titulo}-hora`}>Hora</Label>
           <Input
             id={`${titulo}-hora`}
@@ -324,8 +324,8 @@ function FormularioPartido({
           <input type="hidden" name="visitanteId" value={inicial?.visitanteId ?? ""} />
         </>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${titulo}-tipo`}>Lugar</Label>
           <Select
             id={`${titulo}-tipo`}
@@ -338,7 +338,7 @@ function FormularioPartido({
             <option value="escrito">Lugar escrito a mano</option>
           </Select>
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${titulo}-lugar`}>
             {tipo === "escrito" ? "Nombre del lugar" : "Sede"}
           </Label>
@@ -396,7 +396,7 @@ function CampoSelect({
   opciones: { id: string; nombre: string }[];
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{etiqueta}</Label>
       <Select id={id} name={deshabilitado ? undefined : nombre} defaultValue={valor} disabled={deshabilitado}>
         {opciones.map((item) => (
@@ -733,7 +733,7 @@ function JugadoresDelPartido({
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {equipos.map((equipo) => {
         const elegidos =
           jugadores.elegidos[claveJugadoresDelPartido(partido.id, equipo.invitacionId)] ??
@@ -751,7 +751,7 @@ function JugadoresDelPartido({
           soloLectura,
         });
         return (
-          <div key={equipo.invitacionId} className="flex flex-col gap-3">
+          <div key={equipo.invitacionId} className="flex flex-col gap-4">
             <h3 className="text-sm font-medium">Jugadores de {equipo.nombre}</h3>
             <GrupoJugadores
               titulo={`De ${equipo.divisionNombre}`}
@@ -911,7 +911,7 @@ function FormularioMarcador({
 }) {
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(evento) => {
         evento.preventDefault();
         const form = new FormData(evento.currentTarget);
@@ -923,7 +923,7 @@ function FormularioMarcador({
         onConfirmar(form);
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-4">
         <CampoNumero
           id={`${partidoId}-pl`}
           nombre="puntosLocal"
@@ -1042,7 +1042,7 @@ function CampoNumero({
   valor: number;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{etiqueta}</Label>
       <Input id={id} name={nombre} inputMode="numeric" defaultValue={String(valor)} />
     </div>
@@ -1057,7 +1057,7 @@ function TablaPosiciones({
   rugby: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <h2 className="text-sm font-medium">Tabla de posiciones</h2>
       {filas.length === 0 ? (
         <p className="text-sm text-muted-foreground">Todavía no hay participantes.</p>

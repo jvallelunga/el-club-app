@@ -71,7 +71,7 @@ export function FormularioPlanDelDia({
   }
 
   return (
-    <form id="formulario-plan" action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-plan" action={enviar} className="flex w-full flex-col gap-6">
       <div className="flex max-w-xs flex-col gap-1.5">
         <Label htmlFor="plan-fecha">Fecha</Label>
         <Input
@@ -84,7 +84,7 @@ export function FormularioPlanDelDia({
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">Divisiones</legend>
+        <legend className="mb-1.5 text-sm font-medium">Divisiones</legend>
         <p className="text-sm text-muted-foreground">
           Un plan puede abarcar varias divisiones. Cada una se vincula a su sesión de esa fecha.
         </p>

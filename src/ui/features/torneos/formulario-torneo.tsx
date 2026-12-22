@@ -189,8 +189,8 @@ export function FormularioTorneo({
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="nombre">Nombre</Label>
           <Input
             className={CLASE_CAMPO}
@@ -202,7 +202,7 @@ export function FormularioTorneo({
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="deporteId">Deporte</Label>
             <Select
               className={CLASE_CAMPO}
@@ -220,7 +220,7 @@ export function FormularioTorneo({
             </Select>
             {deporteFijo ? <input type="hidden" name="deporteId" value={deporteId} /> : null}
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="anio">Año</Label>
             <Select
               className={CLASE_CAMPO}
@@ -241,7 +241,7 @@ export function FormularioTorneo({
             {deporteFijo ? <input type="hidden" name="anio" value={anio} /> : null}
           </div>
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="logo">
             Logo <span className="font-normal text-muted-foreground">(opcional)</span>
           </Label>
@@ -277,7 +277,7 @@ export function FormularioTorneo({
       </SeccionDeFormulario>
 
       <SeccionDeFormulario titulo="Puntuación">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           <CampoNumero
             id="ganado"
             etiqueta="Ganado"
@@ -301,7 +301,7 @@ export function FormularioTorneo({
           />
         </div>
         <fieldset className="flex flex-col gap-2" disabled={bloqueado}>
-          <legend className="text-sm font-medium">Bonus ofensivo</legend>
+          <legend className="mb-1.5 text-sm font-medium">Bonus ofensivo</legend>
           <label className={CLASE_OPCION}>
             <input
               type="radio"
@@ -334,7 +334,7 @@ export function FormularioTorneo({
           </label>
         </fieldset>
         {puntuacion.bonusOfensivo ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <CampoNumero
               id="bonusOfensivoN"
               etiqueta="N"
@@ -388,7 +388,7 @@ export function FormularioTorneo({
           Bonus por perder por un margen o menos
         </label>
         {puntuacion.bonusDefensivo ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <CampoNumero
               id="bonusDefensivoMargen"
               etiqueta="Perdió por, o menos"
@@ -495,7 +495,7 @@ function CampoNumero({
   onChange: (valor: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{etiqueta}</Label>
       <Input
         className={CLASE_CAMPO}

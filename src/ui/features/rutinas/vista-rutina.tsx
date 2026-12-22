@@ -11,8 +11,8 @@ export function VistaRutina({
   contenidos?: Readonly<Record<string, string>>;
 }) {
   return (
-    <div className="flex w-full flex-col gap-4">
-      <section className="flex flex-col gap-2">
+    <div className="flex w-full flex-col gap-6">
+      <section className="flex flex-col gap-4">
         <h2 className="font-display text-lg uppercase">Jugadores</h2>
         <ul className="flex flex-col gap-1 text-sm">
           {jugadores.map((jugador) => (
