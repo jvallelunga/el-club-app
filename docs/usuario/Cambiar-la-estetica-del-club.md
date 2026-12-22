@@ -4,7 +4,7 @@ En **Club y estética** cambiás el nombre, el escudo, el modo de color y los co
 
 1. En el menú, entrá a **Club**. También podés tocar **Club y estética** en el **Inicio**.
 2. En **Nombre**, escribí el nombre del club.
-3. En **Escudo**, tocá **Subir imagen** o, si ya tenés uno, **Reemplazar imagen**. A la izquierda del campo ves el escudo o, si no hay, las iniciales del club con sus colores. Si no subís otra imagen, se mantiene la actual.
+3. En **Escudo**, tocá **Subir imagen** o, si ya tenés uno, **Reemplazar imagen**. A la izquierda del campo ves el escudo o, si no hay, las iniciales del club con sus colores. Para sacarlo, tocá **Quitar** (en el celular, el tacho rojo) y guardá; **Deshacer** lo devuelve antes de guardar. Si no subís otra imagen, se mantiene la actual.
 4. En **Modo de color del club**, elegí una opción:
    - **Las personas eligen claro, oscuro o sistema**
    - **Fijar modo claro**

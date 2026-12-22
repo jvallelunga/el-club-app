@@ -40,21 +40,23 @@ El plantel está en [Armar el plantel de una división](Armar-el-plantel-de-una-
 2. En la división, tocá el lápiz. Cambiá el **Nombre** o la condición y tocá **Guardar**.
 3. Con las flechas **Subir** y **Bajar** definís el orden de las divisiones dentro de la actividad.
 
-## Borrar o archivar una división
+**Buscar**, arriba, encuentra una actividad o una división por su nombre. Mientras buscás no aparecen las flechas de orden.
 
-Tocá el tacho de la división (**Borrar** y el nombre).
+## Eliminar o archivar una división
 
-- Si nunca tuvo jugadores ni staff, el diálogo pregunta «¿Borrar …?» y confirmás con **Borrar división**.
-- Si ya tuvo plantel, pregunta «¿Archivar …?» y confirmás con **Archivar**. Deja de aparecer para armar el año en curso. El historial y los años pasados quedan en solo lectura.
+Tocá el lápiz de la división y, abajo a la izquierda, el botón rojo.
+
+- Si nunca tuvo jugadores ni staff, dice **Eliminar división**, pregunta «¿Eliminar …?» y confirmás con **Eliminar división**.
+- Si ya tuvo plantel, dice **Archivar división**, pregunta «¿Archivar …?» y confirmás con **Archivar división**. Deja de aparecer para armar el año en curso. El historial y los años pasados quedan en solo lectura.
 
 Las divisiones archivadas quedan abajo de esa actividad, con la marca **Archivada**.
 
-## Borrar o archivar una actividad
+## Eliminar o archivar una actividad
 
-Tocá el tacho de la actividad.
+Tocá el lápiz de la actividad y, abajo a la izquierda, el botón rojo.
 
-- Si nunca tuvo jugadores ni staff, confirmás con **Borrar actividad**. Sus divisiones se borran con ella.
-- Si ya tuvo plantel, confirmás con **Archivar**. Sus divisiones se archivan con ella. Queda en **Actividades archivadas**, con la marca **Archivada**.
+- Si nunca tuvo jugadores ni staff, confirmás con **Eliminar actividad**. Sus divisiones se borran con ella.
+- Si ya tuvo plantel, confirmás con **Archivar actividad**. Sus divisiones se archivan con ella. Queda en **Actividades archivadas**, con la marca **Archivada**.
 
 ## Notas
 

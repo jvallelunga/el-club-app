@@ -13,13 +13,13 @@ Esto lo hace el creador. Hacen falta al menos dos participantes.
 3. En **Lugar**, elegí **Sede de un club de la app**, **Sede de un club no afiliado** o **Lugar escrito a mano**. Si es una sede, elegila en **Sede**. Si es a mano, completá **Nombre del lugar**.
 4. Tocá **Cargar partido**.
 
-## Editar o borrar
+## Editar o eliminar
 
 En la ficha, **Editar partido** cambia fecha, hora y lugar. Tocá **Guardar partido**.
 
 Con resultado confirmado, o con una propuesta pendiente, no se cambian local y visitante. Para cambiarlos, primero hay que borrar el resultado.
 
-**Borrar partido** aparece si no hay propuesta pendiente ni resultado confirmado.
+**Eliminar partido** aparece, en rojo, si no hay propuesta pendiente ni resultado confirmado. Te pide confirmar antes.
 
 ## Enviar y confirmar el resultado
 

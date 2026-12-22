@@ -6,7 +6,8 @@ Los deportes de tu club los habilita quien administra la app. Vos ves los que ya
 
 1. En el menú, entrá a **Deportes**.
 2. Vas a ver los deportes habilitados en tu club. Debajo del nombre está el tipo de cancha, o «Sin tipo de cancha».
-3. En cada deporte hay tres enlaces:
+3. **Buscar** lo encuentra por nombre o tipo de cancha.
+4. En cada deporte hay tres enlaces:
    - **1 actividad** o **N actividades**
    - **1 división** o **N divisiones**
    - **Jugadores (n)**, con el número del año en curso

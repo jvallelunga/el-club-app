@@ -18,7 +18,7 @@ Se carga solo el deporte de ese torneo.
 ## Editar
 
 1. En la ficha del torneo, en la fila del club, tocá **Editar**.
-2. Cambiá los datos y tocá **Guardar club**. Si hay escudo, **Quitar el escudo** lo saca.
+2. Cambiá los datos y tocá **Guardar club**. Si hay escudo, **Quitar**, al lado, lo saca al guardar.
 
 ## Notas
 

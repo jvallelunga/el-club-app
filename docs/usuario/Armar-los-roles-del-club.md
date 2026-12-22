@@ -23,9 +23,9 @@ Un rol de nivel **División-año** no puede incluir los permisos que dicen «(so
 
 ## Editar o eliminar
 
-1. En la fila, tocá el menú (**Acciones** y el nombre del rol).
-2. **Editar** abre el mismo formulario. Cambiá lo que haga falta y tocá **Guardar**.
-3. **Eliminar** pregunta «¿Eliminar …?». Si no tiene asignaciones activas, confirmá con **Eliminar**.
+1. Tocá la tarjeta del rol. **Buscar** lo encuentra por nombre o nivel.
+2. Se abre el mismo formulario. Cambiá lo que haga falta y tocá **Guardar**.
+3. Para sacarlo, tocá **Eliminar rol**, abajo a la izquierda (en el celular, el tacho rojo). Pregunta «¿Eliminar …?». Si no tiene asignaciones activas, confirmá con **Eliminar rol**.
 
 Si el rol tiene asignaciones activas, la app no lo elimina y pide revocarlas antes.
 

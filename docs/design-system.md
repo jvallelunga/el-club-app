@@ -44,7 +44,15 @@ Solo avatares de personas, fotos de perfil y puntos de estado usan círculo (`ro
 
 ## Avatar de club
 
-Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra la imagen, sin margen interno: ocupa todo el cuadrado. Sin escudo, las iniciales con texto de contraste AA sobre el color principal (3/4 superior) y el secundario (1/4 inferior). Sin secundario va todo en principal; sin colores, fondo neutro. Usa los colores del modo claro en ambos modos, igual que el escudo no cambia con el tema. En los formularios de club va a la izquierda del campo Escudo, tan alto como el campo y su ayuda (`CampoConEscudo`).
+Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra la imagen, sin margen interno: ocupa todo el cuadrado. Sin escudo, las iniciales con texto de contraste AA sobre el color principal (3/4 superior) y el secundario (1/4 inferior). Sin secundario va todo en principal; sin colores, fondo neutro. Usa los colores del modo claro en ambos modos, igual que el escudo no cambia con el tema. En los formularios va como miniatura a la izquierda del campo (`CampoImagen`).
+
+## Listados
+
+Todo listado de una sección usa las piezas de `src/ui/compartidos/lista.tsx`: `BarraDeLista` con **Buscar** primero y después los filtros (`FiltroDeLista`), y una `GrillaDeLista` de `TarjetaDeLista` (una, dos o tres columnas según el ancho), sin encabezado de tabla. Se toca la tarjeta para abrir o editar. La búsqueda usa `coincideBusqueda` (sin acentos ni mayúsculas). Las listas chicas dentro de una ficha (formatos, posiciones, participantes) no llevan buscador.
+
+## Formularios y eliminar
+
+Campos con `CLASE_CAMPO`, grupos con `SeccionDeFormulario`, imágenes con `CampoImagen` (permite quitar). Eliminar vive en la edición, nunca en el listado: `BotonEliminar`, en el color de peligro, abajo a la izquierda, con confirmación.
 
 ## Listas desplegables
 

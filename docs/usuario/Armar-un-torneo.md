@@ -11,21 +11,21 @@ En el menú, **Torneos** abre la lista. La pantalla dice: «Los torneos que orga
 3. En **Condición**, dejala sin chequeos o armalá los chequeos. Sin chequeos, puede jugar cualquier jugador de ese deporte en ese año. El editor es el mismo de las divisiones: **Todas (Y)**, **Alguna (O)**, **Chequeo** y **Grupo**.
 4. En **Puntuación**, completá **Ganado**, **Empate** y **Perdido**. El **Bonus ofensivo** puede ser **Sin bonus ofensivo**, **Al menos N tries** o **N tries más que el rival**, con **N** y **Puntos**. El **Bonus por perder por un margen o menos** pide **Perdió por, o menos** y **Puntos**.
 5. En **Desempate**, ordená los criterios con **Subir** y **Bajar**, sacá uno con **Sacar**, o sumá uno que falte.
-6. Abajo, tocá **Guardar**. **Cancelar** vuelve a la lista.
+6. Abajo, tocá **Crear torneo**. **Cancelar** vuelve a la lista.
 
 Si el club no tiene un deporte, la pantalla dice «El club necesita un deporte para armar un torneo.»
 
 Un torneo nuevo de rugby, o de un deporte cuyo nombre empieza por «Rugby », arranca con 4, 2 y 0, bonus ofensivo de 1 punto por al menos 4 tries y 1 punto por perder por 7 o menos. El desempate arranca en puntos, tries y diferencia de tantos entre los igualados, después diferencia de tantos en la tabla y tantos a favor. Otro deporte arranca con 3, 1 y 0, sin bonus, y el desempate es puntos, diferencia de tantos y tantos a favor.
 
-## Editar o borrar
+## Editar o eliminar
 
-1. En **Torneos**, tocá el nombre del torneo.
-2. Cambiá lo que haga falta y tocá **Guardar**, abajo. **Cancelar** vuelve a la lista. Si hay logo, **Quitar el logo** lo saca.
-3. Para borrarlo, tocá **Borrar torneo**, a la izquierda de **Cancelar**.
+1. En **Torneos**, tocá la tarjeta del torneo. **Buscar** lo encuentra por nombre, deporte o año.
+2. Cambiá lo que haga falta y tocá **Guardar cambios**, abajo. **Cancelar** vuelve a la lista. Si hay logo, **Quitar**, al lado, lo saca al guardar.
+3. Para eliminarlo, tocá **Eliminar torneo**, abajo a la izquierda (en el celular, el tacho rojo).
 
 Desde la primera división-año anotada, la pantalla dice «Desde la primera división-año anotada no se puede cambiar el deporte ni el año.» Nombre, logo, condición, puntuación y desempate se siguen pudiendo cambiar.
 
-**Borrar torneo** aparece solo si no hay resultado confirmado ni propuesta pendiente.
+**Eliminar torneo** aparece solo si no hay resultado confirmado ni propuesta pendiente.
 
 Un torneo de un año anterior se ve y no se edita. La pantalla dice «Un torneo de un año anterior se ve y no se edita.»
 
