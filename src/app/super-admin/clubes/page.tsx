@@ -4,6 +4,7 @@ import { AccionesEnFila, ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { EncabezadoPanel } from "@/ui/compartidos/estetica";
 import { DESCRIPCION_CLUBES } from "@/ui/compartidos/descripciones-panel";
 import { Button } from "@/ui/nativos/button";
+import type { ClubAfiliadoEnLista } from "@/dominio/filtro-clubes-super-admin";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
@@ -16,7 +17,6 @@ import {
 import { listarRivalesExternos } from "@/datos/consultas/rivales-externos";
 import { eliminarClub, restaurarClub } from "@/datos/comandos/clubes";
 import type { Club } from "@/datos/tipos";
-import { type ClubDeLaLista } from "@/ui/features/admin/lista-clubes";
 import { ListaClubesSuperAdmin } from "@/ui/features/admin/lista-clubes-super-admin";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,7 @@ export default async function PaginaClubes() {
   ]);
   const conteo = await cantidadAdminsPorClub(clubes.map((club) => club.id));
   const supabaseUrl = urlYClaveAnon().url;
-  const clubDeLaLista = (club: Club): ClubDeLaLista => ({
+  const clubDeLaLista = (club: Club): ClubAfiliadoEnLista => ({
     id: club.id,
     slug: club.slug,
     nombre: club.nombre,

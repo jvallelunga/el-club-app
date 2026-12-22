@@ -10,12 +10,13 @@ import {
   filtroMuestraEliminados,
   VACIO_FILTRO_CLUBES,
   type FiltroClubesSuperAdmin,
+  type ClubAfiliadoEnLista,
 } from "@/dominio/filtro-clubes-super-admin";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
-import { ListaClubes, type ClubDeLaLista } from "./lista-clubes";
+import { ListaClubes } from "./lista-clubes";
 
 export function ListaClubesSuperAdmin({
   afiliados,
@@ -24,8 +25,8 @@ export function ListaClubesSuperAdmin({
   eliminar,
   restaurar,
 }: {
-  afiliados: ClubDeLaLista[];
-  eliminados: ClubDeLaLista[];
+  afiliados: ClubAfiliadoEnLista[];
+  eliminados: ClubAfiliadoEnLista[];
   noAfiliados: RivalExternoEnLista[];
   eliminar: (clubId: string) => Promise<ResultadoSimple>;
   restaurar: (clubId: string) => Promise<ResultadoSimple>;

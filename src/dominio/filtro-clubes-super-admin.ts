@@ -1,3 +1,4 @@
+import type { ClubConAvatar } from "./avatar-club";
 import type { EstadoClubNoAfiliado } from "./rival-externo";
 
 /** Filtro del listado de clubes del Super Admin. */
@@ -29,6 +30,13 @@ export function esFiltroClubesSuperAdmin(
 ): valor is FiltroClubesSuperAdmin {
   return (FILTROS_CLUBES_SUPER_ADMIN as readonly string[]).includes(valor);
 }
+
+export type ClubAfiliadoEnLista = ClubConAvatar & {
+  id: string;
+  slug: string;
+  /** «Sin Admins», «1 Admin», «3 Admins». */
+  textoAdmins: string;
+};
 
 export type ClubDelListado<Afiliado, NoAfiliado> =
   | { tipo: "afiliado"; club: Afiliado }

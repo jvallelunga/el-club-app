@@ -4,21 +4,16 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, Pencil, Trash2 } from "lucide-react";
-import type { ClubConAvatar } from "@/dominio/avatar-club";
-import type { ClubDelListado } from "@/dominio/filtro-clubes-super-admin";
+import type {
+  ClubAfiliadoEnLista,
+  ClubDelListado,
+} from "@/dominio/filtro-clubes-super-admin";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { EscudoClub } from "@/ui/compartidos/escudo-club";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
-
-export type ClubDeLaLista = ClubConAvatar & {
-  id: string;
-  slug: string;
-  /** «Sin Admins», «1 Admin», «3 Admins». */
-  textoAdmins: string;
-};
 
 /**
  * Los clubes del Panel del Super Admin, afiliados y no afiliados en una sola
@@ -33,14 +28,14 @@ export function ListaClubes({
   eliminar,
   restaurar,
 }: {
-  clubes: ClubDelListado<ClubDeLaLista, RivalExternoEnLista>[];
+  clubes: ClubDelListado<ClubAfiliadoEnLista, RivalExternoEnLista>[];
   vacio: string;
-  eliminados: ClubDeLaLista[];
+  eliminados: ClubAfiliadoEnLista[];
   eliminar: (clubId: string) => Promise<ResultadoSimple>;
   restaurar: (clubId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
-  const [aEliminar, setAEliminar] = useState<ClubDeLaLista | null>(null);
+  const [aEliminar, setAEliminar] = useState<ClubAfiliadoEnLista | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
   const [eliminando, iniciarEliminar] = useTransition();
   const [verEliminados, setVerEliminados] = useState(false);
@@ -61,7 +56,7 @@ export function ListaClubes({
     });
   }
 
-  function restaurarClub(club: ClubDeLaLista) {
+  function restaurarClub(club: ClubAfiliadoEnLista) {
     setErrorRestaurar(null);
     iniciarRestaurar(async () => {
       const resultado = await restaurar(club.id);
@@ -156,7 +151,7 @@ export function ListaClubes({
   );
 }
 
-function ClubAfiliado({ club, onEliminar }: { club: ClubDeLaLista; onEliminar: () => void }) {
+function ClubAfiliado({ club, onEliminar }: { club: ClubAfiliadoEnLista; onEliminar: () => void }) {
   return (
     <>
       <EscudoClub club={club} />

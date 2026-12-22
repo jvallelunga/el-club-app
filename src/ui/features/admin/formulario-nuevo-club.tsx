@@ -319,7 +319,7 @@ export function FormularioNuevoClubReal({
               {escudo ? (
                 <EscudoClub
                   club={{ nombre, escudo, colorPrincipal: null, color2: null }}
-                  className="size-[4.75rem]"
+                  className="size-19"
                 />
               ) : null}
             </div>

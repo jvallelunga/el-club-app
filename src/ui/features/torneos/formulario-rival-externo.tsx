@@ -137,7 +137,7 @@ export function FormularioRivalExterno({
           {miniatura ? (
             <EscudoClub
               club={{ nombre, escudo: miniatura, colorPrincipal: null, color2: null }}
-              className="size-[3.375rem]"
+              className="size-13.5"
             />
           ) : null}
         </div>
