@@ -61,7 +61,7 @@ describe("POST /auth/email", () => {
     const respuesta = await POST(
       formPost("https://preview.example/auth/email", {
         email: "  Lucia.Fernandez+Admin@Ejemplo.com  ",
-        siguiente: "/c/club-norte/admin",
+        siguiente: "/c/club-norte/personas",
       }),
     );
 
@@ -77,14 +77,14 @@ describe("POST /auth/email", () => {
     });
     expect(respuesta.status).toBe(303);
     expect(respuesta.headers.get("location")).toBe(
-      "https://preview.example/ingreso?enviado=1&email=lucia.fernandez%2Badmin%40ejemplo.com&siguiente=%2Fc%2Fclub-norte%2Fadmin",
+      "https://preview.example/ingreso?enviado=1&email=lucia.fernandez%2Badmin%40ejemplo.com&siguiente=%2Fc%2Fclub-norte%2Fpersonas",
     );
     expect(aplicarCookies).toHaveBeenCalledTimes(1);
     expect(respuesta.cookies.get("sb-test-auth-code-verifier")?.value).toBe(
       "pkce-de-prueba",
     );
     expect(respuesta.cookies.get("el_club_siguiente")?.value).toBe(
-      "/c/club-norte/admin",
+      "/c/club-norte/personas",
     );
   });
 

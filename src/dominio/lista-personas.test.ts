@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  conteosFiltroLesion,
   conteosFiltroLista,
   etiquetasDeFila,
   opcionesFiltroLista,
@@ -406,10 +407,54 @@ describe("opcionesFiltroLista", () => {
   });
 });
 
+describe("filtro de lesión", () => {
+  const conLesiones: PersonaEnLista[] = [
+    { ...juan, lesion: "reposo_total" },
+    { ...ana, lesion: "diferenciado" },
+    mario,
+  ];
+  const ids = (filtro: Parameters<typeof filtrarListaPersonas>[1]) =>
+    filtrarListaPersonas(conLesiones, filtro).map((p) => p.id);
 
+  it("separa lesión activa, reposo total y diferenciado", () => {
+    expect(ids({ lesion: "activas" })).toEqual(["p-juan", "p-ana"]);
+    expect(ids({ lesion: "reposo_total" })).toEqual(["p-juan"]);
+    expect(ids({ lesion: "diferenciado" })).toEqual(["p-ana"]);
+    expect(ids({ lesion: null })).toHaveLength(3);
+  });
 
+  it("se combina con deporte, división, rol y vínculo", () => {
+    expect(ids({ lesion: "activas", deporteId: "dep-hockey" })).toEqual(["p-ana"]);
+    expect(ids({ lesion: "activas", divisionId: "div-m18" })).toEqual(["p-juan"]);
+    expect(ids({ lesion: "activas", rol: "Entrenador" })).toEqual(["p-ana"]);
+    expect(ids({ lesion: "activas", vinculo: "sin" })).toEqual([]);
+  });
 
+  it("cuenta cada opción según los otros filtros", () => {
+    expect(conteosFiltroLesion(conLesiones, { lesion: "reposo_total" })).toEqual({
+      todas: 3,
+      activas: 2,
+      reposo_total: 1,
+      diferenciado: 1,
+    });
+    expect(conteosFiltroLesion(conLesiones, { deporteId: "dep-hockey" })).toEqual({
+      todas: 1,
+      activas: 1,
+      reposo_total: 0,
+      diferenciado: 1,
+    });
+  });
 
-
-
-
+  it("la división elegida sigue entre las opciones aunque no tenga lesionados", () => {
+    const opciones = opcionesFiltroLista([juan, { ...ana, lesion: "diferenciado" }], {
+      divisionId: "div-m18",
+      lesion: "activas",
+    });
+    expect(opciones.divisiones.find((d) => d.id === "div-m18")).toEqual({
+      id: "div-m18",
+      nombre: "Rugby M18",
+      deporteId: "dep-rugby",
+      cantidad: 0,
+    });
+  });
+});

@@ -55,10 +55,8 @@ describe("resolverHost", () => {
 });
 
 describe("rutas de fallback", () => {
-  it("arma /c/<slug>/<superficie>", () => {
-    expect(rutaFallbackClub("club-de-ejemplo", "admin")).toBe(
-      "/c/club-de-ejemplo/admin",
-    );
+  it("el administrador es /c/<slug> y el resto /c/<slug>/<superficie>", () => {
+    expect(rutaFallbackClub("club-de-ejemplo", "admin")).toBe("/c/club-de-ejemplo");
     expect(rutaFallbackClub("club-de-ejemplo", "vivo")).toBe("/c/club-de-ejemplo/vivo");
   });
 
@@ -85,8 +83,8 @@ describe("validarDominioBase", () => {
 
 describe("slugClubEnRuta", () => {
   it("lee el slug de /c/<slug> y de un destino con query", () => {
-    expect(slugClubEnRuta("/c/club-de-ejemplo/admin")).toBe("club-de-ejemplo");
-    expect(slugClubEnRuta("/c/club-norte/admin?x=1")).toBe("club-norte");
+    expect(slugClubEnRuta("/c/club-de-ejemplo/personas")).toBe("club-de-ejemplo");
+    expect(slugClubEnRuta("/c/club-norte/personas?x=1")).toBe("club-norte");
     expect(slugClubEnRuta("/c/club-norte")).toBe("club-norte");
   });
 

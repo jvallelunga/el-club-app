@@ -114,8 +114,8 @@ describe("destinoTrasIngreso", () => {
 
 describe("siguienteSeguro", () => {
   it("acepta solo rutas internas", () => {
-    expect(siguienteSeguro("/c/club-de-ejemplo-del-norte/admin")).toBe(
-      "/c/club-de-ejemplo-del-norte/admin",
+    expect(siguienteSeguro("/c/club-de-ejemplo-del-norte/personas")).toBe(
+      "/c/club-de-ejemplo-del-norte/personas",
     );
     expect(siguienteSeguro("https://evil.example/x")).toBe(null);
     expect(siguienteSeguro("//evil.example")).toBe(null);

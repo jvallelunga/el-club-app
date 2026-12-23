@@ -16,6 +16,7 @@ export type PlantelDelAnio = {
 };
 
 import { coincideBusqueda } from "./busqueda";
+import type { EstadoOperativo } from "./lesiones";
 import type { AlcanceRol } from "./roles";
 
 export type AsignacionDelAnio = {
@@ -129,9 +130,15 @@ export type PersonaEnLista = {
   id: string;
   nombre: string;
   apellido: string;
-  documento: string;
+  /** Sin documento cuando quien mira no puede ver los datos personales. */
+  documento?: string;
   vinculos: readonly VinculoLista[];
+  /** El más restrictivo entre sus lesiones activas hoy. Falta si no hay o no se puede ver. */
+  lesion?: EstadoOperativo;
 };
+
+export const FILTROS_LESION = ["activas", "reposo_total", "diferenciado"] as const;
+export type FiltroLesion = (typeof FILTROS_LESION)[number];
 
 export type FiltroListaPersonas = {
   busqueda?: string;
@@ -139,7 +146,12 @@ export type FiltroListaPersonas = {
   divisionId?: string | null;
   rol?: string | null;
   vinculo?: "todas" | "con" | "sin";
+  lesion?: FiltroLesion | null;
 };
+
+function cumpleLesion(persona: PersonaEnLista, lesion: FiltroLesion): boolean {
+  return lesion === "activas" ? persona.lesion !== undefined : persona.lesion === lesion;
+}
 
 export function filtrarListaPersonas<T extends PersonaEnLista>(
   personas: readonly T[],
@@ -164,8 +176,23 @@ export function filtrarListaPersonas<T extends PersonaEnLista>(
     if (filtro.rol && !persona.vinculos.some((v) => v.rol === filtro.rol)) {
       return false;
     }
+    if (filtro.lesion && !cumpleLesion(persona, filtro.lesion)) return false;
     return true;
   });
+}
+
+export function conteosFiltroLesion(
+  personas: readonly PersonaEnLista[],
+  filtro: FiltroListaPersonas,
+): Record<FiltroLesion | "todas", number> {
+  const base = filtrarListaPersonas(personas, { ...filtro, lesion: null });
+  const cantidad = (lesion: FiltroLesion) => base.filter((p) => cumpleLesion(p, lesion)).length;
+  return {
+    todas: base.length,
+    activas: cantidad("activas"),
+    reposo_total: cantidad("reposo_total"),
+    diferenciado: cantidad("diferenciado"),
+  };
 }
 
 export function conteosFiltroLista(
@@ -194,16 +221,11 @@ export function opcionesFiltroLista(
   }[];
   roles: { nombre: string; cantidad: number }[];
 } {
-  const padronVisible = filtrarListaPersonas(personas, {
-    busqueda: filtro.busqueda,
-    vinculo: filtro.vinculo,
-  });
-
   const deportes = new Map<string, string>();
   const divisiones = new Map<string, { nombre: string; deporteId: string }>();
   const roles = new Set<string>();
 
-  for (const persona of padronVisible) {
+  for (const persona of personas) {
     for (const vinculo of persona.vinculos) {
       if (vinculo.deporteId && vinculo.deporte) {
         deportes.set(vinculo.deporteId, vinculo.deporte);
