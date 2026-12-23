@@ -16,6 +16,7 @@ import {
   VacioDeLista,
 } from "@/ui/compartidos/lista";
 import { AccionesEnFila, useAccionDeLista } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 export function ListaRutinas({
   slug,
@@ -77,8 +78,7 @@ export function ListaRutinas({
   );
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      {enTopBar ? null : accion}
+    <SeccionDePanel accion={enTopBar ? null : accion}>
       <BarraDeLista
         busqueda={busqueda}
         onBuscar={setBusqueda}
@@ -111,6 +111,6 @@ export function ListaRutinas({
           ))}
         </GrillaDeLista>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

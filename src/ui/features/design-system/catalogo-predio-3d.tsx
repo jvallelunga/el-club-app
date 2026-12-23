@@ -135,7 +135,7 @@ export function CatalogoPredio3D() {
         </Select>
         <VistaPreviaInstalacion tipo={tipo} />
       </div>
-      <h3 className="mt-4 text-lg font-medium">Elementos personalizados</h3>
+      <h3 className="text-lg font-medium">Elementos personalizados</h3>
       <p className="text-sm text-muted-foreground">
         El Super Admin arma lo propio de un club con seis piezas simples. En el predio de arriba, el
         arco de entrada está puesto con su número. Este no guarda.

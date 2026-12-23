@@ -214,7 +214,7 @@ export function CampoNumero({
   const numero = Number(texto.replace(",", "."));
   const valido = texto.trim() !== "" && Number.isFinite(numero) && numero >= min && numero <= max;
   return (
-    <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+    <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
       {etiqueta}
       <span className="flex items-center gap-1">
         <input
@@ -368,7 +368,7 @@ export function PanelElemento({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         {elemento.medidasDelTipo.map((medida) => (
           <CampoNumero
             key={`${elemento.id}-${medida.clave}`}
@@ -400,11 +400,13 @@ export function PanelElemento({
 
       {children}
 
-      <Button variant="ghost" className="h-9 justify-start text-destructive" onClick={onQuitar}>
-        <Trash2 className="size-4" />
-        {elemento.quitar}
-      </Button>
-      <p className="-mt-3 text-xs text-muted-foreground">{elemento.ayudaQuitar}</p>
+      <div className="flex flex-col gap-1">
+        <Button variant="ghost" className="h-9 justify-start text-destructive" onClick={onQuitar}>
+          <Trash2 className="size-4" />
+          {elemento.quitar}
+        </Button>
+        <p className="text-xs text-muted-foreground">{elemento.ayudaQuitar}</p>
+      </div>
     </div>
   );
 }

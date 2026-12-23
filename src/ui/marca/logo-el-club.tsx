@@ -31,7 +31,7 @@ export function MarcaElClub({
   nombreClassName?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoElClub className={logoClassName} />
       <span className={cn("font-medium tracking-tight", nombreClassName)}>
         El Club App

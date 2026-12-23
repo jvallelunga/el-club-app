@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { FormularioInstalacion } from "@/ui/features/sedes/formulario-instalacion";
 import { crearInstalacion } from "@/datos/comandos/sedes";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
@@ -64,16 +65,14 @@ export default async function PaginaNuevaInstalacion({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-6">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Elegí un tipo de la lista. Si no está, elegí «Otra». El nombre
-          distingue, por ejemplo, «Cancha 1».
-        </p>
+      <SeccionDePanel
+        descripcion="Elegí un tipo de la lista. Si no está, elegí «Otra». El nombre distingue, por ejemplo, «Cancha 1»."
+      >
         <FormularioInstalacion
           destino={`/c/${club.slug}/sedes/${sede.id}`}
           guardar={guardar}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

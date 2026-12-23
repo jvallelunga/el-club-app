@@ -12,6 +12,7 @@ import {
   TarjetaDeLista,
   VacioDeLista,
 } from "@/ui/compartidos/lista";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
 import { SeccionPredio } from "@/ui/features/predio/seccion-predio";
 import { actualizarSede } from "@/datos/comandos/sedes";
@@ -107,7 +108,7 @@ export default async function PaginaSede({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-10">
+      <SeccionDePanel>
         <FormularioSede
           inicial={{
             nombre: sede.nombre,
@@ -119,7 +120,7 @@ export default async function PaginaSede({
           guardar={guardar}
         />
 
-        <section className="flex flex-col gap-4 border-t border-border pt-8">
+        <section className="flex flex-col gap-4 border-t border-border pt-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="font-display text-2xl uppercase tracking-tight">
@@ -171,10 +172,10 @@ export default async function PaginaSede({
           <BloquePredio
             predio={visor}
             sedeNombre={sede.nombre}
-            className="border-t border-border pt-8"
+            className="border-t border-border pt-6"
           />
         ) : null}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

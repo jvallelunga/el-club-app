@@ -30,7 +30,7 @@ export function CampoColor({
   const paraPicker =
     normalizarHex(valor) ?? normalizarHex(sugerido ?? "") ?? COLOR_CLARO_DEFAULT;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
         <Label htmlFor={id} className="text-sm">
           {etiqueta}{" "}

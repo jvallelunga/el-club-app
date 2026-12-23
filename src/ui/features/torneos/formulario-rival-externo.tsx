@@ -69,7 +69,7 @@ export function FormularioRivalExterno({
   return (
     <form
       id="formulario-rival"
-      className="flex w-full flex-col gap-5"
+      className="flex w-full flex-col gap-6"
       onSubmit={(evento) => {
         evento.preventDefault();
         if (!puedeEditar) return;
@@ -99,58 +99,60 @@ export function FormularioRivalExterno({
         });
       }}
     >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="rival-nombre">Nombre</Label>
-        <Input
-          className={CLASE_CAMPO}
-          id="rival-nombre"
-          value={nombre}
-          onChange={(evento) => setNombre(evento.target.value)}
-          disabled={!puedeEditar || pendiente}
-        />
-      </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="rival-nombre">Nombre</Label>
+          <Input
+            className={CLASE_CAMPO}
+            id="rival-nombre"
+            value={nombre}
+            onChange={(evento) => setNombre(evento.target.value)}
+            disabled={!puedeEditar || pendiente}
+          />
+        </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="logo">Escudo opcional</Label>
-        <CampoImagen
-          id="logo"
-          name="logo"
-          nombreQuitar="quitarLogo"
-          accept={LOGO_RIVAL_ACCEPT}
-          actual={inicial?.logoUrl ?? null}
-          club={{ nombre, colorPrincipal, color2 }}
-          ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
-          disabled={!puedeEditar || pendiente}
-        />
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="logo">Escudo opcional</Label>
+          <CampoImagen
+            id="logo"
+            name="logo"
+            nombreQuitar="quitarLogo"
+            accept={LOGO_RIVAL_ACCEPT}
+            actual={inicial?.logoUrl ?? null}
+            club={{ nombre, colorPrincipal, color2 }}
+            ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
+            disabled={!puedeEditar || pendiente}
+          />
+        </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <CampoColor
-          id="rival-color-1"
-          etiqueta="Color principal"
-          valor={colorPrincipal}
-          onChange={setColorPrincipal}
-          ayuda="Opcional. El selector o el hexadecimal."
-          opcional
-          disabled={!puedeEditar || pendiente}
-        />
-        <CampoColor
-          id="rival-color-2"
-          etiqueta="Segundo color"
-          valor={color2}
-          onChange={setColor2}
-          ayuda="Opcional. El selector o el hexadecimal."
-          opcional
-          disabled={!puedeEditar || pendiente}
-          onQuitar={puedeEditar && color2 ? () => setColor2("") : undefined}
-        />
-      </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <CampoColor
+            id="rival-color-1"
+            etiqueta="Color principal"
+            valor={colorPrincipal}
+            onChange={setColorPrincipal}
+            ayuda="Opcional. El selector o el hexadecimal."
+            opcional
+            disabled={!puedeEditar || pendiente}
+          />
+          <CampoColor
+            id="rival-color-2"
+            etiqueta="Segundo color"
+            valor={color2}
+            onChange={setColor2}
+            ayuda="Opcional. El selector o el hexadecimal."
+            opcional
+            disabled={!puedeEditar || pendiente}
+            onQuitar={puedeEditar && color2 ? () => setColor2("") : undefined}
+          />
+        </div>
 
-      <Campo id="rival-telefono" etiqueta="Teléfono" valor={telefono} onChange={setTelefono} disabled={!puedeEditar || pendiente} />
-      <Campo id="rival-email" etiqueta="Email" valor={email} onChange={setEmail} disabled={!puedeEditar || pendiente} />
-      <Campo id="rival-direccion" etiqueta="Dirección" valor={direccion} onChange={setDireccion} disabled={!puedeEditar || pendiente} />
-      <Campo id="rival-web" etiqueta="Web" valor={web} onChange={setWeb} disabled={!puedeEditar || pendiente} />
-      <Campo id="rival-ubicacion" etiqueta="Ubicación" valor={ubicacion} onChange={setUbicacion} disabled={!puedeEditar || pendiente} />
+        <Campo id="rival-telefono" etiqueta="Teléfono" valor={telefono} onChange={setTelefono} disabled={!puedeEditar || pendiente} />
+        <Campo id="rival-email" etiqueta="Email" valor={email} onChange={setEmail} disabled={!puedeEditar || pendiente} />
+        <Campo id="rival-direccion" etiqueta="Dirección" valor={direccion} onChange={setDireccion} disabled={!puedeEditar || pendiente} />
+        <Campo id="rival-web" etiqueta="Web" valor={web} onChange={setWeb} disabled={!puedeEditar || pendiente} />
+        <Campo id="rival-ubicacion" etiqueta="Ubicación" valor={ubicacion} onChange={setUbicacion} disabled={!puedeEditar || pendiente} />
+      </div>
 
       {deportes && deportes.length > 0 ? (
         <SeleccionDeDeportes
@@ -164,7 +166,7 @@ export function FormularioRivalExterno({
 
       <SeccionDeFormulario titulo="Redes">
         {redes.map((red, indice) => (
-          <div key={`red-${indice}`} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
+          <div key={`red-${indice}`} className="grid gap-3 sm:grid-cols-[10rem_1fr]">
             <Select
               className={CLASE_CAMPO}
               value={red.red}
@@ -227,7 +229,7 @@ export function FormularioRivalExterno({
 
       <SeccionDeFormulario titulo="Sedes">
         {sedes.map((sede, indice) => (
-          <div key={`sede-${indice}`} className="flex flex-col gap-2 rounded-md border border-border p-3">
+          <div key={`sede-${indice}`} className="flex flex-col gap-4 rounded-md border border-border p-3">
             <Input
               className={CLASE_CAMPO}
               value={sede.nombre}
@@ -315,7 +317,7 @@ function Campo({
   disabled: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>
         {etiqueta} <span className="font-normal text-muted-foreground">(opcional)</span>
       </Label>

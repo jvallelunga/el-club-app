@@ -95,7 +95,7 @@ export function ListaPiezas({
     return <p className="text-sm text-muted-foreground">Todavía no hay piezas. Agregá la primera.</p>;
   }
   return (
-    <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+    <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
       {piezas.map((pieza, i) => {
         const elegida = pieza.id === seleccion;
         const nombre = `${tipoPieza(pieza.tipo).nombre} ${i + 1}`;
@@ -108,7 +108,7 @@ export function ListaPiezas({
               type="button"
               aria-pressed={elegida}
               onClick={() => onElegir(pieza.id)}
-              className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span aria-hidden className="size-4 shrink-0 rounded-sm border border-border" style={{ backgroundColor: muestraDe(pieza) }} />
               <span className="truncate">
@@ -198,7 +198,7 @@ function CampoConPasos({
       <Label htmlFor={id} className="font-normal">
         {etiqueta}
       </Label>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-2">
         {boton(-1)}
         <div className="relative">
           <Input
@@ -244,7 +244,7 @@ const DIMENSIONES = [
 function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{titulo}</legend>
+      <legend className="mb-1.5 text-sm font-medium">{titulo}</legend>
       {children}
     </fieldset>
   );
@@ -263,7 +263,7 @@ export function PropiedadesPieza({
 }) {
   const idTexto = useId();
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Grupo titulo="Posición">
         {POSICIONES.map(({ eje, etiqueta, ...limite }) => (
           <CampoConPasos
@@ -346,7 +346,7 @@ export function PropiedadesPieza({
       )}
 
       {llevaTexto(pieza.tipo) ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={idTexto}>
             Texto <span className="font-normal text-muted-foreground">(opcional)</span>
           </Label>

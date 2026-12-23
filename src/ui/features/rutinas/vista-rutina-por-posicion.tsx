@@ -19,13 +19,15 @@ export function VistaRutinaPorPosicion({
   contenidos?: Readonly<Record<string, string>>;
 }) {
   return (
-    <div className="flex w-full flex-col gap-4">
-      <section className="flex flex-col gap-2">
+    <div className="flex w-full flex-col gap-6">
+      <section className="flex flex-col gap-4">
         <h2 className="font-display text-lg uppercase">Posiciones de juego</h2>
-        <p className="text-sm">{posiciones.join(" · ")}</p>
-        <p className="text-sm text-muted-foreground">{divisiones.join(" · ")}</p>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm">{posiciones.join(" · ")}</p>
+          <p className="text-sm text-muted-foreground">{divisiones.join(" · ")}</p>
+        </div>
       </section>
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-4">
         <h2 className="font-display text-lg uppercase">Jugadores</h2>
         <ul className="flex flex-col gap-1 text-sm">
           {jugadores.map((jugador) => (

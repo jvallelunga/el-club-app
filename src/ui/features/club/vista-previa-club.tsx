@@ -120,7 +120,7 @@ function MarcoPreview({
         <p className="text-xs font-medium text-muted-foreground">
           Estados del sistema (fijos)
         </p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {Object.values(ESTADOS_SISTEMA).map((estado) => (
             <span
               key={estado.etiqueta}
@@ -150,7 +150,7 @@ function FilaColores({ paleta }: { paleta: PaletaDerivada }) {
     },
   ];
   return (
-    <div className="flex gap-1.5" aria-label="Colores del club">
+    <div className="flex gap-2" aria-label="Colores del club">
       {colores.map((item) => (
         <span
           key={item.etiqueta}

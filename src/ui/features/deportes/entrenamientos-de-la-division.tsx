@@ -282,7 +282,7 @@ export function EntrenamientosDeLaDivision({
               </SheetHeader>
               <div className="flex flex-col gap-4 px-4">
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="text-sm font-medium">Días</legend>
+                  <legend className="mb-1.5 text-sm font-medium">Días</legend>
                   <div className="flex flex-wrap gap-2">
                     {DIAS_DE_SEMANA.map((dia) => {
                       const activo = borrador.entrada.dias.includes(dia.dia);
@@ -304,7 +304,7 @@ export function EntrenamientosDeLaDivision({
                     })}
                   </div>
                 </fieldset>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="esquema-desde">Desde</Label>
                     <Input
@@ -324,8 +324,8 @@ export function EntrenamientosDeLaDivision({
                     />
                   </div>
                 </div>
-                <fieldset className="flex flex-col gap-3">
-                  <legend className="text-sm font-medium">Lugar</legend>
+                <fieldset className="flex flex-col gap-4">
+                  <legend className="mb-1.5 text-sm font-medium">Lugar</legend>
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="radio"
@@ -336,7 +336,7 @@ export function EntrenamientosDeLaDivision({
                     Instalación del club
                   </label>
                   {borrador.entrada.modoLugar === "instalacion" ? (
-                    <div className="flex flex-col gap-3 pl-6">
+                    <div className="flex flex-col gap-4 pl-6">
                       <div className="flex flex-col gap-1.5">
                         <Label htmlFor="esquema-sede">Sede</Label>
                         <select

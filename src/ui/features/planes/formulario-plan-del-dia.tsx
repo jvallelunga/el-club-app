@@ -71,7 +71,7 @@ export function FormularioPlanDelDia({
   }
 
   return (
-    <form id="formulario-plan" action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-plan" action={enviar} className="flex w-full flex-col gap-6">
       <div className="flex max-w-xs flex-col gap-1.5">
         <Label htmlFor="plan-fecha">Fecha</Label>
         <Input
@@ -84,7 +84,7 @@ export function FormularioPlanDelDia({
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">Divisiones</legend>
+        <legend className="mb-1.5 text-sm font-medium">Divisiones</legend>
         <p className="text-sm text-muted-foreground">
           Un plan puede abarcar varias divisiones. Cada una se vincula a su sesión de esa fecha.
         </p>
@@ -92,7 +92,7 @@ export function FormularioPlanDelDia({
           const marcada = elegidas.includes(division.id);
           const delDia = sesionesPorDivision.get(division.id) ?? [];
           return (
-            <div key={division.id} className="rounded-md border border-border px-3 py-2">
+            <div key={division.id} className="flex flex-col gap-2 rounded-md border border-border px-3 py-2">
               <label className="flex items-center gap-2 text-sm">
                 <Casilla
                   name="divisionId"
@@ -104,17 +104,17 @@ export function FormularioPlanDelDia({
                 <span className="text-muted-foreground">{division.deporteNombre}</span>
               </label>
               {marcada && delDia.length === 0 ? (
-                <p className="mt-2 text-sm text-destructive" role="status">
+                <p className="text-sm text-destructive" role="status">
                   Esta división no tiene sesión en esa fecha. El plan no se va a guardar.
                 </p>
               ) : null}
               {marcada && delDia.length === 1 ? (
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Se vincula a la sesión de {delDia[0]?.horaInicio} a {delDia[0]?.horaFin}.
                 </p>
               ) : null}
               {marcada && delDia.length > 1 ? (
-                <div className="mt-2 flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor={`sesion-${division.id}`}>Sesión de {division.nombre}</Label>
                   <Select
                     id={`sesion-${division.id}`}

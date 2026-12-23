@@ -55,7 +55,7 @@ export function ConVistaPrevia({
   children: ReactNode;
 }) {
   return (
-    <div className="flex w-full flex-col gap-8 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="flex w-full flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">{children}</div>
       <div className="md:sticky md:top-20 lg:top-[5.5rem]">
         <VistaPreviaInstalacion tipo={tipo} textoSinModelo={textoSinModelo} />

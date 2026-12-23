@@ -16,6 +16,7 @@ import type { PosicionDeJuego } from "@/dominio/posiciones-de-juego";
 import { PosicionesDeLaPersona } from "./posiciones-de-la-persona";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { NumeroAcento } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { Button } from "@/ui/nativos/button";
 import {
   Dialog,
@@ -233,7 +234,7 @@ export function DivisionAnio({
   const conflictos = plantel.filter((jugador) => jugador.enConflicto).length;
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <SeccionDePanel>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <NumeroAcento valor={plantel.length} etiqueta="Plantel" />
         <NumeroAcento valor={candidatos.length} etiqueta="Candidatos" />
@@ -379,7 +380,7 @@ export function DivisionAnio({
       {soloLectura ? null : (
         <section className="rounded-xl border border-border bg-card">
           <h2 className="border-b border-border px-4 py-3 text-sm font-medium">Buscar persona</h2>
-          <div className="flex flex-col gap-3 px-4 py-3">
+          <div className="flex flex-col gap-4 px-4 py-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="buscar-plantel">Nombre o apellido</Label>
               <Input
@@ -548,6 +549,6 @@ export function DivisionAnio({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </SeccionDePanel>
   );
 }

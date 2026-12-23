@@ -86,7 +86,7 @@ export function AccionesClubPropuesto({
       </div>
       {fusionando ? (
         <form
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4"
           onSubmit={(evento) => {
             evento.preventDefault();
             correr(
@@ -95,7 +95,7 @@ export function AccionesClubPropuesto({
             );
           }}
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="existenteId">Club existente</Label>
             <Select id="existenteId" name="existenteId" defaultValue="" required>
               <option value="" disabled>
@@ -112,12 +112,12 @@ export function AccionesClubPropuesto({
           </div>
           {CAMPOS.map((campo) => (
             <fieldset key={campo.clave} className="flex flex-wrap items-center gap-3 text-sm">
-              <legend className="font-medium">{campo.etiqueta}</legend>
-              <label className="flex items-center gap-1">
+              <legend className="mb-1.5 font-medium">{campo.etiqueta}</legend>
+              <label className="flex items-center gap-2">
                 <input type="radio" name={campo.clave} value="propuesto" />
                 El propuesto
               </label>
-              <label className="flex items-center gap-1">
+              <label className="flex items-center gap-2">
                 <input
                   type="radio"
                   name={campo.clave}

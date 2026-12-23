@@ -68,7 +68,7 @@ export function ResumenDeAsistencia({
   const limite = { min: `${anio}-01-01`, max: `${anio}-12-31` };
 
   return (
-    <section aria-label="Resumen de asistencia" className="flex flex-col gap-4">
+    <section aria-label="Resumen de asistencia" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="periodo-asistencia">Período</Label>
@@ -169,7 +169,7 @@ export function ResumenDeAsistencia({
                 return (
                   <tr key={fila.personaId} className="border-b border-border last:border-0">
                     <th scope="row" className="px-3 py-2 text-left font-normal">
-                      <div className="flex flex-col gap-0.5">
+                      <div className="flex flex-col gap-1">
                         <span>{fila.nombre}</span>
                         <span className="text-xs text-muted-foreground sm:hidden">
                           N {fila.normales} · D {fila.diferenciados} · No {fila.noEntreno} · J{" "}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -67,21 +67,14 @@ export default async function PaginaSedes({
         ) : undefined
       }
     >
-      <div className="flex w-full flex-col gap-6">
-        <div>
-          <EncabezadoPanel>
-            Un club puede tener varias sedes. En cada una se cargan la dirección,
-            un link de Google Maps (con una vista previa del pin) y las
-            instalaciones: canchas, house, pileta, vestuarios y lo que el club
-            sume.
-          </EncabezadoPanel>
-        </div>
-
+      <SeccionDePanel
+        descripcion="Un club puede tener varias sedes. En cada una se cargan la dirección, un link de Google Maps (con una vista previa del pin) y las instalaciones: canchas, house, pileta, vestuarios y lo que el club sume."
+      >
         <ListaSedes sedes={sedes} hrefSede={`/c/${club.slug}/sedes`} />
         {elementos ? (
           <SeccionElementos elementos={elementos} hrefElementos={`/c/${club.slug}/sedes/elementos`} />
         ) : null}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

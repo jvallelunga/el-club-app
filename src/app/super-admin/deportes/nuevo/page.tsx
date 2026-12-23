@@ -1,4 +1,5 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { FormularioDeporte } from "@/ui/features/deportes/formulario-deporte";
 import { crearDeporte } from "@/datos/comandos/deportes";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
@@ -18,18 +19,15 @@ export default async function PaginaNuevoDeporte() {
       paneles={paneles}
       activo="deportes"
     >
-      <div className="flex w-full flex-col gap-6">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Lo ven todos los clubes. El deporte no tiene condición: la tienen la
-          actividad y la división. Los formatos y las posiciones de juego se
-          cargan después de guardarlo.
-        </p>
+      <SeccionDePanel
+        descripcion="Lo ven todos los clubes. El deporte no tiene condición: la tienen la actividad y la división. Los formatos y las posiciones de juego se cargan después de guardarlo."
+      >
         <FormularioDeporte
           guardar={crearDeporte}
           rutaDeportes="/super-admin/deportes"
           cancelarHref="/super-admin/deportes"
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

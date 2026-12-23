@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -55,7 +56,7 @@ export default async function PaginaClubNoAfiliadoDelClub({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         <FormularioRivalExterno
           inicial={elegido}
           puedeEditar={puedeEditar}
@@ -63,7 +64,7 @@ export default async function PaginaClubNoAfiliadoDelClub({
           usarBarra
           guardar={editarRivalExternoDelClub.bind(null, club.id, elegido.id)}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

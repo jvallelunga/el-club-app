@@ -50,9 +50,9 @@ import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
 import { SelectorTemaSiCorresponde } from "@/ui/fundamentos/selector-tema-club";
 import { paletaProducto } from "@/ui/fundamentos/tema";
 import { CLASE_FOTO_COLOR } from "@/ui/fundamentos/imagenes";
+import { EjemploDeEspaciado } from "@/ui/features/design-system/espaciado";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
 import {
-  EncabezadoPanel,
   Etiqueta,
   FotoDecorativa,
   NumeroAcento,
@@ -447,7 +447,7 @@ export function CatalogoDesignSystem() {
 
   return (
     <ProveedorPaleta paleta={paleta} className="min-h-svh bg-background px-6 py-10">
-      <div className="flex w-full flex-col gap-10">
+      <div className="flex w-full flex-col gap-6">
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-2">
             <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
@@ -478,7 +478,7 @@ export function CatalogoDesignSystem() {
           </div>
         </header>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Tokens</h2>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <Muestra nombre="Fondo" clase="bg-background text-foreground border" />
@@ -496,7 +496,7 @@ export function CatalogoDesignSystem() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Radios</h2>
           <p className="text-sm text-muted-foreground">
             Superficies rectangulares: 4px. Círculo solo en avatares de personas y puntos.
@@ -510,7 +510,7 @@ export function CatalogoDesignSystem() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Avatar de club</h2>
           <p className="text-sm text-muted-foreground">
             Cuadrado de 4px, nunca circular. Sin escudo, las iniciales sobre el color principal
@@ -531,9 +531,11 @@ export function CatalogoDesignSystem() {
           </div>
         </section>
 
+        <EjemploDeEspaciado />
+
         <EjemploDeListadosYFormularios />
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Deportes y actividades</h2>
           <p className="text-sm text-muted-foreground">
             El deporte del catálogo no tiene condición: muestra tipo de cancha y formatos.
@@ -597,7 +599,7 @@ export function CatalogoDesignSystem() {
           />
         </section>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Posiciones de juego</h2>
           <p className="text-sm text-muted-foreground">
             Lista del catálogo de un deporte: orden, nombre y acciones en la misma fila.
@@ -615,7 +617,7 @@ export function CatalogoDesignSystem() {
           <p className="text-sm text-muted-foreground">
             En el plantel, la lista de la Persona se ve en chips y se edita en el lugar.
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             <span className="inline-flex items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs">
               Wing
             </span>
@@ -625,7 +627,7 @@ export function CatalogoDesignSystem() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Ancho</h2>
           <p className="text-sm text-muted-foreground">
             El contenido del panel usa todo el ancho. Un párrafo de ayuda puede
@@ -636,7 +638,7 @@ export function CatalogoDesignSystem() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Tipografía</h2>
           <Etiqueta>Gestión deportiva</Etiqueta>
           <Titular className="text-5xl">Oswald titular</Titular>
@@ -645,7 +647,7 @@ export function CatalogoDesignSystem() {
           </p>
         </section>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Componentes</h2>
           <div className="flex flex-wrap gap-2">
             <Button>Principal</Button>
@@ -660,16 +662,22 @@ export function CatalogoDesignSystem() {
             </BotonPrincipal>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="catalogo-input">Campo</Label>
-              <Input id="catalogo-input" placeholder="Club Atlético Ejemplo" />
-              <Label htmlFor="catalogo-select">Lista</Label>
-              <Select id="catalogo-select" defaultValue="pase">
-                <option value="pase">Pase</option>
-                <option value="tacle">Tacle</option>
-              </Select>
-              <Label htmlFor="catalogo-area">Texto largo</Label>
-              <Textarea id="catalogo-area" placeholder="Actividad del bloque" />
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="catalogo-input">Campo</Label>
+                <Input id="catalogo-input" placeholder="Club Atlético Ejemplo" />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="catalogo-select">Lista</Label>
+                <Select id="catalogo-select" defaultValue="pase">
+                  <option value="pase">Pase</option>
+                  <option value="tacle">Tacle</option>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="catalogo-area">Texto largo</Label>
+                <Textarea id="catalogo-area" placeholder="Actividad del bloque" />
+              </div>
               <label className="flex items-center gap-2 text-sm">
                 <Casilla defaultChecked />
                 Casilla
@@ -1415,10 +1423,6 @@ export function CatalogoDesignSystem() {
               ],
             }}
           />
-          <EncabezadoPanel>
-            Una sola lista de Personas del club. Cada fila muestra los vínculos
-            deportivos del año en curso.
-          </EncabezadoPanel>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <NumeroAcento valor="18" etiqueta="Plantel" />
             <NumeroAcento valor="4" etiqueta="Candidatos" />
@@ -1445,7 +1449,7 @@ export function CatalogoDesignSystem() {
 
         <CatalogoPredio3D />
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Marcos</h2>
           <Cabecera titulo="El Club App" huecoSelector={false} />
           <div className="h-[28rem] overflow-hidden border border-border">
@@ -1580,7 +1584,7 @@ export function CatalogoDesignSystem() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Imágenes</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <figure className="flex flex-col gap-2">
@@ -1664,7 +1668,7 @@ function EjemploDeListadosYFormularios() {
         ]}
         hrefSede="#sedes"
       />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="catalogo-campo">Campo de formulario</Label>
           <Input id="catalogo-campo" className={CLASE_CAMPO} placeholder="Nombre" />

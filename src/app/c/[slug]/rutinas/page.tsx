@@ -1,4 +1,4 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -57,13 +57,9 @@ export default async function PaginaRutinas({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
-        <div>
-          <EncabezadoPanel>
-            Rutinas de un grupo de jugadores o por posición de juego, elegidos
-            en el momento. No llevan fecha ni se vinculan a una sesión.
-          </EncabezadoPanel>
-        </div>
+      <SeccionDePanel
+        descripcion="Rutinas de un grupo de jugadores o por posición de juego, elegidos en el momento. No llevan fecha ni se vinculan a una sesión."
+      >
         {resultado.ok && porPosicion.ok ? (
           <ListaRutinas
             slug={club.slug}
@@ -76,7 +72,7 @@ export default async function PaginaRutinas({
             {!resultado.ok ? resultado.error : !porPosicion.ok ? porPosicion.error : null}
           </p>
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

@@ -43,7 +43,7 @@ export function InsigniaDeLesion({
         <div className="absolute left-0 z-30 mt-1 flex w-64 flex-col gap-2 rounded-lg border border-border bg-card p-3 text-xs shadow-md">
           <p className="font-medium">{nombre} · Lesión activa</p>
           {insignia.detalle.map((d, i) => (
-            <div key={i} className="flex flex-col gap-0.5">
+            <div key={i} className="flex flex-col gap-1">
               <span className="font-medium">{ETIQUETAS_ESTADO_LESION[d.estado]}</span>
               <span>
                 {ETIQUETAS_ZONA_CUERPO[d.zonaCuerpo]} · {d.descripcion}

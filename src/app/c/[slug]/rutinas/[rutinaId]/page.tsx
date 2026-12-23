@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -74,7 +75,7 @@ export default async function PaginaRutina({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         {resultado.ok ? (
           <VistaRutina
             jugadores={resultado.rutina.jugadores}
@@ -94,7 +95,7 @@ export default async function PaginaRutina({
             {porPosicion && !porPosicion.ok ? porPosicion.error : resultado.error}
           </p>
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

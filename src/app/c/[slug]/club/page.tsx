@@ -1,4 +1,4 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
@@ -70,25 +70,13 @@ export default async function PaginaDatosDelClub({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-6">
-        <div>
-          <EncabezadoPanel>
-            {editaRutas ? (
-              <>
-                El Admin elige si las personas pueden usar claro, oscuro o
-                sistema, o fija un modo. También puede cargar colores distintos
-                por modo y el dominio del sitio web. El identificador no se
-                modifica.
-              </>
-            ) : (
-              <>
-                Podés cambiar el nombre, el escudo, el modo de color y la paleta
-                de tu club. El identificador y el dominio no se modifican acá:
-                solo el Super Admin puede cambiarlos.
-              </>
-            )}
-          </EncabezadoPanel>
-        </div>
+      <SeccionDePanel
+        descripcion={
+          editaRutas
+            ? "El Admin elige si las personas pueden usar claro, oscuro o sistema, o fija un modo. También puede cargar colores distintos por modo y el dominio del sitio web. El identificador no se modifica."
+            : "Podés cambiar el nombre, el escudo, el modo de color y la paleta de tu club. El identificador y el dominio no se modifican acá: solo el Super Admin puede cambiarlos."
+        }
+      >
         <FormularioNuevoClubReal
           modo="editar"
           crear={guardar}
@@ -110,7 +98,7 @@ export default async function PaginaDatosDelClub({
 
         <section
           id="contacto"
-          className="flex flex-col gap-4 border-t border-border pt-8 scroll-mt-28"
+          className="flex flex-col gap-4 border-t border-border pt-6 scroll-mt-28"
         >
           <div className="max-w-2xl">
             <h2 className="text-lg font-medium tracking-tight">
@@ -138,7 +126,7 @@ export default async function PaginaDatosDelClub({
             guardar={guardarContacto}
           />
         </section>
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

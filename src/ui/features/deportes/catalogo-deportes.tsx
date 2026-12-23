@@ -20,7 +20,7 @@ import {
 } from "@/ui/compartidos/lista";
 import { Button } from "@/ui/nativos/button";
 import { IconoDeporte } from "./icono-deporte";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { DESCRIPCION_DEPORTES_CATALOGO } from "@/ui/compartidos/descripciones-panel";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 
@@ -66,12 +66,10 @@ export function CatalogoDeportes({
   const jugadoresDe = (deporte: Deporte) => jugadoresPorDeporte[deporte.id] ?? 0;
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <EncabezadoPanel>{DESCRIPCION_DEPORTES_CATALOGO}</EncabezadoPanel>
-        {accionEnTopBar ? null : accionNuevo}
-      </div>
-
+    <SeccionDePanel
+      descripcion={DESCRIPCION_DEPORTES_CATALOGO}
+      accion={accionEnTopBar ? null : accionNuevo}
+    >
       <BarraDeLista
         busqueda={busqueda}
         onBuscar={setBusqueda}
@@ -109,7 +107,7 @@ export function CatalogoDeportes({
       )}
 
       {borradosVisibles.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <button
             type="button"
             aria-expanded={verBorrados}
@@ -142,6 +140,6 @@ export function CatalogoDeportes({
           ) : null}
         </div>
       ) : null}
-    </div>
+    </SeccionDePanel>
   );
 }

@@ -1,4 +1,4 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { DESCRIPCION_TORNEOS_CLUB } from "@/ui/compartidos/descripciones-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
@@ -54,15 +54,14 @@ export default async function PaginaTorneos({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
-        <EncabezadoPanel>{DESCRIPCION_TORNEOS_CLUB}</EncabezadoPanel>
+      <SeccionDePanel descripcion={DESCRIPCION_TORNEOS_CLUB}>
         <ListaTorneos
           torneos={torneos}
           hrefNuevo={`/c/${club.slug}/torneos/nuevo`}
           hrefTorneo={`/c/${club.slug}/torneos`}
           puedeGestionar={permisoEsClubWide(efectivos, PERMISO_GESTIONAR_TORNEOS)}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

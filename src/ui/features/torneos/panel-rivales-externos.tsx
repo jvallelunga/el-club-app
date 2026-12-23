@@ -29,7 +29,7 @@ export function PanelRivalesExternos({
 
   return (
     <div className="grid w-full gap-6 lg:grid-cols-[minmax(0,18rem)_1fr]">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-medium">Lista compartida</h2>
           {puedeEditar ? (
@@ -41,7 +41,7 @@ export function PanelRivalesExternos({
         {rivales.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía no hay rivales externos.</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {rivales.map((rival) => (
               <li key={rival.id}>
                 <Link

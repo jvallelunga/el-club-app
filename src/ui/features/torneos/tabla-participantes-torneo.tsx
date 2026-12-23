@@ -108,7 +108,7 @@ export function TablaParticipantesTorneo({
       {esCreador && edita ? (
         <div className="flex flex-col gap-4 rounded-md border border-border p-4">
           <form
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-4"
             onSubmit={(evento) => {
               evento.preventDefault();
               const form = new FormData(evento.currentTarget);
@@ -116,8 +116,8 @@ export function TablaParticipantesTorneo({
             }}
           >
             <h3 className="text-sm font-medium">Invitar a un club</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="club-invitar">Club</Label>
                 <Select
                   id="club-invitar"
@@ -132,7 +132,7 @@ export function TablaParticipantesTorneo({
                   ))}
                 </Select>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="nombre-invitar">Nombre visible</Label>
                 <Input
                   id="nombre-invitar"
@@ -153,7 +153,7 @@ export function TablaParticipantesTorneo({
             </Button>
           </form>
           <form
-            className="flex flex-col gap-2 border-t border-border pt-4"
+            className="flex flex-col gap-1.5 border-t border-border pt-4"
             onSubmit={(evento) => {
               evento.preventDefault();
               correr(() => sumarRival(new FormData(evento.currentTarget)));
@@ -181,7 +181,7 @@ export function TablaParticipantesTorneo({
             </div>
           </form>
           {crearClubNoAfiliado ? (
-            <div className="flex flex-col gap-3 border-t border-border pt-4">
+            <div className="flex flex-col gap-4 border-t border-border pt-4">
               <Button
                 type="button"
                 variant="outline"
@@ -371,28 +371,30 @@ function AccionesInvitacion({
       ) : null}
       {edita && esSuClub && puedeAceptarInvitacion(item.estado) ? (
         <form
-          className="flex flex-col gap-2"
+          className="flex flex-col gap-4"
           onSubmit={(evento) => {
             evento.preventDefault();
             correr(() => aceptar(item.id, new FormData(evento.currentTarget)));
           }}
         >
-          <Label htmlFor={`division-${item.id}`}>División-año</Label>
-          <Select
-            id={`division-${item.id}`}
-            name="divisionAnioId"
-            defaultValue={divisiones[0]?.id ?? ""}
-            required
-          >
-            {divisiones.map((division) => (
-              <option key={division.id} value={division.id}>
-                {division.nombre}
-              </option>
-            ))}
-          </Select>
-          <p className="text-sm text-muted-foreground">
-            Se puede anotar aunque todavía nadie del plantel cumpla la condición.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`division-${item.id}`}>División-año</Label>
+            <Select
+              id={`division-${item.id}`}
+              name="divisionAnioId"
+              defaultValue={divisiones[0]?.id ?? ""}
+              required
+            >
+              {divisiones.map((division) => (
+                <option key={division.id} value={division.id}>
+                  {division.nombre}
+                </option>
+              ))}
+            </Select>
+            <p className="text-sm text-muted-foreground">
+              Se puede anotar aunque todavía nadie del plantel cumpla la condición.
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pendiente || divisiones.length === 0}>
               Aceptar
@@ -439,7 +441,7 @@ function PlantelMarcado({
   jugadores: readonly JugadorMarcadoTorneo[];
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <h3 className="text-sm font-medium">
         Plantel de {nombre}
         {division ? ` · ${division}` : ""}

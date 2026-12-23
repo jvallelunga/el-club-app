@@ -203,7 +203,7 @@ export function LienzoElemento({
           Este navegador no puede mostrar el elemento en 3D.
         </p>
       ) : (
-        <div className="absolute top-3 right-3 flex flex-col gap-1.5">
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
           {controles.map(({ etiqueta, icono: Icono, accion }) => (
             <Button
               key={etiqueta}

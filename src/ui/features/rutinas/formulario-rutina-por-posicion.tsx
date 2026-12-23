@@ -99,9 +99,9 @@ export function FormularioRutinaPorPosicion({
   }
 
   return (
-    <form id="formulario-rutina-posicion" action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-rutina-posicion" action={enviar} className="flex w-full flex-col gap-6">
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">Divisiones</legend>
+        <legend className="mb-1.5 text-sm font-medium">Divisiones</legend>
         <p className="text-sm text-muted-foreground">
           La rutina puede abarcar varias divisiones del mismo deporte, como M17 y
           M19 juntas. Las posiciones de juego son de ese deporte.
@@ -135,7 +135,7 @@ export function FormularioRutinaPorPosicion({
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">Posiciones de juego</legend>
+        <legend className="mb-1.5 text-sm font-medium">Posiciones de juego</legend>
         <p className="text-sm text-muted-foreground">
           Elegí una posición de juego o varias, en este momento. No se usan
           grupos de posiciones.
@@ -166,7 +166,7 @@ export function FormularioRutinaPorPosicion({
         )}
       </fieldset>
 
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-4">
         <h2 className="font-display text-lg uppercase">A quiénes les llega</h2>
         {!alcance ? (
           <p className="text-sm text-muted-foreground">

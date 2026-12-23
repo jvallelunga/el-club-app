@@ -1,4 +1,5 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -52,7 +53,7 @@ export default async function PaginaNuevaRutinaPorPosicion({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         {resultado.ok ? (
           <FormularioRutinaPorPosicion
             slug={club.slug}
@@ -67,7 +68,7 @@ export default async function PaginaNuevaRutinaPorPosicion({
             {resultado.error}
           </p>
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

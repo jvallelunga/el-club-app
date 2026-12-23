@@ -82,7 +82,7 @@ export function ListaClubes({
       )}
 
       {eliminados.length > 0 ? (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <button
             type="button"
             aria-expanded={verEliminados}

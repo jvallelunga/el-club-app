@@ -16,6 +16,7 @@ import type { ResultadoSimple } from "@/dominio/resultado";
 import type { RivalExternoEnLista } from "@/dominio/rival-externo";
 import { coincideBusqueda } from "@/dominio/busqueda";
 import { BarraDeLista, FiltroDeLista } from "@/ui/compartidos/lista";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { ListaClubes } from "./lista-clubes";
 
 export function ListaClubesSuperAdmin({
@@ -35,7 +36,7 @@ export function ListaClubesSuperAdmin({
   const coincide = (club: { nombre: string }) => coincideBusqueda(busqueda, [club.nombre]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <SeccionDePanel>
       <BarraDeLista
         busqueda={busqueda}
         onBuscar={setBusqueda}
@@ -69,6 +70,6 @@ export function ListaClubesSuperAdmin({
         eliminados={filtroMuestraEliminados(filtro) ? eliminados.filter(coincide) : []}
         restaurar={restaurar}
       />
-    </div>
+    </SeccionDePanel>
   );
 }

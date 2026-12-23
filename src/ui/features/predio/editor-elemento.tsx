@@ -20,6 +20,7 @@ import {
 import { NOMBRE_MAXIMO } from "@/dominio/predio";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -69,7 +70,7 @@ export function PiezasDelElemento({
           cuadro de la grilla mide 1 m.
         </p>
       </div>
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-6">
         {encabezado}
         <SeccionDeFormulario titulo="Agregar una pieza">
           <PaletaPiezas cantidad={piezas.length} onAgregar={(tipo) => sumar(piezaNueva(tipo))} />
@@ -162,7 +163,7 @@ export function EditorElemento({
   }
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <SeccionDePanel>
       <PiezasDelElemento
         piezas={piezas}
         onCambio={(nuevas) => cambiar(() => setPiezas(nuevas))}
@@ -170,7 +171,7 @@ export function EditorElemento({
           // Solo el nombre va en el formulario: Enter en una medida no guarda.
           <form
             id={FORMULARIO}
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-1.5"
             onSubmit={(evento) => {
               evento.preventDefault();
               enviar();
@@ -203,6 +204,6 @@ export function EditorElemento({
         pendiente={guardando}
         izquierda={accionEliminar}
       />
-    </div>
+    </SeccionDePanel>
   );
 }

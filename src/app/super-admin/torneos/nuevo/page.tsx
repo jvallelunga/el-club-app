@@ -1,4 +1,5 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { crearTorneoExterno } from "@/datos/comandos/torneos";
@@ -21,7 +22,7 @@ export default async function PaginaNuevoTorneoExterno() {
       activo="torneos"
       atras={{ href: "/super-admin/torneos", etiqueta: "Volver a torneos" }}
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         {deportes.length === 0 ? (
           <p className="text-sm text-muted-foreground">Hace falta un deporte del catálogo.</p>
         ) : (
@@ -35,7 +36,7 @@ export default async function PaginaNuevoTorneoExterno() {
             guardar={crearTorneoExterno}
           />
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

@@ -55,16 +55,16 @@ export function ListaFormatosDeDeporte({
   }
 
   return (
-    <section className="rounded-md border border-border bg-muted/20 px-4 py-3">
+    <section className="flex flex-col gap-4 rounded-md border border-border bg-muted/20 p-4">
       <h2 className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
         Formatos
       </h2>
       {formatos.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {nombreDeporte} todavía no tiene formatos. El formato es opcional.
         </p>
       ) : (
-        <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
+        <ul className="divide-y divide-border rounded-md border border-border bg-card">
           {formatos.map((formato) => (
             <li key={formato.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
               <input
@@ -114,7 +114,7 @@ export function ListaFormatosDeDeporte({
         </ul>
       )}
       <form
-        className="mt-2 flex flex-wrap gap-2"
+        className="flex flex-wrap gap-2"
         onSubmit={(evento) => {
           evento.preventDefault();
           correr(async () => {
@@ -148,7 +148,7 @@ export function ListaFormatosDeDeporte({
           Sumar
         </Button>
       </form>
-      {error ? <p className="mt-2 text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </section>
   );
 }

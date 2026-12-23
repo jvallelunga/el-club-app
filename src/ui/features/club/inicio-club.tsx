@@ -5,7 +5,8 @@ import {
   type ResumenInicioClub,
   type SesionParaInicio,
 } from "@/dominio/inicio-club";
-import { EncabezadoPanel, Etiqueta, NumeroAcento } from "@/ui/compartidos/estetica";
+import { Etiqueta, NumeroAcento } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 export function InicioClub({
   slug,
@@ -32,9 +33,7 @@ export function InicioClub({
   ].filter((item) => item !== null);
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <EncabezadoPanel>{descripcion}</EncabezadoPanel>
-
+    <SeccionDePanel descripcion={descripcion}>
       {metricas.length > 0 ? (
         <div
           className={
@@ -72,7 +71,7 @@ export function InicioClub({
           ))}
         </div>
       ) : null}
-    </div>
+    </SeccionDePanel>
   );
 }
 

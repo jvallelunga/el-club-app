@@ -7,6 +7,7 @@ import { borrarDeporte, editarDeporte } from "@/datos/comandos/deportes";
 import { clubesPorDeporte } from "@/datos/consultas/deportes-del-club";
 import { jugadoresPorDeporte } from "@/datos/consultas/jugadores";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import {
   borrarFormato,
   crearFormato,
@@ -53,7 +54,7 @@ export default async function PaginaDeporte({
       paneles={paneles}
       activo="deportes"
     >
-      <div className="flex w-full flex-col gap-6">
+      <SeccionDePanel>
         <FormularioDeporte
           inicial={deporte}
           guardar={editarDeporte.bind(null, deporte.id)}
@@ -93,7 +94,7 @@ export default async function PaginaDeporte({
           ofrecer={ofrecerPosicionDeJuego}
           borrar={borrarPosicionDeJuego}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }
