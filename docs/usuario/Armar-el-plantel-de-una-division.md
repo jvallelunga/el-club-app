@@ -91,5 +91,5 @@ Si el año anterior no tiene jugadores en el plantel, la app dice «El año ante
 - Una persona puede estar en varios planteles el mismo año, del mismo deporte o de otro.
 - En un año pasado no aparecen **Buscar persona**, **Agregar**, **Quitar**, **Excluir**, **Reincorporar** ni **Traer jugadores del año anterior**. Las listas se siguen viendo.
 - Si la división o el deporte están archivados, cualquier año dice «Archivado: se consulta en solo lectura.» Cómo archivar está en [Gestionar actividades y divisiones](Gestionar-divisiones-de-un-deporte) y en [Ver los deportes del club](Elegir-los-deportes-del-club).
-- Quiénes están en algún plantel del deporte en el año elegido se listan en [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte).
+- Para ver juntas a las personas de un deporte en el año en curso, usá el filtro **Deporte** de [Personas](Gestionar-personas).
 - El plantel lo arma quien tiene permiso para gestionar jugadores de esa división-año.

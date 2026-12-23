@@ -1,8 +1,8 @@
 # Cambiar la estética del club
 
-En **Club y estética** cambiás el nombre, el escudo, el modo de color y los colores de tu club. Lo ve quien tiene permiso para ver los datos del club. Para guardar hace falta permiso para editarlos (el Admin del club lo tiene). El **Identificador** no se modifica.
+En **Club**, pestaña **General**, cambiás el nombre, el escudo, el modo de color y los colores de tu club. Lo ve quien tiene permiso para ver los datos del club. Para guardar hace falta permiso para editarlos (el Admin del club lo tiene). El **Identificador** no se modifica.
 
-1. En el menú, entrá a **Club**. También podés tocar **Club y estética** en el **Inicio**.
+1. Al pie del menú, entrá a **Club** y abrí la pestaña **General**.
 2. En **Nombre**, escribí el nombre del club.
 3. En **Escudo**, tocá **Subir imagen** o, si ya tenés uno, **Reemplazar imagen**. A la izquierda del campo ves el escudo o, si no hay, las iniciales del club con sus colores. Para sacarlo, tocá **Quitar** (en el celular, el tacho rojo) y guardá; **Deshacer** lo devuelve antes de guardar. Si no subís otra imagen, se mantiene la actual.
 4. En **Modo de color del club**, elegí una opción:

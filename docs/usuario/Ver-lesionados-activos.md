@@ -1,25 +1,28 @@
-# Ver lesionados activos
+# Ver quién está lesionado
 
-**Lesionados** es la lista de Personas con al menos una lesión activa hoy. Lo ve quien tiene permiso para ver lesiones. El alcance del rol limita la lista: un rol de club ve todo el club; un rol de división-año solo a quienes están en sus divisiones-año.
+En **Personas**, el filtro **Lesión** deja solo a quienes tienen una lesión activa hoy. Lo ve quien tiene permiso para ver lesiones. El alcance del rol limita la lista: un rol de club ve las lesiones de todo el club; un rol de división-año, solo las de quienes están en sus divisiones-año.
 
-## Abrir la lista
+## Filtrar por lesión
 
-1. En el menú, entrá a **Lesionados**.
-2. Cada tarjeta muestra nombre, división-año, badge de estado (**Reposo total** o **Diferenciado**), zona e inicio.
+1. En el menú, entrá a **Personas**.
+2. En **Lesión**, elegí **Lesión activa**, **Reposo total** o **Diferenciado**. **Todas** vuelve a la lista completa.
+3. Si querés acotar más, usá **Buscar**, **Deporte**, **División**, **Rol** o **Vínculo**: los filtros se combinan.
 
-Si hay varias lesiones activas, se listan; el estado que se destaca es el más restrictivo (Reposo total por sobre Diferenciado).
+Quien tiene una lesión activa lleva el badge **Reposo total** o **Diferenciado** en la lista. Con varias lesiones activas se muestra el más restrictivo: Reposo total por sobre Diferenciado.
 
-## Buscar y filtrar
+También llegás tocando **Lesionados** en el [Inicio](Ver-el-inicio-del-club).
 
-1. En **Buscar**, escribí el nombre o el apellido.
-2. En **Deporte**, **División-año** y **Estado** elegí lo que querés ver, o dejá **Todos** / **Todas**.
+## Abrir las lesiones de una Persona
 
-## Abrir la ficha o registrar un cambio
+1. Elegila en la lista. Con el filtro **Lesión** puesto, la ficha se abre en la pestaña **Lesiones**.
+2. Ahí ves la zona, el inicio y la evolución. Con permiso para gestionar lesiones, cargás la evolución o el alta: [Registrar lesiones](Registrar-lesiones).
 
-1. Tocá la tarjeta para abrir las [lesiones de esa Persona](Registrar-lesiones).
-2. Si tenés permiso para gestionar, el menú **⋯** permite agregar evolución, cambiar estado o dar el alta sin salir de la lista.
+## Si no ves la lista completa de Personas
+
+Con permiso para ver lesiones, pero no para ver Personas, el menú igual muestra **Personas**. La lista trae solo a quienes tienen una lesión activa a tu alcance, con su división y su estado. No muestra el documento ni los datos de contacto. Filtrás por **Deporte**, **División** y **Lesión**, y en la ficha ves sus lesiones. Si no hay nadie, dice «No hay personas con una lesión activa.»
 
 ## Notas
 
-- Una lesión con fecha de inicio futura aparece en la ficha de la Persona, pero no en esta lista hasta ese día.
-- Sin permiso para gestionar lesiones no ves las acciones de escritura.
+- El filtro y la persona elegida quedan en la dirección de la página: si copiás el link, quien lo abra ve lo mismo, según sus permisos.
+- Una lesión con fecha de inicio futura aparece en la ficha de la Persona, pero no cuenta como activa hasta ese día.
+- Al dar el alta, la persona sale del filtro de lesión activa. Su ficha sigue abierta hasta que elijas otra.

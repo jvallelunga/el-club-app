@@ -11,7 +11,7 @@ Desde [Personas](Gestionar-personas):
 1. Elegí la Persona en el listado.
 2. En la ficha, tocá la pestaña **Lesiones**.
 
-Si no tenés permiso para ver lesiones, esa sección no aparece. También podés abrir la ficha desde [Lesionados activos](Ver-lesionados-activos).
+Si no tenés permiso para ver lesiones, esa sección no aparece. Para ver solo a quienes tienen una lesión activa, usá el filtro **Lesión**: [Ver quién está lesionado](Ver-lesionados-activos). Desde el plantel o el pase, el badge **Reposo** o **Diferenciado** también lleva a esta pestaña.
 
 ## Cargar una lesión
 

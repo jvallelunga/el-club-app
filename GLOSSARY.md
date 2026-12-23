@@ -133,7 +133,7 @@ Todo lo que se evalúa para sugerir o marcar conflicto en una división-año: la
 _Avoid_: inscripción al deporte
 
 **Jugador**:
-Una Persona que participa en el plantel de al menos una división-año de un deporte. Es jugador **de ese deporte en un año** si está en alguna división-año de ese deporte en ese año; el historial lo hace jugador de años anteriores, no del año en curso. Dejar el plantel no lo saca del padrón: sigue siendo Persona del club. No hay inscripción explícita al deporte aparte del plantel. La pantalla «Jugadores del deporte» es la unión de planteles de ese deporte en el año seleccionado.
+Una Persona que participa en el plantel de al menos una división-año de un deporte. Es jugador **de ese deporte en un año** si está en alguna división-año de ese deporte en ese año; el historial lo hace jugador de años anteriores, no del año en curso. Dejar el plantel no lo saca del padrón: sigue siendo Persona del club. No hay inscripción explícita al deporte aparte del plantel.
 _Avoid_: deportista, atleta, inscripción al deporte
 
 **Posición de juego**:
@@ -141,7 +141,7 @@ Lugar nombrado que un deporte distingue en el juego, por ejemplo pilar o apertur
 _Avoid_: puesto, puesto de juego, posición (a secas: en el predio es el lugar en metros de un elemento), posición sugerida
 
 **Posiciones de juego de la Persona**:
-Lista plana, por deporte, de las posiciones de juego en las que esa Persona podría jugar. Es opcional. No hay principal ni alternativas. Solo se carga si alguna vez estuvo en un plantel de ese deporte, y sigue aunque este año no esté. Cada alta y cada baja queda en el historial, con fecha y quién. En un año pasado, el plantel y Jugadores del deporte muestran la lista al 31/12 a las 23:59, hora de Argentina. La lista no restringe en qué posición juega un partido. En la interfaz se dice «posiciones de juego».
+Lista plana, por deporte, de las posiciones de juego en las que esa Persona podría jugar. Es opcional. No hay principal ni alternativas. Solo se carga si alguna vez estuvo en un plantel de ese deporte, y sigue aunque este año no esté. Cada alta y cada baja queda en el historial, con fecha y quién. En un año pasado, el plantel muestra la lista al 31/12 a las 23:59, hora de Argentina. La lista no restringe en qué posición juega un partido. En la interfaz se dice «posiciones de juego».
 _Avoid_: puestos sugeridos, posición principal, posiciones alternativas
 
 **Chequeo**:

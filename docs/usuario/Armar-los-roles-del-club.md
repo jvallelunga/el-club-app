@@ -6,8 +6,8 @@ Asignar un rol a una persona está en [Asignar roles y habilitar acceso](Asignar
 
 ## Abrir Roles
 
-1. En el menú, entrá a **Roles**.
-2. Cada fila muestra el nombre, el nivel y cuántos permisos tiene.
+1. Al pie del menú, entrá a **Club** y abrí la pestaña **Accesos**.
+2. En **Roles**, debajo de **Admins**, cada fila muestra el nombre, el nivel y cuántos permisos tiene.
 
 La pantalla dice: «Los roles del club, con su nivel y sus permisos. Los crean y los cambian el Admin del club y el Super Admin.»
 
@@ -32,5 +32,5 @@ Si el rol tiene asignaciones activas, la app no lo elimina y pide revocarlas ant
 ## Notas
 
 - Quien solo puede asignar roles no crea ni cambia los roles del club.
-- Si cambiás o borrás Admin de Club, el club puede quedarse sin quien lo administre con ese rol. Quien ya es Admin del club sigue pudiendo entrar a **Roles** y corregirlo.
+- Si cambiás o borrás Admin de Club, el club puede quedarse sin quien lo administre con ese rol. Quien ya es Admin del club sigue pudiendo entrar a **Accesos** y corregirlo.
 - Los permisos de una persona son la suma de todos sus roles activos.
