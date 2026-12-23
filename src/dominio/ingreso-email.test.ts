@@ -55,9 +55,9 @@ describe("urlCallbackIngreso", () => {
       "https://preview.example/auth/callback",
     );
     expect(
-      urlCallbackIngreso("https://preview.example", "/c/club-norte/admin"),
+      urlCallbackIngreso("https://preview.example", "/c/club-norte/personas"),
     ).toBe(
-      "https://preview.example/auth/callback?siguiente=%2Fc%2Fclub-norte%2Fadmin",
+      "https://preview.example/auth/callback?siguiente=%2Fc%2Fclub-norte%2Fpersonas",
     );
   });
 

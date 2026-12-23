@@ -17,11 +17,8 @@ import {
 import { divisionesAnioParaAsignar } from "@/datos/consultas/asignacion-roles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
-import {
-  mensajeAccesoRestringido,
-  seccionesNavDelClub,
-  tieneAccesoAlClub,
-} from "@/dominio/permisos-efectivos";
+import { mensajeAccesoRestringido, tieneAccesoAlClub } from "@/dominio/permisos-efectivos";
+import { administraRolesDelClub, seccionesNavDelClub } from "@/dominio/secciones-del-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
   simularCombinacionDeRoles,
@@ -50,7 +47,6 @@ export default async function PaginaAccesoRestringido({
   }
 
   const paneles = await panelesDeLaSesion(sesion);
-  const secciones = seccionesNavDelClub(efectivos);
   const nombreSeccion = seccion?.trim() || "esta sección";
 
   const clubShell = {
@@ -72,6 +68,17 @@ export default async function PaginaAccesoRestringido({
         divisionesAnio: await divisionesAnioParaAsignar(club.id),
       }
     : null;
+
+  const secciones = seccionesNavDelClub(
+    club.slug,
+    efectivos,
+    administraRolesDelClub({
+      sesion,
+      clubId: club.id,
+      efectivos,
+      simulando: Boolean(simulacion?.estado),
+    }),
+  );
 
   const subtitulo = await subtituloParaClub({
     sesion,

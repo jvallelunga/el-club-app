@@ -26,10 +26,10 @@ describe("descripciones aprobadas del panel", () => {
       "Los torneos que organiza el Super Admin. Desde acá se crean, se invitan clubes y se suman clubes no afiliados.",
     );
     expect(DESCRIPCION_ROLES_SUPER_ADMIN).toBe(
-      "El Super Admin es el único rol fijo. Los roles de cada club se arman adentro del club: entrá al club y abrí Roles.",
+      "El Super Admin es el único rol fijo. Los roles de cada club se arman adentro del club: entrá al club y abrí Club, pestaña Accesos.",
     );
     expect(DESCRIPCION_INICIO_CLUB).toBe(
-      "El inicio del club, con un resumen y los accesos a sus secciones.",
+      "El inicio del club, con un resumen y las próximas sesiones.",
     );
     expect(DESCRIPCION_TORNEOS_CLUB).toBe(
       "Los torneos que organiza el club y aquellos a los que fue invitado.",

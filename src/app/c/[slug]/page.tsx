@@ -7,6 +7,7 @@ import { DESCRIPCION_INICIO_CLUB } from "@/ui/compartidos/descripciones-panel";
 import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { InicioClub } from "@/ui/features/club/inicio-club";
 import { tienePermiso } from "@/dominio/permisos-efectivos";
+import { veTodasLasPersonas } from "@/dominio/secciones-del-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
   simularCombinacionDeRoles,
@@ -58,21 +59,14 @@ export default async function PaginaClub({
           slug={club.slug}
           descripcion={DESCRIPCION_INICIO_CLUB}
           resumen={resumen}
-          accesos={[
-            ...(tienePermiso(efectivos, "club.ver")
-              ? [{ href: `/c/${club.slug}/club`, etiqueta: "Club y estética" }]
-              : []),
-            ...(tienePermiso(efectivos, "roles.ver")
-              ? [{ href: `/c/${club.slug}/admins`, etiqueta: "Admins" }]
-              : []),
-          ]}
+          veTodasLasPersonas={veTodasLasPersonas(efectivos)}
         />
 
         {predioDeLaSede ? (
           <BloquePredio
             predio={predioDeLaSede.predio}
             sedeNombre={predioDeLaSede.sede.nombre}
-            hrefSede={`/c/${club.slug}/sedes/${predioDeLaSede.sede.id}`}
+            hrefSede={`/c/${club.slug}/club/sedes/${predioDeLaSede.sede.id}`}
             className="border-t border-border pt-6"
           />
         ) : null}

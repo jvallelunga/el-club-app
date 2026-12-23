@@ -6,7 +6,7 @@ La lista se llama **Rutinas para ratos libres** y dice: «Rutinas de un grupo de
 
 ## Ver las rutinas
 
-1. En el menú del club, tocá **Rutinas**.
+1. En el menú del club, entrá a **Entrenamiento** y abrí la pestaña **Rutinas**.
 2. Tocá la tarjeta de la rutina para abrirla. **Buscar** la encuentra por jugador, posición u objetivo.
 
 La lista muestra, como título, las posiciones de juego o los nombres del grupo. Debajo van las divisiones y los objetivos. Si no hay ninguna, dice «Todavía no hay rutinas para ratos libres.»

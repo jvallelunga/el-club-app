@@ -36,7 +36,7 @@ export function ListaRutinas({
         <AccionesEnFila
           secundaria={
             <Button asChild variant="outline">
-              <Link href={`/c/${slug}/rutinas/nueva-por-posicion`}>
+              <Link href={`/c/${slug}/entrenamiento/rutinas/nueva-por-posicion`}>
                 <Plus className="size-4" />
                 Armar rutina por posición de juego
               </Link>
@@ -44,7 +44,7 @@ export function ListaRutinas({
           }
           principal={
             <Button asChild>
-              <Link href={`/c/${slug}/rutinas/nueva`}>
+              <Link href={`/c/${slug}/entrenamiento/rutinas/nueva`}>
                 <Plus className="size-4" />
                 Armar rutina de un grupo
               </Link>
@@ -95,7 +95,7 @@ export function ListaRutinas({
           {visibles.map((rutina) => (
             <TarjetaDeLista
               key={rutina.id}
-              href={`/c/${slug}/rutinas/${rutina.id}`}
+              href={`/c/${slug}/entrenamiento/rutinas/${rutina.id}`}
               media={
                 <IconoDeLista>
                   <Dumbbell aria-hidden />

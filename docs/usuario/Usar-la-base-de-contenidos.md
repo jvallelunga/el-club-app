@@ -6,7 +6,7 @@ La pantalla dice: «Base del club: contenidos para entrenadores y preparadores f
 
 ## Ver y filtrar
 
-1. En el menú del club, tocá **Contenidos**.
+1. En el menú del club, entrá a **Entrenamiento** y abrí la pestaña **Contenidos**.
 2. Si querés acotar la lista, escribí en **Buscar** (título, descripción o tag) o elegí un **Tag** o **Quién lo subió**. **Todos** muestra la base completa.
 
 Cada tarjeta es vertical. En una esquina lleva el ícono de la plataforma. Si el link se puede embeber, el video se ve en la tarjeta. Si no, la tarjeta dice **Abrir el link**. Debajo están el título, la descripción, los tags y «Subió» seguido del nombre.

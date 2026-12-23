@@ -1,62 +1,114 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { resolverPermisosEfectivos, type RolActivoParaPermisos } from "@/dominio/permisos-efectivos";
-import { lesionadosActivosDelClub, type AlmacenLesionados } from "./lesionados-activos";
+import {
+  estadosDeLesionDelClub,
+  personasConLesionDelClub,
+  type AlmacenLesionados,
+} from "./lesionados-activos";
 
-const M18 = { id: "da-m18", deporteId: "rugby", deporteNombre: "Rugby", divisionNombre: "M18", anio: 2026 };
-const M17 = { id: "da-m17", deporteId: "hockey", deporteNombre: "Hockey", divisionNombre: "M17", anio: 2026 };
+const HOY = "2026-12-13";
 
-const almacen: AlmacenLesionados = {
-  async lesionesAbiertas() {
-    return [
-      { lesionId: "l1", personaId: "p1", estado: "reposo_total", zonaCuerpo: "rodilla", descripcion: "Esguince", fechaInicio: "2026-12-02", fechaEstimadaAlta: null, fechaAltaReal: null },
-      { lesionId: "l2", personaId: "p2", estado: "diferenciado", zonaCuerpo: "muslo", descripcion: "Contractura", fechaInicio: "2026-12-05", fechaEstimadaAlta: null, fechaAltaReal: null },
-    ];
-  },
-  async personas() {
-    return [
-      { id: "p1", apellido: "Pérez", nombre: "Juan" },
-      { id: "p2", apellido: "López", nombre: "Mateo" },
-    ];
-  },
-  async planteles() {
-    return { p1: [M18], p2: [M17] };
-  },
-};
-
-const rol = (r: Partial<RolActivoParaPermisos>): RolActivoParaPermisos => ({
-  alcance: "club",
-  permisos: ["lesiones.ver"],
-  divisionAnioId: null,
-  alta: "2026-01-01",
-  baja: null,
-  ...r,
+const plantel = (personaId: string, divisionAnioId: string, division: string) => ({
+  personaId,
+  divisionAnioId,
+  anio: 2026,
+  deporteId: "rugby",
+  deporte: "Rugby",
+  divisionId: `div-${division}`,
+  division,
 });
 
-describe("lesionadosActivosDelClub", () => {
-  it("con alcance club devuelve todos los lesionados del club", async () => {
-    const efectivos = resolverPermisosEfectivos({ esSuperAdmin: false, rolesActivos: [rol({})] });
-    const r = await lesionadosActivosDelClub({ clubId: "c", efectivos, hoy: "2026-12-13" }, almacen);
-    expect(r.map((l) => l.personaId)).toEqual(["p2", "p1"]);
-    expect(r[1].divisionesAnio).toEqual([M18]);
+function almacenDePrueba() {
+  return {
+    lesionesAbiertas: vi.fn<AlmacenLesionados["lesionesAbiertas"]>(async () => [
+      { personaId: "p1", estado: "reposo_total", fechaInicio: "2026-12-02", fechaAltaReal: null },
+      { personaId: "p2", estado: "diferenciado", fechaInicio: "2026-12-05", fechaAltaReal: null },
+    ]),
+    divisionesAnio: vi.fn<AlmacenLesionados["divisionesAnio"]>(async () => ({
+      p1: ["da-m18"],
+      p2: ["da-m17"],
+    })),
+    personasConLesion: vi.fn<AlmacenLesionados["personasConLesion"]>(async () => [
+      { id: "p1", apellido: "Pérez", nombre: "Juan", planteles: [plantel("p1", "da-m18", "M18")] },
+      { id: "p2", apellido: "López", nombre: "Mateo", planteles: [plantel("p2", "da-m17", "M17")] },
+      { id: "p3", apellido: "Sosa", nombre: "Bruno", planteles: [plantel("p3", "da-m17", "M17")] },
+    ]),
+  };
+}
+
+const con = (parcial: Partial<RolActivoParaPermisos> = {}) =>
+  resolverPermisosEfectivos({
+    esSuperAdmin: false,
+    rolesActivos: [
+      {
+        alcance: "club",
+        permisos: ["lesiones.ver"],
+        divisionAnioId: null,
+        alta: "2026-01-01",
+        baja: null,
+        ...parcial,
+      },
+    ],
   });
 
-  it("con alcance división-año solo devuelve a los de sus divisiones-año", async () => {
-    const efectivos = resolverPermisosEfectivos({
-      esSuperAdmin: false,
-      rolesActivos: [rol({ alcance: "division_anio", divisionAnioId: "da-m17" })],
-    });
-    const r = await lesionadosActivosDelClub({ clubId: "c", efectivos, hoy: "2026-12-13" }, almacen);
-    expect(r.map((l) => l.personaId)).toEqual(["p2"]);
+const enM17 = con({ alcance: "division_anio", divisionAnioId: "da-m17" });
+const sinPermiso = con({ permisos: ["personas.ver"] });
+
+describe("estadosDeLesionDelClub", () => {
+  it("con alcance de club devuelve a todos sin buscar los planteles", async () => {
+    const almacen = almacenDePrueba();
+    expect(
+      await estadosDeLesionDelClub({ clubId: "c", efectivos: con(), hoy: HOY }, almacen),
+    ).toEqual({ p1: "reposo_total", p2: "diferenciado" });
+    expect(almacen.divisionesAnio).not.toHaveBeenCalled();
+  });
+
+  it("con alcance de división-año devuelve solo a los suyos", async () => {
+    expect(
+      await estadosDeLesionDelClub(
+        { clubId: "c", efectivos: enM17, hoy: HOY },
+        almacenDePrueba(),
+      ),
+    ).toEqual({ p2: "diferenciado" });
   });
 
   it("sin lesiones.ver no consulta nada", async () => {
-    let consultas = 0;
-    const efectivos = resolverPermisosEfectivos({ esSuperAdmin: false, rolesActivos: [rol({ permisos: [] })] });
-    const r = await lesionadosActivosDelClub(
-      { clubId: "c", efectivos, hoy: "2026-12-13" },
-      { ...almacen, lesionesAbiertas: async () => { consultas++; return []; } },
-    );
-    expect(r).toEqual([]);
-    expect(consultas).toBe(0);
+    const almacen = almacenDePrueba();
+    expect(
+      await estadosDeLesionDelClub({ clubId: "c", efectivos: sinPermiso, hoy: HOY }, almacen),
+    ).toEqual({});
+    expect(almacen.lesionesAbiertas).not.toHaveBeenCalled();
+  });
+});
+
+describe("personasConLesionDelClub", () => {
+  const entrada = { clubId: "c", efectivos: con(), hoy: HOY, personaPedidaId: null };
+
+  it("trae solo a quienes tienen una lesión activa", async () => {
+    const personas = await personasConLesionDelClub(entrada, almacenDePrueba());
+    expect(personas.map((p) => [p.id, p.estado])).toEqual([
+      ["p1", "reposo_total"],
+      ["p2", "diferenciado"],
+    ]);
+  });
+
+  it("suma a la Persona del link aunque ya tenga el alta, si está al alcance", async () => {
+    const pedidas = async (personaPedidaId: string) =>
+      (
+        await personasConLesionDelClub(
+          { ...entrada, efectivos: enM17, personaPedidaId },
+          almacenDePrueba(),
+        )
+      ).map((p) => p.id);
+    expect(await pedidas("p3")).toEqual(["p2", "p3"]);
+    expect(await pedidas("p1")).toEqual(["p2"]);
+  });
+
+  it("sin lesiones.ver no consulta nada", async () => {
+    const almacen = almacenDePrueba();
+    expect(
+      await personasConLesionDelClub({ ...entrada, efectivos: sinPermiso }, almacen),
+    ).toEqual([]);
+    expect(almacen.personasConLesion).not.toHaveBeenCalled();
   });
 });

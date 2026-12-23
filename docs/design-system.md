@@ -68,6 +68,8 @@ Cinco niveles. Se elige por **lo que separa**, no por cómo se ve en una pantall
 </SeccionDePanel>
 ```
 
+Si la sección del menú tiene pestañas (Entrenamiento, Club), van en `pestanas` con `PestanasDeSeccion` (`src/ui/compartidos/pestanas-de-seccion.tsx`), arriba de la descripción. Son links, cada una con su ruta, y solo se pasan las que la persona puede ver.
+
 Una lista que trae su propio buscador, o el contenido de una solapa, también usa `SeccionDePanel` como raíz, aunque la descripción la ponga la página.
 
 ## Avatar de club

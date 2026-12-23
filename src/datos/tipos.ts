@@ -2665,10 +2665,10 @@ export type Database = {
           p_club_id: string;
           p_lesion_id: string;
           p_fecha_hora: string;
-          p_estado_anterior?: string;
-          p_estado_nuevo?: string;
-          p_fecha_alta_real?: string;
-          p_nota?: string;
+          p_estado_anterior: string | null;
+          p_estado_nuevo: string | null;
+          p_fecha_alta_real: string | null;
+          p_nota: string | null;
         };
         Returns: undefined;
       };
@@ -2679,6 +2679,20 @@ export type Database = {
           p_fecha?: string;
         };
         Returns: { persona_id: string; estado: string }[];
+      };
+      personas_con_lesion: {
+        Args: { p_club_id: string };
+        Returns: {
+          persona_id: string;
+          apellido: string;
+          nombre: string;
+          division_anio_id: string | null;
+          anio: number | null;
+          deporte_id: string | null;
+          deporte: string | null;
+          division_id: string | null;
+          division: string | null;
+        }[];
       };
       exclusiones_activas_de_divisiones: {
         Args: {

@@ -195,7 +195,6 @@ async function revalidarDivision(clubId: string, deporteId: string, divisionId: 
   revalidatePath(`/c/${club.slug}/deportes/${deporteId}/divisiones`);
   revalidatePath(`/c/${club.slug}/deportes/${deporteId}/divisiones/${divisionId}`);
   revalidatePath(`/c/${club.slug}/personas`);
-  revalidatePath(`/c/${club.slug}/socios`);
 }
 
 /** Agrega un socio al plantel. Si no cumple, queda en conflicto al recargar. */

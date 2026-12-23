@@ -4,7 +4,7 @@ Las instalaciones son lo que tu club usa en una sede: canchas, house, pileta, ve
 
 ## Agregar una instalación
 
-1. En el menú, entrá a **Sedes** y elegí la sede.
+1. Al pie del menú, entrá a **Club**, abrí la pestaña **Sedes** y elegí la sede.
 2. Tocá **Agregar instalación** en la barra de arriba.
 3. En **Tipo**, elegí qué es: Cancha de rugby, Cancha de hockey, Cancha de tenis, Cancha de fútbol, House, Pileta, Gym, Vestuario, Quincho, Salón u Otra.
 4. En **Nombre**, poné cómo la distinguen, por ejemplo «Cancha 1».

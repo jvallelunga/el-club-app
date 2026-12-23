@@ -1,160 +1,59 @@
 /**
- * Vistas de lesiones (#147): lista de «Lesionados activos» del club y orden de
- * la ficha de la Persona. Lógica pura: las reglas del estado viven en `lesiones.ts`.
+ * Lesiones en Personas (#243): quién tiene una lesión activa hoy, con el estado
+ * más restrictivo, y el orden de la ficha. Lógica pura: las reglas del estado
+ * viven en `lesiones.ts`.
  */
 
-import {
-  lesionCubreLaFecha,
-  type EstadoOperativo,
-  type Lesion,
-  type ZonaCuerpo,
-} from "./lesiones";
-import { fechaHoyIso } from "./asignacion-roles";
+import { lesionCubreLaFecha, type EstadoOperativo, type Lesion } from "./lesiones";
 import {
   divisionesAnioConPermiso,
   permisoEsClubWide,
-  tienePermiso,
   type PermisosEfectivos,
 } from "./permisos-efectivos";
-
-export type DivisionAnioDeLesionado = {
-  id: string;
-  deporteId: string;
-  deporteNombre: string;
-  divisionNombre: string;
-  anio: number;
-};
-
-/** Una lesión abierta con los datos de la Persona y de su plantel. */
-export type LesionActivaFila = {
-  lesionId: string;
-  personaId: string;
-  apellido: string;
-  nombre: string;
-  estado: Lesion["estado"];
-  zonaCuerpo: ZonaCuerpo;
-  descripcion: string;
-  fechaInicio: string;
-  fechaEstimadaAlta: string | null;
-  fechaAltaReal: string | null;
-  divisionesAnio: DivisionAnioDeLesionado[];
-};
-
-export type LesionDeLesionado = Pick<
-  LesionActivaFila,
-  "lesionId" | "zonaCuerpo" | "descripcion" | "fechaInicio" | "fechaEstimadaAlta"
-> & { estado: EstadoOperativo };
-
-export type LesionadoActivo = {
-  personaId: string;
-  apellido: string;
-  nombre: string;
-  /** El más restrictivo entre sus lesiones activas. */
-  estado: EstadoOperativo;
-  lesiones: LesionDeLesionado[];
-  divisionesAnio: DivisionAnioDeLesionado[];
-};
+import type { PlantelDelAnio } from "./lista-personas";
 
 export const PERMISO_VER_LESIONES = "lesiones.ver";
-export const PERMISO_GESTIONAR_LESIONES = "lesiones.gestionar";
 
-/** Una fila por Persona con al menos una lesión activa en `hoy`. */
-export function agruparLesionadosActivos(
-  filas: readonly LesionActivaFila[],
-  hoy: string = fechaHoyIso(),
-): LesionadoActivo[] {
-  const porPersona = new Map<string, LesionadoActivo>();
-  for (const f of filas) {
-    if (f.estado === "alta" || !lesionCubreLaFecha(f, hoy)) continue;
-    const lesion: LesionDeLesionado = {
-      lesionId: f.lesionId,
-      estado: f.estado,
-      zonaCuerpo: f.zonaCuerpo,
-      descripcion: f.descripcion,
-      fechaInicio: f.fechaInicio,
-      fechaEstimadaAlta: f.fechaEstimadaAlta,
-    };
-    const actual = porPersona.get(f.personaId);
-    if (!actual) {
-      porPersona.set(f.personaId, {
-        personaId: f.personaId,
-        apellido: f.apellido,
-        nombre: f.nombre,
-        estado: f.estado,
-        lesiones: [lesion],
-        divisionesAnio: f.divisionesAnio,
-      });
-      continue;
-    }
-    actual.lesiones.push(lesion);
-    if (f.estado === "reposo_total") actual.estado = "reposo_total";
-  }
-  return [...porPersona.values()].sort(
-    (a, b) => a.apellido.localeCompare(b.apellido, "es") || a.nombre.localeCompare(b.nombre, "es"),
-  );
-}
+export type LesionAbierta = Pick<
+  Lesion,
+  "personaId" | "estado" | "fechaInicio" | "fechaAltaReal"
+>;
 
-export type FiltrosLesionados = {
-  deporteId?: string | null;
-  divisionAnioId?: string | null;
-  estado?: EstadoOperativo | null;
+/** Estado de hoy por Persona. Quien no tiene una lesión activa no aparece. */
+export type EstadosDeLesion = Record<string, EstadoOperativo>;
+
+/** Una Persona al alcance de quien ve lesiones, sin documento ni contacto. */
+export type PersonaConLesion = {
+  id: string;
+  apellido: string;
+  nombre: string;
+  planteles: PlantelDelAnio[];
 };
 
-export function filtrarLesionados(
-  lista: readonly LesionadoActivo[],
-  filtros: FiltrosLesionados,
-): LesionadoActivo[] {
-  return lista.filter((l) => {
-    if (filtros.estado && l.estado !== filtros.estado) return false;
-    if (filtros.deporteId && !l.divisionesAnio.some((d) => d.deporteId === filtros.deporteId)) {
-      return false;
-    }
-    if (
-      filtros.divisionAnioId &&
-      !l.divisionesAnio.some((d) => d.id === filtros.divisionAnioId)
-    ) {
-      return false;
-    }
-    return true;
-  });
-}
-
-export function opcionesDeFiltroLesionados(lista: readonly LesionadoActivo[]): {
-  deportes: { id: string; nombre: string }[];
-  divisionesAnio: DivisionAnioDeLesionado[];
-} {
-  const deportes = new Map<string, string>();
-  const divisiones = new Map<string, DivisionAnioDeLesionado>();
-  for (const l of lista) {
-    for (const d of l.divisionesAnio) {
-      deportes.set(d.deporteId, d.deporteNombre);
-      divisiones.set(d.id, d);
-    }
+export function estadosDeLesion(
+  lesiones: readonly LesionAbierta[],
+  hoy: string,
+): EstadosDeLesion {
+  const estados: EstadosDeLesion = {};
+  for (const lesion of lesiones) {
+    if (lesion.estado === "alta" || !lesionCubreLaFecha(lesion, hoy)) continue;
+    if (estados[lesion.personaId] !== "reposo_total") estados[lesion.personaId] = lesion.estado;
   }
-  return {
-    deportes: [...deportes].map(([id, nombre]) => ({ id, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
-    divisionesAnio: [...divisiones.values()].sort(
-      (a, b) =>
-        a.deporteNombre.localeCompare(b.deporteNombre, "es") ||
-        a.divisionNombre.localeCompare(b.divisionNombre, "es") ||
-        b.anio - a.anio,
-    ),
-  };
+  return estados;
 }
 
 /**
- * Acota a lo que el usuario puede ver: todo el club con `lesiones.ver` de alcance
- * club; si no, solo Personas de las divisiones-año donde lo tiene. (La base ya lo
- * exige con RLS; esto es el segundo seguro de la UI.)
+ * True si las lesiones de quien juega en esas divisiones-año se pueden ver: con
+ * alcance de club, siempre; si no, con `lesiones.ver` en alguna. La base ya lo
+ * exige con RLS; acá se aplica también cuando el Super Admin simula.
  */
-export function acotarLesionadosAlAlcance(
-  lista: readonly LesionadoActivo[],
+export function alcanzaLesionesDe(
   efectivos: PermisosEfectivos,
-): LesionadoActivo[] {
-  if (permisoEsClubWide(efectivos, PERMISO_VER_LESIONES)) return [...lista];
-  const permitidas = new Set(divisionesAnioConPermiso(efectivos, PERMISO_VER_LESIONES));
-  if (permitidas.size === 0) return [];
-  return lista.filter((l) => l.divisionesAnio.some((d) => permitidas.has(d.id)));
+  divisionAnioIds: readonly string[],
+): boolean {
+  if (permisoEsClubWide(efectivos, PERMISO_VER_LESIONES)) return true;
+  const permitidas = divisionesAnioConPermiso(efectivos, PERMISO_VER_LESIONES);
+  return divisionAnioIds.some((id) => permitidas.includes(id));
 }
 
 const ORDEN_ACTIVA: Record<string, number> = { reposo_total: 0, diferenciado: 1 };
@@ -183,15 +82,6 @@ export function duracionEnDias(inicio: string, fin: string): number {
 
 export function textoDuracion(dias: number): string {
   return dias === 1 ? "1 día" : `${dias} días`;
-}
-
-/** `lesiones.gestionar` a nivel club, o en alguna división-año del plantel de la Persona. */
-export function puedeGestionarLesionesDe(
-  efectivos: PermisosEfectivos,
-  divisionesAnioDeLaPersona: readonly string[],
-): boolean {
-  if (tienePermiso(efectivos, PERMISO_GESTIONAR_LESIONES)) return true;
-  return divisionesAnioDeLaPersona.some((id) => tienePermiso(efectivos, PERMISO_GESTIONAR_LESIONES, id));
 }
 
 /** «02/12 19:10» en hora de Argentina (igual en servidor y navegador). */

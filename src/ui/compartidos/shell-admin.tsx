@@ -16,26 +16,12 @@ import { cn } from "@/lib/utils";
 import { EscudoClub } from "./escudo-club";
 import { LogoElClub } from "@/ui/marca/logo-el-club";
 import type { ClubDelSelector, PanelesSesion } from "@/dominio/permisos";
-import type { SeccionNavClub } from "@/dominio/permisos-efectivos";
+import type { SeccionDelMenu, SeccionNavClub } from "@/dominio/secciones-del-club";
 import { MenuMovil } from "./menu-movil";
 import { SelectorPanel } from "./selector-panel";
 import { MenuCuenta } from "./menu-cuenta";
 
-export type ActivoShell =
-  | "clubes"
-  | "deportes"
-  | "roles"
-  | "inicio"
-  | "club"
-  | "sedes"
-  | "deportes-club"
-  | "torneos"
-  | "contenidos"
-  | "planes"
-  | "rutinas"
-  | "personas"
-  | "lesiones"
-  | "admins";
+export type ActivoShell = "clubes" | "deportes" | "roles" | SeccionNavClub;
 
 export type RutasShell = {
   inicioClub: (slug: string) => string;
@@ -44,17 +30,11 @@ export type RutasShell = {
   deportes: string;
   torneos: string;
   roles: string;
-  club: (slug: string) => string;
-  sedes: (slug: string) => string;
   deportesClub: (slug: string) => string;
+  entrenamiento: (slug: string) => string;
   torneosClub: (slug: string) => string;
-  contenidos: (slug: string) => string;
-  planes: (slug: string) => string;
-  rutinas: (slug: string) => string;
   personas: (slug: string) => string;
-  lesiones: (slug: string) => string;
-  admins: (slug: string) => string;
-  rolesClub: (slug: string) => string;
+  club: (slug: string) => string;
 };
 
 export const RUTAS_SHELL_APP: RutasShell = {
@@ -64,17 +44,11 @@ export const RUTAS_SHELL_APP: RutasShell = {
   deportes: "/super-admin/deportes",
   torneos: "/super-admin/torneos",
   roles: "/super-admin/roles",
-  club: (slug) => `/c/${slug}/club`,
-  sedes: (slug) => `/c/${slug}/sedes`,
   deportesClub: (slug) => `/c/${slug}/deportes`,
+  entrenamiento: (slug) => `/c/${slug}/entrenamiento`,
   torneosClub: (slug) => `/c/${slug}/torneos`,
-  contenidos: (slug) => `/c/${slug}/contenidos`,
-  planes: (slug) => `/c/${slug}/planes`,
-  rutinas: (slug) => `/c/${slug}/rutinas`,
   personas: (slug) => `/c/${slug}/personas`,
-  lesiones: (slug) => `/c/${slug}/lesiones`,
-  admins: (slug) => `/c/${slug}/admins`,
-  rolesClub: (slug) => `/c/${slug}/roles`,
+  club: (slug) => `/c/${slug}/club`,
 };
 
 /** El nombre del Panel del Super Admin, como lo muestran la cabecera y el selector. */
@@ -213,12 +187,16 @@ export type ItemNav = {
   etiqueta: string;
   href: string;
   activo: boolean;
+  /** Va separado, al pie del menú. */
+  alPie?: boolean;
 };
 
 /**
  * El menú del panel en el que se está: con club, el Panel del club (igual
  * para su Admin y para el Super Admin); sin club, el Panel del Super Admin.
- * `secciones` acota el menú del club a lo que permiten los permisos efectivos.
+ * `secciones` acota el menú del club a lo que permiten los permisos efectivos y
+ * dice en qué pestaña abre cada una: pasar por la redirección deja la pantalla
+ * en blanco un instante.
  */
 export function itemsNav({
   club,
@@ -229,7 +207,7 @@ export function itemsNav({
   club?: { slug: string };
   activo?: ActivoShell;
   rutas: RutasShell;
-  secciones?: readonly SeccionNavClub[];
+  secciones?: readonly SeccionDelMenu[];
 }): ItemNav[] {
   const item = (etiqueta: string, href: string, clave: ActivoShell): ItemNav => ({
     etiqueta,
@@ -249,26 +227,25 @@ export function itemsNav({
 
   const todos: { etiqueta: string; href: string; clave: SeccionNavClub }[] = [
     { etiqueta: "Inicio", href: rutas.inicioClub(club.slug), clave: "inicio" },
-    { etiqueta: "Club", href: rutas.club(club.slug), clave: "club" },
-    { etiqueta: "Sedes", href: rutas.sedes(club.slug), clave: "sedes" },
-    {
-      etiqueta: "Deportes",
-      href: rutas.deportesClub(club.slug),
-      clave: "deportes-club",
-    },
+    { etiqueta: "Deportes", href: rutas.deportesClub(club.slug), clave: "deportes-club" },
+    { etiqueta: "Entrenamiento", href: rutas.entrenamiento(club.slug), clave: "entrenamiento" },
     { etiqueta: "Torneos", href: rutas.torneosClub(club.slug), clave: "torneos" },
-    { etiqueta: "Contenidos", href: rutas.contenidos(club.slug), clave: "contenidos" },
-    { etiqueta: "Planes", href: rutas.planes(club.slug), clave: "planes" },
-    { etiqueta: "Rutinas", href: rutas.rutinas(club.slug), clave: "rutinas" },
     { etiqueta: "Personas", href: rutas.personas(club.slug), clave: "personas" },
-    { etiqueta: "Lesionados", href: rutas.lesiones(club.slug), clave: "lesiones" },
-    { etiqueta: "Admins", href: rutas.admins(club.slug), clave: "admins" },
-    { etiqueta: "Roles", href: rutas.rolesClub(club.slug), clave: "roles" },
+    { etiqueta: "Club", href: rutas.club(club.slug), clave: "club" },
   ];
-  const permitidas = secciones ? new Set<SeccionNavClub>(secciones) : null;
+  const permitidas = secciones
+    ? new Map(secciones.map((seccion) => [seccion.clave, seccion]))
+    : null;
   return todos
     .filter((entrada) => !permitidas || permitidas.has(entrada.clave))
-    .map((entrada) => item(entrada.etiqueta, entrada.href, entrada.clave));
+    .map((entrada) => ({
+      ...item(
+        entrada.etiqueta,
+        permitidas?.get(entrada.clave)?.href ?? entrada.href,
+        entrada.clave,
+      ),
+      ...(entrada.clave === "club" ? { alPie: true } : {}),
+    }));
 }
 
 export type Miga = { etiqueta: string; href: string };
@@ -291,7 +268,7 @@ export function migasDeLaPantalla({
   atras?: { href: string };
   camino?: readonly Miga[];
   rutas: RutasShell;
-  secciones?: readonly SeccionNavClub[];
+  secciones?: readonly SeccionDelMenu[];
 }): Miga[] {
   const inicio = club ? rutas.inicioClub(club.slug) : rutas.superAdmin;
   if (!atras || atras.href === inicio) return [];
@@ -328,7 +305,7 @@ function Breadcrumb({
         <nav aria-label="Breadcrumb" className="min-w-0 max-w-full lg:shrink-0">
           <ol className="flex min-w-0 flex-wrap items-baseline gap-x-2 lg:flex-nowrap">
             {migas.map((miga) => (
-              <li key={miga.href} className="flex min-w-0 items-baseline gap-x-2">
+              <li key={miga.etiqueta + miga.href} className="flex min-w-0 items-baseline gap-x-2">
                 <Link
                   href={miga.href}
                   className="truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:max-w-56"
@@ -423,28 +400,32 @@ function NavegacionBarra({
   items: ItemNav[];
   panelSuperAdmin: boolean;
 }) {
+  const link = (item: ItemNav) => (
+    <Link
+      key={`${item.etiqueta}-${item.href}`}
+      href={item.href}
+      aria-current={item.activo ? "page" : undefined}
+      className={cn(
+        panelSuperAdmin ? "px-3 py-2 text-sm" : "rounded-lg px-3 py-2.5 text-sm",
+        item.activo
+          ? "bg-muted font-medium text-foreground"
+          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+      )}
+    >
+      {item.etiqueta}
+      {item.activo ? <span className="mt-1 block h-0.5 w-8 bg-primary" /> : null}
+    </Link>
+  );
+  const alPie = items.filter((item) => item.alPie);
+
   return (
     <nav className="flex flex-1 flex-col gap-1 p-3">
-      {items.map((item) => (
-        <Link
-          key={`${item.etiqueta}-${item.href}`}
-          href={item.href}
-          aria-current={item.activo ? "page" : undefined}
-          className={cn(
-            panelSuperAdmin
-              ? "px-3 py-2 text-sm"
-              : "rounded-lg px-3 py-2.5 text-sm",
-            item.activo
-              ? "bg-muted font-medium text-foreground"
-              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-          )}
-        >
-          {item.etiqueta}
-          {item.activo ? (
-            <span className="mt-1 block h-0.5 w-8 bg-primary" />
-          ) : null}
-        </Link>
-      ))}
+      {items.filter((item) => !item.alPie).map(link)}
+      {alPie.length > 0 ? (
+        <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3">
+          {alPie.map(link)}
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -515,7 +496,7 @@ export function ShellAdmin({
   accion?: React.ReactNode;
   rutas?: RutasShell;
   /** Secciones del menú del club según permisos efectivos (#144). */
-  secciones?: readonly SeccionNavClub[];
+  secciones?: readonly SeccionDelMenu[];
   pie?: React.ReactNode;
   /** Barra fija de alta y edición, del mismo alto que el bloque del usuario. */
   barraAcciones?: React.ReactNode;

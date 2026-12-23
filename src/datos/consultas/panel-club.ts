@@ -15,18 +15,14 @@ import {
 import { divisionesAnioParaAsignar } from "@/datos/consultas/asignacion-roles";
 import { urlYClaveAnon } from "@/datos/env-supabase";
 import { urlEscudoPublico } from "@/dominio/nuevo-club";
+import type { PermisosEfectivos } from "@/dominio/permisos-efectivos";
 import {
+  administraRolesDelClub,
   seccionesNavDelClub,
-  type PermisosEfectivos,
-  type SeccionNavClub,
-} from "@/dominio/permisos-efectivos";
+  type SeccionDelMenu,
+} from "@/dominio/secciones-del-club";
 import { hayRolActivo, fechaHoyIso } from "@/dominio/asignacion-roles";
-import {
-  puedeAdministrarClub,
-  type ClubDelSelector,
-  type PanelesSesion,
-  type SesionApp,
-} from "@/dominio/permisos";
+import type { ClubDelSelector, PanelesSesion, SesionApp } from "@/dominio/permisos";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 import { subtituloDelTopBar } from "@/dominio/top-bar";
 import { supabaseServidor } from "../supabase-servidor";
@@ -38,7 +34,9 @@ export type PanelClubCargado = {
   sesion: SesionApp;
   efectivos: PermisosEfectivos;
   paneles: PanelesSesion;
-  secciones: SeccionNavClub[];
+  secciones: SeccionDelMenu[];
+  /** Crea y edita los roles del club; al simular, vale lo simulado. */
+  administraRoles: boolean;
   clubShell: ClubDelSelector;
   simulacion: DatosBarraSimulacion | null;
   /** Rol bajo el nombre de la pantalla. */
@@ -92,15 +90,19 @@ export async function cargarPanelClub(params: {
       ? simulacion.estado.roles.map((rol) => rol.nombre)
       : null,
   });
+  const administraRoles = administraRolesDelClub({
+    sesion,
+    clubId: club.id,
+    efectivos,
+    simulando: Boolean(simulacion?.estado),
+  });
   return {
     club,
     sesion,
     efectivos,
     paneles,
-    secciones: [
-      ...seccionesNavDelClub(efectivos),
-      ...(puedeAdministrarClub(sesion, club.id) ? (["roles"] as const) : []),
-    ],
+    secciones: seccionesNavDelClub(club.slug, efectivos, administraRoles),
+    administraRoles,
     clubShell: {
       slug: club.slug,
       nombre: club.nombre,

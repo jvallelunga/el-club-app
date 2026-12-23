@@ -13,10 +13,10 @@ export const DESCRIPCION_TORNEOS_SUPER_ADMIN =
   "Los torneos que organiza el Super Admin. Desde acá se crean, se invitan clubes y se suman clubes no afiliados.";
 
 export const DESCRIPCION_ROLES_SUPER_ADMIN =
-  "El Super Admin es el único rol fijo. Los roles de cada club se arman adentro del club: entrá al club y abrí Roles.";
+  "El Super Admin es el único rol fijo. Los roles de cada club se arman adentro del club: entrá al club y abrí Club, pestaña Accesos.";
 
 export const DESCRIPCION_INICIO_CLUB =
-  "El inicio del club, con un resumen y los accesos a sus secciones.";
+  "El inicio del club, con un resumen y las próximas sesiones.";
 
 export const DESCRIPCION_TORNEOS_CLUB =
   "Los torneos que organiza el club y aquellos a los que fue invitado.";

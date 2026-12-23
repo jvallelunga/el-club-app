@@ -30,7 +30,7 @@ export function ListaPlanesDelDia({
     () =>
       puedeGestionar ? (
         <Button asChild>
-          <Link href={`/c/${slug}/planes/nuevo`}>
+          <Link href={`/c/${slug}/entrenamiento/planes/nuevo`}>
             <Plus className="size-4" />
             Armar plan
           </Link>
@@ -65,7 +65,7 @@ export function ListaPlanesDelDia({
           {visibles.map((plan) => (
             <TarjetaDeLista
               key={plan.id}
-              href={`/c/${slug}/planes/${plan.id}`}
+              href={`/c/${slug}/entrenamiento/planes/${plan.id}`}
               media={
                 <IconoDeLista>
                   <CalendarDays aria-hidden />

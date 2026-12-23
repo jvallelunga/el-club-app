@@ -11,10 +11,8 @@ import type {
 } from "@/dominio/asignacion-roles";
 import {
   conteosFiltroLista,
-  etiquetasDeFila,
-  filtrarListaPersonas,
   opcionesFiltroLista,
-  type FiltroListaPersonas,
+  type FiltroVinculo,
 } from "@/dominio/lista-personas";
 import { textoConfirmacionBorrarPersona } from "@/dominio/jugadores";
 import {
@@ -26,17 +24,23 @@ import {
   type EventoTimeline,
   type Persona,
   type PersonaEnFicha,
-  type SeccionFicha,
 } from "@/dominio/personas";
+import { seccionDeLaFicha } from "@/dominio/vista-personas";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { Rol } from "@/dominio/roles";
 import { SeccionRoles } from "./seccion-roles";
 import { PosicionesEnFicha } from "./posiciones-en-ficha";
 import type { DeporteConPosiciones } from "@/dominio/posiciones-de-juego-de-la-persona";
 import {
-  LesionesDeLaPersona,
-  type FichaCargada,
-} from "@/ui/features/lesiones/lesiones-de-la-persona";
+  ColumnaDePersonas,
+  FiltroDeLesion,
+  FiltrosDeporteYDivision,
+  SinPersonaElegida,
+  useFichaALaVista,
+  useListaDePersonas,
+} from "./lista-de-personas";
+import { accionesDeLesiones, type ComandosDeLesiones } from "./personas-con-lesion";
+import { LesionesDeLaPersona } from "@/ui/features/lesiones/lesiones-de-la-persona";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import { BarraDeLista, FiltroDeLista } from "@/ui/compartidos/lista";
@@ -72,7 +76,6 @@ type Props = {
   ) => Promise<ResultadoSimple>;
   habilitarAcceso: (personaId: string, formData: FormData) => Promise<ResultadoSimple>;
   revocarAcceso: (personaId: string) => Promise<ResultadoSimple>;
-  /** Sección Lesiones: solo se pasa con `lesiones.ver` (en algún alcance); sin ella no aparece. */
   posicionesPorPersona?: Record<string, DeporteConPosiciones[]>;
   sumarPosicion?: (
     personaId: string,
@@ -84,15 +87,8 @@ type Props = {
     deporteId: string,
     posicionId: string,
   ) => Promise<ResultadoSimple>;
-  lesiones?: {
-    cargarFicha: (personaId: string) => Promise<FichaCargada>;
-    cargar: (personaId: string, formData: FormData) => Promise<ResultadoConId>;
-    evolucionar: (
-      personaId: string,
-      lesionId: string,
-      formData: FormData,
-    ) => Promise<ResultadoSimple>;
-  };
+  /** Filtro y pestaña de lesiones: solo se pasa con `lesiones.ver` (en algún alcance). */
+  lesiones?: ComandosDeLesiones;
 };
 
 export function PersonasMasterDetail({
@@ -119,52 +115,26 @@ export function PersonasMasterDetail({
   lesiones,
 }: Props) {
   const router = useRouter();
-  const [q, setQ] = useState("");
-  const [deporteId, setDeporteId] = useState("");
-  const [divisionId, setDivisionId] = useState("");
-  const [rol, setRol] = useState("");
-  const [vinculo, setVinculo] = useState<NonNullable<FiltroListaPersonas["vinculo"]>>("todas");
-  const [selId, setSelId] = useState<string | null>(personas[0]?.id ?? null);
+  const {
+    vista,
+    filtro,
+    busqueda,
+    setBusqueda,
+    lista,
+    elegida: sel,
+    cambiarVista,
+    filtrar,
+  } = useListaDePersonas(personas, lesiones ? "opcional" : "oculta");
+  const fichaRef = useFichaALaVista(vista.personaId);
   const [alta, setAlta] = useState(false);
-  const [editando, setEditando] = useState(false);
-  const [seccion, setSeccion] = useState<SeccionFicha>("Datos");
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const editando = sel !== null && editandoId === sel.id;
 
-  const filtro = useMemo<FiltroListaPersonas>(
-    () => ({
-      busqueda: q,
-      deporteId: deporteId || null,
-      divisionId: divisionId || null,
-      rol: rol || null,
-      vinculo,
-    }),
-    [q, deporteId, divisionId, rol, vinculo],
-  );
-
-  const lista = useMemo(
-    () => filtrarListaPersonas(personas, filtro),
-    [personas, filtro],
-  );
-
-  const opciones = useMemo(
+  const { roles: opcionesDeRol } = useMemo(
     () => opcionesFiltroLista(personas, filtro),
     [personas, filtro],
   );
-
-  const conteos = useMemo(
-    () => conteosFiltroLista(personas, filtro),
-    [personas, filtro],
-  );
-
-  const divisionesVisibles = useMemo(
-    () =>
-      deporteId
-        ? opciones.divisiones.filter((d) => d.deporteId === deporteId)
-        : opciones.divisiones,
-    [opciones.divisiones, deporteId],
-  );
-
-  const sel: PersonaEnFicha | null =
-    (selId && personas.find((p) => p.id === selId)) || lista[0] || null;
+  const conteos = useMemo(() => conteosFiltroLista(personas, filtro), [personas, filtro]);
 
   const eventos = useMemo(
     () =>
@@ -182,6 +152,7 @@ export function PersonasMasterDetail({
   const seccionesVisibles = SECCIONES_FICHA.filter(
     (nombre) => nombre !== "Lesiones" || Boolean(lesiones),
   );
+  const seccion = seccionDeLaFicha(vista, seccionesVisibles);
 
   const accionAlta = useMemo(
     () => (
@@ -189,13 +160,13 @@ export function PersonasMasterDetail({
         type="button"
         onClick={() => {
           setAlta((v) => !v);
-          setEditando(false);
+          setEditandoId(null);
         }}
       >
         {alta ? "Cerrar alta" : "+ Nueva persona"}
       </Button>
     ),
-    [alta, setAlta, setEditando],
+    [alta, setAlta, setEditandoId],
   );
   const accionEnTopBar = useAccionDeLista(accionAlta);
 
@@ -221,36 +192,28 @@ export function PersonasMasterDetail({
       ) : null}
 
       <BarraDeLista
-        busqueda={q}
-        onBuscar={setQ}
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
         placeholder="Nombre, apellido o documento"
       >
+        <FiltrosDeporteYDivision
+          personas={personas}
+          filtro={filtro}
+          filtrar={filtrar}
+          nombresDeportes={Object.fromEntries(
+            (deportesClub ?? []).map((deporte) => [deporte.id, deporte.etiqueta]),
+          )}
+        />
         <FiltroDeLista
-          etiqueta="Deporte"
-          valor={deporteId}
-          onCambiar={(valor) => {
-            setDeporteId(valor);
-            setDivisionId("");
-          }}
+          etiqueta="Rol"
+          valor={vista.rol ?? ""}
+          onCambiar={(valor) => filtrar({ rol: valor || null })}
         >
           <option value="">Todos</option>
-          {opciones.deportes.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.nombre} ({d.cantidad})
-            </option>
-          ))}
-        </FiltroDeLista>
-        <FiltroDeLista etiqueta="División" valor={divisionId} onCambiar={setDivisionId}>
-          <option value="">Todas</option>
-          {divisionesVisibles.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.nombre} ({d.cantidad})
-            </option>
-          ))}
-        </FiltroDeLista>
-        <FiltroDeLista etiqueta="Rol" valor={rol} onCambiar={setRol}>
-          <option value="">Todos</option>
-          {opciones.roles.map((r) => (
+          {vista.rol && !opcionesDeRol.some((r) => r.nombre === vista.rol) ? (
+            <option value={vista.rol}>{vista.rol} (0)</option>
+          ) : null}
+          {opcionesDeRol.map((r) => (
             <option key={r.nombre} value={r.nombre}>
               {r.nombre} ({r.cantidad})
             </option>
@@ -258,65 +221,37 @@ export function PersonasMasterDetail({
         </FiltroDeLista>
         <FiltroDeLista
           etiqueta="Vínculo"
-          valor={vinculo}
+          valor={vista.vinculo}
           onCambiar={(valor) =>
-            setVinculo(valor as NonNullable<FiltroListaPersonas["vinculo"]>)
+            filtrar({ vinculo: valor as FiltroVinculo })
           }
         >
           <option value="todas">Todas ({conteos.todas})</option>
           <option value="con">Con vínculo ({conteos.conVinculo})</option>
           <option value="sin">Sin vínculo ({conteos.sinVinculo})</option>
         </FiltroDeLista>
+        {lesiones ? (
+          <FiltroDeLesion personas={personas} filtro={filtro} filtrar={filtrar} />
+        ) : null}
       </BarraDeLista>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
-        <aside className="flex max-h-[70vh] flex-col rounded-xl border border-border bg-card p-3">
-          <ul className="min-h-0 flex-1 overflow-y-auto">
-            {lista.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelId(p.id);
-                    setEditando(false);
-                    setSeccion("Datos");
-                  }}
-                  className={
-                    sel?.id === p.id
-                      ? "w-full rounded-lg bg-muted px-2 py-2 text-left"
-                      : "w-full rounded-lg px-2 py-2 text-left hover:bg-muted/50"
-                  }
-                >
-                  <span className="block text-sm font-medium">
-                    {p.apellido}, {p.nombre}
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    DNI {p.documento}
-                  </span>
-                  <span className="mt-1 flex flex-wrap gap-1">
-                    {etiquetasDeFila(p.vinculos, anioEnCurso).map((etiqueta) => (
-                      <span
-                        key={etiqueta}
-                        className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
-                      >
-                        {etiqueta}
-                      </span>
-                    ))}
-                  </span>
-                </button>
-              </li>
-            ))}
-            {lista.length === 0 ? (
-              <li className="px-2 py-6 text-center text-sm text-muted-foreground">
-                No hay personas para mostrar.
-              </li>
-            ) : null}
-          </ul>
-        </aside>
+        <ColumnaDePersonas
+          lista={lista}
+          elegidaId={sel?.id ?? null}
+          anioEnCurso={anioEnCurso}
+          onElegir={(personaId) => {
+            cambiarVista({ personaId, seccion: null });
+            setEditandoId(null);
+          }}
+        />
 
-        <section className="rounded-xl border border-border bg-card p-4">
+        <section
+          ref={fichaRef}
+          className="scroll-mt-28 rounded-xl border border-border bg-card p-4"
+        >
           {!sel ? (
-            <p className="text-sm text-muted-foreground">Elegí una persona.</p>
+            <SinPersonaElegida pedida={vista.personaId !== null} />
           ) : editando ? (
             <FormularioEditar
               key={sel.id}
@@ -327,8 +262,8 @@ export function PersonasMasterDetail({
                   titulo={`¿Eliminar a ${sel.apellido}, ${sel.nombre}?`}
                   eliminar={() => borrar(sel.id)}
                   alEliminar={() => {
-                    setEditando(false);
-                    setSelId(null);
+                    setEditandoId(null);
+                    cambiarVista({ personaId: null });
                     router.refresh();
                   }}
                 >
@@ -338,11 +273,11 @@ export function PersonasMasterDetail({
                   ) : null}
                 </BotonEliminar>
               }
-              onCancelar={() => setEditando(false)}
+              onCancelar={() => setEditandoId(null)}
               onGuardar={async (formData) => {
                 const r = await editar(sel.id, formData);
                 if (r.ok) {
-                  setEditando(false);
+                  setEditandoId(null);
                   router.refresh();
                 }
                 return r;
@@ -366,7 +301,7 @@ export function PersonasMasterDetail({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setEditando(true)}
+                    onClick={() => setEditandoId(sel.id)}
                   >
                     Editar
                   </Button>
@@ -379,7 +314,7 @@ export function PersonasMasterDetail({
                   <button
                     key={nombre}
                     type="button"
-                    onClick={() => setSeccion(nombre)}
+                    onClick={() => cambiarVista({ personaId: sel.id, seccion: nombre })}
                     className={
                       seccion === nombre
                         ? "rounded-md bg-muted px-2.5 py-1 text-sm font-medium"
@@ -472,10 +407,9 @@ export function PersonasMasterDetail({
                   personaId={sel.id}
                   nombrePersona={`${sel.apellido}, ${sel.nombre}`}
                   cargarFicha={lesiones.cargarFicha}
-                  acciones={{
-                    cargar: (fd) => lesiones.cargar(sel.id, fd),
-                    evolucionar: (lesionId, fd) => lesiones.evolucionar(sel.id, lesionId, fd),
-                  }}
+                  acciones={accionesDeLesiones(lesiones, sel.id, () =>
+                    cambiarVista({ personaId: sel.id, seccion: "Lesiones" }),
+                  )}
                 />
               ) : null}
 

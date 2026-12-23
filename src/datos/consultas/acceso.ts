@@ -41,7 +41,8 @@ export async function adminDelClubRequerido(
   return sesion;
 }
 
-function irAAccesoRestringido(slug: string, seccion: string): never {
+/** Para las páginas cuyo acceso no se resuelve con un solo permiso. */
+export function irAAccesoRestringido(slug: string, seccion: string): never {
   const q = new URLSearchParams({ seccion });
   redirect(`/c/${slug}/acceso-restringido?${q.toString()}`);
 }

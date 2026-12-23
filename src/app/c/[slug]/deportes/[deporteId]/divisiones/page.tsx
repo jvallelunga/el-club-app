@@ -42,7 +42,7 @@ export default async function PaginaDivisionesDelDeporte({
     permiso: {
       codigos: ["deportes.ver", "divisiones_anio.ver"],
       enAlgunAlcance: true,
-      seccion: "Divisiones",
+      seccion: "Actividades y divisiones",
     },
   });
 
@@ -62,7 +62,7 @@ export default async function PaginaDivisionesDelDeporte({
 
   return (
     <ShellAdmin
-      titulo="Actividades"
+      titulo="Actividades y divisiones"
       subtitulo={subtitulo}
       atras={{ href: `/c/${club.slug}/deportes`, etiqueta: "Volver a Deportes" }}
       club={clubShell}

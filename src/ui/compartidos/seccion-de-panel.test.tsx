@@ -51,4 +51,15 @@ describe("SeccionDePanel", () => {
     expect(html.indexOf("Quiénes administran.")).toBeLessThan(html.indexOf("2 Admins"));
     expect(html.indexOf("2 Admins")).toBeLessThan(html.indexOf("<form>"));
   });
+
+  it("pone las pestañas de la sección arriba de la descripción", () => {
+    const html = renderToStaticMarkup(
+      <SeccionDePanel pestanas={<nav />} descripcion="Las sedes del club.">
+        <form />
+      </SeccionDePanel>,
+    );
+
+    expect(html.startsWith(`${APERTURA_DEL_CONTENEDOR}<nav></nav>`)).toBe(true);
+    expect(html.indexOf("<nav>")).toBeLessThan(html.indexOf("Las sedes del club."));
+  });
 });

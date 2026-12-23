@@ -12,7 +12,7 @@ Los deportes de tu club los habilita quien administra la app. Vos ves los que ya
    - **1 división** o **N divisiones**
    - **Jugadores (n)**, con el número del año en curso
 
-Los dos primeros abren las [actividades y divisiones](Gestionar-divisiones-de-un-deporte) de ese deporte. **Jugadores** abre [quiénes están en algún plantel](Ver-jugadores-de-un-deporte) ese año.
+Los dos primeros abren las [actividades y divisiones](Gestionar-divisiones-de-un-deporte) de ese deporte. **Jugadores** abre [Personas con ese deporte elegido](Gestionar-personas), si tenés permiso para ver todas las Personas; si no, ves solo el número.
 
 Si todavía no hay deportes habilitados, la pantalla dice «Todavía no hay deportes habilitados. Los habilita el Super Admin.»
 

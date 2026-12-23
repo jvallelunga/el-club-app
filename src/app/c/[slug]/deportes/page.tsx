@@ -13,6 +13,7 @@ import { participacionesEnPlantelDelClub } from "@/datos/consultas/jugadores";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { deportesDelClub, deportesParaHabilitar } from "@/dominio/deportes";
 import { cantidadJugadoresPorDeporteEnElAnio } from "@/dominio/jugadores";
+import { veTodasLasPersonas } from "@/dominio/secciones-del-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
   simularCombinacionDeRoles,
@@ -29,7 +30,7 @@ export default async function PaginaDeportesDelClub({
 }) {
   const { slug } = await params;
   const ruta = `/c/${slug}/deportes`;
-  const { club, paneles, secciones, clubShell, simulacion, sesion, subtitulo} = await cargarPanelClub({
+  const { club, paneles, secciones, clubShell, simulacion, sesion, efectivos, subtitulo } = await cargarPanelClub({
     slug,
     siguiente: ruta,
     permiso: {
@@ -89,6 +90,7 @@ export default async function PaginaDeportesDelClub({
         vinculosJugador={participaciones}
         deportesConPlantel={plantel.deporteIds}
         puedeHabilitar={puedeHabilitar}
+        veTodasLasPersonas={veTodasLasPersonas(efectivos)}
         sumar={sumarDeporteAlClub.bind(null, club.id)}
         quitar={quitarDeporteDelClub.bind(null, club.id)}
       />

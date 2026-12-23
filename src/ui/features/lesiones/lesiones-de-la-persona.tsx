@@ -16,22 +16,19 @@ export function LesionesDeLaPersona({
   nombrePersona,
   cargarFicha,
   acciones,
-  inicial = null,
 }: {
   personaId: string;
   nombrePersona?: string;
   cargarFicha: (personaId: string) => Promise<FichaCargada>;
   acciones: AccionesLesiones;
-  inicial?: FichaCargada | null;
 }) {
-  const [ficha, setFicha] = useState<FichaCargada | null>(inicial);
+  const [ficha, setFicha] = useState<FichaCargada | null>(null);
 
   const recargar = useCallback(async () => {
     setFicha(await cargarFicha(personaId));
   }, [cargarFicha, personaId]);
 
   useEffect(() => {
-    if (inicial) return;
     let vigente = true;
     void cargarFicha(personaId).then((f) => {
       if (vigente) setFicha(f);
@@ -39,7 +36,7 @@ export function LesionesDeLaPersona({
     return () => {
       vigente = false;
     };
-  }, [cargarFicha, personaId, inicial]);
+  }, [cargarFicha, personaId]);
 
   if (!ficha) return <p className="text-sm text-muted-foreground">Cargando lesiones…</p>;
   if (!ficha.ok) {

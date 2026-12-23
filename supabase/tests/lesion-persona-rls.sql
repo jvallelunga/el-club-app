@@ -455,6 +455,68 @@ begin
 end $$;
 select pg_temp.salir();
 
+-- Personas con lesión (#243): nombre y plantel de quien alcanza lesiones.ver.
+select pg_temp.entrar('kine');
+do $$
+declare
+  v_n int;
+begin
+  select count(distinct persona_id) into v_n
+  from public.personas_con_lesion(pg_temp.id('club'));
+  if v_n <> 3 then
+    raise exception 'El rol de club debería ver a las 3 Personas con lesión, vio %', v_n;
+  end if;
+  select count(*) into v_n from public.personas_con_lesion(pg_temp.id('club_otro'));
+  if v_n <> 0 then raise exception 'No debería ver Personas de otro club'; end if;
+  -- El documento y el contacto siguen atados a personas.ver.
+  select count(*) into v_n from public.persona where id <> pg_temp.id('p_kine');
+  if v_n <> 0 then
+    raise exception 'Con lesiones.ver no debería leer la tabla de Personas, vio %', v_n;
+  end if;
+end $$;
+select pg_temp.salir();
+
+select pg_temp.entrar('dt');
+do $$
+declare
+  v_n int;
+begin
+  select count(distinct persona_id) into v_n
+  from public.personas_con_lesion(pg_temp.id('club'));
+  if v_n <> 2 then
+    raise exception 'El DT de M18 debería ver a Ana y a Leo, vio %', v_n;
+  end if;
+  if exists (
+    select 1 from public.personas_con_lesion(pg_temp.id('club'))
+    where division is distinct from 'M18' or persona_id = pg_temp.id('nico')
+  ) then
+    raise exception 'El DT de M18 no debería ver a nadie de otra división';
+  end if;
+  select count(*) into v_n from public.plantel_jugador;
+  if v_n <> 2 then
+    raise exception 'El DT de M18 debería leer solo su plantel, vio %', v_n;
+  end if;
+end $$;
+select pg_temp.salir();
+
+select pg_temp.entrar('pf');
+do $$
+begin
+  if exists (select 1 from public.personas_con_lesion(pg_temp.id('club'))) then
+    raise exception 'Sin lesiones.ver no debería saber quién tuvo una lesión';
+  end if;
+end $$;
+select pg_temp.salir();
+
+select pg_temp.entrar('otro');
+do $$
+begin
+  if exists (select 1 from public.personas_con_lesion(pg_temp.id('club'))) then
+    raise exception 'El Admin de otro club no debería ver Personas con lesión';
+  end if;
+end $$;
+select pg_temp.salir();
+
 -- Los permisos nuevos existen en el catálogo SQL y valen en un rol de división-año.
 do $$
 begin

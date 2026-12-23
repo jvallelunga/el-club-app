@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import type { ConteosAsistencia } from "@/dominio/asistencia";
 import type { ContenidoEnLista } from "@/dominio/contenidos";
 import type { SedeParaEsquema } from "@/dominio/esquema-semanal";
@@ -103,6 +103,14 @@ import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import { CatalogoRoles } from "@/ui/features/roles/catalogo-roles";
 import { SeccionRoles } from "@/ui/features/personas/seccion-roles";
+import type { PersonaEnFicha } from "@/dominio/personas";
+import { PersonasMasterDetail } from "@/ui/features/personas/personas-master-detail";
+import { PersonasConLesion } from "@/ui/features/personas/personas-con-lesion";
+import { AdminsDelClub } from "@/ui/features/admin/admins-del-club";
+import { PestanasDeSeccion } from "@/ui/compartidos/pestanas-de-seccion";
+import type { PersonaEnLista } from "@/dominio/lista-personas";
+import type { FichaDeLesiones } from "@/dominio/lesiones";
+import type { PestanaDeSeccion } from "@/dominio/secciones-del-club";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import { DivisionesDelDeporte } from "@/ui/features/deportes/divisiones-del-deporte";
 import { CatalogoDeportes } from "@/ui/features/deportes/catalogo-deportes";
@@ -168,6 +176,90 @@ const PALETAS = {
 } as const;
 
 type ClavePaleta = keyof typeof PALETAS;
+
+const PESTANAS_CATALOGO: PestanaDeSeccion<string>[] = [
+  { clave: "general", etiqueta: "General", href: "/design-system" },
+  { clave: "sedes", etiqueta: "Sedes", href: "/design-system" },
+  { clave: "accesos", etiqueta: "Accesos", href: "/design-system" },
+];
+
+function personaConLesionCatalogo(
+  datos: Pick<PersonaEnLista, "id" | "nombre" | "apellido" | "lesion">,
+  division: string,
+): PersonaEnLista {
+  return {
+    ...datos,
+    vinculos: [
+      {
+        id: `${datos.id}-jugador`,
+        tipo: "jugador",
+        etiqueta: `Jugador · ${division}`,
+        rol: "Jugador",
+        deporteId: "rugby",
+        deporte: "Rugby",
+        divisionId: division.toLowerCase(),
+        division,
+      },
+    ],
+  };
+}
+
+const PERSONAS_CON_LESION_CATALOGO: PersonaEnLista[] = [
+  personaConLesionCatalogo(
+    { id: "demo-diego", nombre: "Diego", apellido: "Ejemplo", lesion: "reposo_total" },
+    "M17",
+  ),
+  personaConLesionCatalogo(
+    { id: "demo-marta", nombre: "Marta", apellido: "Prueba", lesion: "diferenciado" },
+    "M19",
+  ),
+];
+
+const PERSONAS_CATALOGO: PersonaEnFicha[] = PERSONAS_CON_LESION_CATALOGO.map(
+  (persona, indice) => ({
+    ...persona,
+    vinculos: [...persona.vinculos],
+    documento: `4000000${indice}`,
+    nacimiento: "2009-05-01",
+    sexo: "M",
+    email: null,
+    telefono: null,
+    fotoUrl: null,
+    fotoNoSePudoMostrar: false,
+    comoJugador: [],
+    comoStaff: [],
+    asignaciones: [],
+    nombresDeportes: ["Rugby"],
+  }),
+);
+
+const FICHA_LESIONES_CATALOGO: FichaDeLesiones = {
+  puedeGestionar: true,
+  lesiones: [
+    {
+      id: "demo-lesion",
+      clubId: "club-ejemplo",
+      personaId: "demo-diego",
+      fechaInicio: "2026-12-10",
+      estado: "reposo_total",
+      zonaCuerpo: "rodilla",
+      descripcion: "Esguince",
+      lateralidad: "derecha",
+      origen: "entrenamiento",
+      severidad: "moderada",
+      fechaEstimadaAlta: "2027-01-15",
+      fechaAltaReal: null,
+      notas: null,
+      evolucion: [],
+    },
+  ],
+};
+
+const COMANDOS_LESIONES_CATALOGO = {
+  cargarFicha: async () => ({ ok: true as const, ...FICHA_LESIONES_CATALOGO }),
+  cargar: async () => ({ ok: true as const, id: "demo" }),
+  evolucionar: async () => ({ ok: true as const }),
+};
 
 const CONTENIDOS_CATALOGO: ContenidoEnLista[] = [
   {
@@ -735,7 +827,8 @@ export function CatalogoDesignSystem() {
           />
           <InicioClub
             slug="club-atletico-ejemplo"
-            descripcion="El inicio del club, con un resumen y los accesos a sus secciones."
+            descripcion="El inicio del club, con un resumen y las próximas sesiones."
+            veTodasLasPersonas
             resumen={{
               jugadores: 18,
               lesionados: 4,
@@ -761,6 +854,46 @@ export function CatalogoDesignSystem() {
             puedeGestionar
             cargar={async () => ({ ok: true, id: "demo" })}
           />
+          <PestanasDeSeccion etiqueta="Club" pestanas={PESTANAS_CATALOGO} activa="accesos" />
+          <div id="personas-con-lesion">
+            <Suspense>
+              <PersonasConLesion
+                personas={PERSONAS_CON_LESION_CATALOGO}
+                anioEnCurso={2026}
+                lesiones={COMANDOS_LESIONES_CATALOGO}
+              />
+            </Suspense>
+          </div>
+          <Suspense>
+            <PersonasMasterDetail
+              personas={PERSONAS_CATALOGO}
+              clubSlug="club-ejemplo"
+              roles={[]}
+              divisionesAnio={[]}
+              anioEnCurso={2026}
+              cargar={async () => ({ ok: true })}
+              editar={async () => ({ ok: true })}
+              borrar={async () => ({ ok: true })}
+              asignarRol={async () => ({ ok: true, id: "demo" })}
+              revocarAsignacion={async () => ({ ok: true })}
+              habilitarAcceso={async () => ({ ok: true })}
+              revocarAcceso={async () => ({ ok: true })}
+              lesiones={COMANDOS_LESIONES_CATALOGO}
+            />
+          </Suspense>
+          <Suspense>
+            <AdminsDelClub
+              nombreClub="Club Atlético Ejemplo"
+              admins={[{ usuarioId: "u1", nombre: "Ana Pérez", email: "ana@ejemplo.com" }]}
+              invitaciones={[{ id: "i1", email: "leo@ejemplo.com" }]}
+              usuarioId="u2"
+              esSuperAdmin={false}
+              invitar={async () => ({ ok: true, aceptadaDeInmediato: false, linkEnviado: true })}
+              quitar={async () => ({ ok: true })}
+              cancelar={async () => ({ ok: true })}
+              reenviar={async () => ({ ok: true })}
+            />
+          </Suspense>
           <CatalogoRoles
             roles={[
               {
@@ -1425,7 +1558,7 @@ export function CatalogoDesignSystem() {
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <NumeroAcento valor="18" etiqueta="Plantel" />
-            <NumeroAcento valor="4" etiqueta="Candidatos" />
+            <NumeroAcento valor="4" etiqueta="Lesionados" href="#personas-con-lesion" />
             <NumeroAcento valor="1" etiqueta="Conflicto" />
           </div>
           <p className="text-sm text-muted-foreground">

@@ -65,7 +65,7 @@ export function FormularioPlanDelDia({
         setError(resultado.error);
         return;
       }
-      router.push(`/c/${slug}/planes/${resultado.id}`);
+      router.push(`/c/${slug}/entrenamiento/planes/${resultado.id}`);
       router.refresh();
     });
   }
@@ -158,7 +158,7 @@ export function FormularioPlanDelDia({
 
       <BotoneraDeFormulario
         formId="formulario-plan"
-        cancelarHref={`/c/${slug}/planes`}
+        cancelarHref={`/c/${slug}/entrenamiento/planes`}
         etiqueta="Guardar plan"
         pendiente={pendiente}
       />

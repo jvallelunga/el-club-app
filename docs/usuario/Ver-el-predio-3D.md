@@ -4,7 +4,7 @@ El predio es la sede en 3D: el área del predio con pasto, cada instalación con
 
 ## En la pantalla de la sede
 
-1. En el menú, entrá a **Sedes** y elegí la sede.
+1. Al pie del menú, entrá a **Club**, abrí la pestaña **Sedes** y elegí la sede.
 2. Bajá hasta **Predio**, debajo de los datos de la sede y de **Instalaciones**.
 3. Mirá el predio:
    - Para girar alrededor, arrastrá con el mouse o con un dedo.

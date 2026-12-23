@@ -8,7 +8,8 @@
  *
  * En la base se guarda solo el dominio base (`club.dominio_base`). Las
  * superficies conocidas viven acá, en código, y se pueden sumar después.
- * Sin dominio propio, el fallback es `/c/<slug>/<superficie>`.
+ * Sin dominio propio, el administrador vive en `/c/<slug>` y el resto en
+ * `/c/<slug>/<superficie>`.
  */
 
 export const SUPERFICIES_APP = ["admin", "vivo"] as const;
@@ -68,7 +69,7 @@ export function rutaFallbackClub(
   slug: string,
   superficie: SuperficieApp,
 ): string {
-  return `/c/${slug}/${superficie}`;
+  return superficie === "admin" ? `/c/${slug}` : `/c/${slug}/${superficie}`;
 }
 
 export function hostSuperficie(

@@ -14,12 +14,15 @@ function EncabezadoPanel({ children }: { children: ReactNode }) {
  * cada bloque. `EncabezadoPanel` no se exporta para que la descripción vaya siempre acá.
  */
 export function SeccionDePanel({
+  pestanas,
   descripcion,
   detalle,
   media,
   accion,
   children,
 }: {
+  /** Pestañas de la sección, arriba de todo. */
+  pestanas?: ReactNode;
   descripcion?: ReactNode;
   /** Va debajo de la descripción: un conteo o una etiqueta. */
   detalle?: ReactNode;
@@ -27,11 +30,12 @@ export function SeccionDePanel({
   media?: ReactNode;
   /** Acción de la pantalla cuando no está en el top bar. */
   accion?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const hayTexto = Boolean(descripcion || detalle || media);
   return (
     <div className="flex w-full flex-col gap-6">
+      {pestanas}
       {hayTexto || accion ? (
         <div className="flex flex-wrap items-end justify-between gap-3">
           {hayTexto ? (

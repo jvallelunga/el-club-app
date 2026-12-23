@@ -39,148 +39,18 @@ describe("itemsNav", () => {
     ]);
   });
 
-  it("dentro de un club muestra el Panel del club, igual para el Super Admin y el Admin", () => {
-    expect(
-      itemsNav({
-        club: CLUB,
-        activo: "inicio",
-        rutas: RUTAS_SHELL_APP,
-      }).map((item) => item.etiqueta),
-    ).toEqual(["Inicio", "Club", "Sedes", "Deportes", "Torneos", "Contenidos", "Planes", "Rutinas", "Personas", "Lesionados", "Admins", "Roles"]);
-  });
-
-  it("en Admin de un solo club muestra Inicio, Club, Sedes, Deportes, Personas, Lesionados y Admins, sin Clubes", () => {
-    expect(
-      itemsNav({
-        club: CLUB,
-        activo: "admins",
-        rutas: RUTAS_SHELL_APP,
-      }),
-    ).toEqual([
+  it("dentro de un club muestra las seis secciones, con Club al pie", () => {
+    expect(itemsNav({ club: CLUB, activo: "personas", rutas: RUTAS_SHELL_APP })).toEqual([
+      { etiqueta: "Inicio", href: "/c/club-de-ejemplo-del-norte", activo: false },
+      { etiqueta: "Deportes", href: "/c/club-de-ejemplo-del-norte/deportes", activo: false },
       {
-        etiqueta: "Inicio",
-        href: "/c/club-de-ejemplo-del-norte",
+        etiqueta: "Entrenamiento",
+        href: "/c/club-de-ejemplo-del-norte/entrenamiento",
         activo: false,
       },
-      {
-        etiqueta: "Club",
-        href: "/c/club-de-ejemplo-del-norte/club",
-        activo: false,
-      },
-      {
-        etiqueta: "Sedes",
-        href: "/c/club-de-ejemplo-del-norte/sedes",
-        activo: false,
-      },
-      {
-        etiqueta: "Deportes",
-        href: "/c/club-de-ejemplo-del-norte/deportes",
-        activo: false,
-      },
-      {
-        etiqueta: "Torneos",
-        href: "/c/club-de-ejemplo-del-norte/torneos",
-        activo: false,
-      },
-      {
-        etiqueta: "Contenidos",
-        href: "/c/club-de-ejemplo-del-norte/contenidos",
-        activo: false,
-      },
-      {
-        etiqueta: "Planes",
-        href: "/c/club-de-ejemplo-del-norte/planes",
-        activo: false,
-      },
-      {
-        etiqueta: "Rutinas",
-        href: "/c/club-de-ejemplo-del-norte/rutinas",
-        activo: false,
-      },
-      {
-        etiqueta: "Personas",
-        href: "/c/club-de-ejemplo-del-norte/personas",
-        activo: false,
-      },
-      {
-        etiqueta: "Lesionados",
-        href: "/c/club-de-ejemplo-del-norte/lesiones",
-        activo: false,
-      },
-      {
-        etiqueta: "Admins",
-        href: "/c/club-de-ejemplo-del-norte/admins",
-        activo: true,
-      },
-      {
-        etiqueta: "Roles",
-        href: "/c/club-de-ejemplo-del-norte/roles",
-        activo: false,
-      },
-    ]);
-  });
-
-  it("el menú del Panel del club nunca lleva Clubes ni el catálogo de deportes", () => {
-    for (const activo of ["inicio", "sedes", "deportes-club"] as const) {
-      const etiquetas = itemsNav({ club: CLUB, activo, rutas: RUTAS_SHELL_APP }).map((item) => item.etiqueta);
-      expect(etiquetas).not.toContain("Clubes");
-      expect(etiquetas).not.toContain("Deportes del club");
-    }
-  });
-
-  it("marca Sedes como activo con la ruta real", () => {
-    const items = itemsNav({
-      club: CLUB,
-      activo: "sedes",
-      rutas: RUTAS_SHELL_APP,
-    });
-    expect(items.map((item) => item.etiqueta)).toEqual([
-      "Inicio",
-      "Club",
-      "Sedes",
-      "Deportes",
-      "Torneos",
-      "Contenidos",
-      "Planes",
-      "Rutinas",
-      "Personas",
-      "Lesionados",
-      "Admins",
-      "Roles",
-    ]);
-    expect(items[2]).toEqual({
-      etiqueta: "Sedes",
-      href: "/c/club-de-ejemplo-del-norte/sedes",
-      activo: true,
-    });
-  });
-
-  it("marca Personas como activo, entre Contenidos y Lesionados", () => {
-    const items = itemsNav({
-      club: CLUB,
-      activo: "personas",
-      rutas: RUTAS_SHELL_APP,
-    });
-    expect(items.map((item) => item.etiqueta)).toEqual([
-      "Inicio",
-      "Club",
-      "Sedes",
-      "Deportes",
-      "Torneos",
-      "Contenidos",
-      "Planes",
-      "Rutinas",
-      "Personas",
-      "Lesionados",
-      "Admins",
-      "Roles",
-    ]);
-    expect(items.filter((item) => item.activo)).toEqual([
-      {
-        etiqueta: "Personas",
-        href: "/c/club-de-ejemplo-del-norte/personas",
-        activo: true,
-      },
+      { etiqueta: "Torneos", href: "/c/club-de-ejemplo-del-norte/torneos", activo: false },
+      { etiqueta: "Personas", href: "/c/club-de-ejemplo-del-norte/personas", activo: true },
+      { etiqueta: "Club", href: "/c/club-de-ejemplo-del-norte/club", activo: false, alPie: true },
     ]);
   });
 
@@ -205,9 +75,21 @@ describe("itemsNav", () => {
         club: CLUB,
         activo: "deportes-club",
         rutas: RUTAS_SHELL_APP,
-        secciones: ["inicio", "deportes-club"],
+        secciones: [{ clave: "inicio" }, { clave: "deportes-club" }],
       }).map((item) => item.etiqueta),
     ).toEqual(["Inicio", "Deportes"]);
+  });
+
+  it("una sección con pestañas enlaza a la primera permitida, sin pasar por la redirección", () => {
+    const href = `/c/${CLUB.slug}/club/accesos`;
+    expect(
+      itemsNav({
+        club: CLUB,
+        activo: "club",
+        rutas: RUTAS_SHELL_APP,
+        secciones: [{ clave: "club", href }],
+      }),
+    ).toEqual([{ etiqueta: "Club", href, activo: true, alPie: true }]);
   });
 });
 
@@ -309,16 +191,17 @@ describe("migasDeLaPantalla", () => {
   });
 
   it("suma los niveles intermedios después de la sección", () => {
-    const sede = { etiqueta: "Sede Norte", href: `/c/${CLUB.slug}/sedes/1` };
+    const sedes = { etiqueta: "Sedes", href: `/c/${CLUB.slug}/club/sedes` };
+    const sede = { etiqueta: "Sede Norte", href: `/c/${CLUB.slug}/club/sedes/1` };
     expect(
       migasDeLaPantalla({
         club: CLUB,
-        activo: "sedes",
+        activo: "club",
         atras: { href: sede.href },
-        camino: [sede],
+        camino: [sedes, sede],
         rutas: RUTAS_SHELL_APP,
       }),
-    ).toEqual([{ etiqueta: "Sedes", href: `/c/${CLUB.slug}/sedes` }, sede]);
+    ).toEqual([{ etiqueta: "Club", href: `/c/${CLUB.slug}/club` }, sedes, sede]);
   });
 
   it("no enlaza una sección que los permisos no muestran en el menú", () => {
@@ -328,7 +211,7 @@ describe("migasDeLaPantalla", () => {
         activo: "torneos",
         atras: { href: `/c/${CLUB.slug}/torneos` },
         rutas: RUTAS_SHELL_APP,
-        secciones: ["inicio"],
+        secciones: [{ clave: "inicio" }],
       }),
     ).toEqual([]);
   });

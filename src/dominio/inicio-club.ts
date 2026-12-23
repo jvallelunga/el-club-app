@@ -1,6 +1,6 @@
 /**
  * Inicio del panel del club: conteos y próximas sesiones de la semana.
- * Cada número se acota a lo que el usuario ya puede ver en Deportes o Lesionados.
+ * Cada número se acota a lo que el usuario ya puede ver en Deportes o Personas.
  */
 
 import { DIAS_DE_SEMANA } from "./esquema-semanal";

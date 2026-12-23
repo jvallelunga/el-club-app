@@ -9,7 +9,7 @@ El nombre es solo descriptivo. La condición de la actividad y la de la divisió
 1. En el menú, entrá a **Deportes**.
 2. En un deporte habilitado, tocá el nombre o el enlace de actividades o de divisiones.
 
-La pantalla se llama **Actividades**. Dice que cada actividad agrupa las divisiones de ese deporte, y que para estar en una división hay que cumplir la condición de la actividad y la de la división.
+La pantalla se llama **Actividades y divisiones**. Dice que cada actividad agrupa las divisiones de ese deporte, y que para estar en una división hay que cumplir la condición de la actividad y la de la división.
 
 ## Crear una actividad
 
@@ -62,5 +62,5 @@ Tocá el lápiz de la actividad y, abajo a la izquierda, el botón rojo.
 
 - Si el deporte está archivado, no aparece **Nueva actividad**.
 - Al migrar, cada deporte que el club ya tenía recibió una actividad con el nombre de ese deporte, y sus divisiones pasaron ahí. La condición que el club le había sumado a ese deporte quedó en esa actividad.
-- Quiénes están en los planteles de ese deporte, en un año, se listan en [Ver jugadores de un deporte](Ver-jugadores-de-un-deporte).
+- Para ver juntas a las personas de ese deporte en el año en curso, usá el filtro **Deporte** de [Personas](Gestionar-personas).
 - La condición de la actividad también se explica en [Poner la condición de una actividad](Sumar-una-condicion-del-club-a-un-deporte).

@@ -103,7 +103,6 @@ async function revalidarDivision(clubId: string, deporteId: string, divisionId: 
   revalidatePath(`/c/${club.slug}/deportes/${deporteId}/divisiones`);
   revalidatePath(`/c/${club.slug}/deportes/${deporteId}/divisiones/${divisionId}`);
   revalidatePath(`/c/${club.slug}/personas`);
-  revalidatePath(`/c/${club.slug}/socios`);
 }
 
 /** Excluye a quien está en el plantel. Pide motivo y lo saca de los candidatos. */

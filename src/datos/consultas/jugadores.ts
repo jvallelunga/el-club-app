@@ -17,22 +17,17 @@ type FilaDivisionAnio = {
 };
 
 /**
- * Planteles del club. Con deporte y año, solo esa división-año. La unión la
- * arma el dominio: un socio en dos divisiones es un jugador de ese deporte.
+ * Planteles del club. La unión la arma el dominio: un socio en dos divisiones
+ * es un jugador de ese deporte.
  */
 export async function participacionesEnPlantelDelClub(
   clubId: string,
-  filtro?: { deporteId?: string; anio?: number },
 ): Promise<ParticipacionEnPlantel[]> {
   const supabase = await supabaseServidor();
-  let consulta = supabase
+  const { data: anios, error: errorAnios } = await supabase
     .from("division_anio")
     .select("id, deporte_id, anio, division_id")
     .eq("club_id", clubId);
-  if (filtro?.deporteId) consulta = consulta.eq("deporte_id", filtro.deporteId);
-  if (filtro?.anio !== undefined) consulta = consulta.eq("anio", filtro.anio);
-
-  const { data: anios, error: errorAnios } = await consulta;
   if (errorAnios) throw errorAnios;
   return participacionesDe(anios ?? [], clubId);
 }

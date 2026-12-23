@@ -26,7 +26,7 @@ describe("enviarMagicLinkIngreso", () => {
       "lucia.fernandez+admin@ejemplo.com",
       {
         origen: "https://preview.example",
-        siguiente: "/c/club-norte/admin",
+        siguiente: "/c/club-norte/personas",
       },
       { auth: { signInWithOtp } },
     );
@@ -37,7 +37,7 @@ describe("enviarMagicLinkIngreso", () => {
       options: {
         shouldCreateUser: true,
         emailRedirectTo:
-          "https://preview.example/auth/callback?siguiente=%2Fc%2Fclub-norte%2Fadmin",
+          "https://preview.example/auth/callback?siguiente=%2Fc%2Fclub-norte%2Fpersonas",
       },
     });
   });

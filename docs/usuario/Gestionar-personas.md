@@ -9,9 +9,18 @@ Una **Persona** tiene datos personales y un historial de jugador, staff, roles y
 1. En el menú, entrá a **Personas**.
 2. A la izquierda está el listado; a la derecha, la ficha de quien elegís.
 
-Buscá por nombre, apellido o documento en **Buscar**. Filtrá por **Deporte**, **División**, **Rol** y **Vínculo** (**Todas**, **Con vínculo** o **Sin vínculo**). Los filtros se combinan con la búsqueda. El número de cada opción es cuántas personas quedarían con esa opción y el resto de los filtros.
+Buscá por nombre, apellido o documento en **Buscar**. Filtrá por **Deporte**, **División**, **Rol** y **Vínculo** (**Todas**, **Con vínculo** o **Sin vínculo**). Con permiso para ver lesiones está también **Lesión**: [Ver quién está lesionado](Ver-lesionados-activos). Los filtros se combinan con la búsqueda. El número de cada opción es cuántas personas quedarían con esa opción y el resto de los filtros.
 
-Cada fila muestra el DNI y, si hay, los vínculos vigentes del año: jugador, staff de una división-año y roles del club.
+Cada fila muestra el DNI y, si hay, los vínculos vigentes del año: jugador, staff de una división-año y roles del club. Si tiene una lesión activa y podés ver lesiones, lleva el badge **Reposo total** o **Diferenciado**.
+
+Los filtros, la persona elegida y la pestaña de la ficha quedan en la dirección de la página: podés volver atrás o compartir el link. Lo que escribís en **Buscar** no queda en el link.
+
+## Ver las personas de un deporte
+
+1. En **Personas**, elegí el **Deporte**. También podés tocar **Jugadores (n)** en [Deportes](Elegir-los-deportes-del-club).
+2. Para acotar a los jugadores, elegí **Jugador** en **Rol**. Para una sola división, usá **División**.
+
+El filtro **Deporte** trae a todos los que tienen un vínculo con ese deporte en el año en curso, también el staff. Por eso puede haber más personas que las que dice **Jugadores (n)**. Los planteles de otros años están en cada [división-año](Armar-el-plantel-de-una-division).
 
 ## Cargar una persona
 
@@ -55,7 +64,7 @@ Los roles del club y el acceso a la app están en [Asignar roles y habilitar acc
 
 ## Lesiones
 
-Si tenés permiso para ver lesiones, en la ficha aparece la pestaña **Lesiones**: activas, evolución y cerradas. El paso a paso está en [Registrar lesiones](Registrar-lesiones). La lista consolidada del club está en [Lesionados activos](Ver-lesionados-activos).
+Si tenés permiso para ver lesiones, en la ficha aparece la pestaña **Lesiones**: activas, evolución y cerradas. El paso a paso está en [Registrar lesiones](Registrar-lesiones). Cómo ver solo a los lesionados está en [Ver quién está lesionado](Ver-lesionados-activos).
 
 - Solo quien tiene permiso sobre Personas carga y edita el padrón.
 - El documento no se repite dentro del club.

@@ -112,7 +112,7 @@ export async function guardarPredio(
   }
 
   if (club) {
-    revalidatePath(`/c/${club.slug}/sedes/${sedeId}`);
+    revalidatePath(`/c/${club.slug}/club/sedes/${sedeId}`);
     // La Inicio muestra el predio si el club tiene una sola sede (#44).
     revalidatePath(`/c/${club.slug}`);
   }
