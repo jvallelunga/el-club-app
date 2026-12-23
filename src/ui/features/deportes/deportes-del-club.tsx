@@ -24,7 +24,7 @@ import {
 } from "@/ui/compartidos/lista";
 import { Badge } from "@/ui/nativos/badge";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { Interruptor } from "@/ui/compartidos/interruptor";
 import { cn } from "@/lib/utils";
@@ -133,20 +133,14 @@ export function DeportesDelClub({
   const archivados = deportes.filter((deporte) => deporte.archivado && coinciden(deporte));
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <div>
-        <EncabezadoPanel>
-          {puedeHabilitar
-            ? `Habilitá los deportes de ${nombreClub}. El Admin arma las actividades y las divisiones.`
-            : `Los deportes habilitados en ${nombreClub}. En cada uno se arman las actividades y las divisiones.`}
-        </EncabezadoPanel>
-        {puedeHabilitar && !enPanelSuperAdmin ? (
-          <div className="mt-2">
-            <EtiquetaSoloSuperAdmin />
-          </div>
-        ) : null}
-      </div>
-
+    <SeccionDePanel
+      descripcion={
+        puedeHabilitar
+          ? `Habilitá los deportes de ${nombreClub}. El Admin arma las actividades y las divisiones.`
+          : `Los deportes habilitados en ${nombreClub}. En cada uno se arman las actividades y las divisiones.`
+      }
+      detalle={puedeHabilitar && !enPanelSuperAdmin ? <EtiquetaSoloSuperAdmin /> : null}
+    >
       {errorSumar ? (
         <p className="text-sm text-destructive" role="alert">
           {errorSumar}
@@ -227,7 +221,7 @@ export function DeportesDelClub({
       )}
 
       {archivados.length > 0 ? (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <div>
             <h2 className="text-sm font-medium">Archivados</h2>
             <p className="text-sm text-muted-foreground">
@@ -280,6 +274,6 @@ export function DeportesDelClub({
           </p>
         ) : null}
       </DialogoConfirmar>
-    </div>
+    </SeccionDePanel>
   );
 }

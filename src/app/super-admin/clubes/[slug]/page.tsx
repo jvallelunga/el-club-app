@@ -4,6 +4,7 @@ import {
 } from "@/ui/compartidos/shell-admin";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import { actualizarClub, eliminarClub } from "@/datos/comandos/clubes";
 import {
@@ -70,12 +71,9 @@ export default async function PaginaEditarClub({
       paneles={paneles}
       activo="clubes"
     >
-      <div className="flex w-full flex-col gap-6">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Podés cambiar el nombre, el escudo, el modo de color, la paleta por
-          modo y el dominio del sitio web. El identificador no se modifica. Si
-          no cargás un escudo nuevo, se mantiene el actual.
-        </p>
+      <SeccionDePanel
+        descripcion="Podés cambiar el nombre, el escudo, el modo de color, la paleta por modo y el dominio del sitio web. El identificador no se modifica. Si no cargás un escudo nuevo, se mantiene el actual."
+      >
         <FormularioNuevoClubReal
           modo="editar"
           crear={guardar}
@@ -106,7 +104,7 @@ export default async function PaginaEditarClub({
             </BotonEliminar>
           }
           deportesDelClub={
-            <section className="flex flex-col gap-2">
+            <section className="flex flex-col gap-4">
               <h2 className="text-sm font-medium">Deportes habilitados</h2>
               <DeportesDelClub
                 nombreClub={club.nombre}
@@ -128,7 +126,7 @@ export default async function PaginaEditarClub({
             </section>
           }
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

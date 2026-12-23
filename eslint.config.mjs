@@ -11,6 +11,12 @@ const datosSoloServidor = [
   "@/datos/comandos/*",
 ];
 
+// Escala de espaciado: docs/design-system.md, «Espaciado».
+const GAP_FUERA_DE_ESCALA =
+  "/(^|[\\s:])(gap-(?!\\(--|([xy]-)?(0|1|1\\.5|2|3|4|6)(\\s|$))|-?space-[xy]-)/";
+const MENSAJE_GAP =
+  "Espaciado fuera de la escala: gap-6, gap-4, gap-3, gap-2, gap-1.5 o gap-1, y gap en lugar de space-*. Ver «Espaciado» en docs/design-system.md.";
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -22,6 +28,20 @@ const eslintConfig = defineConfig([
     // Archivos copiados de librerías (el worker de MapLibre, minificado).
     "public/**",
   ]),
+  {
+    files: ["src/app/**/*.{ts,tsx}", "src/ui/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: `Literal[value=${GAP_FUERA_DE_ESCALA}]`, message: MENSAJE_GAP },
+        {
+          selector: `TemplateElement[value.raw=${GAP_FUERA_DE_ESCALA}]`,
+          message: MENSAJE_GAP,
+        },
+      ],
+    },
+  },
   {
     files: ["src/dominio/**/*.{ts,tsx}"],
     rules: {

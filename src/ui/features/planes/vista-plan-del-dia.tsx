@@ -57,13 +57,13 @@ export function VistaPlanDelDia({
     detalle ??
     [fecha, ...(divisiones ?? [])].filter(Boolean).join(" · ");
   return (
-    <article className="flex w-full flex-col gap-4">
+    <article className="flex w-full flex-col gap-6">
       {encabezado ? (
         <p className="text-sm text-muted-foreground">{encabezado}</p>
       ) : null}
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-4">
         <h2 className="font-display text-lg uppercase">{etiquetaObjetivos}</h2>
-        <ol className="list-decimal space-y-1 pl-5 text-sm">
+        <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
           {cuerpo.objetivos.map((objetivo) => (
             <li key={objetivo}>{objetivo}</li>
           ))}

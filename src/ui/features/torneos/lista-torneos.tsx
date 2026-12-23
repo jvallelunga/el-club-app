@@ -14,6 +14,7 @@ import {
   VacioDeLista,
 } from "@/ui/compartidos/lista";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 export function ListaTorneos({
   torneos,
@@ -46,8 +47,7 @@ export function ListaTorneos({
   );
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      {enTopBar ? null : accion}
+    <SeccionDePanel accion={enTopBar ? null : accion}>
       <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre, deporte o año" />
       {visibles.length === 0 ? (
         <VacioDeLista>
@@ -78,6 +78,6 @@ export function ListaTorneos({
           ))}
         </GrillaDeLista>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

@@ -1,6 +1,7 @@
 import {
   ShellAdmin,
 } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
 import { crearClub } from "@/datos/comandos/clubes";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
@@ -23,12 +24,9 @@ export default async function PaginaNuevoClub() {
       paneles={paneles}
       activo="clubes"
     >
-      <div className="flex w-full flex-col gap-6">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Nombre, identificador, escudo, modo de color, paleta por modo y, si
-          ya lo tiene, el dominio del sitio web. Si no cargás el secundario,
-          los detalles usan un gris.
-        </p>
+      <SeccionDePanel
+        descripcion="Nombre, identificador, escudo, modo de color, paleta por modo y, si ya lo tiene, el dominio del sitio web. Si no cargás el secundario, los detalles usan un gris."
+      >
         <FormularioNuevoClubReal
           crear={crearClub}
           cancelarHref="/super-admin/clubes"
@@ -39,7 +37,7 @@ export default async function PaginaNuevoClub() {
             tipoCancha: deporte.tipoCancha,
           }))}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

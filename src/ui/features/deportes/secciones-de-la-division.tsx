@@ -6,6 +6,7 @@ import type { ResultadoSimple } from "@/dominio/resultado";
 import type { SeccionDivision } from "@/dominio/seccion-division";
 import { PeriodoDeLaDivisionAnio } from "@/ui/features/deportes/periodo-de-actividades";
 import { SelectorAnioDivision } from "@/ui/features/deportes/selector-anio-division";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 const SECCIONES: { id: SeccionDivision; titulo: string }[] = [
   { id: "plantel", titulo: "Plantel" },
@@ -55,9 +56,9 @@ export function SeccionesDeLaDivision({
   };
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <SeccionDePanel>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-end gap-4">
           <SelectorAnioDivision anio={anio} anios={anios} baseRuta={baseRuta} />
           <PeriodoDeLaDivisionAnio
             anio={anio}
@@ -106,6 +107,6 @@ export function SeccionesDeLaDivision({
           {paneles[item.id]}
         </div>
       ))}
-    </div>
+    </SeccionDePanel>
   );
 }

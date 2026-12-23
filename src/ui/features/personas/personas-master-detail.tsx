@@ -40,7 +40,7 @@ import {
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import { BarraDeLista, FiltroDeLista } from "@/ui/compartidos/lista";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -200,17 +200,10 @@ export function PersonasMasterDetail({
   const accionEnTopBar = useAccionDeLista(accionAlta);
 
   return (
-    <div className="flex flex-col gap-3 pb-20">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <EncabezadoPanel>
-            Una sola lista de Personas del club. Cada fila muestra los vínculos
-            deportivos del año en curso.
-          </EncabezadoPanel>
-        </div>
-        {accionEnTopBar ? null : accionAlta}
-      </header>
-
+    <SeccionDePanel
+      descripcion="Una sola lista de Personas del club. Cada fila muestra los vínculos deportivos del año en curso."
+      accion={accionEnTopBar ? null : accionAlta}
+    >
       {alta ? (
         <div className="rounded-xl border border-dashed border-border bg-muted/30 p-4">
           <FormularioAlta
@@ -276,8 +269,8 @@ export function PersonasMasterDetail({
         </FiltroDeLista>
       </BarraDeLista>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
-        <aside className="flex max-h-[70vh] flex-col gap-2 rounded-xl border border-border bg-card p-3">
+      <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
+        <aside className="flex max-h-[70vh] flex-col rounded-xl border border-border bg-card p-3">
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {lista.map((p) => (
               <li key={p.id}>
@@ -297,7 +290,7 @@ export function PersonasMasterDetail({
                   <span className="block text-sm font-medium">
                     {p.apellido}, {p.nombre}
                   </span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                  <span className="mt-1 block text-xs text-muted-foreground">
                     DNI {p.documento}
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
@@ -356,7 +349,7 @@ export function PersonasMasterDetail({
               }}
             />
           ) : (
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="font-display text-3xl uppercase tracking-tight">
@@ -381,7 +374,7 @@ export function PersonasMasterDetail({
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1 border-b border-border pb-2">
+              <div className="flex flex-wrap gap-2 border-b border-border pb-2">
                 {seccionesVisibles.map((nombre) => (
                   <button
                     key={nombre}
@@ -399,7 +392,7 @@ export function PersonasMasterDetail({
               </div>
 
               {seccion === "Datos" ? (
-                <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                <dl className="grid gap-4 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-muted-foreground">Documento</dt>
                     <dd>{sel.documento}</dd>
@@ -486,8 +479,8 @@ export function PersonasMasterDetail({
                 />
               ) : null}
 
-              <div>
-                <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="flex flex-col gap-4">
+                <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Historial
                 </h3>
                 {eventos.length === 0 ? (
@@ -495,13 +488,13 @@ export function PersonasMasterDetail({
                     Todavía no hay eventos. Usá el menú Acciones para anotar algo.
                   </p>
                 ) : (
-                  <ol className="relative ml-2 border-l border-border pl-4">
+                  <ol className="relative ml-2 flex flex-col gap-4 border-l border-border pl-4">
                     {eventos.map((ev) => (
-                      <li key={ev.id} className="relative mb-4 last:mb-0">
+                      <li key={ev.id} className="relative">
                         <span
                           className={`absolute -left-[1.35rem] top-1 size-2.5 rounded-full ${puntoTipo(ev.tipo)}`}
                         />
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                           <span className="text-xs tabular-nums text-muted-foreground">
                             {fechaCorta(ev.fecha)}
                           </span>
@@ -522,7 +515,7 @@ export function PersonasMasterDetail({
           )}
         </section>
       </div>
-    </div>
+    </SeccionDePanel>
   );
 }
 
@@ -646,7 +639,7 @@ function FormularioAlta({
 
   return (
     <form
-      className="grid gap-3 sm:grid-cols-2"
+      className="grid gap-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -709,7 +702,7 @@ function FormularioEditar({
 
   return (
     <form
-      className="grid gap-3 sm:grid-cols-2"
+      className="grid gap-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);

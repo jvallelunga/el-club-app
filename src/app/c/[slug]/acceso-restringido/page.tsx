@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ShieldOff } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { sesionRequerida } from "@/datos/consultas/acceso";
 import { clubPorSlug } from "@/datos/consultas/clubes";
 import { subtituloParaClub } from "@/datos/consultas/panel-club";
@@ -100,7 +101,7 @@ export default async function PaginaAccesoRestringido({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-6 py-4">
+      <SeccionDePanel>
         <div className="flex size-14 items-center justify-center rounded-md border border-border bg-muted">
           <ShieldOff className="size-6 text-muted-foreground" aria-hidden />
         </div>
@@ -118,7 +119,7 @@ export default async function PaginaAccesoRestringido({
         <Button asChild className="h-12 w-full text-base tracking-wide uppercase sm:w-auto">
           <Link href={`/c/${club.slug}`}>Volver al inicio</Link>
         </Button>
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

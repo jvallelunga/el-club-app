@@ -25,7 +25,7 @@ import { BarraDeLista, VacioDeLista } from "@/ui/compartidos/lista";
 import { coincideBusqueda } from "@/dominio/busqueda";
 import { cn } from "@/lib/utils";
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -205,20 +205,15 @@ export function DivisionesDelDeporte({
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-            <IconoDeporte clave={icono} className="size-5" />
-          </span>
-          <EncabezadoPanel>
-            Cada actividad agrupa las divisiones de {nombreDeporte}. Para estar en una
-            división hay que cumplir la condición de la actividad y la de la división.
-          </EncabezadoPanel>
-        </div>
-        {accionEnTopBar ? null : accionNueva}
-      </div>
-
+    <SeccionDePanel
+      media={
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
+          <IconoDeporte clave={icono} className="size-5" />
+        </span>
+      }
+      descripcion={`Cada actividad agrupa las divisiones de ${nombreDeporte}. Para estar en una división hay que cumplir la condición de la actividad y la de la división.`}
+      accion={accionEnTopBar ? null : accionNueva}
+    >
       <BarraDeLista
         busqueda={busqueda}
         onBuscar={setBusqueda}
@@ -253,7 +248,7 @@ export function DivisionesDelDeporte({
             return (
               <section
                 key={actividad.id}
-                className="flex flex-col gap-3 rounded-md border border-border bg-card p-4"
+                className="flex flex-col gap-4 rounded-md border border-border bg-card p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -263,7 +258,7 @@ export function DivisionesDelDeporte({
                       {formatoDe(actividad) ? ` · ${formatoDe(actividad)}` : ""}
                     </p>
                   </div>
-                  <div className="flex gap-1">
+                  <div className="flex gap-2">
                     <Button
                       type="button"
                       variant="ghost"
@@ -407,7 +402,7 @@ export function DivisionesDelDeporte({
       )}
 
       {actividadesListas.archivados.filter(coincide).length > 0 ? (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <div>
             <h2 className="text-sm font-medium">Actividades archivadas</h2>
             <p className="text-sm text-muted-foreground">
@@ -548,7 +543,7 @@ export function DivisionesDelDeporte({
           ) : null}
         </SheetContent>
       </Sheet>
-    </div>
+    </SeccionDePanel>
   );
 }
 
@@ -608,7 +603,7 @@ function FormularioActividad({
         </SheetDescription>
       </SheetHeader>
 
-      <div className="flex flex-1 flex-col gap-5 px-4 pb-4">
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="actividad-nombre" className="text-sm">
             Nombre
@@ -727,7 +722,7 @@ function FormularioDivision({
         </SheetDescription>
       </SheetHeader>
 
-      <div className="flex flex-1 flex-col gap-5 px-4 pb-4">
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="division-nombre" className="text-sm">
             Nombre

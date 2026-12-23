@@ -41,7 +41,7 @@ export function SeleccionDeDeportes({
 
   return (
     <fieldset
-      className="flex min-w-0 flex-col gap-3"
+      className="flex min-w-0 flex-col gap-4"
       // Enter en el buscador no tiene que guardar el formulario.
       onKeyDown={(evento) => {
         if (evento.key === "Enter" && evento.target instanceof HTMLInputElement) {
@@ -49,7 +49,7 @@ export function SeleccionDeDeportes({
         }
       }}
     >
-      <legend className="mb-2 text-sm font-medium">{titulo}</legend>
+      <legend className="mb-4 text-sm font-medium">{titulo}</legend>
       {ayuda ? <p className="text-xs text-muted-foreground">{ayuda}</p> : null}
       <BarraDeLista
         busqueda={busqueda}

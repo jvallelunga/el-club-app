@@ -1,4 +1,4 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -53,13 +53,9 @@ export default async function PaginaPlanes({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
-        <div>
-          <EncabezadoPanel>
-            El plan de cada fecha, con objetivos, bloques y actividades. Puede
-            abarcar varias divisiones; cada una conserva su sesión.
-          </EncabezadoPanel>
-        </div>
+      <SeccionDePanel
+        descripcion="El plan de cada fecha, con objetivos, bloques y actividades. Puede abarcar varias divisiones; cada una conserva su sesión."
+      >
         {resultado.ok ? (
           <ListaPlanesDelDia
             slug={club.slug}
@@ -71,7 +67,7 @@ export default async function PaginaPlanes({
             {resultado.error}
           </p>
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

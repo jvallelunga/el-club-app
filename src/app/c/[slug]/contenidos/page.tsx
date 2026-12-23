@@ -1,4 +1,4 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -54,13 +54,9 @@ export default async function PaginaContenidos({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
-        <div>
-          <EncabezadoPanel>
-            Base del club: contenidos para entrenadores y preparadores
-            físicos. Se muestran embebidos; no se descarga el video.
-          </EncabezadoPanel>
-        </div>
+      <SeccionDePanel
+        descripcion="Base del club: contenidos para entrenadores y preparadores físicos. Se muestran embebidos; no se descarga el video."
+      >
         {resultado.ok ? (
           <BaseContenidos
             contenidos={resultado.contenidos}
@@ -75,7 +71,7 @@ export default async function PaginaContenidos({
             {resultado.error}
           </p>
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ETIQUETAS_ESTADO_LESION, ETIQUETAS_ZONA_CUERPO, type EstadoOperativo } from "@/dominio/lesiones";
 import { coincideBusqueda } from "@/dominio/busqueda";
 import { BarraDeLista, FiltroDeLista, VacioDeLista } from "@/ui/compartidos/lista";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import {
   filtrarLesionados,
   opcionesDeFiltroLesionados,
@@ -54,7 +55,7 @@ export function LesionadosActivos({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <SeccionDePanel>
       <BarraDeLista busqueda={busqueda} onBuscar={setBusqueda} placeholder="Nombre o apellido">
         <FiltroDeLista
           etiqueta="Deporte"
@@ -103,7 +104,7 @@ export function LesionadosActivos({
             )[0];
             const abierto = accion?.personaId === l.personaId;
             return (
-              <li key={l.personaId} className="rounded-md border border-border bg-card p-3">
+              <li key={l.personaId} className="flex flex-col gap-3 rounded-md border border-border bg-card p-3">
                 <div className="relative flex items-center justify-between gap-2">
                   <Link
                     href={`/c/${clubSlug}/lesiones/${l.personaId}`}
@@ -135,7 +136,7 @@ export function LesionadosActivos({
                   ) : null}
                 </div>
                 {l.puedeGestionar && abierto ? (
-                  <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+                  <div className="flex flex-col gap-3 border-t border-border pt-3">
                     {l.lesiones.map((les) => (
                       <div key={les.lesionId} className="flex flex-col gap-2">
                         <p className="text-xs text-muted-foreground">
@@ -180,6 +181,6 @@ export function LesionadosActivos({
           })}
         </ul>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

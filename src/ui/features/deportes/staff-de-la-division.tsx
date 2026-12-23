@@ -62,7 +62,7 @@ function FotoMini({
     );
   }
   return (
-    <span className="flex flex-col items-start gap-0.5">
+    <span className="flex flex-col items-start gap-1">
       <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
         {inicialesDePersona(nombre, apellido)}
       </span>
@@ -158,8 +158,8 @@ export function StaffDeLaDivision({
     <div
       className={
         anio === undefined
-          ? "flex flex-col gap-3 border-t border-border pt-3"
-          : "flex flex-col gap-3 pt-3"
+          ? "flex flex-col gap-4 border-t border-border pt-4"
+          : "flex flex-col gap-4 pt-4"
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -721,8 +721,8 @@ function CamposFicha({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="staff-nombre">Nombre</Label>
           <Input
@@ -749,7 +749,7 @@ function CamposFicha({
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="staff-documento">Documento</Label>
           <Input
@@ -800,7 +800,7 @@ function CamposFicha({
         ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="staff-email">Email (opcional)</Label>
           <Input

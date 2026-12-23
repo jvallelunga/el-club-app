@@ -44,7 +44,7 @@ export function FormularioSede({
   return (
     <form
       id="formulario-sede"
-      className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8"
+      className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
       onSubmit={(evento) => {
         evento.preventDefault();
         setIntento(true);
@@ -69,8 +69,8 @@ export function FormularioSede({
         });
       }}
     >
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="sede-nombre" className="text-sm">
             Nombre
           </Label>
@@ -93,7 +93,7 @@ export function FormularioSede({
             </p>
           )}
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="sede-direccion" className="text-sm">
             Dirección{" "}
             <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -106,7 +106,7 @@ export function FormularioSede({
             className={CAMPO}
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="sede-maps" className="text-sm">
             Ubicación (link de Google Maps){" "}
             <span className="font-normal text-muted-foreground">(opcional)</span>

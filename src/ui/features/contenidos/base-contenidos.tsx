@@ -13,6 +13,7 @@ import { coincideBusqueda } from "@/dominio/busqueda";
 import { BarraDeLista, FiltroDeLista, VacioDeLista } from "@/ui/compartidos/lista";
 import type { ResultadoConId } from "@/dominio/resultado";
 import { useAccionDeLista } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { Button } from "@/ui/nativos/button";
 import {
   Dialog,
@@ -82,7 +83,7 @@ export function BaseContenidos({
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <SeccionDePanel>
       <BarraDeLista
         busqueda={busqueda}
         onBuscar={setBusqueda}
@@ -119,7 +120,7 @@ export function BaseContenidos({
                   Pegá el link. El video se muestra embebido; no se descarga.
                 </DialogDescription>
               </DialogHeader>
-              <form action={enviar} className="flex flex-col gap-3">
+              <form action={enviar} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="contenido-link">Link</Label>
                   <Input
@@ -178,6 +179,6 @@ export function BaseContenidos({
           ))}
         </div>
       )}
-    </div>
+    </SeccionDePanel>
   );
 }

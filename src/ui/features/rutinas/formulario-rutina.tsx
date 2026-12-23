@@ -84,9 +84,9 @@ export function FormularioRutina({
   }
 
   return (
-    <form id="formulario-rutina" action={enviar} className="flex w-full flex-col gap-4">
+    <form id="formulario-rutina" action={enviar} className="flex w-full flex-col gap-6">
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">Jugadores</legend>
+        <legend className="mb-1.5 text-sm font-medium">Jugadores</legend>
         <p className="text-sm text-muted-foreground">
           Elegí el grupo en este momento, incluso un solo jugador. Pueden ser de
           varias divisiones. El grupo no se guarda para reutilizarlo.
@@ -95,9 +95,9 @@ export function FormularioRutina({
           <input key={clave} type="hidden" name="jugador" value={clave} />
         ))}
         {elegidosDetalle.length > 0 ? (
-          <div className="rounded-md border border-border bg-muted/40 px-3 py-2">
+          <div className="flex flex-col gap-2 rounded-md border border-border bg-muted/40 px-3 py-2">
             <p className="text-sm font-medium">En el grupo</p>
-            <ul className="mt-2 flex flex-col gap-1">
+            <ul className="flex flex-col gap-1">
               {elegidosDetalle.map((jugador) => {
                 const clave = claveJugador(jugador);
                 return (
@@ -130,9 +130,9 @@ export function FormularioRutina({
           </p>
         ) : (
           grupos.map(([division, lista]) => (
-            <div key={division} className="rounded-md border border-border px-3 py-2">
+            <div key={division} className="flex flex-col gap-2 rounded-md border border-border px-3 py-2">
               <p className="text-sm font-medium">{division}</p>
-              <ul className="mt-2 flex flex-col gap-1">
+              <ul className="flex flex-col gap-1">
                 {lista.map((jugador) => {
                   const clave = claveJugador(jugador);
                   const marcado = elegidos.includes(clave);

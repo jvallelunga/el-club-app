@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { borrarTorneoExterno, editarTorneoExterno } from "@/datos/comandos/torneos";
@@ -70,7 +71,7 @@ export default async function PaginaTorneoExterno({
       activo="torneos"
       atras={{ href: "/super-admin/torneos", etiqueta: "Volver a torneos" }}
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         <FormularioTorneo
           deportes={deportes}
           anioEnCurso={anioEnCurso}
@@ -121,7 +122,7 @@ export default async function PaginaTorneoExterno({
           descartar={descartarPropuestasTorneo.bind(null, null, torneo.id)}
           marcarNoPresentacion={marcarNoPresentacionTorneo.bind(null, null, torneo.id)}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

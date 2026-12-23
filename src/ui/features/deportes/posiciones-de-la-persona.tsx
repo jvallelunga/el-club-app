@@ -39,7 +39,7 @@ export function PosicionesDeLaPersona({
 
   return (
     <div className="mt-1 flex flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         {posiciones.length === 0 ? (
           <span className="text-xs text-muted-foreground">Sin posiciones de juego.</span>
         ) : (

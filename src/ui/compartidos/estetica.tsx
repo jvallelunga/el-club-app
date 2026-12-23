@@ -40,15 +40,6 @@ export function Titular({
   );
 }
 
-/** Descripción de una sección del panel. El nombre de la pantalla vive en el top bar. */
-export function EncabezadoPanel({ children }: { children: ReactNode }) {
-  return (
-    <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-      {children}
-    </p>
-  );
-}
-
 /** Número grande en el acento, con la etiqueta chica debajo. */
 export function NumeroAcento({
   valor,

@@ -27,6 +27,7 @@ import { textoFechaSesion } from "@/dominio/sesion-entrenamiento";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 const BOTON_BASE = "h-10 rounded-md px-3 text-sm";
 const BOTON_ACTIVO = `${BOTON_BASE} bg-foreground font-medium text-background`;
@@ -206,7 +207,7 @@ export function PaseDeAsistencia({
   }
 
   return (
-    <section className="flex w-full flex-col gap-4">
+    <SeccionDePanel>
       <Link href={volverHref} className="text-sm text-muted-foreground hover:text-foreground">
         ← Sesiones · {divisionNombre} {anio}
       </Link>
@@ -376,6 +377,6 @@ export function PaseDeAsistencia({
           </div>
         ) : null}
       </div>
-    </section>
+    </SeccionDePanel>
   );
 }

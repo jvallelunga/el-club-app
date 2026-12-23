@@ -188,7 +188,7 @@ export function FormularioNuevoClubReal({
   }
 
   return (
-    <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex min-w-0 flex-col gap-6">
         <form
           id="formulario-club"
@@ -196,106 +196,108 @@ export function FormularioNuevoClubReal({
           className="flex flex-col gap-6"
           noValidate
         >
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="nombre-club" className="text-sm">
-              Nombre
-            </Label>
-            <Input
-              id="nombre-club"
-              name="nombre"
-              value={nombre}
-              onChange={(evento) => setNombre(evento.target.value)}
-              placeholder="Nombre del club"
-              autoComplete="off"
-              aria-invalid={mostrarErrores && Boolean(errores.nombre)}
-              className={CLASE_CAMPO}
-            />
-            {mostrarErrores && errores.nombre ? (
-              <p className="text-sm text-destructive" role="alert">
-                {errores.nombre}
-              </p>
-            ) : null}
-          </div>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="nombre-club" className="text-sm">
+                Nombre
+              </Label>
+              <Input
+                id="nombre-club"
+                name="nombre"
+                value={nombre}
+                onChange={(evento) => setNombre(evento.target.value)}
+                placeholder="Nombre del club"
+                autoComplete="off"
+                aria-invalid={mostrarErrores && Boolean(errores.nombre)}
+                className={CLASE_CAMPO}
+              />
+              {mostrarErrores && errores.nombre ? (
+                <p className="text-sm text-destructive" role="alert">
+                  {errores.nombre}
+                </p>
+              ) : null}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="slug-club" className="text-sm">
-              Identificador
-            </Label>
-            <Input
-              id="slug-club"
-              name="slug"
-              value={slug}
-              onChange={
-                esEdicion
-                  ? undefined
-                  : (evento) => {
-                      setEditaSlug(true);
-                      setSlugManual(evento.target.value.toLowerCase());
-                    }
-              }
-              placeholder="club-de-ejemplo"
-              autoComplete="off"
-              spellCheck={false}
-              readOnly={esEdicion}
-              aria-readonly={esEdicion || undefined}
-              aria-invalid={mostrarErrores && Boolean(errores.slug)}
-              className={
-                esEdicion
-                  ? `${CLASE_CAMPO} bg-muted font-mono`
-                  : `${CLASE_CAMPO} font-mono`
-              }
-            />
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {esEdicion ? (
-                <>
-                  Es el identificador del club y no se puede cambiar. Aparece en
-                  las URLs, por ejemplo{" "}
-                  <span className="font-medium text-foreground">
-                    /c/{slug || "identificador"}
-                  </span>
-                  .
-                </>
-              ) : (
-                <>
-                  Se sugiere a partir del nombre. Lo podés editar: aparece en las
-                  URLs, por ejemplo{" "}
-                  <span className="font-medium text-foreground">
-                    /c/{slug || "identificador"}
-                  </span>
-                  .
-                </>
-              )}
-            </p>
-            {mostrarErrores && errores.slug ? (
-              <p className="text-sm text-destructive" role="alert">
-                {errores.slug}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="slug-club" className="text-sm">
+                Identificador
+              </Label>
+              <Input
+                id="slug-club"
+                name="slug"
+                value={slug}
+                onChange={
+                  esEdicion
+                    ? undefined
+                    : (evento) => {
+                        setEditaSlug(true);
+                        setSlugManual(evento.target.value.toLowerCase());
+                      }
+                }
+                placeholder="club-de-ejemplo"
+                autoComplete="off"
+                spellCheck={false}
+                readOnly={esEdicion}
+                aria-readonly={esEdicion || undefined}
+                aria-invalid={mostrarErrores && Boolean(errores.slug)}
+                className={
+                  esEdicion
+                    ? `${CLASE_CAMPO} bg-muted font-mono`
+                    : `${CLASE_CAMPO} font-mono`
+                }
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {esEdicion ? (
+                  <>
+                    Es el identificador del club y no se puede cambiar. Aparece en
+                    las URLs, por ejemplo{" "}
+                    <span className="font-medium text-foreground">
+                      /c/{slug || "identificador"}
+                    </span>
+                    .
+                  </>
+                ) : (
+                  <>
+                    Se sugiere a partir del nombre. Lo podés editar: aparece en las
+                    URLs, por ejemplo{" "}
+                    <span className="font-medium text-foreground">
+                      /c/{slug || "identificador"}
+                    </span>
+                    .
+                  </>
+                )}
               </p>
-            ) : null}
-          </div>
+              {mostrarErrores && errores.slug ? (
+                <p className="text-sm text-destructive" role="alert">
+                  {errores.slug}
+                </p>
+              ) : null}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="escudo-club" className="text-sm">
-              Escudo
-            </Label>
-            <CampoImagen
-              id="escudo-club"
-              name="escudo"
-              nombreQuitar="quitarEscudo"
-              accept={ESCUDO_ACCEPT}
-              actual={inicial?.escudo ?? null}
-              club={{
-                nombre,
-                colorPrincipal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
-                color2,
-              }}
-              ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
-              validar={(archivo) => validarArchivoEscudo(archivo.type, archivo.size)}
-              onCambiar={({ archivo, vista, quitar }) => {
-                setEscudoArchivo(archivo);
-                setEscudo(vista);
-                setQuitarEscudo(quitar);
-              }}
-            />
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="escudo-club" className="text-sm">
+                Escudo
+              </Label>
+              <CampoImagen
+                id="escudo-club"
+                name="escudo"
+                nombreQuitar="quitarEscudo"
+                accept={ESCUDO_ACCEPT}
+                actual={inicial?.escudo ?? null}
+                club={{
+                  nombre,
+                  colorPrincipal: normalizarHex(marca) ?? COLOR_MARCA_VACIO,
+                  color2,
+                }}
+                ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
+                validar={(archivo) => validarArchivoEscudo(archivo.type, archivo.size)}
+                onCambiar={({ archivo, vista, quitar }) => {
+                  setEscudoArchivo(archivo);
+                  setEscudo(vista);
+                  setQuitarEscudo(quitar);
+                }}
+              />
+            </div>
           </div>
 
           <SeccionDeFormulario titulo="Modo de color del club">
@@ -414,7 +416,7 @@ export function FormularioNuevoClubReal({
             )}
           </SeccionDeFormulario>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="dominio-club" className="text-sm">
               Dominio del sitio web{" "}
               <span className="font-normal text-muted-foreground">(opcional)</span>

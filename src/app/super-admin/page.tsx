@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { DESCRIPCION_INICIO_SUPER_ADMIN } from "@/ui/compartidos/descripciones-panel";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
@@ -18,8 +18,7 @@ export default async function PaginaSuperAdmin() {
       paneles={paneles}
       activo="inicio"
     >
-      <div className="flex w-full flex-col gap-6">
-        <EncabezadoPanel>{DESCRIPCION_INICIO_SUPER_ADMIN}</EncabezadoPanel>
+      <SeccionDePanel descripcion={DESCRIPCION_INICIO_SUPER_ADMIN}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href="/super-admin/clubes"
@@ -46,7 +45,7 @@ export default async function PaginaSuperAdmin() {
             Roles y permisos
           </Link>
         </div>
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

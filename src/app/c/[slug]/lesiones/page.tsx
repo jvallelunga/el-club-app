@@ -1,4 +1,4 @@
-import { EncabezadoPanel } from "@/ui/compartidos/estetica";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -48,12 +48,9 @@ export default async function PaginaLesionadosActivos({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
-        <div>
-          <EncabezadoPanel>
-            Jugadores con al menos una lesión activa hoy. Se muestra el estado más restrictivo.
-          </EncabezadoPanel>
-        </div>
+      <SeccionDePanel
+        descripcion="Jugadores con al menos una lesión activa hoy. Se muestra el estado más restrictivo."
+      >
         {resultado.ok ? (
           <LesionadosActivos
             lesionados={resultado.lesionados}
@@ -65,7 +62,7 @@ export default async function PaginaLesionadosActivos({
             {resultado.error}
           </p>
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

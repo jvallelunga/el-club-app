@@ -1,4 +1,5 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -52,7 +53,7 @@ export default async function PaginaNuevoTorneo({
         ) : null
       }
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         {deportes.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             El club necesita un deporte para armar un torneo.
@@ -68,7 +69,7 @@ export default async function PaginaNuevoTorneo({
             guardar={crearTorneoDelClub.bind(null, club.id)}
           />
         )}
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

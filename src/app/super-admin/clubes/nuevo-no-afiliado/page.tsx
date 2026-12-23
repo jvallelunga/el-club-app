@@ -1,4 +1,5 @@
 import { ShellAdmin } from "@/ui/compartidos/shell-admin";
+import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { crearRivalExternoSuperAdmin } from "@/datos/comandos/rivales-externos";
@@ -23,7 +24,7 @@ export default async function PaginaNuevoClubNoAfiliado() {
       activo="clubes"
       atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
     >
-      <div className="flex w-full flex-col gap-4">
+      <SeccionDePanel>
         <FormularioRivalExterno
           puedeEditar
           volverHref="/super-admin/clubes/no-afiliados"
@@ -37,7 +38,7 @@ export default async function PaginaNuevoClubNoAfiliado() {
             tipoCancha: deporte.tipoCancha,
           }))}
         />
-      </div>
+      </SeccionDePanel>
     </ShellAdmin>
   );
 }

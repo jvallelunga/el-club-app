@@ -154,7 +154,7 @@ export function PantallaIngreso({ modo }: { modo: ModoAparienciaMock }) {
             Entrá con tu email o con Google. El Super Admin te da de alta.
           </p>
         </div>
-        <label className="flex flex-col gap-2 text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           Email
           <input
             className="h-11 border border-input bg-background px-3 outline-none focus-visible:border-ring"
@@ -281,7 +281,7 @@ export function PantallaFicha({
       selectorVisible={selectorTemaVisible(modoClub)}
       modo={modo}
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <div className="flex items-center gap-4">
           <FotoColor src={persona.foto} alt="" className="size-16 rounded-full" />
           <div>
@@ -328,7 +328,7 @@ export function PantallaDivision({ paleta, modoClub, modo, fondo }: PropsPantall
       selectorVisible={selectorTemaVisible(modoClub)}
       modo={modo}
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <div className="flex items-end justify-between">
           <div>
             <Etiqueta>Rugby masculino · 2026</Etiqueta>
