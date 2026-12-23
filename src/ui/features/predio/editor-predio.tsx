@@ -5,7 +5,7 @@
  *
  * El área se dibuja con Terra Draw sobre el mapa satelital (MapLibre). Las
  * instalaciones de la sede y los elementos de referencia (árbol, piedra,
- * bebedero, gradas y tribuna) se ubican, se arrastran y se giran sobre el
+ * bebedero, gradas, tribuna y luminarias) se ubican, se arrastran y se giran sobre el
  * mapa; su huella sale de las medidas del tipo. Cada uno puede tener
  * descripción y entrar en la leyenda, que se reordena; los elementos de
  * referencia, además, un nombre propio. Los caminos y las vallas (#47) se
@@ -192,8 +192,8 @@ function anilloDelArea(features: GeoJSONStoreFeatures[]): LngLat[] | null {
 
 /**
  * Las huellas de lo ubicado, para la capa del mapa. Lo que no es una
- * instalación suma un punto en el centro y las gradas y la tribuna, la línea
- * de su frente.
+ * instalación suma un punto en el centro y lo que tiene frente (gradas,
+ * tribuna y torre de luces), la línea de ese lado.
  */
 function geojsonElementos(
   ubicadas: EnMapa[],
@@ -321,7 +321,7 @@ function datosDelPanel(
       quitar: "Borrar",
       ayudaQuitar: "Se borra del predio.",
       ayudaRotacion: tipo.conFrente
-        ? "La línea blanca es el frente (el escalón más bajo): girala para que mire a la cancha. Con 0°, mira al sur."
+        ? `La línea blanca es el frente${u.tipo === "torre_luces" ? "" : " (el escalón más bajo)"}: girala para que mire a la cancha. Con 0°, mira al sur.`
         : undefined,
     };
   }
@@ -634,7 +634,7 @@ export function EditorPredio({
           "line-width": ["case", esElegida, 3, 1],
         },
       });
-      // El frente de las gradas y la tribuna.
+      // El frente de las gradas, la tribuna y la torre de luces.
       mapa.addLayer({
         id: "elementos-frente",
         type: "line",
@@ -926,6 +926,13 @@ export function EditorPredio({
       ];
     });
   }, [mapaListo, ubicadas, instalaciones, elementos, nombres, seleccion, numeros]);
+
+  // Lo que se agrega cae en el centro del mapa, donde suele estar el pin del
+  // origen: con algo elegido, el pin deja pasar el arrastre.
+  useEffect(() => {
+    const pin = marcadorRef.current?.getElement();
+    if (pin) pin.style.pointerEvents = seleccion ? "none" : "";
+  }, [mapaListo, seleccion]);
 
   // El camino o la valla elegidos pasan a Terra Draw para editar sus puntos;
   // los demás, no. Lo que se dibuja de nuevo lo agrega el «finish».

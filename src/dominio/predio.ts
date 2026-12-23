@@ -700,7 +700,7 @@ function medidasSegun(
 }
 
 // ---------------------------------------------------------------------------
-// Elementos de referencia (#46): árbol, piedra, bebedero, gradas y tribuna.
+// Elementos de referencia (#46): árbol, piedra, bebedero, gradas, tribuna y luminarias.
 // Se ubican y se giran como las instalaciones; el tamaño sale de las medidas
 // de su tipo (src/dominio/tipos-referencia.ts).
 // ---------------------------------------------------------------------------
@@ -758,8 +758,8 @@ export function huellaDeReferencia(
 }
 
 /**
- * El borde del frente de las gradas o la tribuna (el escalón más bajo), en
- * metros desde el origen. Con 0° mira al sur; se gira para que mire a la cancha.
+ * El borde del frente de algo que lo tiene (el escalón más bajo de las gradas,
+ * el lado que ilumina la torre de luces), en metros desde el origen. Con 0° mira al sur; se gira para que mire a la cancha.
  */
 export function frenteDeGradas(
   gradas: Pick<ReferenciaUbicada, "posicion" | "rotacion" | "medidas">,

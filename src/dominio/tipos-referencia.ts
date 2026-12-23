@@ -17,9 +17,9 @@ export type MedidaReferencia = MedidaInstalacion;
 export type TipoReferencia = {
   clave: string;
   nombre: string;
-  /** Redonda (árbol, piedra) o rectangular, para la huella en el mapa. */
+  /** Redonda (árbol, piedra, farol) o rectangular, para la huella en el mapa. */
   planta: "redonda" | "rectangular";
-  /** Si tiene un frente que hay que orientar (gradas y tribuna). */
+  /** Si tiene un frente que hay que orientar (gradas, tribuna y torre de luces). */
   conFrente: boolean;
   medidas: readonly MedidaReferencia[];
 };
@@ -68,6 +68,23 @@ export const TIPOS_REFERENCIA = [
     planta: "rectangular",
     conFrente: true,
     medidas: [medida("largo", "Largo", 30), medida("ancho", "Ancho (fondo)", 6), medida("alto", "Alto", 3)],
+  },
+  // Las luminarias: de noche dan luz (luzDeReferencia, en piezas-3d.ts).
+  {
+    // La de una cancha: ilumina hacia su frente.
+    clave: "torre_luces",
+    nombre: "Torre de luces",
+    planta: "rectangular",
+    conFrente: true,
+    medidas: [medida("largo", "Largo del cabezal", 3), medida("ancho", "Ancho (fondo)", 1), medida("alto", "Alto", 18)],
+  },
+  {
+    // La de un camino o una entrada: ilumina alrededor.
+    clave: "farol",
+    nombre: "Farol",
+    planta: "redonda",
+    conFrente: false,
+    medidas: [medida("diametro", "Diámetro", 0.6), medida("alto", "Alto", 4.5)],
   },
 ] as const satisfies readonly TipoReferencia[];
 
@@ -134,6 +151,7 @@ export function plantaDeReferencia(
     case "arbol":
       return { largo: medidas.copa, ancho: medidas.copa };
     case "piedra":
+    case "farol":
       return { largo: medidas.diametro, ancho: medidas.diametro };
     default:
       return { largo: medidas.largo, ancho: medidas.ancho };

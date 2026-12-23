@@ -9,7 +9,7 @@
  * huella en el origen. El visor después lo ubica y lo gira.
  */
 
-import type { Punto } from "./predio";
+import { ubicarPuntos, type Punto } from "./predio";
 import { tipoInstalacion, type ClaveTipoInstalacion } from "./tipos-instalacion";
 import type { ClaveTipoLinea, ClaveTipoReferencia } from "./tipos-referencia";
 
@@ -76,6 +76,8 @@ export const PALETA_3D = {
   sintetico: "#7698b0",
   camino: "#d8cfc0",
   tronco: "#7a5a3c",
+  /** El vidrio de una luminaria: de noche se prende, como las ventanas (vidrio). */
+  luz: "#f6efd9",
   hojas: ["#3f7a3a", "#55934a", "#2f6330"],
 } as const;
 
@@ -601,6 +603,80 @@ function tribuna(medidas: Record<string, number>): Pieza[] {
   ];
 }
 
+/** Un mástil con dos filas de reflectores arriba, que apuntan al frente. */
+function torreDeLuces({ largo, ancho, alto }: Record<string, number>): Pieza[] {
+  const mastil = Math.min(0.45, ancho * 0.5, largo * 0.3);
+  const altoFila = Math.min(0.9, alto * 0.08);
+  const columnas = Math.max(2, Math.round(largo / 0.8));
+  const modulo = largo / columnas;
+  const filas = [alto - altoFila * 0.4, alto - altoFila * 1.5];
+  const fondo = Math.min(0.35, ancho * 0.4);
+  return [
+    apoyadaEnElPiso(0, 0, [Math.min(largo, ancho), Math.min(0.5, alto * 0.05), ancho], PALETA_3D.piedraClara),
+    {
+      forma: "cilindro",
+      centro: [0, (alto - altoFila / 2) / 2, 0],
+      tamano: [mastil, alto - altoFila / 2, mastil],
+      color: PALETA_3D.piedra,
+    },
+    ...filas.flatMap((y) => [
+      caja([0, y, 0], [largo, altoFila * 0.2, mastil * 0.6], PALETA_3D.pizarra),
+      ...repartidos(-largo / 2 + modulo / 2, largo / 2 - modulo / 2, columnas).flatMap((x) => [
+        caja([x, y, mastil / 2], [modulo * 0.8, altoFila * 0.8, fondo], PALETA_3D.pizarra),
+        caja([x, y, mastil / 2 + fondo / 2], [modulo * 0.66, altoFila * 0.64, 0.04], PALETA_3D.luz),
+      ]),
+    ]),
+  ];
+}
+
+/** Un poste fino con el farol arriba, bajo una tapa. */
+function farol({ diametro, alto }: Record<string, number>): Pieza[] {
+  const poste = Math.min(0.16, diametro * 0.3);
+  const altoLuz = Math.min(0.5, alto * 0.15);
+  const altoTapa = Math.min(0.1, alto * 0.04);
+  const redondo = (y: number, altoParte: number, d: number, color: string): Pieza => ({
+    forma: "cilindro",
+    centro: [0, y, 0],
+    tamano: [d, altoParte, d],
+    color,
+  });
+  const altoPoste = alto - altoLuz - altoTapa;
+  return [
+    redondo(altoPoste / 2, altoPoste, poste, PALETA_3D.carbon),
+    redondo(altoPoste + altoLuz / 2, altoLuz, diametro * 0.62, PALETA_3D.luz),
+    redondo(alto - altoTapa / 2, altoTapa, diametro, PALETA_3D.carbon),
+  ];
+}
+
+/** La luz de una luminaria, en metros. */
+export type Luz = {
+  tipo: "reflector" | "farol";
+  /** Dónde está el foco. */
+  posicion: Punto;
+  alto: number;
+  /** El centro y el radio de lo que ilumina en el piso. */
+  centro: Punto;
+  alcance: number;
+};
+
+/** La luz que da de noche un elemento de referencia ubicado, o null si no es una luminaria. */
+export function luzDeReferencia(referencia: {
+  tipo: ClaveTipoReferencia;
+  posicion: Punto;
+  rotacion: number;
+  medidas: Record<string, number>;
+}): Luz | null {
+  const { tipo, posicion, rotacion, medidas } = referencia;
+  const { alto } = medidas;
+  if (tipo === "farol") {
+    return { tipo: "farol", posicion, alto: alto * 0.9, centro: posicion, alcance: alto * 2.6 };
+  }
+  if (tipo !== "torre_luces") return null;
+  // Con 0°, el frente mira al sur. Cuanto más alta, más lejos llega.
+  const [centro] = ubicarPuntos(posicion, rotacion, [[0, -alto * 1.5]]);
+  return { tipo: "reflector", posicion, alto: alto * 0.95, centro, alcance: alto * 2.4 };
+}
+
 /**
  * Las piezas con las que se dibuja un elemento de referencia, con sus
  * medidas. Todo queda dentro de la huella que se ve en el editor.
@@ -627,6 +703,10 @@ export function piezasDeReferencia(
       return gradas(medidas);
     case "tribuna":
       return tribuna(medidas);
+    case "torre_luces":
+      return torreDeLuces(medidas);
+    case "farol":
+      return farol(medidas);
     default: {
       const sinPiezas: never = tipo;
       throw new Error(`Elemento de referencia sin piezas 3D: ${String(sinPiezas)}`);

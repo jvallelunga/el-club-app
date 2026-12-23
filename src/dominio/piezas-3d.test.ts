@@ -6,6 +6,7 @@ import {
   COLOR_AGUA,
   COLOR_CLUB,
   escalonesDeGradas,
+  luzDeReferencia,
   PALETA_3D,
   piezasDeInstalacion,
   piezasDeLinea,
@@ -208,6 +209,17 @@ describe("piezasDeReferencia", () => {
     expect(alto).toBeGreaterThan(3 + 2);
   });
 
+  it.each([
+    ["torre_luces", { largo: 3, ancho: 1, alto: 18 }],
+    ["farol", { diametro: 0.6, alto: 4.5 }],
+  ] as const)("la luminaria %s llega a su alto y tiene focos arriba", (tipo, medidas) => {
+    const piezas = piezasDeReferencia(tipo, medidas);
+    expect(ocupan(piezas)[1]).toBeCloseTo(medidas.alto);
+    const focos = piezas.filter((p) => p.color === PALETA_3D.luz);
+    expect(focos.length).toBeGreaterThan(0);
+    for (const foco of focos) expect(foco.centro[1]).toBeGreaterThan(medidas.alto * 0.8);
+  });
+
   it.each(TIPOS_REFERENCIA.map((t) => [t.nombre, t.clave] as const))(
     "%s ocupa en el piso lo mismo que su huella en el editor",
     (_, tipo) => {
@@ -220,4 +232,47 @@ describe("piezasDeReferencia", () => {
       expect(z).toBeCloseTo(ancho, 6);
     },
   );
+});
+
+describe("luzDeReferencia", () => {
+  const torre = { largo: 3, ancho: 1, alto: 20 };
+
+  it("la torre de luces alumbra hacia su frente: con 0°, al sur; con 90°, al oeste", () => {
+    const alSur = luzDeReferencia({ tipo: "torre_luces", posicion: [10, 50], rotacion: 0, medidas: torre })!;
+    expect(alSur.tipo).toBe("reflector");
+    expect(alSur.centro[0]).toBeCloseTo(10);
+    expect(alSur.centro[1]).toBeCloseTo(20);
+    const alOeste = luzDeReferencia({ tipo: "torre_luces", posicion: [10, 50], rotacion: 90, medidas: torre })!;
+    expect(alOeste.centro[0]).toBeCloseTo(-20);
+    expect(alOeste.centro[1]).toBeCloseTo(50);
+  });
+
+  it("el farol alumbra a su alrededor", () => {
+    const luz = luzDeReferencia({ tipo: "farol", posicion: [3, 4], rotacion: 30, medidas: { diametro: 0.6, alto: 5 } })!;
+    expect(luz.tipo).toBe("farol");
+    expect(luz.centro).toEqual([3, 4]);
+  });
+
+  it.each(["torre_luces", "farol"] as const)("%s: cuanto más alta, más lejos llega", (tipo) => {
+    const alcance = (alto: number) =>
+      luzDeReferencia({
+        tipo,
+        posicion: [0, 0],
+        rotacion: 0,
+        medidas: { ...medidasPorDefectoDeReferencia(tipo), alto },
+      })!.alcance;
+    expect(alcance(12)).toBeGreaterThan(alcance(6));
+  });
+
+  it("lo que no es una luminaria no da luz", () => {
+    const conLuz = TIPOS_REFERENCIA.filter(({ clave }) =>
+      luzDeReferencia({
+        tipo: clave,
+        posicion: [0, 0],
+        rotacion: 0,
+        medidas: medidasPorDefectoDeReferencia(clave),
+      }),
+    );
+    expect(conLuz.map((t) => t.clave)).toEqual(["torre_luces", "farol"]);
+  });
 });

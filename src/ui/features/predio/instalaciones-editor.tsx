@@ -37,6 +37,8 @@ export const COLOR_POR_REFERENCIA: Record<ClaveTipoReferencia, string> = {
   bebedero: "#4fb3e8",
   gradas: "#e2e2e2",
   tribuna: "#9aa7b3",
+  torre_luces: "#ffd45c",
+  farol: "#ffb35c",
 };
 
 /** Color de cada camino o valla en el mapa (#47). */
