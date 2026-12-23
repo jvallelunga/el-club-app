@@ -80,9 +80,21 @@ El contenido de los paneles (Super Admin y club) usa **todo el ancho** del área
 
 Selectores: modo claro/oscuro/sistema, paleta de producto y dos clubes de ejemplo genéricos.
 
+## Predio 3D
+
+Se ve como una maqueta de arquitectura: minimalista, mate y con sombras delicadas. Vale para el visor, las vistas previas y todo lo que se dibuje en 3D.
+
+- **Construido** (canchas, edificios, pileta, gradas, caminos, vallas): volúmenes limpios, sin facetar. Muros retirados y techo o losa del tamaño de la huella; nada se sale de lo que marca el editor.
+- **Árboles y piedras**: low-poly facetado, y solo ellos. La copa junta tres verdes.
+- **Colores**: los de `PALETA_3D` (`src/dominio/piezas-3d.ts`): blancos cálidos, grises piedra, verdes mate, celeste suave para el agua. No sumes un color suelto en una pieza.
+- **Color del club**: en detalles chicos (una puerta, una cenefa, los protectores de los palos), con `COLOR_CLUB` y `COLOR_CLUB_2`. El lienzo los resuelve con los tokens `--primary` y `--secundario`; nunca pongas el hex de un club.
+- **Materiales**: siempre los de `crearMateriales` (`mallas-3d.ts`), mate y compartidos por color.
+- **Modo claro y oscuro**: cambian el fondo y la luz (`AMBIENTE` en `lienzo-3d.ts`), no los colores de las piezas.
+- **Fluidez**: se dibuja solo cuando algo cambia, las piezas del mismo color se funden en una malla y las sombras no se recalculan al orbitar.
+
 ## Excepciones
 
-El mapa satelital y el predio 3D usan colores propios para pasto, cancha, agua y el dibujo del área: no son acentos de la interfaz. El overlay del editor va a pantalla completa sobre el mapa.
+El mapa satelital y el predio 3D usan colores propios para lo que dibujan (pasto, cancha, agua, área): no son acentos de la interfaz. El overlay del editor va a pantalla completa sobre el mapa.
 
 ## Mantenimiento
 
