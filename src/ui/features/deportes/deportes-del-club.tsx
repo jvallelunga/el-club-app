@@ -15,6 +15,7 @@ import {
 } from "@/dominio/jugadores";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { coincideBusqueda } from "@/dominio/busqueda";
+import { rutaPersonas } from "@/dominio/vista-personas";
 import {
   BarraDeLista,
   GrillaDeLista,
@@ -47,6 +48,7 @@ export function DeportesDelClub({
   vinculosJugador,
   deportesConPlantel = [],
   puedeHabilitar = false,
+  veTodasLasPersonas = false,
   enPanelSuperAdmin = false,
   sumar,
   quitar,
@@ -60,6 +62,8 @@ export function DeportesDelClub({
   vinculosJugador: VinculoJugador[];
   deportesConPlantel?: readonly string[];
   puedeHabilitar?: boolean;
+  /** Sin la lista completa de Personas, el conteo de jugadores no es un link. */
+  veTodasLasPersonas?: boolean;
   /** Ahí todo es del Super Admin: la etiqueta que lo aclara sobra. */
   enPanelSuperAdmin?: boolean;
   sumar: (deporteId: string) => Promise<ResultadoSimple>;
@@ -73,10 +77,6 @@ export function DeportesDelClub({
   const [sumando, setSumando] = useState<string | null>(null);
   const [errorSumar, setErrorSumar] = useState<string | null>(null);
   const [, startSumar] = useTransition();
-
-  function rutaJugadores(deporteId: string) {
-    return `/c/${slugClub}/deportes/${deporteId}/jugadores`;
-  }
 
   function rutaDivisiones(deporteId: string) {
     return `/c/${slugClub}/deportes/${deporteId}/divisiones`;
@@ -209,9 +209,18 @@ export function DeportesDelClub({
                     <Link href={rutaDivisiones(deporte.id)} className={CLASE_ENLACE}>
                       {textoCantidadDivisiones(cantidadDivisiones(deporte.id))}
                     </Link>
-                    <Link href={rutaJugadores(deporte.id)} className={CLASE_ENLACE}>
-                      {textoJugadores(cantidadJugadores(deporte.id))}
-                    </Link>
+                    {veTodasLasPersonas ? (
+                      <Link
+                        href={rutaPersonas(slugClub, { deporteId: deporte.id })}
+                        className={CLASE_ENLACE}
+                      >
+                        {textoJugadores(cantidadJugadores(deporte.id))}
+                      </Link>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        {textoJugadores(cantidadJugadores(deporte.id))}
+                      </span>
+                    )}
                   </div>
                 ) : null}
               </TarjetaDeLista>

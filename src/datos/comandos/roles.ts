@@ -58,7 +58,7 @@ async function revalidarRolesDelClub(clubId: string): Promise<void> {
     .select("slug")
     .eq("id", clubId)
     .maybeSingle();
-  if (club) revalidatePath(`/c/${club.slug}/roles`);
+  if (club) revalidatePath(`/c/${club.slug}/club/accesos`);
 }
 
 export async function crearRol(

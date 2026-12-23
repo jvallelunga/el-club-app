@@ -13,9 +13,8 @@ import {
 } from "@/dominio/inicio-club";
 import { tienePermiso, type PermisosEfectivos } from "@/dominio/permisos-efectivos";
 import { almacenSesiones } from "../almacen-sesiones";
-import { lesionadosActivosDelClub } from "../lesionados-activos";
-import { almacenLesionados } from "../almacen-lesionados";
 import { supabaseServidor } from "../supabase-servidor";
+import { estadosDeLesionParaPersonas } from "./lesiones";
 
 function lugarDe(sesion: {
   instalacionNombre: string | null;
@@ -93,11 +92,8 @@ export async function resumenInicioClub(input: {
   const [plantel, lesionados, sesiones] = await Promise.all([
     verJugadores ? plantelDelClub(input.clubId) : Promise.resolve([]),
     verLesionados
-      ? lesionadosActivosDelClub(
-          { clubId: input.clubId, efectivos: input.efectivos, hoy: ahora.fecha },
-          almacenLesionados(await supabaseServidor()),
-        )
-      : Promise.resolve([]),
+      ? estadosDeLesionParaPersonas({ ...input, hoy: ahora.fecha })
+      : Promise.resolve({}),
     verSesiones ? sesionesDelClub(input.clubId, input.efectivos) : Promise.resolve([]),
   ]);
 
@@ -105,7 +101,7 @@ export async function resumenInicioClub(input: {
 
   return {
     jugadores: verJugadores ? cantidadJugadoresUnicos(plantel, anio, visibles) : null,
-    lesionados: verLesionados ? lesionados.length : null,
+    lesionados: verLesionados ? Object.keys(lesionados).length : null,
     sesionesDeLaSemana: verSesiones ? proximas.length : null,
     proximas,
   };

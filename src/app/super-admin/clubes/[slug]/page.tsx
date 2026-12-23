@@ -119,6 +119,7 @@ export default async function PaginaEditarClub({
                 vinculosJugador={participaciones}
                 deportesConPlantel={plantel.deporteIds}
                 puedeHabilitar
+                veTodasLasPersonas
                 enPanelSuperAdmin
                 sumar={sumarDeporteAlClub.bind(null, club.id)}
                 quitar={quitarDeporteDelClub.bind(null, club.id)}

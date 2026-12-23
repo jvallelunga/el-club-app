@@ -355,7 +355,7 @@ export function SesionesDeLaDivision({
                   </Link>
                   {planesPorSesion[sesion.id] && slugClub ? (
                     <Link
-                      href={`/c/${slugClub}/planes/${planesPorSesion[sesion.id]?.id}`}
+                      href={`/c/${slugClub}/entrenamiento/planes/${planesPorSesion[sesion.id]?.id}`}
                       className="font-medium underline-offset-4 hover:underline"
                     >
                       Plan del día

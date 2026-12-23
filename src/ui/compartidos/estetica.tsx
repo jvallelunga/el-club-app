@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { CLASE_FOTO_DECORATIVA } from "@/ui/fundamentos/imagenes";
@@ -40,19 +41,38 @@ export function Titular({
   );
 }
 
-/** Número grande en el acento, con la etiqueta chica debajo. */
+/** Número grande en el acento, con la etiqueta chica debajo. Con `href`, lleva a su detalle. */
 export function NumeroAcento({
   valor,
   etiqueta,
+  href,
 }: {
   valor: string | number;
   etiqueta: string;
+  href?: string;
 }) {
-  return (
-    <div className="rounded-md border border-border px-4 py-3">
+  const clase = "rounded-md border border-border px-4 py-3";
+  const contenido = (
+    <>
       <p className="font-display text-4xl leading-none text-enlace">{valor}</p>
       <Etiqueta className="mt-2">{etiqueta}</Etiqueta>
-    </div>
+    </>
+  );
+  if (!href) return <div className={clase}>{contenido}</div>;
+
+  const claseDeLink = cn(
+    clase,
+    "outline-none hover:border-foreground/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+  );
+  // Un ancla de la misma pantalla va con <a>: Link no activa el estilo `:target`.
+  return href.startsWith("#") ? (
+    <a href={href} className={claseDeLink}>
+      {contenido}
+    </a>
+  ) : (
+    <Link href={href} className={claseDeLink}>
+      {contenido}
+    </Link>
   );
 }
 

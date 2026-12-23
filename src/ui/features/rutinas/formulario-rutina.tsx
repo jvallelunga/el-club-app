@@ -78,7 +78,7 @@ export function FormularioRutina({
         setError(resultado.error);
         return;
       }
-      router.push(`/c/${slug}/rutinas/${resultado.id}`);
+      router.push(`/c/${slug}/entrenamiento/rutinas/${resultado.id}`);
       router.refresh();
     });
   }
@@ -174,7 +174,7 @@ export function FormularioRutina({
 
       <BotoneraDeFormulario
         formId="formulario-rutina"
-        cancelarHref={`/c/${slug}/rutinas`}
+        cancelarHref={`/c/${slug}/entrenamiento/rutinas`}
         etiqueta="Guardar rutina"
         pendiente={pendiente}
       />

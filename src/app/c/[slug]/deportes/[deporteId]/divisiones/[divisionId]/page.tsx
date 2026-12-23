@@ -234,11 +234,11 @@ export default async function PaginaDivisionAnio({
       subtitulo={subtitulo}
       atras={{
         href: `/c/${club.slug}/deportes/${deporteId}/divisiones`,
-        etiqueta: "Volver a divisiones",
+        etiqueta: "Volver a actividades y divisiones",
       }}
       camino={[
         {
-          etiqueta: "Actividades",
+          etiqueta: "Actividades y divisiones",
           href: `/c/${club.slug}/deportes/${deporteId}/divisiones`,
         },
       ]}

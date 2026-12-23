@@ -49,7 +49,6 @@ async function revalidar(clubId: string) {
   const { data } = await supabase.from("club").select("slug").eq("id", clubId).maybeSingle();
   if (data?.slug) {
     revalidatePath(`/c/${data.slug}/personas`);
-    revalidatePath(`/c/${data.slug}/socios`);
     revalidatePath(`/c/${data.slug}/deportes`, "layout");
   }
 }

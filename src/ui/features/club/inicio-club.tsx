@@ -5,31 +5,47 @@ import {
   type ResumenInicioClub,
   type SesionParaInicio,
 } from "@/dominio/inicio-club";
+import { rutaPersonas } from "@/dominio/vista-personas";
 import { Etiqueta, NumeroAcento } from "@/ui/compartidos/estetica";
 import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
+
+const ID_PROXIMAS_SESIONES = "proximas-sesiones";
 
 export function InicioClub({
   slug,
   descripcion,
   resumen,
-  accesos,
+  veTodasLasPersonas,
 }: {
   slug: string;
   descripcion: string;
   resumen: ResumenInicioClub;
-  accesos?: { href: string; etiqueta: string }[];
+  /** Sin la lista completa de Personas, el número de jugadores no lleva a ningún lado. */
+  veTodasLasPersonas: boolean;
 }) {
   const hoy = ahoraDelClub().fecha;
   const metricas = [
     resumen.jugadores === null
       ? null
-      : { valor: resumen.jugadores, etiqueta: "Jugadores" },
+      : {
+          valor: resumen.jugadores,
+          etiqueta: "Jugadores",
+          href: veTodasLasPersonas ? rutaPersonas(slug) : undefined,
+        },
     resumen.lesionados === null
       ? null
-      : { valor: resumen.lesionados, etiqueta: "Lesionados" },
+      : {
+          valor: resumen.lesionados,
+          etiqueta: "Lesionados",
+          href: rutaPersonas(slug, { lesion: "activas" }),
+        },
     resumen.sesionesDeLaSemana === null
       ? null
-      : { valor: resumen.sesionesDeLaSemana, etiqueta: "Sesiones" },
+      : {
+          valor: resumen.sesionesDeLaSemana,
+          etiqueta: "Sesiones",
+          href: `#${ID_PROXIMAS_SESIONES}`,
+        },
   ].filter((item) => item !== null);
 
   return (
@@ -45,31 +61,13 @@ export function InicioClub({
           }
         >
           {metricas.map((metrica) => (
-            <NumeroAcento
-              key={metrica.etiqueta}
-              valor={metrica.valor}
-              etiqueta={metrica.etiqueta}
-            />
+            <NumeroAcento key={metrica.etiqueta} {...metrica} />
           ))}
         </div>
       ) : null}
 
       {resumen.sesionesDeLaSemana !== null ? (
         <ProximasSesiones slug={slug} hoy={hoy} sesiones={resumen.proximas} />
-      ) : null}
-
-      {accesos && accesos.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {accesos.map((acceso) => (
-            <Link
-              key={acceso.href}
-              href={acceso.href}
-              className="rounded-md border border-border bg-card px-4 py-4 text-sm font-medium tracking-wide uppercase hover:bg-muted"
-            >
-              {acceso.etiqueta}
-            </Link>
-          ))}
-        </div>
       ) : null}
     </SeccionDePanel>
   );
@@ -85,7 +83,10 @@ export function ProximasSesiones({
   sesiones: SesionParaInicio[];
 }) {
   return (
-    <section className="rounded-md border border-border">
+    <section
+      id={ID_PROXIMAS_SESIONES}
+      className="scroll-mt-28 rounded-md border border-border target:border-foreground/40"
+    >
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <Etiqueta>Próximas sesiones</Etiqueta>
         <span className="rounded-md bg-secundario px-2 py-0.5 text-xs font-medium tracking-wide text-foreground uppercase">
