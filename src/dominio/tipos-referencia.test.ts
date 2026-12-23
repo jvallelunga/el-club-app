@@ -15,13 +15,15 @@ const claves = (clave: Parameters<typeof tipoReferencia>[0]) =>
   tipoReferencia(clave).medidas.map((m) => m.clave);
 
 describe("tipos de elemento de referencia", () => {
-  it("son árbol, piedra, bebedero, gradas y tribuna, en ese orden", () => {
+  it("son árbol, piedra, bebedero, gradas, tribuna y las dos luminarias, en ese orden", () => {
     expect(TIPOS_REFERENCIA.map((t) => t.nombre)).toEqual([
       "Árbol",
       "Piedra",
       "Bebedero",
       "Gradas",
       "Tribuna",
+      "Torre de luces",
+      "Farol",
     ]);
   });
 
@@ -62,6 +64,13 @@ describe("tipos de elemento de referencia", () => {
     expect(claves("tribuna")).toEqual(claves("gradas"));
     expect(medidasPorDefectoDeReferencia("gradas")).toEqual({ largo: 20, ancho: 4, alto: 2 });
     expect(medidasPorDefectoDeReferencia("tribuna")).toEqual({ largo: 30, ancho: 6, alto: 3 });
+  });
+
+  it("la torre de luces tiene frente, para apuntarla a la cancha; el farol, no", () => {
+    expect(tipoReferencia("torre_luces").conFrente).toBe(true);
+    expect(claves("torre_luces")).toEqual(["largo", "ancho", "alto"]);
+    expect(tipoReferencia("farol").conFrente).toBe(false);
+    expect(claves("farol")).toEqual(["diametro", "alto"]);
   });
 
   it("cada medida por defecto está entre 0,5 y 300 m (lo que acepta la base)", () => {

@@ -23,6 +23,7 @@ import {
   type DatosPredio,
   type InstalacionUbicada,
   type LineaUbicada,
+  type PersonalizadoUbicado,
   type ReferenciaUbicada,
 } from "./predio";
 
@@ -174,7 +175,7 @@ describe("hayCambiosEnPredio", () => {
     origen: { lat: -37.336, lng: -59.08 },
     area: [[0, 0], [10, 0], [10, 10]] as [number, number][],
     instalaciones: [cancha, pileta],
-    referencias: [], lineas: [],
+    referencias: [], lineas: [], personalizados: [],
   };
 
   it("no ve cambios por ruido de menos de un centímetro", () => {
@@ -195,7 +196,7 @@ describe("hayCambiosEnPredio", () => {
             descripcion: " La cancha  principal. ",
           },
         ],
-        referencias: [], lineas: [],
+        referencias: [], lineas: [], personalizados: [],
       }),
     ).toBe(false);
   });
@@ -274,13 +275,13 @@ describe("predioParaGuardar", () => {
         origen: { lat: -37.336001234567, lng: -59.08 },
         area: [[1.23456, -7.891], [10, 0], [10, 10.005001]],
         instalaciones: [],
-        referencias: [], lineas: [],
+        referencias: [], lineas: [], personalizados: [],
       }),
     ).toEqual({
       origen: { lat: -37.3360012, lng: -59.08 },
       area: [[1.23, -7.89], [10, 0], [10, 10.01]],
       instalaciones: [],
-      referencias: [], lineas: [],
+      referencias: [], lineas: [], personalizados: [],
     });
   });
 });
@@ -302,7 +303,7 @@ describe("predioParaGuardar con instalaciones", () => {
             ordenLeyenda: null,
           },
         ],
-        referencias: [], lineas: [],
+        referencias: [], lineas: [], personalizados: [],
       }).instalaciones[0];
     expect(guardar(47.26)).toEqual({
       instalacionId: "cancha",
@@ -336,7 +337,7 @@ describe("predioParaGuardar con la leyenda", () => {
         ubicada("quincho", null, "   "),
         ubicada("cancha", 2, null),
       ],
-      referencias: [], lineas: [],
+      referencias: [], lineas: [], personalizados: [],
     });
     expect(instalaciones.map((i) => [i.instalacionId, i.ordenLeyenda, i.descripcion])).toEqual([
       ["pileta", 2, "Pileta climatizada"],
@@ -361,26 +362,26 @@ describe("errorDelPredio", () => {
     ordenLeyenda: 1,
   };
   const conInstalaciones = (instalaciones: unknown[]) =>
-    errorDelPredio({ origen, area: [], instalaciones, referencias: [], lineas: [] }, tipos);
+    errorDelPredio({ origen, area: [], instalaciones, referencias: [], lineas: [], personalizados: [] }, tipos, new Set());
 
   it("acepta un origen válido con o sin área", () => {
-    expect(errorDelPredio({ origen, area: [], instalaciones: [], referencias: [], lineas: [] }, tipos)).toBeNull();
+    expect(errorDelPredio({ origen, area: [], instalaciones: [], referencias: [], lineas: [], personalizados: [] }, tipos, new Set())).toBeNull();
     expect(
-      errorDelPredio({ origen, area: [[0, 0], [10, 0], [0, 10]], instalaciones: [], referencias: [], lineas: [] }, tipos),
+      errorDelPredio({ origen, area: [[0, 0], [10, 0], [0, 10]], instalaciones: [], referencias: [], lineas: [], personalizados: [] }, tipos, new Set()),
     ).toBeNull();
   });
 
   it("rechaza un origen fuera del mapa o que no es número", () => {
-    const sinInstalaciones = (datos: object) => errorDelPredio({ ...datos, instalaciones: [], referencias: [], lineas: [] }, tipos);
+    const sinInstalaciones = (datos: object) => errorDelPredio({ ...datos, instalaciones: [], referencias: [], lineas: [], personalizados: [] }, tipos, new Set());
     expect(sinInstalaciones({ origen: { lat: 91, lng: 0 }, area: [] })).toMatch(/origen/);
     expect(sinInstalaciones({ origen: { lat: "x", lng: 0 }, area: [] })).toMatch(/origen/);
     expect(sinInstalaciones({ area: [] })).toMatch(/origen/);
-    expect(errorDelPredio(null, tipos)).toBeTruthy();
+    expect(errorDelPredio(null, tipos, new Set())).toBeTruthy();
   });
 
   it("trae el error del área", () => {
     expect(
-      errorDelPredio({ origen: { lat: 0, lng: 0 }, area: [[0, 0]], instalaciones: [], referencias: [], lineas: [] }, tipos),
+      errorDelPredio({ origen: { lat: 0, lng: 0 }, area: [[0, 0]], instalaciones: [], referencias: [], lineas: [], personalizados: [] }, tipos, new Set()),
     ).toMatch(/tres puntos/);
   });
 
@@ -403,7 +404,7 @@ describe("errorDelPredio", () => {
   it("rechaza una instalación que no es de la sede o que está ubicada dos veces", () => {
     expect(conInstalaciones([{ ...cancha, instalacionId: "de-otra-sede" }])).toMatch(/sede/);
     expect(conInstalaciones([cancha, { ...cancha, posicion: [0, 0] }])).toMatch(/dos veces/);
-    expect(errorDelPredio({ origen, area: [], referencias: [], lineas: [] }, tipos)).toMatch(/instalaciones/);
+    expect(errorDelPredio({ origen, area: [], referencias: [], lineas: [], personalizados: [] }, tipos, new Set())).toMatch(/instalaciones/);
   });
 
   it("rechaza una posición inválida o a más de 5 km del origen, y una rotación que no es número", () => {
@@ -542,11 +543,12 @@ const conReferencias: DatosPredio = {
   instalaciones: [canchaConNumero],
   referencias: [ombu, gradas],
   lineas: [],
+  personalizados: [],
 };
 
 describe("errorDelPredio con elementos de referencia", () => {
   const tipos = new Map([["cancha", "cancha_rugby" as const]]);
-  const con = (referencias: unknown) => errorDelPredio({ ...conReferencias, referencias }, tipos);
+  const con = (referencias: unknown) => errorDelPredio({ ...conReferencias, referencias }, tipos, new Set());
 
   it("acepta árboles, gradas y demás con las medidas de su tipo, con nombre o sin él", () => {
     expect(con([ombu, gradas])).toBeNull();
@@ -707,7 +709,7 @@ const conLineas: DatosPredio = { ...conReferencias, lineas: [camino, valla] };
 
 describe("errorDelPredio con caminos y vallas", () => {
   const tipos = new Map([["cancha", "cancha_rugby" as const]]);
-  const con = (lineas: unknown) => errorDelPredio({ ...conLineas, lineas }, tipos);
+  const con = (lineas: unknown) => errorDelPredio({ ...conLineas, lineas }, tipos, new Set());
 
   it("acepta un camino y una valla con sus medidas, con nombre o sin él", () => {
     expect(con([camino, valla])).toBeNull();
@@ -787,5 +789,74 @@ describe("predioParaGuardar con caminos y vallas", () => {
       { ...camino, puntos: [[-60, 30.13], [10, 30], [60, -20]], ordenLeyenda: 3 },
       valla,
     ]);
+  });
+});
+
+const personalizado: PersonalizadoUbicado = {
+  id: "d9e4f5a6-b7c8-4d9e-8f0a-2b3c4d5e6f7a",
+  elementoId: "arco",
+  posicion: [20, -30],
+  rotacion: 45,
+  escala: 1.5,
+  descripcion: null,
+  ordenLeyenda: 3,
+};
+const conPersonalizados: DatosPredio = { ...conReferencias, personalizados: [personalizado] };
+
+describe("errorDelPredio con elementos personalizados", () => {
+  const con = (personalizados: unknown) =>
+    errorDelPredio(
+      { ...conReferencias, personalizados },
+      new Map([["cancha", "cancha_rugby" as const]]),
+      new Set(["arco"]),
+    );
+
+  it("acepta el mismo elemento del club más de una vez", () => {
+    expect(con([personalizado, { ...personalizado, id: "e0f5a6b7-c8d9-4e0f-9a1b-3c4d5e6f7a8b" }])).toBeNull();
+  });
+
+  it.each([
+    ["de otro club", { elementoId: "ajeno" }],
+    ["sin escala", { escala: undefined }],
+    ["con una escala de cero", { escala: 0 }],
+    ["con una escala enorme", { escala: 11 }],
+    ["sin posición", { posicion: null }],
+    ["con el id de otro elemento", { id: ombu.id }],
+    ["con una descripción que no es texto", { descripcion: 3 }],
+  ])("no acepta uno %s", (_, cambios) => {
+    expect(con([{ ...personalizado, ...cambios }])).toBeTruthy();
+  });
+
+  it("pide la lista", () => {
+    expect(con(undefined)).toMatch(/personalizados/);
+  });
+});
+
+describe("hayCambiosEnPredio con elementos personalizados", () => {
+  const con = (cambios: Partial<PersonalizadoUbicado>) => ({
+    ...conPersonalizados,
+    personalizados: [{ ...personalizado, ...cambios }],
+  });
+
+  it("no ve cambios por ruido del mapa", () => {
+    expect(hayCambiosEnPredio(conPersonalizados, con({ posicion: [20.004, -30], escala: 1.501 }))).toBe(false);
+  });
+
+  it("ve otra escala, otro lugar, otro giro y uno que ya no está", () => {
+    expect(hayCambiosEnPredio(conPersonalizados, con({ escala: 1.6 }))).toBe(true);
+    expect(hayCambiosEnPredio(conPersonalizados, con({ posicion: [21, -30] }))).toBe(true);
+    expect(hayCambiosEnPredio(conPersonalizados, con({ rotacion: 60 }))).toBe(true);
+    expect(hayCambiosEnPredio(conPersonalizados, conReferencias)).toBe(true);
+  });
+});
+
+describe("predioParaGuardar con elementos personalizados", () => {
+  it("redondea, y numera la leyenda con todo lo demás", () => {
+    const { personalizados } = predioParaGuardar({
+      ...conPersonalizados,
+      personalizados: [{ ...personalizado, posicion: [20.004, -30], escala: 1.501, ordenLeyenda: 9 }],
+    });
+    // La cancha es la 1 y el ombú la 2.
+    expect(personalizados).toEqual([personalizado]);
   });
 });

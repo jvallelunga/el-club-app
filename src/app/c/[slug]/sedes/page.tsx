@@ -14,6 +14,8 @@ import {
   simularPersonaDelClub,
   salirDeSimulacionDelClub,
 } from "@/datos/comandos/simulacion";
+import { elementosPersonalizadosDelClub } from "@/datos/consultas/elementos-personalizados";
+import { SeccionElementos } from "@/ui/features/predio/seccion-elementos";
 import { ListaSedes } from "@/ui/features/sedes/lista-sedes";
 
 export const dynamic = "force-dynamic";
@@ -24,12 +26,13 @@ export default async function PaginaSedes({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { club, efectivos, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
+  const { club, sesion, efectivos, paneles, secciones, clubShell, simulacion, subtitulo} = await cargarPanelClub({
       slug,
       siguiente: `/c/${slug}/sedes`,
       permiso: { codigos: ["club.ver", "club.editar"], seccion: "Sedes e instalaciones" },
     });
   const sedes = await listarSedes(club.id);
+  const elementos = sesion.esSuperAdmin ? await elementosPersonalizadosDelClub(club.id) : null;
   const puedeEditar = tienePermiso(efectivos, "club.editar");
 
   return (
@@ -68,6 +71,9 @@ export default async function PaginaSedes({
         descripcion="Un club puede tener varias sedes. En cada una se cargan la dirección, un link de Google Maps (con una vista previa del pin) y las instalaciones: canchas, house, pileta, vestuarios y lo que el club sume."
       >
         <ListaSedes sedes={sedes} hrefSede={`/c/${club.slug}/sedes`} />
+        {elementos ? (
+          <SeccionElementos elementos={elementos} hrefElementos={`/c/${club.slug}/sedes/elementos`} />
+        ) : null}
       </SeccionDePanel>
     </ShellAdmin>
   );

@@ -110,6 +110,7 @@ import { FormularioDeporte } from "@/ui/features/deportes/formulario-deporte";
 import { ListaFormatosDeDeporte } from "@/ui/features/deportes/lista-formatos-de-deporte";
 import { ListaPosicionesDeJuego } from "@/ui/features/deportes/lista-posiciones-de-juego";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
+import { CatalogoPredio3D } from "./catalogo-predio-3d";
 import type { DatosBarraSimulacion } from "@/dominio/simulacion";
 import type { Deporte, DeporteDelClub, FormatoDeporte } from "@/dominio/deportes";
 import type { Actividad } from "@/dominio/actividades";
@@ -1445,6 +1446,8 @@ export function CatalogoDesignSystem() {
           </div>
           <EtiquetaSoloSuperAdmin />
         </section>
+
+        <CatalogoPredio3D />
 
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Marcos</h2>

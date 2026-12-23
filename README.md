@@ -94,6 +94,14 @@ En el panel del club, el Admin (y el Super Admin) puede dejar que las personas u
 
 El espaciado tiene cinco niveles según lo que separa: 24px entre bloques de una pantalla, 16px dentro de una sección, 12px entre tarjetas y controles en fila, 8px entre acciones y 4–6px entre etiqueta y campo o título y subtítulo. Toda pantalla de los dos paneles usa `SeccionDePanel`, que pone los 24px, y un valor fuera de la escala no pasa el lint. Guía en [docs/design-system.md](docs/design-system.md) (#238, 22/12/2026).
 
+### Predio 3D
+
+El predio se ve como una maqueta: volúmenes limpios y mate, sombras delicadas, árboles y piedras low-poly y detalles chicos en los colores del club (#239 / #26, 23/12/2026).
+
+Alrededor hay un entorno inventado (campos, calles, casas, árboles y montañas con nieve), igual para todos los clubes en estilo y sin datos reales. El zoom y el desplazamiento tienen límite: nunca se ve dónde termina. El predio se mira de día o de noche con un selector propio, que no depende del modo claro u oscuro y arranca siempre de día. De noche alumbran las luminarias, que el Super Admin ubica como elementos de referencia: torre de luces y farol (#239 / #26, 23/12/2026).
+
+El Super Admin arma elementos personalizados de un club (un arco de entrada, por ejemplo) con seis piezas simples: muro, arco, columna, techo, rampa y árbol. Cada elemento es de un solo club, se arma desde «Sedes» y se ubica en el predio de cualquiera de sus sedes, las veces que haga falta, con posición, rotación y escala, y con número en la leyenda o sin él. Los colores del club se guardan por su lugar en la paleta: si el club los cambia, cambian en el elemento. Borrar un elemento lo saca de todos los predios. El club solo los ve (#240 / #26, 23/12/2026).
+
 ### Personas
 
 La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y las fichas de staff (#113/#124). El historial cuelga de la Persona. Hasta #141 la membresía de Socio era por períodos (alta, baja nullable, motivo); permitía activos, ex-socios con re-alta y externos sin período (#141 / #67, 13/12/2026). La UI es master–detail con timeline unificado y menú Acciones (prototipo B aprobado).
