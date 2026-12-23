@@ -28,6 +28,9 @@ export type FormaPieza =
   | "copa"
   /** Piedra: un poliedro irregular, más anguloso que la copa. */
   | "roca"
+  /** Una montaña, de la base a donde empieza la nieve, y su punta. Con las mismas medidas, encajan. */
+  | "ladera"
+  | "cumbre"
   /** Medio óvalo hueco, parado en el piso, con `grosor`. */
   | "arco"
   /** Línea circular acostada, con `grosor`. */

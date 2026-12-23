@@ -50,7 +50,7 @@ describe("entornoDelPredio", () => {
     }
   });
 
-  it.each(AREAS)("con %s, las sierras cierran el horizonte en toda la vuelta", (_, area) => {
+  it.each(AREAS)("con %s, las montañas cierran el horizonte en toda la vuelta", (_, area) => {
     const { partes, centro, escala } = entornoDelPredio(area);
     const lejanas = partes
       .filter(({ posicion: [e, n] }) => Math.hypot(e - centro[0], n - centro[1]) > 3.5 * escala)
@@ -58,6 +58,19 @@ describe("entornoDelPredio", () => {
       .sort((a, b) => a - b);
     const huecos = lejanas.map((a, i) => (lejanas[i + 1] ?? lejanas[0] + 2 * Math.PI) - a);
     expect(Math.max(...huecos)).toBeLessThan(Math.PI / 4);
+  });
+
+  it("solo los picos del fondo tienen nieve, y cada punta encaja en su ladera", () => {
+    const montanas = entornoDelPredio(AREAS[0][1]).partes.filter((p) => p.piezas[0].forma === "ladera");
+    const nevadas = montanas.filter(({ piezas: [ladera, cumbre] }) => cumbre.color !== ladera.color);
+    expect(nevadas.length).toBeGreaterThan(0);
+    const altos = (partes: typeof montanas) => partes.map((p) => p.piezas[0].tamano[1]);
+    expect(Math.min(...altos(nevadas))).toBeGreaterThan(
+      Math.max(...altos(montanas.filter((p) => !nevadas.includes(p)))),
+    );
+    for (const { piezas: [ladera, cumbre] } of montanas) {
+      expect(cumbre).toMatchObject({ forma: "cumbre", centro: ladera.centro, tamano: ladera.tamano });
+    }
   });
 
   it("un predio chico tiene igual un paisaje de tamaño creíble", () => {

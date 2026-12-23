@@ -113,7 +113,7 @@ Selectores: modo claro/oscuro/sistema, paleta de producto y dos clubes de ejempl
 Se ve como una maqueta de arquitectura: minimalista, mate y con sombras delicadas. Vale para el visor, las vistas previas y todo lo que se dibuje en 3D.
 
 - **Construido** (canchas, edificios, pileta, gradas, caminos, vallas): volúmenes limpios, sin facetar. Muros retirados y techo o losa del tamaño de la huella; nada se sale de lo que marca el editor.
-- **Árboles y piedras**: low-poly facetado, y solo ellos. La copa junta tres verdes.
+- **Árboles, piedras y las montañas del entorno**: low-poly facetado, y solo ellos. La copa junta tres verdes.
 - **Colores**: los de `PALETA_3D` (`src/dominio/piezas-3d.ts`): blancos cálidos, grises piedra, verdes mate, celeste suave para el agua. No sumes un color suelto en una pieza.
 - **Color del club**: en detalles chicos (una puerta, una cenefa, los protectores de los palos), con `COLOR_CLUB` y `COLOR_CLUB_2`. El lienzo los resuelve con los tokens `--primary` y `--secundario`; nunca pongas el hex de un club.
 - **Materiales**: siempre los de `crearMateriales` (`mallas-3d.ts`), mate y compartidos por color.

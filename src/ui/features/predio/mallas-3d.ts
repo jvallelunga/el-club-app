@@ -306,6 +306,38 @@ function irregular(
   return base;
 }
 
+/** Las alturas de los anillos de una montaña, y desde cuál es cumbre. */
+const ANILLOS_MONTANA = [0, 0.22, 0.45, 0.66, 0.84];
+const ANILLO_CUMBRE = 3;
+const FILOS_MONTANA = 7;
+
+/** Una montaña facetada, con filos y quebradas que bajan desde la punta. Cada medida da otra forma. */
+function montana([largo, alto, ancho]: Pieza["tamano"], parte: "ladera" | "cumbre"): THREE.BufferGeometry {
+  const gajos = FILOS_MONTANA * 2;
+  const suerte = (i: number, j: number) => azar(i + 1, j + 1, largo + alto + ancho);
+  const punta: Vertice = [(suerte(0, 90) - 0.5) * largo * 0.16, alto / 2, (suerte(1, 90) - 0.5) * ancho * 0.16];
+  const punto = (anillo: number, gajo: number): Vertice => {
+    const g = gajo % gajos;
+    const filo = g % 2 === 0;
+    const h = ANILLOS_MONTANA[anillo];
+    // Los filos salen y suben; las quebradas entran y bajan. La base queda pareja, contra el piso.
+    const radio = 0.5 * (1 - h) ** 1.15 * (filo ? 1 : 0.7) * (0.82 + 0.18 * suerte(g, anillo));
+    const y = anillo === 0 ? 0 : h + (filo ? 0.05 : -0.05) + 0.07 * (suerte(g, anillo + 20) - 0.5);
+    const angulo = ((g + 0.5 * (suerte(g, 50) - 0.5)) / gajos) * 2 * Math.PI;
+    return [punta[0] * h + radio * largo * Math.cos(angulo), (y - 0.5) * alto, punta[2] * h + radio * ancho * Math.sin(angulo)];
+  };
+  const caras: Vertice[][] = [];
+  for (let g = 0; g < gajos; g++) {
+    if (parte === "cumbre") caras.push([punto(ANILLOS_MONTANA.length - 1, g + 1), punto(ANILLOS_MONTANA.length - 1, g), punta]);
+    for (let a = 0; a < ANILLOS_MONTANA.length - 1; a++) {
+      if ((a >= ANILLO_CUMBRE) !== (parte === "cumbre")) continue;
+      const [b0, b1, c0, c1] = [punto(a, g), punto(a, g + 1), punto(a + 1, g), punto(a + 1, g + 1)];
+      caras.push([b1, b0, c0], [b1, c0, c1]);
+    }
+  }
+  return deCaras(caras);
+}
+
 function geometriaDe(pieza: Pieza): THREE.BufferGeometry {
   const [largo, alto, ancho] = pieza.tamano;
   switch (pieza.forma) {
@@ -329,6 +361,9 @@ function geometriaDe(pieza: Pieza): THREE.BufferGeometry {
       return irregular(new THREE.IcosahedronGeometry(0.5, 1), 0.22, pieza.tamano);
     case "roca":
       return irregular(new THREE.DodecahedronGeometry(0.5), 0.3, pieza.tamano);
+    case "ladera":
+    case "cumbre":
+      return montana(pieza.tamano, pieza.forma);
     case "arco":
       return banda({
         radioX: largo / 2, radioY: alto, grosor: pieza.grosor ?? 0.3, profundidad: ancho,

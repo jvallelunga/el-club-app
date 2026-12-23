@@ -144,10 +144,10 @@ function armarEscena(lienzo: Lienzo3D, predio: PredioEnVisor, onTocar: (id: stri
   }
 
   controles.minDistance = 12;
-  // Desde el sureste, en diagonal: se ven las alturas y todo el predio.
+  // Desde el sureste, en diagonal y no muy alto: entran todo el predio y las montañas del fondo.
   lienzo.encuadrar({
     centro,
-    desde: new THREE.Vector3(0.38, 0.35, 0.66),
+    desde: new THREE.Vector3(0.38, 0.22, 0.66),
     puntos: predio.area.map((p) => enEscena(p)),
   });
   // Hasta donde entra el predio y un poco más: nunca se ve dónde termina el entorno.

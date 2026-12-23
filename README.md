@@ -98,7 +98,7 @@ El espaciado tiene cinco niveles según lo que separa: 24px entre bloques de una
 
 El predio se ve como una maqueta: volúmenes limpios y mate, sombras delicadas, árboles y piedras low-poly y detalles chicos en los colores del club (#239 / #26, 23/12/2026).
 
-Alrededor hay un entorno inventado (campos, calles, casas, árboles y sierras), igual para todos los clubes en estilo y sin datos reales. El zoom y el desplazamiento tienen límite: nunca se ve dónde termina. El predio se mira de día o de noche con un selector propio, que no depende del modo claro u oscuro y arranca siempre de día. De noche alumbran las luminarias, que el Super Admin ubica como elementos de referencia: torre de luces y farol (#239 / #26, 23/12/2026).
+Alrededor hay un entorno inventado (campos, calles, casas, árboles y montañas con nieve), igual para todos los clubes en estilo y sin datos reales. El zoom y el desplazamiento tienen límite: nunca se ve dónde termina. El predio se mira de día o de noche con un selector propio, que no depende del modo claro u oscuro y arranca siempre de día. De noche alumbran las luminarias, que el Super Admin ubica como elementos de referencia: torre de luces y farol (#239 / #26, 23/12/2026).
 
 El Super Admin arma elementos personalizados de un club (un arco de entrada, por ejemplo) con seis piezas simples: muro, arco, columna, techo, rampa y árbol. Cada elemento es de un solo club, se arma desde «Sedes» y se ubica en el predio de cualquiera de sus sedes, las veces que haga falta, con posición, rotación y escala, y con número en la leyenda o sin él. Los colores del club se guardan por su lugar en la paleta: si el club los cambia, cambian en el elemento. Borrar un elemento lo saca de todos los predios. El club solo los ve (#240 / #26, 23/12/2026).
 

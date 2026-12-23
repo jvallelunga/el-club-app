@@ -110,7 +110,7 @@ _Avoid_: referencias
 Texto corto, de hasta 280 caracteres y sin formato, que se ve en la leyenda y al tocar el número en el 3D. No son las notas internas de la instalación.
 
 **Entorno** (del predio):
-El paisaje inventado que rodea el predio en el 3D: campos, calles, casas, árboles y sierras. No representa el lugar real, no se edita y no sale de ningún dato.
+El paisaje inventado que rodea el predio en el 3D: campos, calles, casas, árboles y montañas. No representa el lugar real, no se edita y no sale de ningún dato.
 
 **Predio armado**:
 Un predio con área y al menos una instalación ubicada. Solo un predio armado se muestra en el club.

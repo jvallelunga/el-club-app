@@ -1,6 +1,6 @@
 /**
  * El entorno del predio 3D (#239): un paisaje inventado alrededor del área
- * (campos, caminos, casas, arboledas y sierras) para que el predio no quede
+ * (campos, caminos, casas, arboledas y montañas) para que el predio no quede
  * flotando en la nada. No sale de ningún dato y es el mismo cada vez que se
  * abre: la misma área da siempre el mismo entorno.
  *
@@ -54,7 +54,23 @@ const SEMBRADOS: readonly (readonly [string, string])[] = [
   ["#b79f7b", "#ad9470"],
   ["#bcc78a", "#b0bd7d"],
 ];
-const SIERRAS = ["#8fa48a", "#849b86", "#9aab8f"] as const;
+
+type Rango = readonly [number, number];
+/** Los cordones de montañas, de adelante hacia atrás; las medidas van en veces la escala. */
+const CORDONES: readonly {
+  cuantas: number;
+  lejos: Rango;
+  alto: Rango;
+  largo: Rango;
+  ancho: Rango;
+  colores: readonly string[];
+  nevadas: boolean;
+}[] = [
+  { cuantas: 20, lejos: [4.5, 5.1], alto: [0.28, 0.5], largo: [1.7, 2.5], ancho: [1, 1.4], colores: ["#7f9a76", "#748f6e", "#8aa27d"], nevadas: false },
+  { cuantas: 22, lejos: [5.6, 6.3], alto: [0.65, 1.05], largo: [2, 2.9], ancho: [1.4, 1.9], colores: ["#84907f", "#7a8780", "#8f9788"], nevadas: false },
+  { cuantas: 20, lejos: [6.9, 7.6], alto: [1.15, 1.75], largo: [2.4, 3.3], ancho: [1.8, 2.4], colores: ["#858d92", "#7b858c", "#90969a"], nevadas: true },
+];
+
 const FOLLAJE = [...PALETA_3D.hojas, "#4a7f52"] as const;
 const TECHOS = [PALETA_3D.terracota, PALETA_3D.pizarra, PALETA_3D.terracota] as const;
 
@@ -300,7 +316,10 @@ export function entornoDelPredio(area: readonly Punto[]): Entorno {
   for (let u = -bordeU; u < bordeU; u += cada) farolEnLaCalle(u, calleV + ANCHO_CALLE / 2 + 1);
   for (let v = -bordeV; v < bordeV; v += cada) farolEnLaCalle(calleU + ANCHO_CALLE / 2 + 1, v);
 
-  // Una arboleda despareja que bordea el área, del lado de afuera.
+  // Una arboleda despareja que bordea el área, del lado de afuera. En un predio
+  // chico no va adelante (al sureste, de donde se mira al abrir): taparía todo.
+  const taparia = ([e, n]: Punto) =>
+    tamano < ESCALA_MINIMA_ENTORNO && (e - centro[0]) * 0.5 - (n - centro[1]) * 0.87 > 0;
   area.forEach((a, i) => {
     const b = area[(i + 1) % area.length];
     const largo = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -314,23 +333,31 @@ export function entornoDelPredio(area: readonly Punto[]): Entorno {
       for (const lado of [1, -1]) {
         const punto: Punto = [a[0] + dx * t - dy * afuera * lado, a[1] + dy * t + dx * afuera * lado];
         if (estaEnElArea(punto, area) || distanciaAlBorde(punto, area) < copa / 2 + 3) continue;
+        if (taparia(punto)) continue;
         partes.push({ piezas: piezasDeArbol({ alto, largo: copa, ancho: copa }), posicion: punto, rotacion: entre(0, 360) });
       }
     }
   });
 
-  // Las sierras del horizonte.
-  const SIERRAS_EN_LA_VUELTA = 18;
-  for (let k = 0; k < SIERRAS_EN_LA_VUELTA; k++) {
-    const vuelta = ((k + entre(-0.3, 0.3)) / SIERRAS_EN_LA_VUELTA) * 2 * Math.PI;
-    const lejos = entre(4.6, 5.8) * escala;
-    const alto = entre(0.5, 1.15) * escala;
-    poner(
-      [{ forma: "copa", centro: [0, 0, 0], tamano: [entre(1.8, 2.8) * escala, alto, entre(1, 1.4) * escala], color: unoDe(SIERRAS) }],
-      lejos * Math.cos(vuelta),
-      lejos * Math.sin(vuelta),
-      90 - (vuelta * 180) / Math.PI,
-    );
+  // Las montañas del horizonte: lomas verdes adelante, montañas atrás y, al
+  // fondo, los picos nevados.
+  for (const { cuantas, lejos, alto, largo, ancho, colores, nevadas } of CORDONES) {
+    for (let k = 0; k < cuantas; k++) {
+      const vuelta = ((k + entre(-0.25, 0.25)) / cuantas) * 2 * Math.PI;
+      const distancia = entre(...lejos) * escala;
+      const color = unoDe(colores);
+      const tamano: Tripla = [entre(...largo) * escala, entre(...alto) * escala, entre(...ancho) * escala];
+      const centro: Tripla = [0, tamano[1] / 2 - BAJO_EL_ENTORNO * escala, 0];
+      poner(
+        [
+          { forma: "ladera", centro, tamano, color },
+          { forma: "cumbre", centro, tamano, color: nevadas ? PALETA_3D.cal : color },
+        ],
+        distancia * Math.cos(vuelta),
+        distancia * Math.sin(vuelta),
+        90 - (vuelta * 180) / Math.PI,
+      );
+    }
   }
 
   return { partes, luces, centro, tamano, escala };

@@ -15,7 +15,7 @@ import { enEscena, lugarDe, mallasDePiezas } from "./mallas-3d";
 /** Medidas del paisaje, en veces su escala. */
 const RADIO_SUELO = 10;
 const RADIO_CIELO = 11;
-const NIEBLA = { cerca: 2.6, lejos: 8 };
+const NIEBLA = { cerca: 2.6, lejos: 13 };
 /** Cuánto se corre la mirada del centro, contra la diagonal del predio. */
 const CORRIMIENTO = 0.42;
 /** Lo más bajo que mira la cámara: no llega a quedar entre los árboles. */
