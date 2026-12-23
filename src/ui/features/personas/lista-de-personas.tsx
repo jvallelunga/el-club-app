@@ -28,6 +28,7 @@ const ETIQUETAS_FILTRO_LESION: Record<FiltroLesion, string> = {
 
 /** Desde este ancho la ficha está al lado de la lista y no debajo (`lg`). */
 const MEDIA_DOS_COLUMNAS = "(min-width: 1024px)";
+const ESPERA_DE_LA_FICHA_MS = 2000;
 
 /**
  * Filtros, persona elegida y pestaña de la ficha, que viven en la URL, y la
@@ -73,7 +74,16 @@ export function useFichaALaVista(personaId: string | null) {
   const ref = useRef<HTMLElement>(null);
   const [pedida] = useState(personaId);
   useEffect(() => {
-    if (pedida && !window.matchMedia(MEDIA_DOS_COLUMNAS).matches) ref.current?.scrollIntoView();
+    const ficha = ref.current;
+    if (!pedida || !ficha || window.matchMedia(MEDIA_DOS_COLUMNAS).matches) return;
+    // Las lesiones llegan después: recién ahí la página es tan alta como para subir la ficha.
+    const observador = new ResizeObserver(() => ficha.scrollIntoView());
+    observador.observe(ficha);
+    const corte = window.setTimeout(() => observador.disconnect(), ESPERA_DE_LA_FICHA_MS);
+    return () => {
+      window.clearTimeout(corte);
+      observador.disconnect();
+    };
   }, [pedida]);
   return ref;
 }
@@ -196,7 +206,7 @@ export function ColumnaDePersonas({
 }) {
   return (
     <aside className="flex max-h-[70vh] flex-col rounded-xl border border-border bg-card p-3">
-      <ul className="min-h-0 flex-1 overflow-y-auto">
+      <ul className="min-h-0 flex-1 overflow-y-auto p-px">
         {lista.map((persona) => (
           <li key={persona.id}>
             <button
@@ -205,8 +215,8 @@ export function ColumnaDePersonas({
               onClick={() => onElegir(persona.id)}
               className={
                 elegidaId === persona.id
-                  ? "flex w-full flex-col gap-1 rounded-lg bg-muted px-2 py-2 text-left"
-                  : "flex w-full flex-col gap-1 rounded-lg px-2 py-2 text-left hover:bg-muted/50"
+                  ? "flex w-full flex-col gap-1 rounded-md bg-background px-2 py-2 text-left ring-1 ring-border"
+                  : "flex w-full flex-col gap-1 rounded-md px-2 py-2 text-left hover:bg-background/60"
               }
             >
               <span className="text-sm font-medium">
