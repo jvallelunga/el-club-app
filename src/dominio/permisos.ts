@@ -169,6 +169,13 @@ export function errorSiNoPuedeEditarPredio(sesion: SesionApp | null): string | n
   return null;
 }
 
+/** Mensaje si no puede armar los elementos personalizados de un club: solo el Super Admin. */
+export function errorSiNoPuedeEditarElementosPersonalizados(sesion: SesionApp | null): string | null {
+  if (!sesion) return "Tenés que ingresar de nuevo.";
+  if (!sesion.esSuperAdmin) return "Solo el Super Admin puede armar elementos personalizados.";
+  return null;
+}
+
 /** Mensaje si no puede administrar el catálogo de deportes: solo el Super Admin. */
 export function errorSiNoPuedeAdministrarDeportes(sesion: SesionApp | null): string | null {
   if (!sesion) return "Tenés que ingresar de nuevo.";

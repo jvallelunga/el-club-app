@@ -6,5 +6,6 @@ Los tipos de instalación dejan de ser filas editables por club (`tipo_instalaci
 
 - La migración pasa las instalaciones con tipo propio a «Otra» y pone el nombre del tipo viejo al principio de sus notas («Tipo: Cantina»). Los tipos propios se borran.
 - Agregar un tipo es un cambio de código (modelo 3D, medidas y migración), no una acción del Super Admin ni del Admin.
+- Lo propio de un club que no es una instalación (un arco de entrada) no necesita un tipo: es un elemento personalizado, que el Super Admin arma con piezas y se guarda como datos del club (#240).
 
 Decidido el 18/11/2026 con Jerónimo, en #26.

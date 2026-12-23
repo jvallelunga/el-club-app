@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/nativos/dialog";
+import type { ElementoPersonalizado } from "@/dominio/elemento-personalizado";
 import type { DatosPredio, InstalacionDeLaSede, OrigenInicial } from "@/dominio/predio";
 import type { PredioEnVisor } from "@/dominio/predio-3d";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
@@ -45,6 +46,7 @@ function urlSinParametro(): string {
 export function SeccionPredio({
   sedeNombre,
   instalaciones,
+  elementos,
   guardado,
   visor,
   origenInicial,
@@ -52,6 +54,8 @@ export function SeccionPredio({
 }: {
   sedeNombre: string;
   instalaciones: InstalacionDeLaSede[];
+  /** Los elementos personalizados del club, que se pueden poner en el predio. */
+  elementos: ElementoPersonalizado[];
   guardado: DatosPredio | null;
   /** Lo que muestra el visor 3D, o null si el predio no está armado. */
   visor: PredioEnVisor | null;
@@ -198,6 +202,7 @@ export function SeccionPredio({
               <EditorPredio
                 sedeNombre={sedeNombre}
                 instalaciones={instalaciones}
+                elementos={elementos}
                 guardado={guardado}
                 origenInicial={origenInicial}
                 guardar={guardar}

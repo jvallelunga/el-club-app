@@ -17,6 +17,7 @@ import { BloquePredio } from "@/ui/features/predio/bloque-predio";
 import { SeccionPredio } from "@/ui/features/predio/seccion-predio";
 import { actualizarSede } from "@/datos/comandos/sedes";
 import { guardarPredio } from "@/datos/comandos/predio";
+import { elementosPersonalizadosDelClub } from "@/datos/consultas/elementos-personalizados";
 import { cargarPanelClub } from "@/datos/consultas/panel-club";
 import { predioEnVisorDeSede, predioParaEditor } from "@/datos/consultas/predio";
 import { sedePorId } from "@/datos/consultas/sedes";
@@ -69,9 +70,10 @@ export default async function PaginaSede({
         direccionClub: club.direccion,
       })
     : null;
+  const elementos = predio ? await elementosPersonalizadosDelClub(clubId) : [];
   const visor = predio
-    ? predioParaVisor(predio.guardado, instalaciones)
-    : await predioEnVisorDeSede({ id: sedeId, instalaciones });
+    ? predioParaVisor(predio.guardado, instalaciones, elementos)
+    : await predioEnVisorDeSede(clubId, { id: sedeId, instalaciones });
 
   return (
     <ShellAdmin
@@ -161,6 +163,7 @@ export default async function PaginaSede({
           <SeccionPredio
             sedeNombre={sede.nombre}
             instalaciones={instalaciones}
+            elementos={elementos}
             guardado={predio.guardado}
             visor={visor}
             origenInicial={predio.origen}

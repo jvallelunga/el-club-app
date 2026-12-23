@@ -14,6 +14,7 @@ import {
   type InstalacionUbicada,
   type LineaUbicada,
   type OrigenInicial,
+  type PersonalizadoUbicado,
   type Punto,
   type ReferenciaUbicada,
 } from "@/dominio/predio";
@@ -21,6 +22,7 @@ import { predioParaVisor, type PredioEnVisor } from "@/dominio/predio-3d";
 import type { ClaveTipoInstalacion } from "@/dominio/tipos-instalacion";
 import { esClaveTipoLinea, esClaveTipoReferencia } from "@/dominio/tipos-referencia";
 import { coordenadasDeDireccion } from "../geocodificar";
+import { elementosPersonalizadosDelClub } from "./elementos-personalizados";
 import { listarSedes, sedePorId } from "./sedes";
 import { supabaseServidor } from "../supabase-servidor";
 
@@ -51,7 +53,7 @@ export async function predioDeSede(
   const { data: elementos, error: errorElementos } = await supabase
     .from("elemento_predio")
     .select(
-      "id, instalacion_id, tipo_referencia, nombre, este, norte, rotacion, puntos, medidas, descripcion, orden_leyenda",
+      "id, instalacion_id, tipo_referencia, elemento_personalizado_id, nombre, este, norte, rotacion, escala, puntos, medidas, descripcion, orden_leyenda",
     )
     .eq("predio_id", data.id);
   if (errorElementos) throw errorElementos;
@@ -59,6 +61,7 @@ export async function predioDeSede(
   const instalaciones: InstalacionUbicada[] = [];
   const referencias: ReferenciaUbicada[] = [];
   const lineas: LineaUbicada[] = [];
+  const personalizados: PersonalizadoUbicado[] = [];
   for (const fila of elementos ?? []) {
     const medidas =
       fila.medidas && typeof fila.medidas === "object" && !Array.isArray(fila.medidas)
@@ -81,6 +84,18 @@ export async function predioDeSede(
     }
     // La base no deja guardar un elemento puntual sin posición ni rotación.
     if (fila.este === null || fila.norte === null || fila.rotacion === null) continue;
+    if (fila.elemento_personalizado_id) {
+      personalizados.push({
+        id: fila.id,
+        elementoId: fila.elemento_personalizado_id,
+        posicion: [fila.este, fila.norte],
+        rotacion: fila.rotacion,
+        escala: fila.escala ?? 1,
+        descripcion: fila.descripcion,
+        ordenLeyenda: fila.orden_leyenda,
+      });
+      continue;
+    }
     // Un tipo que el código ya no conoce no se muestra (la base no lo deja guardar).
     if (esClaveTipoReferencia(fila.tipo_referencia)) {
       referencias.push({
@@ -115,6 +130,7 @@ export async function predioDeSede(
     instalaciones,
     referencias,
     lineas,
+    personalizados,
   };
 }
 
@@ -149,12 +165,15 @@ export async function predioParaEditor(params: {
  * Lo que muestra el visor 3D de una sede, o null si el predio no está armado
  * (#44). RLS deja leer a los Admins del club.
  */
-export async function predioEnVisorDeSede(sede: {
+export async function predioEnVisorDeSede(clubId: string, sede: {
   id: string;
   instalaciones: readonly InstalacionDeLaSede[];
 }): Promise<PredioEnVisor | null> {
-  const guardado = await predioDeSede(sede.id, tiposPorInstalacion(sede.instalaciones));
-  return predioParaVisor(guardado, sede.instalaciones);
+  const [guardado, elementos] = await Promise.all([
+    predioDeSede(sede.id, tiposPorInstalacion(sede.instalaciones)),
+    elementosPersonalizadosDelClub(clubId),
+  ]);
+  return predioParaVisor(guardado, sede.instalaciones, elementos);
 }
 
 /**
@@ -168,6 +187,6 @@ export async function predioDeLaUnicaSede(
   if (sedes.length !== 1) return null;
   const sede = await sedePorId(clubId, sedes[0].id);
   if (!sede) return null;
-  const predio = await predioEnVisorDeSede(sede);
+  const predio = await predioEnVisorDeSede(clubId, sede);
   return predio ? { sede: { id: sede.id, nombre: sede.nombre }, predio } : null;
 }

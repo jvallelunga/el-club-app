@@ -110,9 +110,24 @@ El contenido de los paneles (Super Admin y club) usa **todo el ancho** del área
 
 Selectores: modo claro/oscuro/sistema, paleta de producto y dos clubes de ejemplo genéricos.
 
+## Predio 3D
+
+Se ve como una maqueta de arquitectura: minimalista, mate y con sombras delicadas. Vale para el visor, las vistas previas y todo lo que se dibuje en 3D.
+
+- **Construido** (canchas, edificios, pileta, gradas, caminos, vallas): volúmenes limpios, sin facetar. Muros retirados y techo o losa del tamaño de la huella; nada se sale de lo que marca el editor.
+- **Árboles, piedras y las montañas del entorno**: low-poly facetado, y solo ellos. La copa junta tres verdes.
+- **Colores**: los de `PALETA_3D` (`src/dominio/piezas-3d.ts`): blancos cálidos, grises piedra, verdes mate, celeste suave para el agua. No sumes un color suelto en una pieza.
+- **Color del club**: en detalles chicos (una puerta, una cenefa, los protectores de los palos), con `COLOR_CLUB` y `COLOR_CLUB_2`. El lienzo los resuelve con los tokens `--primary` y `--secundario`; nunca pongas el hex de un club.
+- **Materiales**: siempre los de `crearMateriales` (`mallas-3d.ts`), mate y compartidos por color.
+- **Entorno**: el predio nunca flota en la nada. `src/dominio/entorno-3d.ts` inventa el paisaje a partir del área (siempre el mismo para la misma área) y `entorno-3d.ts` pone el cielo, la niebla y los límites de la cámara. Si tocás una medida, revisá que con el zoom al máximo, corrido hasta el límite y con la cámara baja no se vea dónde termina.
+- **Día y noche**: el selector del visor cambia la luz (`AMBIENTE` en `lienzo-3d.ts`), no los colores de las piezas. No depende del modo claro u oscuro de la app y siempre arranca de día.
+- **Luminarias**: de noche se prende lo pintado con `PALETA_3D.luz` y `PALETA_3D.vidrio`. Lo que alumbran sale de `luzDeReferencia` y se pinta en una sola textura (`luces-3d.ts`): no sumes luces de three.js por cada una.
+- **Editor de elementos personalizados** (`editor-elemento.tsx`): el mismo lienzo (`montarLienzo`), sin entorno y con el fondo del modo claro u oscuro, sobre una grilla de 1 m y con la pieza elegida recuadrada en `COLOR_TINTA`. Los colores de una pieza son los de `COLORES_PIEZA`: cuatro neutros y los dos del club.
+- **Fluidez**: se dibuja solo cuando algo cambia, las piezas del mismo color se funden en una malla y las sombras no se recalculan al orbitar.
+
 ## Excepciones
 
-El mapa satelital y el predio 3D usan colores propios para pasto, cancha, agua y el dibujo del área: no son acentos de la interfaz. El overlay del editor va a pantalla completa sobre el mapa.
+El mapa satelital y el predio 3D usan colores propios para lo que dibujan (pasto, cancha, agua, área): no son acentos de la interfaz. El overlay del editor va a pantalla completa sobre el mapa.
 
 ## Mantenimiento
 

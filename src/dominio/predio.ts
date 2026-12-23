@@ -177,12 +177,16 @@ export type DatosPredio = {
   referencias: ReferenciaUbicada[];
   /** Los caminos y las vallas, que se dibujan punto a punto (#47). */
   lineas: LineaUbicada[];
+  /** Los elementos personalizados del club puestos en este predio (#240). */
+  personalizados: PersonalizadoUbicado[];
 };
 
 /** Un centímetro: por debajo de eso, una diferencia es ruido del mapa. */
 const TOLERANCIA_METROS = 0.01;
 /** Una décima de grado. */
 const TOLERANCIA_GRADOS = 0.1;
+/** La escala se guarda con dos decimales. */
+const TOLERANCIA_ESCALA = 0.005;
 
 /** Diferencia entre dos ángulos, entre 0 y 180 (359° y 1° están a 2°). */
 function diferenciaDeAngulos(a: number, b: number): number {
@@ -190,8 +194,11 @@ function diferenciaDeAngulos(a: number, b: number): number {
   return d > 180 ? 360 - d : d;
 }
 
+/** Lo que tiene todo lo que se ubica en un punto. */
+type EnUnPunto = Pick<InstalacionUbicada, "posicion" | "rotacion" | "descripcion">;
+
 /** Lo que tienen en común una instalación ubicada y un elemento de referencia. */
-type Ubicado = Pick<InstalacionUbicada, "posicion" | "rotacion" | "medidas" | "descripcion">;
+type Ubicado = EnUnPunto & Pick<InstalacionUbicada, "medidas">;
 
 function hayCambiosEnMedidas(antes: Record<string, number>, ahora: Record<string, number>) {
   const claves = new Set([...Object.keys(antes), ...Object.keys(ahora)]);
@@ -208,28 +215,31 @@ function hayCambiosEnPuntos(antes: readonly Punto[], ahora: readonly Punto[]) {
   );
 }
 
-function hayCambiosEnUbicado(antes: Ubicado, ahora: Ubicado) {
+function hayCambiosEnElPunto(antes: EnUnPunto, ahora: EnUnPunto) {
   return (
     descripcionLimpia(antes.descripcion) !== descripcionLimpia(ahora.descripcion) ||
     Math.hypot(antes.posicion[0] - ahora.posicion[0], antes.posicion[1] - ahora.posicion[1]) >
       TOLERANCIA_METROS ||
-    diferenciaDeAngulos(antes.rotacion, ahora.rotacion) > TOLERANCIA_GRADOS ||
-    hayCambiosEnMedidas(antes.medidas, ahora.medidas)
+    diferenciaDeAngulos(antes.rotacion, ahora.rotacion) > TOLERANCIA_GRADOS
   );
 }
 
+function hayCambiosEnUbicado(antes: Ubicado, ahora: Ubicado) {
+  return hayCambiosEnElPunto(antes, ahora) || hayCambiosEnMedidas(antes.medidas, ahora.medidas);
+}
+
 /**
- * Todo lo ubicado, como lo ve la leyenda: instalaciones y elementos de
- * referencia comparten una sola leyenda. Una instalación se identifica con
- * su id de instalación; un elemento de referencia, con el suyo.
+ * Todo lo ubicado, como lo ve la leyenda: comparten una sola. Una instalación
+ * se identifica con su id de instalación; lo demás, con el suyo.
  */
 export function elementosEnLeyenda(
-  datos: Pick<DatosPredio, "instalaciones" | "referencias" | "lineas">,
+  datos: Pick<DatosPredio, "instalaciones" | "referencias" | "lineas" | "personalizados">,
 ): EnLeyenda[] {
   return [
     ...datos.instalaciones.map((i) => ({ id: i.instalacionId, ordenLeyenda: i.ordenLeyenda })),
     ...datos.referencias.map((r) => ({ id: r.id, ordenLeyenda: r.ordenLeyenda })),
     ...datos.lineas.map((l) => ({ id: l.id, ordenLeyenda: l.ordenLeyenda })),
+    ...datos.personalizados.map((p) => ({ id: p.id, ordenLeyenda: p.ordenLeyenda })),
   ];
 }
 
@@ -282,6 +292,20 @@ function hayCambiosEnLineas(antes: LineaUbicada[], ahora: LineaUbicada[]) {
   });
 }
 
+function hayCambiosEnPersonalizados(antes: PersonalizadoUbicado[], ahora: PersonalizadoUbicado[]) {
+  if (antes.length !== ahora.length) return true;
+  const porId = new Map(antes.map((p) => [p.id, p]));
+  return ahora.some((p) => {
+    const previo = porId.get(p.id);
+    return (
+      !previo ||
+      previo.elementoId !== p.elementoId ||
+      Math.abs(previo.escala - p.escala) > TOLERANCIA_ESCALA ||
+      hayCambiosEnElPunto(previo, p)
+    );
+  });
+}
+
 /** Si lo que está en el editor difiere de lo guardado (null = sin predio). */
 export function hayCambiosEnPredio(
   guardado: DatosPredio | null,
@@ -294,6 +318,7 @@ export function hayCambiosEnPredio(
   if (hayCambiosEnInstalaciones(guardado.instalaciones, actual.instalaciones)) return true;
   if (hayCambiosEnReferencias(guardado.referencias, actual.referencias)) return true;
   if (hayCambiosEnLineas(guardado.lineas, actual.lineas)) return true;
+  if (hayCambiosEnPersonalizados(guardado.personalizados, actual.personalizados)) return true;
   return hayCambiosEnPuntos(guardado.area, actual.area);
 }
 
@@ -316,12 +341,12 @@ export function predioParaGuardar(datos: DatosPredio): DatosPredio {
   const numeros = numerosDeLeyenda(elementosEnLeyenda(datos));
   const medidas = (m: Record<string, number>) =>
     Object.fromEntries(Object.entries(m).map(([clave, valor]) => [clave, cm(valor)]));
-  const ubicado = (u: Ubicado) => ({
+  const enUnPunto = (u: EnUnPunto) => ({
     posicion: [cm(u.posicion[0]), cm(u.posicion[1])] as Punto,
     rotacion: rotacionParaGuardar(u.rotacion),
-    medidas: medidas(u.medidas),
     descripcion: descripcionLimpia(u.descripcion),
   });
+  const ubicado = (u: Ubicado) => ({ ...enUnPunto(u), medidas: medidas(u.medidas) });
   return {
     origen: { lat: grados(datos.origen.lat), lng: grados(datos.origen.lng) },
     area: datos.area.map(([e, n]) => [cm(e), cm(n)]),
@@ -346,6 +371,13 @@ export function predioParaGuardar(datos: DatosPredio): DatosPredio {
       descripcion: descripcionLimpia(l.descripcion),
       ordenLeyenda: numeros.get(l.id) ?? null,
     })),
+    personalizados: datos.personalizados.map((p) => ({
+      id: p.id,
+      elementoId: p.elementoId,
+      ...enUnPunto(p),
+      escala: cm(p.escala),
+      ordenLeyenda: numeros.get(p.id) ?? null,
+    })),
   };
 }
 
@@ -368,22 +400,25 @@ function esCoordenadas(valor: unknown): valor is Coordenadas {
 
 /**
  * Mensaje si lo que llega para guardar no es un predio válido, o null.
- * `tiposDeLaSede` da el tipo de cada instalación de la sede, por id.
+ * `tiposDeLaSede` da el tipo de cada instalación de la sede, por id, y
+ * `elementosDelClub`, los ids de sus elementos personalizados.
  */
 export function errorDelPredio(
   datos: unknown,
   tiposDeLaSede: ReadonlyMap<string, ClaveTipoInstalacion>,
+  elementosDelClub: ReadonlySet<string>,
 ): string | null {
   if (!datos || typeof datos !== "object") return "El predio no es válido.";
-  const { origen, area, instalaciones, referencias, lineas } = datos as Record<string, unknown>;
+  const { origen, area, instalaciones, referencias, lineas, personalizados } = datos as Record<string, unknown>;
   if (!esCoordenadas(origen)) return "El origen del predio no es válido.";
-  // Un id es de un solo elemento de referencia, sea puntual o una línea.
+  // Un id es de un solo elemento, sea de referencia, una línea o personalizado.
   const ids = new Set<string>();
   return (
     errorDelArea(area) ??
     errorDeInstalaciones(instalaciones, tiposDeLaSede) ??
     errorDeReferencias(referencias, ids) ??
     errorDeLineas(lineas, ids) ??
+    errorDePersonalizados(personalizados, elementosDelClub, ids) ??
     (ids.size > REFERENCIAS_MAXIMAS
       ? `El predio tiene demasiados elementos de referencia (máximo ${REFERENCIAS_MAXIMAS}).`
       : null)
@@ -515,6 +550,32 @@ function errorDeLineas(lineas: unknown, vistos: Set<string>): string | null {
   return null;
 }
 
+function errorDePersonalizados(
+  personalizados: unknown,
+  elementosDelClub: ReadonlySet<string>,
+  vistos: Set<string>,
+): string | null {
+  if (!Array.isArray(personalizados)) return "Los elementos personalizados del predio no son válidos.";
+  for (const personalizado of personalizados) {
+    if (!personalizado || typeof personalizado !== "object") {
+      return "Un elemento personalizado no es válido.";
+    }
+    const campos = personalizado as Record<string, unknown>;
+    const errorId = errorDeId(campos.id, vistos);
+    if (errorId) return errorId;
+    if (typeof campos.elementoId !== "string" || !elementosDelClub.has(campos.elementoId)) {
+      return "Uno de los elementos personalizados no es de este club.";
+    }
+    const { escala } = campos;
+    if (typeof escala !== "number" || !(escala >= ESCALA_MINIMA && escala <= ESCALA_MAXIMA)) {
+      return "La escala de un elemento personalizado tiene que estar entre 0,1 y 10.";
+    }
+    const error = errorDeUbicacion(campos, "un elemento personalizado") ?? errorDeDescripcion(campos.descripcion);
+    if (error) return error;
+  }
+  return null;
+}
+
 function errorDeMedidas(
   definidas: readonly MedidaInstalacion[],
   medidas: unknown,
@@ -570,7 +631,7 @@ export type InstalacionUbicada = {
  * Pasa puntos propios del elemento (x a lo largo, y a lo ancho, en metros
  * desde su centro) a metros desde el origen, girados en sentido horario.
  */
-function ubicarPuntos(posicion: Punto, rotacion: number, puntos: Punto[]): Punto[] {
+export function ubicarPuntos(posicion: Punto, rotacion: number, puntos: Punto[]): Punto[] {
   const angulo = (rotacion * Math.PI) / 180;
   const cos = Math.cos(angulo);
   const sin = Math.sin(angulo);
@@ -639,7 +700,7 @@ function medidasSegun(
 }
 
 // ---------------------------------------------------------------------------
-// Elementos de referencia (#46): árbol, piedra, bebedero, gradas y tribuna.
+// Elementos de referencia (#46): árbol, piedra, bebedero, gradas, tribuna y luminarias.
 // Se ubican y se giran como las instalaciones; el tamaño sale de las medidas
 // de su tipo (src/dominio/tipos-referencia.ts).
 // ---------------------------------------------------------------------------
@@ -697,8 +758,8 @@ export function huellaDeReferencia(
 }
 
 /**
- * El borde del frente de las gradas o la tribuna (el escalón más bajo), en
- * metros desde el origen. Con 0° mira al sur; se gira para que mire a la cancha.
+ * El borde del frente de algo que lo tiene (el escalón más bajo de las gradas,
+ * el lado que ilumina la torre de luces), en metros desde el origen. Con 0° mira al sur; se gira para que mire a la cancha.
  */
 export function frenteDeGradas(
   gradas: Pick<ReferenciaUbicada, "posicion" | "rotacion" | "medidas">,
@@ -746,3 +807,24 @@ export function medidasDeLinea(
 export function puntosDeLinea(puntos: unknown): Punto[] | null {
   return errorDePuntos(puntos) ? null : (puntos as Punto[]);
 }
+
+// ---------------------------------------------------------------------------
+// Elementos personalizados (#240): lo que el club armó con piezas
+// (src/dominio/elemento-personalizado.ts), puesto en el predio.
+// ---------------------------------------------------------------------------
+
+/** Cuánto se achica o se agranda un elemento personalizado. */
+export const ESCALA_MINIMA = 0.1;
+export const ESCALA_MAXIMA = 10;
+
+/** Un elemento personalizado puesto en el predio; el mismo se puede poner varias veces. */
+export type PersonalizadoUbicado = EnUnPunto & {
+  /** Lo pone el editor al agregarlo (un uuid). */
+  id: string;
+  /** El elemento del club que se dibuja. */
+  elementoId: string;
+  /** 1 es el tamaño con el que se armó. */
+  escala: number;
+  /** Lugar en la leyenda, o null si no entra (sin número). Ver leyenda.ts. */
+  ordenLeyenda: number | null;
+};

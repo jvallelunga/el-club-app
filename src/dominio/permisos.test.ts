@@ -10,6 +10,7 @@ import {
   errorSiNoPuedeAdministrarJugadores,
   errorSiNoPuedeElegirDeportesDelClub,
   errorSiNoPuedeAdministrarRolesDelClub,
+  errorSiNoPuedeEditarElementosPersonalizados,
   errorSiNoPuedeEditarPredio,
   puedeAdministrarClub,
   puedeEditarRutasDelClub,
@@ -194,6 +195,14 @@ describe("errorSiNoPuedeEditarPredio", () => {
 
   it("sin sesión pide ingresar", () => {
     expect(errorSiNoPuedeEditarPredio(null)).toMatch(/ingresar/);
+  });
+});
+
+describe("errorSiNoPuedeEditarElementosPersonalizados", () => {
+  it("solo el Super Admin los arma", () => {
+    expect(errorSiNoPuedeEditarElementosPersonalizados(sesion({ esSuperAdmin: true }))).toBeNull();
+    expect(errorSiNoPuedeEditarElementosPersonalizados(sesion({ membresias: [norte] }))).toMatch(/Super Admin/);
+    expect(errorSiNoPuedeEditarElementosPersonalizados(null)).toMatch(/ingresar/);
   });
 });
 

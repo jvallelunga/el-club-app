@@ -1079,16 +1079,53 @@ export type Database = {
           },
         ];
       };
+      elemento_personalizado: {
+        Row: {
+          id: string;
+          club_id: string;
+          nombre: string;
+          piezas: Json;
+          creado_en: string;
+          actualizado_en: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          nombre: string;
+          piezas: Json;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          nombre?: string;
+          piezas?: Json;
+          creado_en?: string;
+          actualizado_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "elemento_personalizado_club_id_fkey";
+            columns: ["club_id"];
+            isOneToOne: false;
+            referencedRelation: "club";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       elemento_predio: {
         Row: {
           id: string;
           predio_id: string;
           instalacion_id: string | null;
           tipo_referencia: string | null;
+          elemento_personalizado_id: string | null;
           nombre: string | null;
           este: number | null;
           norte: number | null;
           rotacion: number | null;
+          escala: number | null;
           puntos: Json | null;
           medidas: Json;
           descripcion: string | null;
@@ -1102,10 +1139,12 @@ export type Database = {
           predio_id: string;
           instalacion_id?: string | null;
           tipo_referencia?: string | null;
+          elemento_personalizado_id?: string | null;
           nombre?: string | null;
           este?: number | null;
           norte?: number | null;
           rotacion?: number | null;
+          escala?: number | null;
           puntos?: Json | null;
           medidas?: Json;
           descripcion?: string | null;
@@ -1119,10 +1158,12 @@ export type Database = {
           predio_id?: string;
           instalacion_id?: string | null;
           tipo_referencia?: string | null;
+          elemento_personalizado_id?: string | null;
           nombre?: string | null;
           este?: number | null;
           norte?: number | null;
           rotacion?: number | null;
+          escala?: number | null;
           puntos?: Json | null;
           medidas?: Json;
           descripcion?: string | null;
@@ -1144,6 +1185,13 @@ export type Database = {
             columns: ["instalacion_id"];
             isOneToOne: true;
             referencedRelation: "instalacion";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "elemento_predio_elemento_personalizado_id_fkey";
+            columns: ["elemento_personalizado_id"];
+            isOneToOne: false;
+            referencedRelation: "elemento_personalizado";
             referencedColumns: ["id"];
           },
         ];
@@ -2676,6 +2724,7 @@ export type Database = {
           p_area: Json;
           p_instalaciones: Json;
           p_referencias: Json;
+          p_personalizados?: Json;
         };
         Returns: undefined;
       };
