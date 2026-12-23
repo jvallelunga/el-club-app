@@ -8,7 +8,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { textoConContrasteAA } from "@/dominio/paleta";
-import type { Pieza } from "@/dominio/piezas-3d";
+import { PALETA_3D, type Pieza } from "@/dominio/piezas-3d";
+import type { Punto } from "@/dominio/predio";
 
 /** Las piezas más bajas que esto (líneas, pisos, caminos) no hacen sombra. */
 const ALTO_CON_SOMBRA = 0.3;
@@ -25,11 +26,27 @@ export type Materiales3D = {
   deLinea(color: string, opacidad?: number): THREE.LineBasicMaterial;
   /** Un material propio con el texto pintado, legible sobre `color`. */
   deTexto(texto: string, color: string): THREE.MeshStandardMaterial;
+  /** Prende o apaga las ventanas y las luminarias. */
+  encender(prendidas: boolean): void;
+  /** Suma a ese material la luz de las luminarias (iluminar). Los de color ya la tienen. */
+  recibirLuz(material: THREE.MeshStandardMaterial): void;
+  /**
+   * Lo que iluminan las luminarias, visto desde arriba: una textura sobre un
+   * rectángulo de la escena [x, z, largo, ancho], o null para apagarlas. Así
+   * el costo de dibujar es el mismo con una luminaria o con cien.
+   */
+  iluminar(mapa: { textura: THREE.Texture; zona: THREE.Vector4 } | null): void;
   /** Vuelve a resolver los colores del club (cambió el tema o la paleta). */
   repintar(): void;
   /** Libera un material que ya no se usa, salvo los de color, que se comparten. */
   soltar(material: THREE.Material): void;
   liberar(): void;
+};
+
+/** De qué color se prenden de noche las ventanas y las luminarias. */
+const LUZ_PRENDIDA: Record<string, { color: string; fuerza: number }> = {
+  [PALETA_3D.vidrio]: { color: "#ffc978", fuerza: 0.85 },
+  [PALETA_3D.luz]: { color: "#fff3d2", fuerza: 1 },
 };
 
 /** `resolver` cambia por un hex los colores que salen del tema (COLOR_CLUB, COLOR_CLUB_2); el resto queda igual. */
@@ -38,12 +55,49 @@ export function crearMateriales(resolver: (color: string) => string): Materiales
   const lineas = new Map<string, { material: THREE.LineBasicMaterial; color: string }>();
   const compartidos = new Set<THREE.Material>();
   const textos = new Map<THREE.Material, { material: THREE.MeshStandardMaterial; color: string }>();
+  let prendidas = false;
+  const encenderUno = (color: string, material: THREE.MeshStandardMaterial) => {
+    const luz = LUZ_PRENDIDA[color];
+    if (!luz) return;
+    material.emissive.set(luz.color);
+    material.emissiveIntensity = prendidas ? luz.fuerza : 0;
+  };
+  const luz = {
+    mapaDeLuz: { value: null as THREE.Texture | null },
+    zonaDeLuz: { value: new THREE.Vector4(0, 0, 1, 1) },
+    hayLuz: { value: 0 },
+  };
+  const recibirLuz = (material: THREE.MeshStandardMaterial) => {
+    material.onBeforeCompile = (programa) => {
+      Object.assign(programa.uniforms, luz);
+      programa.vertexShader = programa.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vMundo;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      programa.fragmentShader = programa.fragmentShader
+        .replace(
+          "#include <common>",
+          "#include <common>\nvarying vec3 vMundo;\nuniform sampler2D mapaDeLuz;\nuniform vec4 zonaDeLuz;\nuniform float hayLuz;",
+        )
+        .replace(
+          "#include <emissivemap_fragment>",
+          `#include <emissivemap_fragment>
+          vec2 enLaZona = (vMundo.xz - zonaDeLuz.xy) / zonaDeLuz.zw;
+          if (hayLuz > 0.0 && all(greaterThan(enLaZona, vec2(0.0))) && all(lessThan(enLaZona, vec2(1.0)))) {
+            float porAltura = 1.0 - 0.7 * smoothstep(3.0, 22.0, vMundo.y);
+            totalEmissiveRadiance += diffuseColor.rgb * texture2D(mapaDeLuz, vec2(enLaZona.x, 1.0 - enLaZona.y)).rgb * porAltura;
+          }`,
+        );
+    };
+    material.customProgramCacheKey = () => "con-luz";
+  };
   const tinta = (color: string) => (textoConContrasteAA(resolver(color)) === "#ffffff" ? "#f4f2ec" : "#1d1d1b");
   return {
     de(color) {
       let material = porColor.get(color);
       if (!material) {
         material = new THREE.MeshStandardMaterial({ color: resolver(color), roughness: 0.95, metalness: 0 });
+        recibirLuz(material);
+        encenderUno(color, material);
         porColor.set(color, material);
         compartidos.add(material);
       }
@@ -70,8 +124,20 @@ export function crearMateriales(resolver: (color: string) => string): Materiales
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2,
       });
+      recibirLuz(material);
       textos.set(material, { material, color });
       return material;
+    },
+    recibirLuz,
+    encender(ahora) {
+      prendidas = ahora;
+      for (const [color, material] of porColor) encenderUno(color, material);
+    },
+    iluminar(mapa) {
+      luz.hayLuz.value = mapa ? 1 : 0;
+      if (!mapa) return;
+      luz.mapaDeLuz.value = mapa.textura;
+      luz.zonaDeLuz.value.copy(mapa.zona);
     },
     repintar() {
       for (const [color, material] of porColor) material.color.set(resolver(color));
@@ -332,6 +398,19 @@ function geometriaDeTexto(pieza: Pieza, proporcion: number): THREE.BufferGeometr
 // Mallas.
 // ---------------------------------------------------------------------------
 
+/** Metros [este, norte] → escena (x, z): el norte va hacia −z. */
+export const enEscena = ([este, norte]: Punto, y = 0) => new THREE.Vector3(este, y, -norte);
+
+/** Lleva unas piezas a su lugar en el predio. */
+export function lugarDe(posicion: Punto, rotacion: number, escala = 1): THREE.Matrix4 {
+  // La rotación va en sentido horario visto desde arriba; en three.js, un
+  // ángulo positivo en y gira en sentido antihorario.
+  return new THREE.Matrix4()
+    .makeRotationY(-THREE.MathUtils.degToRad(rotacion))
+    .scale(new THREE.Vector3(escala, escala, escala))
+    .setPosition(enEscena(posicion));
+}
+
 const matrizDe = (pieza: Pieza) =>
   new THREE.Matrix4().makeRotationY(pieza.giro ?? 0).setPosition(...pieza.centro);
 
@@ -379,7 +458,7 @@ export function mallasDePiezas(
 /** Suelta las geometrías y los textos de lo que se saca de la escena. */
 export function liberarMallas(objeto: THREE.Object3D, materiales: Materiales3D): void {
   objeto.traverse((hijo) => {
-    if (!(hijo instanceof THREE.Mesh || hijo instanceof THREE.Line)) return;
+    if (!(hijo instanceof THREE.Mesh || hijo instanceof THREE.Line || hijo instanceof THREE.Points)) return;
     hijo.geometry.dispose();
     for (const material of [hijo.material].flat()) materiales.soltar(material);
   });

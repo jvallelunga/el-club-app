@@ -3,10 +3,13 @@
 /**
  * Visor 3D del predio, de solo lectura (#44, variante D del mock).
  *
- * Piso de pasto estilizado (sin foto satelital) y cada instalación ubicada,
+ * Piso de pasto estilizado (sin foto satelital), rodeado por un entorno
+ * inventado (#239, entorno-3d.ts) del que la cámara no puede salir, y cada instalación ubicada,
  * cada elemento de referencia (#46), cada camino o valla (#47: siguen sus
  * puntos) y cada elemento personalizado del club (#240), armados con sus
  * piezas (src/dominio/piezas-3d.ts). Se orbita y se hace zoom.
+ *
+ * Se ve de día o de noche. De noche se prenden las ventanas y las luminarias.
  *
  * Lo que entra en la leyenda lleva su número encima (#45). Solo eso se puede
  * tocar: el número o el elemento. Lo demás es decorado.
@@ -18,6 +21,7 @@ import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { piezas3DDeElemento } from "@/dominio/elemento-personalizado";
 import {
   PALETA_3D,
+  luzDeReferencia,
   piezasDeInstalacion,
   piezasDeLinea,
   piezasDeReferencia,
@@ -25,17 +29,19 @@ import {
 } from "@/dominio/piezas-3d";
 import { puntoMedioDeLinea, type Punto } from "@/dominio/predio";
 import type { PredioEnVisor } from "@/dominio/predio-3d";
-import { montarLienzo, type Lienzo3D } from "./lienzo-3d";
-import { mallasDePiezas } from "./mallas-3d";
+import { montarEntorno } from "./entorno-3d";
+import { montarLienzo, type Lienzo3D, type Momento } from "./lienzo-3d";
+import { montarLuces } from "./luces-3d";
+import { enEscena, lugarDe, mallasDePiezas } from "./mallas-3d";
 
 /** Más claro que el pasto de las canchas, para que se recorten. */
-const PASTO_DEL_PREDIO = "#b3c9a0";
+const PASTO_DEL_PREDIO = "#b3c99b";
+
+/** Cuánto se puede alejar la cámara, contra la distancia en que entra todo el predio. */
+const AIRE_AL_ALEJARSE = 1.15;
 
 /** Altura del número sobre lo más alto del elemento, en metros. */
 const ALTURA_NUMERO = 4;
-
-/** Metros [este, norte] → escena (x, z): el norte va hacia −z. */
-const enEscena = ([este, norte]: Punto, y = 0) => new THREE.Vector3(este, y, -norte);
 
 /** El número de la leyenda sobre un elemento: un botón que se puede tocar. */
 function botonNumero(
@@ -69,16 +75,6 @@ type Elemento = {
   ancla?: Punto;
 };
 
-/** Lleva las piezas de un elemento a su lugar en el predio. */
-function lugarDe(posicion: Punto, rotacion: number, escala = 1): THREE.Matrix4 {
-  // La rotación va en sentido horario visto desde arriba; en three.js, un
-  // ángulo positivo en y gira en sentido antihorario.
-  return new THREE.Matrix4()
-    .makeRotationY(-THREE.MathUtils.degToRad(rotacion))
-    .scale(new THREE.Vector3(escala, escala, escala))
-    .setPosition(enEscena(posicion));
-}
-
 function elementosDe(predio: PredioEnVisor): Elemento[] {
   return [
     ...predio.instalaciones.map((i) => ({
@@ -109,12 +105,8 @@ function elementosDe(predio: PredioEnVisor): Elemento[] {
 /** Arma la escena y encuadra la cámara. Devuelve los grupos que se pueden tocar. */
 function armarEscena(lienzo: Lienzo3D, predio: PredioEnVisor, onTocar: (id: string) => void) {
   const { escena, controles, materiales } = lienzo;
-
-  // Tamaño del predio, para la luz, la niebla y la cámara.
-  const caja = new THREE.Box3().setFromPoints(predio.area.map((p) => enEscena(p)));
-  const centro = caja.getCenter(new THREE.Vector3());
-  const tamano = Math.max(caja.getSize(new THREE.Vector3()).length(), 40);
-  lienzo.abarcar(centro, tamano);
+  const { centro, tamano, luces } = montarEntorno(lienzo, predio.area);
+  montarLuces(lienzo, [...luces, ...predio.referencias.flatMap((r) => luzDeReferencia(r) ?? [])]);
 
   const forma = new THREE.Shape(predio.area.map(([e, n]) => new THREE.Vector2(e, n)));
   const area = new THREE.Mesh(new THREE.ShapeGeometry(forma), materiales.de(PASTO_DEL_PREDIO));
@@ -151,13 +143,15 @@ function armarEscena(lienzo: Lienzo3D, predio: PredioEnVisor, onTocar: (id: stri
     escena.add(marca);
   }
 
-  controles.minDistance = 8;
+  controles.minDistance = 12;
   // Desde el sureste, en diagonal: se ven las alturas y todo el predio.
   lienzo.encuadrar({
     centro,
-    desde: new THREE.Vector3(0.38, 0.46, 0.66),
+    desde: new THREE.Vector3(0.38, 0.35, 0.66),
     puntos: predio.area.map((p) => enEscena(p)),
   });
+  // Hasta donde entra el predio y un poco más: nunca se ve dónde termina el entorno.
+  controles.maxDistance = Math.max(lienzo.camara.position.distanceTo(centro) * AIRE_AL_ALEJARSE, tamano);
 
   return tocables;
 }
@@ -167,6 +161,7 @@ export function VisorPredio({
   etiqueta,
   seleccion = null,
   onElegir,
+  momento = "dia",
   className = "",
 }: {
   predio: PredioEnVisor;
@@ -176,9 +171,11 @@ export function VisorPredio({
   seleccion?: string | null;
   /** Al tocar algo con número (su id) o el resto del predio (null). */
   onElegir?: (id: string | null) => void;
+  momento?: Momento;
   className?: string;
 }) {
   const contenedor = useRef<HTMLDivElement>(null);
+  const lienzoActual = useRef<Lienzo3D | null>(null);
   const [sinWebGL, setSinWebGL] = useState(false);
   // La escena se arma con el predio; el aviso al elegir puede cambiar sin rearmarla.
   const elegir = useRef(onElegir);
@@ -200,8 +197,17 @@ export function VisorPredio({
       () => tocables,
       (objeto) => elegir.current?.((objeto?.parent?.userData.id as string | undefined) ?? null),
     );
-    return lienzo.desmontar;
+    lienzoActual.current = lienzo;
+    return () => {
+      lienzoActual.current = null;
+      lienzo.desmontar();
+    };
   }, [predio]);
+
+  // El día y la noche cambian la luz sin mover la cámara.
+  useEffect(() => {
+    lienzoActual.current?.ponerMomento(momento);
+  }, [momento, predio]);
 
   // El número elegido se marca sin rearmar la escena.
   useEffect(() => {

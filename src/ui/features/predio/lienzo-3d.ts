@@ -1,7 +1,8 @@
 /**
  * El lienzo 3D que comparten el visor del predio y el editor de elementos
- * (#239, #240): render, luz suave, cámara que orbita y colores que siguen el
- * modo claro u oscuro y la paleta del club. Dibuja solo cuando algo cambia: no
+ * (#239, #240): render, luz suave, cámara que orbita y colores que siguen la
+ * paleta del club. La luz es la del modo claro u oscuro o, en el predio, la
+ * del día o la noche. Dibuja solo cuando algo cambia: no
  * hay un bucle de animación.
  */
 
@@ -14,10 +15,29 @@ import { crearMateriales, liberarMallas, type Materiales3D } from "./mallas-3d";
 /** Cuánto se puede mover el puntero entre bajar y soltar para que sea un toque. */
 const TOLERANCIA_TOQUE = 4;
 
-const AMBIENTE = {
-  claro: { fondo: "#eef1ea", terreno: "#dbe2d1", cielo: "#ffffff", rebote: "#d8d9cc", difusa: 2.1, sol: "#fff4e2", directa: 1.9 },
-  oscuro: { fondo: "#1b201c", terreno: "#39413a", cielo: "#c3d0dc", rebote: "#4a5046", difusa: 1.15, sol: "#ffe9cc", directa: 1.15 },
-} as const;
+/** Cuándo se mira el predio. */
+export type Momento = "dia" | "noche";
+
+export type Ambiente = {
+  /** Lo que se ve a lo lejos: el horizonte, donde todo se pierde. */
+  fondo: string;
+  /** El cielo, bien arriba. */
+  alto: string;
+  terreno: string;
+  cielo: string;
+  rebote: string;
+  difusa: number;
+  sol: string;
+  directa: number;
+  noche: boolean;
+};
+
+const AMBIENTE: Record<Momento | "claro" | "oscuro", Ambiente> = {
+  dia: { fondo: "#dfe9ea", alto: "#8fbcd9", terreno: "#9db584", cielo: "#ffffff", rebote: "#c9cfb4", difusa: 1.9, sol: "#fff0d8", directa: 2.2, noche: false },
+  noche: { fondo: "#26344d", alto: "#0b1222", terreno: "#9db584", cielo: "#8ea6d8", rebote: "#2c3547", difusa: 0.62, sol: "#a9c1f2", directa: 0.6, noche: true },
+  claro: { fondo: "#eef1ea", alto: "#eef1ea", terreno: "#dbe2d1", cielo: "#ffffff", rebote: "#d8d9cc", difusa: 2.1, sol: "#fff4e2", directa: 1.9, noche: false },
+  oscuro: { fondo: "#1b201c", alto: "#1b201c", terreno: "#39413a", cielo: "#c3d0dc", rebote: "#4a5046", difusa: 1.15, sol: "#ffe9cc", directa: 1.15, noche: false },
+};
 
 /** Cuánto entra lo encuadrado en el marco: deja un respiro en los bordes. */
 const LLENO_DEL_MARCO = 0.95;
@@ -60,6 +80,10 @@ export type Lienzo3D = {
   redibujar(params?: { sombras?: boolean }): void;
   /** El suelo alrededor de lo que se muestra, que se pierde en el fondo. */
   terreno: THREE.Mesh;
+  /** Pone la luz del día o de la noche; sin esto, sigue el modo claro u oscuro. */
+  ponerMomento(momento: Momento): void;
+  /** Avisa ahora y cada vez que cambia la luz. */
+  alAmbientar(aviso: (ambiente: Ambiente) => void): void;
   /** Ajusta la luz, la niebla y los límites de la cámara a lo que se muestra. */
   abarcar(centro: THREE.Vector3, tamano: number): void;
   /** Mira `centro` desde esa dirección, a la distancia en que entran todos los puntos. */
@@ -68,6 +92,8 @@ export type Lienzo3D = {
   acercar(factor: number): void;
   /** Avisa de un toque (no de un arrastre para orbitar), con lo tocado de esa lista. */
   alTocar(tocables: () => THREE.Object3D[], aviso: (objeto: THREE.Object3D | null) => void): void;
+  /** Para soltar lo propio de quien arma la escena. */
+  alDesmontar(aviso: () => void): void;
   desmontar(): void;
 };
 
@@ -100,7 +126,7 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
   sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048);
   sol.shadow.radius = 2.5;
-  const terreno = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 1 }));
+  const terreno = new THREE.Mesh(new THREE.CircleGeometry(0.5, 48), new THREE.MeshStandardMaterial({ roughness: 1 }));
   terreno.rotation.x = -Math.PI / 2;
   terreno.receiveShadow = true;
   escena.add(difusa, sol, sol.target, terreno);
@@ -112,6 +138,8 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
   const materiales = crearMateriales((color) =>
     color in VARIABLE_DEL_TEMA ? hexDeVariable(contenedor, VARIABLE_DEL_TEMA[color]) : color,
   );
+
+  materiales.recibirLuz(terreno.material);
 
   let cuadro = 0;
   const redibujar: Lienzo3D["redibujar"] = ({ sombras = false } = {}) => {
@@ -126,8 +154,12 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
   const alOrbitar = () => redibujar();
   controles.addEventListener("change", alOrbitar);
 
+  let momento: Momento | null = null;
+  const alSalir: (() => void)[] = [];
+  const avisos: ((ambiente: Ambiente) => void)[] = [];
+  const ambienteActual = () => AMBIENTE[momento ?? (estaOscuro(contenedor) ? "oscuro" : "claro")];
   const ambientar = () => {
-    const a = AMBIENTE[estaOscuro(contenedor) ? "oscuro" : "claro"];
+    const a = ambienteActual();
     fondo.set(a.fondo);
     niebla.color.set(a.fondo);
     terreno.material.color.set(a.terreno);
@@ -136,7 +168,9 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
     difusa.intensity = a.difusa;
     sol.color.set(a.sol);
     sol.intensity = a.directa;
+    materiales.encender(a.noche);
     materiales.repintar();
+    for (const aviso of avisos) aviso(a);
     redibujar();
   };
   ambientar();
@@ -194,6 +228,14 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
       controles.update();
       redibujar();
     },
+    ponerMomento(nuevo) {
+      momento = nuevo;
+      ambientar();
+    },
+    alAmbientar(aviso) {
+      avisos.push(aviso);
+      aviso(ambienteActual());
+    },
     abarcar(centro, tamano) {
       niebla.near = tamano * 1.2;
       niebla.far = tamano * 3.6;
@@ -235,7 +277,11 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
         aviso(rayo.intersectObjects(tocables(), true)[0]?.object ?? null);
       });
     },
+    alDesmontar(aviso) {
+      alSalir.push(aviso);
+    },
     desmontar() {
+      for (const aviso of alSalir) aviso();
       cancelAnimationFrame(cuadro);
       tema.disconnect();
       tamanos.disconnect();

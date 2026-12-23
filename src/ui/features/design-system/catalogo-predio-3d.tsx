@@ -44,6 +44,16 @@ const REFERENCIAS: [ClaveTipoReferencia, number, number, number][] = [
   ["piedra", 179, 49, 40],
   ...[8, 24, 40, 120, 136, 152].map((x): [ClaveTipoReferencia, number, number, number] => ["arbol", x, 152, x]),
   ...[40, 60, 82, 128, 146].map((y): [ClaveTipoReferencia, number, number, number] => ["arbol", 279, y, y]),
+  // Cuatro torres para la cancha de rugby y dos para la de fútbol, y los faroles del camino.
+  ["torre_luces", 45, 145, 0],
+  ["torre_luces", 112, 145, 0],
+  ["torre_luces", 45, 65.5, 180],
+  ["torre_luces", 112, 65.5, 180],
+  ["torre_luces", 176, 90, 270],
+  ["torre_luces", 176, 130, 270],
+  ...[[152, 25], [152, 45], [152, 66], [172, 78], [200, 78], [228, 78], [186, 9], [194, 9]].map(
+    ([x, y]): [ClaveTipoReferencia, number, number, number] => ["farol", x, y, 0],
+  ),
   ["arbol", 210, 12, 20],
   ["arbol", 172, 12, 70],
 ];
