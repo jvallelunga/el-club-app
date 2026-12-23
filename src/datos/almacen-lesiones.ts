@@ -109,10 +109,10 @@ export function almacenLesiones(supabase: Cliente): AlmacenLesiones {
         p_club_id: lesion.clubId,
         p_lesion_id: lesion.id,
         p_fecha_hora: entrada.fechaHora,
-        p_estado_anterior: entrada.estadoAnterior ?? undefined,
-        p_estado_nuevo: entrada.estadoNuevo ?? undefined,
-        p_fecha_alta_real: lesion.fechaAltaReal ?? undefined,
-        p_nota: entrada.nota ?? undefined,
+        p_estado_anterior: entrada.estadoAnterior,
+        p_estado_nuevo: entrada.estadoNuevo,
+        p_fecha_alta_real: lesion.fechaAltaReal,
+        p_nota: entrada.nota,
       });
       if (error) throw error;
     },

@@ -2617,10 +2617,10 @@ export type Database = {
           p_club_id: string;
           p_lesion_id: string;
           p_fecha_hora: string;
-          p_estado_anterior?: string;
-          p_estado_nuevo?: string;
-          p_fecha_alta_real?: string;
-          p_nota?: string;
+          p_estado_anterior: string | null;
+          p_estado_nuevo: string | null;
+          p_fecha_alta_real: string | null;
+          p_nota: string | null;
         };
         Returns: undefined;
       };
