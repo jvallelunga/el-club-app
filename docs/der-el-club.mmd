@@ -1,7 +1,7 @@
 %% El Club — modelo aplicado.
 %% Tablas migradas: club (con dominio_base, escudo_ruta y paleta), usuario, super_admin,
 %% super_admin_invitacion, club_miembro, club_invitacion, club_red_social,
-%% sede, instalacion, predio, elemento_predio, deporte, formato_deporte, posicion_de_juego, posicion_de_juego_persona, posicion_de_juego_persona_evento, club_deporte, actividad, division,
+%% sede, instalacion, predio, elemento_predio, elemento_personalizado, deporte, formato_deporte, posicion_de_juego, posicion_de_juego_persona, posicion_de_juego_persona_evento, club_deporte, actividad, division,
 %% division_anio, plantel_jugador, staff_division_anio,
 %% exclusion_jugador, historial_persona, esquema_semanal,
 %% esquema_semanal_dia, sesion_entrenamiento, asistencia_entrenamiento, persona,
@@ -81,6 +81,14 @@
 %% Caminos y vallas (#47): en vez de este/norte/rotacion (null) guardan
 %% puntos, una lista jsonb de 2 a 500 puntos [este, norte] en metros desde el
 %% origen; medidas lleva el ancho del camino o el alto de la valla.
+%% elemento_personalizado (#240) es algo propio de un club armado con piezas
+%% simples (por ejemplo, un arco de entrada): nombre y piezas, una lista jsonb
+%% de 1 a 100 {tipo, x, y, z, ancho, alto, profundidad, rotacion, color, texto,
+%% techo} (src/dominio/elemento-personalizado.ts). Escribe solo el Super Admin;
+%% leen los Admins del club. Un elemento_predio puede ser uno de esos
+%% (elemento_personalizado_id, del club de la sede) en vez de una instalación o
+%% un elemento de referencia; ahí escala (0,1 a 10) dice cuánto se agranda. El
+%% mismo se puede poner varias veces y, si se borra, sale de los predios.
 %% deporte (#73/#219) es el catálogo de deportes del Super Admin: nombre
 %% (único entre los no borrados), icono (la clave de un set en código,
 %% src/dominio/deportes.ts; la base solo acepta esas claves), descripcion y
@@ -207,15 +215,25 @@ erDiagram
         uuid predio_id FK
         uuid instalacion_id FK,UK
         string tipo_referencia
+        uuid elemento_personalizado_id FK
         string nombre
         float este
         float norte
         float rotacion
+        float escala
         jsonb puntos
         jsonb medidas
         string descripcion
         int orden_leyenda
         boolean en_leyenda
+        timestamptz creado_en
+        timestamptz actualizado_en
+    }
+    ELEMENTO_PERSONALIZADO {
+        uuid id PK
+        uuid club_id FK
+        string nombre
+        jsonb piezas
         timestamptz creado_en
         timestamptz actualizado_en
     }
@@ -709,6 +727,8 @@ erDiagram
     SEDE ||--o| PREDIO : tiene
     PREDIO ||--o{ ELEMENTO_PREDIO : ubica
     INSTALACION ||--o| ELEMENTO_PREDIO : "se ubica en"
+    CLUB ||--o{ ELEMENTO_PERSONALIZADO : arma
+    ELEMENTO_PERSONALIZADO ||--o{ ELEMENTO_PREDIO : "se pone en"
     CLUB ||--o{ CLUB_DEPORTE : "tiene habilitado"
     DEPORTE ||--o{ FORMATO_DEPORTE : tiene
     DEPORTE ||--o{ POSICION_DE_JUEGO : tiene
