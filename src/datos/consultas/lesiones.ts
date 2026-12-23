@@ -2,7 +2,7 @@ import "server-only";
 
 import type { EstadoOperativo, FichaDeLesiones, LesionConEvolucion } from "@/dominio/lesiones";
 import type { Resultado } from "@/dominio/resultado";
-import { MENSAJE_SIN_PERMISO, type PermisosEfectivos } from "@/dominio/permisos-efectivos";
+import { MENSAJE_SIN_PERMISO } from "@/dominio/permisos-efectivos";
 import type { EstadosDeLesion } from "@/dominio/lesionados";
 import type { InsigniaLesion } from "@/dominio/insignias-lesion";
 import { almacenInsignias, almacenLesiones } from "../almacen-lesiones";
@@ -11,6 +11,7 @@ import { almacenLesionados } from "../almacen-lesionados";
 import {
   estadosDeLesionDelClub,
   personasConLesionDelClub,
+  type AlcanceDeLesiones,
   type PersonaConEstado,
 } from "../lesionados-activos";
 import {
@@ -105,21 +106,14 @@ export async function fichaDeLesiones(
 }
 
 /** Estado de hoy de cada lesionado del club al alcance de esos permisos. */
-export async function estadosDeLesionParaPersonas(input: {
-  clubId: string;
-  efectivos: PermisosEfectivos;
-  hoy: string;
-}): Promise<EstadosDeLesion> {
+export async function estadosDeLesionParaPersonas(input: AlcanceDeLesiones): Promise<EstadosDeLesion> {
   return estadosDeLesionDelClub(input, almacenLesionados(await supabaseServidor()));
 }
 
 /** Personas con lesión para quien no puede ver la lista completa. */
-export async function personasConLesionParaLaLista(input: {
-  clubId: string;
-  efectivos: PermisosEfectivos;
-  hoy: string;
-  personaPedidaId: string | null;
-}): Promise<Resultado<{ personas: PersonaConEstado[] }>> {
+export async function personasConLesionParaLaLista(
+  input: AlcanceDeLesiones & { personaPedidaId: string | null },
+): Promise<Resultado<{ personas: PersonaConEstado[] }>> {
   try {
     const almacen = almacenLesionados(await supabaseServidor());
     return { ok: true, personas: await personasConLesionDelClub(input, almacen) };

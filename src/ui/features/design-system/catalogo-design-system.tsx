@@ -103,6 +103,8 @@ import { MenuCuenta } from "@/ui/compartidos/menu-cuenta";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import { CatalogoRoles } from "@/ui/features/roles/catalogo-roles";
 import { SeccionRoles } from "@/ui/features/personas/seccion-roles";
+import type { PersonaEnFicha } from "@/dominio/personas";
+import { PersonasMasterDetail } from "@/ui/features/personas/personas-master-detail";
 import { PersonasConLesion } from "@/ui/features/personas/personas-con-lesion";
 import { AdminsDelClub } from "@/ui/features/admin/admins-del-club";
 import { PestanasDeSeccion } from "@/ui/compartidos/pestanas-de-seccion";
@@ -211,6 +213,24 @@ const PERSONAS_CON_LESION_CATALOGO: PersonaEnLista[] = [
     "M19",
   ),
 ];
+
+const PERSONAS_CATALOGO: PersonaEnFicha[] = PERSONAS_CON_LESION_CATALOGO.map(
+  (persona, indice) => ({
+    ...persona,
+    vinculos: [...persona.vinculos],
+    documento: `4000000${indice}`,
+    nacimiento: "2009-05-01",
+    sexo: "M",
+    email: null,
+    telefono: null,
+    fotoUrl: null,
+    fotoNoSePudoMostrar: false,
+    comoJugador: [],
+    comoStaff: [],
+    asignaciones: [],
+    nombresDeportes: ["Rugby"],
+  }),
+);
 
 const FICHA_LESIONES_CATALOGO: FichaDeLesiones = {
   puedeGestionar: true,
@@ -843,6 +863,23 @@ export function CatalogoDesignSystem() {
               />
             </Suspense>
           </div>
+          <Suspense>
+            <PersonasMasterDetail
+              personas={PERSONAS_CATALOGO}
+              clubSlug="club-ejemplo"
+              roles={[]}
+              divisionesAnio={[]}
+              anioEnCurso={2026}
+              cargar={async () => ({ ok: true })}
+              editar={async () => ({ ok: true })}
+              borrar={async () => ({ ok: true })}
+              asignarRol={async () => ({ ok: true, id: "demo" })}
+              revocarAsignacion={async () => ({ ok: true })}
+              habilitarAcceso={async () => ({ ok: true })}
+              revocarAcceso={async () => ({ ok: true })}
+              lesiones={COMANDOS_LESIONES_CATALOGO}
+            />
+          </Suspense>
           <Suspense>
             <AdminsDelClub
               nombreClub="Club Atlético Ejemplo"

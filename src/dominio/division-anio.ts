@@ -165,7 +165,7 @@ export function textoPeriodoDeActividades(inicio: string, fin: string): string {
 }
 
 /**
- * Años del selector de jugadores del deporte: una ventana alrededor del en
+ * Años del selector del torneo: una ventana alrededor del en
  * curso. Si el elegido cae afuera (un link viejo), igual entra para que se
  * pueda ver.
  */

@@ -23,7 +23,7 @@ Donde el Super Admin gestiona lo que es de todos los clubes: Clubes (crear, entr
 _Avoid_: dashboard, sección Super Admin, modo Super Admin
 
 **Panel del club**:
-Donde se gestiona un club: Inicio, Club, Sedes, Deportes, Torneos, Contenidos, Planes, Rutinas, Personas, Lesionados, Admins y Roles. Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
+Donde se gestiona un club: Inicio, Deportes, Entrenamiento (Planes, Rutinas y Contenidos), Torneos, Personas y Club (General, Sedes y Accesos). Es el mismo para su Admin y para el Super Admin. Lo que solo hace el Super Admin aparece únicamente para él, marcado «Solo Super Admin».
 _Avoid_: dashboard, admin del club, modo club
 
 **Persona**:

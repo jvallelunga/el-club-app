@@ -36,14 +36,17 @@ const ESPERA_DE_LA_FICHA_MS = 2000;
  */
 export function useListaDePersonas<P extends PersonaEnLista>(
   personas: readonly P[],
-  /** `fija`: siempre hay un filtro de lesión puesto. `oculta`: no se ofrece ni se aplica. */
+  /** `fija`: siempre hay uno puesto, sin filtros de rol ni vínculo. `oculta`: no se ofrece ni se aplica. */
   lesion: "opcional" | "fija" | "oculta",
 ) {
   const consulta = useSearchParams();
   const vista = useMemo<VistaPersonas>(() => {
     const leida = leerVistaPersonas(consulta);
     if (lesion === "oculta") return { ...leida, lesion: null };
-    return { ...leida, lesion: leida.lesion ?? (lesion === "fija" ? "activas" : null) };
+    if (lesion === "fija") {
+      return { ...leida, rol: null, vinculo: "todas", lesion: leida.lesion ?? "activas" };
+    }
+    return leida;
   }, [consulta, lesion]);
   const [busqueda, setBusqueda] = useState("");
 

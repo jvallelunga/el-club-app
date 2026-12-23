@@ -66,7 +66,6 @@ import {
   PERMISO_GESTIONAR_POSICIONES_DE_JUEGO,
 } from "@/dominio/posiciones-de-juego-de-la-persona";
 import type { DeporteConPosiciones } from "@/dominio/posiciones-de-juego-de-la-persona";
-import { fechaHoyIso } from "@/dominio/asignacion-roles";
 import { vinculosDelAnioEnCurso } from "@/dominio/lista-personas";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -199,8 +198,8 @@ async function ListaCompleta({
   efectivos,
   lesiones,
 }: Alcance & { lesiones: ComandosDeLesiones | undefined }) {
-  const anioEnCurso = new Date().getFullYear();
-  const hoy = fechaHoyIso();
+  const hoy = ahoraDelClub().fecha;
+  const anioEnCurso = Number(hoy.slice(0, 4));
   const [
     personas,
     historialPorPersona,
@@ -234,7 +233,7 @@ async function ListaCompleta({
       posicionesPorDeporte(),
       deportesJugadosPorPersona(club.id),
       eventosDePosicionesDelClub(club.id),
-      estadosDeLesionParaPersonas({ clubId: club.id, efectivos, hoy: ahoraDelClub().fecha }),
+      estadosDeLesionParaPersonas({ clubId: club.id, efectivos, hoy }),
     ]);
 
   const sesion = await cargarSesion();

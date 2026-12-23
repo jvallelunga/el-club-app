@@ -24,11 +24,12 @@ export type AlmacenLesionados = {
   personasConLesion(clubId: string): Promise<PersonaConLesion[]>;
 };
 
-type Entrada = { clubId: string; efectivos: PermisosEfectivos; hoy: string };
+/** `hoy`: la fecha de Argentina. */
+export type AlcanceDeLesiones = { clubId: string; efectivos: PermisosEfectivos; hoy: string };
 
 /** Estado de hoy de cada lesionado al alcance: el conteo del Inicio y el filtro de Personas. */
 export async function estadosDeLesionDelClub(
-  { clubId, efectivos, hoy }: Entrada,
+  { clubId, efectivos, hoy }: AlcanceDeLesiones,
   almacen: Pick<AlmacenLesionados, "lesionesAbiertas" | "divisionesAnio">,
 ): Promise<EstadosDeLesion> {
   if (!tienePermisoEnAlgunAlcance(efectivos, PERMISO_VER_LESIONES)) return {};
@@ -48,7 +49,7 @@ export type PersonaConEstado = PersonaConLesion & { estado: EstadoOperativo | nu
  * lesión activa, más la que pide el link de un badge aunque ya tenga el alta.
  */
 export async function personasConLesionDelClub(
-  entrada: Entrada & { personaPedidaId: string | null },
+  entrada: AlcanceDeLesiones & { personaPedidaId: string | null },
   almacen: Pick<AlmacenLesionados, "lesionesAbiertas" | "personasConLesion">,
 ): Promise<PersonaConEstado[]> {
   const { clubId, efectivos, hoy, personaPedidaId } = entrada;

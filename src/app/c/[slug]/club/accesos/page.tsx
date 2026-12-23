@@ -129,7 +129,7 @@ export default async function PaginaAccesosDelClub({
         }
       >
         {accesos ? (
-          <section aria-labelledby="titulo-admins" className="flex flex-col gap-3">
+          <section aria-labelledby="titulo-admins" className="flex flex-col gap-4">
             <h2 id="titulo-admins" className="text-lg font-medium tracking-tight">
               Admins
             </h2>
@@ -151,8 +151,8 @@ export default async function PaginaAccesosDelClub({
             aria-labelledby="titulo-roles"
             className={
               accesos
-                ? "flex flex-col gap-3 border-t border-border pt-6"
-                : "flex flex-col gap-3"
+                ? "flex flex-col gap-4 border-t border-border pt-6"
+                : "flex flex-col gap-4"
             }
           >
             <h2 id="titulo-roles" className="text-lg font-medium tracking-tight">

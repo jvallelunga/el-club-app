@@ -12,7 +12,7 @@ import type {
 import {
   conteosFiltroLista,
   opcionesFiltroLista,
-  type FiltroListaPersonas,
+  type FiltroVinculo,
 } from "@/dominio/lista-personas";
 import { textoConfirmacionBorrarPersona } from "@/dominio/jugadores";
 import {
@@ -223,7 +223,7 @@ export function PersonasMasterDetail({
           etiqueta="Vínculo"
           valor={vista.vinculo}
           onCambiar={(valor) =>
-            filtrar({ vinculo: valor as NonNullable<FiltroListaPersonas["vinculo"]> })
+            filtrar({ vinculo: valor as FiltroVinculo })
           }
         >
           <option value="todas">Todas ({conteos.todas})</option>

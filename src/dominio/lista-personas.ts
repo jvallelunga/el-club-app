@@ -140,12 +140,14 @@ export type PersonaEnLista = {
 export const FILTROS_LESION = ["activas", "reposo_total", "diferenciado"] as const;
 export type FiltroLesion = (typeof FILTROS_LESION)[number];
 
+export type FiltroVinculo = "todas" | "con" | "sin";
+
 export type FiltroListaPersonas = {
   busqueda?: string;
   deporteId?: string | null;
   divisionId?: string | null;
   rol?: string | null;
-  vinculo?: "todas" | "con" | "sin";
+  vinculo?: FiltroVinculo;
   lesion?: FiltroLesion | null;
 };
 

@@ -4,14 +4,14 @@
  * badge de lesión pueden abrirla ya filtrada.
  */
 
-import { FILTROS_LESION, type FiltroLesion } from "./lista-personas";
+import { FILTROS_LESION, type FiltroLesion, type FiltroVinculo } from "./lista-personas";
 import { SECCIONES_FICHA, type SeccionFicha } from "./personas";
 
 export type VistaPersonas = {
   deporteId: string | null;
   divisionId: string | null;
   rol: string | null;
-  vinculo: "todas" | "con" | "sin";
+  vinculo: FiltroVinculo;
   lesion: FiltroLesion | null;
   personaId: string | null;
   /** Null: la pestaña que corresponde al filtro (ver `seccionDeLaFicha`). */
