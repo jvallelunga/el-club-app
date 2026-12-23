@@ -4,13 +4,15 @@
  * Piezas del editor de predio para ubicar instalaciones (#43) y elementos de
  * referencia (#46): la barra de instalaciones de la sede (ubicadas y sin
  * ubicar), la paleta de elementos de referencia y el panel del elemento
- * elegido (rotación, medidas, leyenda y «Quitar del predio» o «Borrar»).
+ * elegido (rotación, medidas, leyenda y «Quitar del predio» o «Borrar»). Los
+ * elementos personalizados del club (#240) se agregan como los de referencia.
  */
 
 import { useState, type ReactNode } from "react";
 import { Check, Circle, RotateCcw, RotateCw, Trash2, X } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
-import { MEDIDA_MAXIMA, MEDIDA_MINIMA, type InstalacionDeLaSede } from "@/dominio/predio";
+import type { ElementoPersonalizado } from "@/dominio/elemento-personalizado";
+import { ESCALA_MAXIMA, ESCALA_MINIMA, MEDIDA_MAXIMA, MEDIDA_MINIMA, type InstalacionDeLaSede } from "@/dominio/predio";
 import type { FormaInstalacion, MedidaInstalacion } from "@/dominio/tipos-instalacion";
 import {
   TIPOS_LINEA,
@@ -42,6 +44,9 @@ export const COLOR_POR_LINEA: Record<ClaveTipoLinea, string> = {
   camino: "#d9c49a",
   valla: "#f4f4f4",
 };
+
+/** Color de la huella de un elemento personalizado en el mapa (#240). */
+export const COLOR_PERSONALIZADO = "#e39a6b";
 
 const botonPaleta =
   "flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-left text-sm hover:bg-muted";
@@ -78,6 +83,37 @@ export function PaletaReferencias({
           />
           {tipo.nombre}
           <span className="text-xs text-muted-foreground">· se dibuja</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Los elementos personalizados del club: tocar uno lo agrega en el centro del mapa. */
+export function PaletaPersonalizados({
+  elementos,
+  onAgregar,
+}: {
+  elementos: readonly ElementoPersonalizado[];
+  onAgregar: (elementoId: string) => void;
+}) {
+  if (elementos.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        El club todavía no tiene elementos propios. Se arman desde la pantalla «Sedes».
+      </p>
+    );
+  }
+  return (
+    <div className="grid grid-cols-1 gap-1">
+      {elementos.map((elemento) => (
+        <button key={elemento.id} type="button" onClick={() => onAgregar(elemento.id)} className={botonPaleta}>
+          <span
+            className="size-3 shrink-0 rounded-[2px] border border-black/20"
+            style={{ backgroundColor: COLOR_PERSONALIZADO }}
+            aria-hidden
+          />
+          <span className="min-w-0 truncate">{elemento.nombre}</span>
         </button>
       ))}
     </div>
@@ -151,7 +187,7 @@ const campo =
  * Campo de número que deja escribir libre y avisa recién con un número
  * válido. Se reinicia con `key` al cambiar de elemento.
  */
-function CampoNumero({
+export function CampoNumero({
   etiqueta,
   unidad,
   valor,
@@ -229,9 +265,11 @@ export function PanelElemento({
   elemento,
   numero,
   rotacion,
-  medidas,
+  medidas = {},
+  escala = null,
   onRotar,
   onMedida,
+  onEscala,
   onQuitar,
   onCerrar,
   children,
@@ -241,9 +279,12 @@ export function PanelElemento({
   numero: number | null;
   /** null si no se gira: un camino o una valla sigue sus puntos. */
   rotacion: number | null;
-  medidas: Record<string, number>;
+  medidas?: Record<string, number>;
+  /** Solo un elemento personalizado: en vez de medidas, se agranda o se achica entero. */
+  escala?: number | null;
   onRotar: (grados: number) => void;
   onMedida: (clave: string, valor: number) => void;
+  onEscala: (escala: number) => void;
   onQuitar: () => void;
   onCerrar: () => void;
   /** El nombre (si es un elemento de referencia) y la leyenda. */
@@ -340,6 +381,18 @@ export function PanelElemento({
             onCambio={(valor) => onMedida(medida.clave, valor)}
           />
         ))}
+        {escala === null ? null : (
+          <CampoNumero
+            key={`${elemento.id}-escala`}
+            etiqueta="Escala"
+            unidad="×"
+            valor={escala}
+            min={ESCALA_MINIMA}
+            max={ESCALA_MAXIMA}
+            paso={0.1}
+            onCambio={onEscala}
+          />
+        )}
       </div>
       <p className="text-xs text-muted-foreground">
         {elemento.ayudaMedidas ?? "La huella en el mapa sale de estas medidas."}

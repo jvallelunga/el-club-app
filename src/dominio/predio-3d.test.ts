@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { piezaNueva, type ElementoPersonalizado } from "./elemento-personalizado";
 import {
   type DatosPredio,
   type InstalacionUbicada,
   type LineaUbicada,
+  type PersonalizadoUbicado,
   type ReferenciaUbicada,
 } from "./predio";
 import { medidasPorDefecto, TIPOS_INSTALACION } from "./tipos-instalacion";
@@ -29,7 +31,9 @@ function predio(cambios: Partial<DatosPredio> = {}): DatosPredio {
     origen: { lat: -37.3, lng: -59.1 },
     area: AREA,
     instalaciones: [CANCHA_1],
-    referencias: [], lineas: [],
+    referencias: [],
+    lineas: [],
+    personalizados: [],
     ...cambios,
   };
 }
@@ -59,7 +63,7 @@ describe("predioParaVisor", () => {
   ];
 
   it("trae el área y cada instalación ubicada con su nombre y su tipo", () => {
-    expect(predioParaVisor(predio(), DE_LA_SEDE)).toEqual({
+    expect(predioParaVisor(predio(), DE_LA_SEDE, [])).toEqual({
       area: AREA,
       instalaciones: [
         {
@@ -73,7 +77,9 @@ describe("predioParaVisor", () => {
           numero: 1,
         },
       ],
-      referencias: [], lineas: [],
+      referencias: [],
+    lineas: [],
+    personalizados: [],
       leyenda: [
         { id: "cancha-1", numero: 1, nombre: "Cancha 1", descripcion: "La cancha principal." },
       ],
@@ -105,6 +111,7 @@ describe("predioParaVisor", () => {
     const visor = predioParaVisor(
       predio({ instalaciones: [{ ...CANCHA_1, ordenLeyenda: 2 }], referencias: [OMBU, GRADAS] }),
       DE_LA_SEDE,
+      [],
     );
     expect(visor?.referencias).toEqual([
       {
@@ -125,6 +132,7 @@ describe("predioParaVisor", () => {
     const visor = predioParaVisor(
       predio({ instalaciones: [{ ...CANCHA_1, ordenLeyenda: 2 }], referencias: [OMBU, GRADAS] }),
       DE_LA_SEDE,
+      [],
     );
     expect(visor?.leyenda.map((e) => [e.numero, e.nombre])).toEqual([
       [1, "El ombú"],
@@ -135,13 +143,13 @@ describe("predioParaVisor", () => {
 
   it("los elementos de referencia solos no arman el predio", () => {
     expect(predioArmado(predio({ instalaciones: [], referencias: [OMBU] }))).toBe(false);
-    expect(predioParaVisor(predio({ instalaciones: [], referencias: [OMBU] }), DE_LA_SEDE)).toBeNull();
+    expect(predioParaVisor(predio({ instalaciones: [], referencias: [OMBU] }), DE_LA_SEDE, [])).toBeNull();
   });
 
   it("no muestra nada si el predio no está armado", () => {
-    expect(predioParaVisor(null, DE_LA_SEDE)).toBeNull();
-    expect(predioParaVisor(predio({ area: [] }), DE_LA_SEDE)).toBeNull();
-    expect(predioParaVisor(predio({ instalaciones: [] }), DE_LA_SEDE)).toBeNull();
+    expect(predioParaVisor(null, DE_LA_SEDE, [])).toBeNull();
+    expect(predioParaVisor(predio({ area: [] }), DE_LA_SEDE, [])).toBeNull();
+    expect(predioParaVisor(predio({ instalaciones: [] }), DE_LA_SEDE, [])).toBeNull();
   });
 
   it("deja afuera una instalación ubicada que ya no es de la sede", () => {
@@ -154,7 +162,7 @@ describe("predioParaVisor", () => {
       ordenLeyenda: null,
     };
     const borrada: InstalacionUbicada = { ...pileta, instalacionId: "borrada" };
-    const visor = predioParaVisor(predio({ instalaciones: [borrada, pileta] }), DE_LA_SEDE);
+    const visor = predioParaVisor(predio({ instalaciones: [borrada, pileta] }), DE_LA_SEDE, []);
     expect(visor?.instalaciones.map((i) => i.id)).toEqual(["pileta"]);
   });
 
@@ -172,6 +180,7 @@ describe("predioParaVisor", () => {
     const visor = predioParaVisor(
       predio({ instalaciones: [ubicada("cancha-1", 2), ubicada("pileta", null), ubicada("house", 1)] }),
       enLaSede,
+      [],
     );
     expect(visor?.instalaciones.map((i) => [i.id, i.numero])).toEqual([
       ["cancha-1", 2],
@@ -193,6 +202,7 @@ describe("predioParaVisor", () => {
     const visor = predioParaVisor(
       predio({ instalaciones: [ubicada("borrada", 1), ubicada("cancha-1", 2), ubicada("pileta", 3)] }),
       DE_LA_SEDE,
+      [],
     );
     expect(visor?.leyenda.map((e) => [e.numero, e.id])).toEqual([
       [1, "cancha-1"],
@@ -201,7 +211,7 @@ describe("predioParaVisor", () => {
   });
 
   it("si ninguna instalación ubicada sigue en la sede, no muestra nada", () => {
-    expect(predioParaVisor(predio(), [])).toBeNull();
+    expect(predioParaVisor(predio(), [], [])).toBeNull();
   });
 
   const CAMINO: LineaUbicada = {
@@ -227,6 +237,7 @@ describe("predioParaVisor", () => {
     const visor = predioParaVisor(
       predio({ instalaciones: [{ ...CANCHA_1, ordenLeyenda: 2 }], lineas: [CAMINO, VALLA] }),
       DE_LA_SEDE,
+      [],
     );
     expect(visor?.lineas).toEqual([
       {
@@ -247,7 +258,56 @@ describe("predioParaVisor", () => {
   });
 
   it("los caminos y las vallas solos no arman el predio", () => {
-    expect(predioParaVisor(predio({ instalaciones: [], lineas: [CAMINO] }), DE_LA_SEDE)).toBeNull();
+    expect(predioParaVisor(predio({ instalaciones: [], lineas: [CAMINO] }), DE_LA_SEDE, [])).toBeNull();
+  });
+
+  const ARCO: ElementoPersonalizado = { id: "arco", nombre: "Arco de entrada", piezas: [piezaNueva("arco")] };
+  const EN_LA_ENTRADA: PersonalizadoUbicado = {
+    id: "puesto-1",
+    elementoId: "arco",
+    posicion: [10, 0],
+    rotacion: 90,
+    escala: 1.5,
+    descripcion: "Se entra por acá.",
+    ordenLeyenda: 2,
+  };
+
+  it("trae los elementos personalizados con el nombre y las piezas del club", () => {
+    const visor = predioParaVisor(
+      predio({ personalizados: [EN_LA_ENTRADA, { ...EN_LA_ENTRADA, id: "puesto-2", ordenLeyenda: null }] }),
+      DE_LA_SEDE,
+      [ARCO],
+    );
+    expect(visor?.personalizados).toEqual([
+      {
+        id: "puesto-1",
+        nombre: "Arco de entrada",
+        piezas: ARCO.piezas,
+        posicion: [10, 0],
+        rotacion: 90,
+        escala: 1.5,
+        descripcion: "Se entra por acá.",
+        numero: 2,
+      },
+      expect.objectContaining({ id: "puesto-2", numero: null }),
+    ]);
+    expect(visor?.leyenda.map((e) => [e.numero, e.nombre])).toEqual([
+      [1, "Cancha 1"],
+      [2, "Arco de entrada"],
+    ]);
+  });
+
+  it("un elemento que el club borró no se dibuja ni deja un hueco en la leyenda", () => {
+    const visor = predioParaVisor(
+      predio({
+        instalaciones: [{ ...CANCHA_1, ordenLeyenda: 2 }],
+        personalizados: [{ ...EN_LA_ENTRADA, ordenLeyenda: 1 }],
+      }),
+      DE_LA_SEDE,
+      [],
+    );
+    expect(visor?.personalizados).toEqual([]);
+    expect(visor?.leyenda.map((e) => [e.numero, e.nombre])).toEqual([[1, "Cancha 1"]]);
   });
 });
 

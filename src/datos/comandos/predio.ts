@@ -13,9 +13,10 @@ import { supabaseServidor } from "../supabase-servidor";
 import type { ResultadoSimple } from "@/dominio/resultado";
 
 /**
- * Guarda el origen, el área, las instalaciones ubicadas y los elementos de
- * referencia (con caminos y vallas) del predio de una sede, con su descripción y su lugar en la
- * leyenda, todo junto. Solo el Super Admin.
+ * Guarda el origen, el área, las instalaciones ubicadas, los elementos de
+ * referencia (con caminos y vallas) y los elementos personalizados del predio
+ * de una sede, con su descripción y su lugar en la leyenda, todo junto. Solo
+ * el Super Admin.
  */
 export async function guardarPredio(
   clubId: string,
@@ -29,7 +30,7 @@ export async function guardarPredio(
   const supabase = await supabaseServidor();
   const { data: sede } = await supabase
     .from("sede")
-    .select("id, club:club_id (slug), instalacion (id, tipo)")
+    .select("id, club:club_id (slug, elemento_personalizado (id)), instalacion (id, tipo)")
     .eq("id", sedeId)
     .eq("club_id", clubId)
     .maybeSingle();
@@ -42,16 +43,20 @@ export async function guardarPredio(
       esClaveTipoInstalacion(i.tipo) ? i.tipo : CLAVE_TIPO_OTRA,
     ]),
   );
-  // Una instalación borrada mientras se editaba ya no se ubica.
-  const enviadas = Array.isArray(datos?.instalaciones) ? datos.instalaciones : [];
+  const club = sede.club as { slug: string; elemento_personalizado: { id: string }[] } | null;
+  const elementosDelClub = new Set(club?.elemento_personalizado.map((e) => e.id));
+  // Lo que se borró mientras se editaba ya no se ubica.
+  const lista = <T,>(valor: T[] | undefined) => (Array.isArray(valor) ? valor : []);
   const deLaSede = {
     ...datos,
-    instalaciones: enviadas.filter((i) => tiposDeLaSede.has(i?.instalacionId)),
+    instalaciones: lista(datos?.instalaciones).filter((i) => tiposDeLaSede.has(i?.instalacionId)),
+    personalizados: lista(datos?.personalizados).filter((p) => elementosDelClub.has(p?.elementoId)),
   };
 
-  const invalido = errorDelPredio(deLaSede, tiposDeLaSede);
+  const invalido = errorDelPredio(deLaSede, tiposDeLaSede, elementosDelClub);
   if (invalido) return { ok: false, error: invalido };
-  const { origen, area, instalaciones, referencias, lineas } = predioParaGuardar(deLaSede);
+  const { origen, area, instalaciones, referencias, lineas, personalizados } =
+    predioParaGuardar(deLaSede);
 
   const { error } = await supabase.rpc("guardar_predio", {
     p_sede_id: sedeId,
@@ -91,16 +96,25 @@ export async function guardarPredio(
         orden_leyenda: l.ordenLeyenda,
       })),
     ],
+    p_personalizados: personalizados.map((p) => ({
+      id: p.id,
+      elemento_id: p.elementoId,
+      este: p.posicion[0],
+      norte: p.posicion[1],
+      rotacion: p.rotacion,
+      escala: p.escala,
+      descripcion: p.descripcion,
+      orden_leyenda: p.ordenLeyenda,
+    })),
   });
   if (error) {
     return { ok: false, error: "No se pudo guardar el predio. Probá de nuevo." };
   }
 
-  const slug = (sede.club as { slug: string } | null)?.slug;
-  if (slug) {
-    revalidatePath(`/c/${slug}/sedes/${sedeId}`);
+  if (club) {
+    revalidatePath(`/c/${club.slug}/sedes/${sedeId}`);
     // La Inicio muestra el predio si el club tiene una sola sede (#44).
-    revalidatePath(`/c/${slug}`);
+    revalidatePath(`/c/${club.slug}`);
   }
   return { ok: true };
 }

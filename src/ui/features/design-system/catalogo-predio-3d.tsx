@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { piezaNueva, type ElementoPersonalizado } from "@/dominio/elemento-personalizado";
 import { predioParaVisor } from "@/dominio/predio-3d";
 import type { DatosPredio } from "@/dominio/predio";
 import {
@@ -45,6 +46,18 @@ const REFERENCIAS: [ClaveTipoReferencia, number, number, number][] = [
   ["arbol", 172, 12, 70],
 ];
 
+const ELEMENTOS: ElementoPersonalizado[] = [
+  {
+    id: "entrada",
+    nombre: "Arco de entrada",
+    piezas: [
+      { ...piezaNueva("arco"), ancho: 10, alto: 5.5, profundidad: 1, texto: "Bienvenidos", color: "club" },
+      { ...piezaNueva("caja"), x: -7.5, ancho: 5, alto: 1.5 },
+      { ...piezaNueva("caja"), x: 7.5, ancho: 5, alto: 1.5 },
+    ],
+  },
+];
+
 const PREDIO: DatosPredio = {
   origen: { lat: -37.3, lng: -59.1 },
   area: [[0, 0], [285, 0], [285, 160], [0, 160]],
@@ -86,12 +99,15 @@ const PREDIO: DatosPredio = {
       ordenLeyenda: null,
     },
   ],
+  personalizados: [
+    { id: "entrada-1", elementoId: "entrada", posicion: [190, 4], rotacion: 0, escala: 1.3, descripcion: null, ordenLeyenda: 6 },
+  ],
 };
 
 /** El predio 3D (#239): la estética de todo lo que se dibuja y su vista previa. */
 export function CatalogoPredio3D() {
   const [tipo, setTipo] = useState<ClaveTipoInstalacion>("house");
-  const [visor] = useState(() => predioParaVisor(PREDIO, INSTALACIONES));
+  const [visor] = useState(() => predioParaVisor(PREDIO, INSTALACIONES, ELEMENTOS));
   return (
     <section className="flex flex-col gap-4">
       <h2 className="font-display text-2xl uppercase">Predio 3D</h2>

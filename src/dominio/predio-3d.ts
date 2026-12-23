@@ -3,6 +3,7 @@
  * Las piezas con las que se dibuja cada cosa están en piezas-3d.ts.
  */
 
+import type { ElementoPersonalizado } from "./elemento-personalizado";
 import { numerosDeLeyenda } from "./leyenda";
 import {
   elementosEnLeyenda,
@@ -10,6 +11,7 @@ import {
   type InstalacionDeLaSede,
   type InstalacionUbicada,
   type LineaUbicada,
+  type PersonalizadoUbicado,
   type Punto,
   type ReferenciaUbicada,
 } from "./predio";
@@ -60,6 +62,16 @@ export type LineaEnVisor = Pick<LineaUbicada, "id" | "tipo" | "puntos" | "medida
   numero: number | null;
 };
 
+/** Un elemento personalizado (#240), con lo que el visor necesita para dibujarlo. */
+export type PersonalizadoEnVisor = Pick<
+  PersonalizadoUbicado,
+  "id" | "posicion" | "rotacion" | "escala" | "descripcion"
+> &
+  Pick<ElementoPersonalizado, "nombre" | "piezas"> & {
+    /** Su número en la leyenda, o null: sin número no se puede tocar. */
+    numero: number | null;
+  };
+
 /** El nombre con el que se muestra un elemento de referencia, puntual o línea. */
 export function nombreDeReferencia(referencia: {
   tipo: ClaveTipoReferencia | ClaveTipoLinea;
@@ -71,7 +83,7 @@ export function nombreDeReferencia(referencia: {
 
 /** Una línea de la leyenda: el número, el nombre y la descripción. */
 export type EntradaLeyenda = {
-  /** El id de la instalación o del elemento de referencia. */
+  /** El id de la instalación o del elemento. */
   id: string;
   numero: number;
   nombre: string;
@@ -84,6 +96,7 @@ export type PredioEnVisor = {
   referencias: ReferenciaEnVisor[];
   /** Los caminos y las vallas (#47). */
   lineas: LineaEnVisor[];
+  personalizados: PersonalizadoEnVisor[];
   /** Lo que tiene número, en el orden de la leyenda. */
   leyenda: EntradaLeyenda[];
 };
@@ -95,13 +108,16 @@ export type PredioEnVisor = {
 export function predioParaVisor(
   guardado: DatosPredio | null,
   deLaSede: readonly InstalacionDeLaSede[],
+  delClub: readonly ElementoPersonalizado[],
 ): PredioEnVisor | null {
   if (!guardado) return null;
   const porId = new Map(deLaSede.map((i) => [i.id, i]));
-  // Una instalación borrada mientras se miraba el predio no se dibuja.
+  const elementos = new Map(delClub.map((e) => [e.id, e]));
+  // Lo que se borró mientras se miraba el predio no se dibuja.
   const vigente = {
     ...guardado,
     instalaciones: guardado.instalaciones.filter((ubicada) => porId.has(ubicada.instalacionId)),
+    personalizados: guardado.personalizados.filter((ubicado) => elementos.has(ubicado.elementoId)),
   };
   if (!predioArmado(vigente)) return null;
   // Se numera después de filtrar: lo que ya no está no deja un hueco.
@@ -137,12 +153,18 @@ export function predioParaVisor(
     descripcion,
     numero: numeros.get(id) ?? null,
   }));
-  const leyenda = [...instalaciones, ...referencias, ...lineas]
+  const personalizados = vigente.personalizados.map(
+    ({ id, elementoId, posicion, rotacion, escala, descripcion }) => {
+      const { nombre, piezas } = elementos.get(elementoId)!;
+      return { id, nombre, piezas, posicion, rotacion, escala, descripcion, numero: numeros.get(id) ?? null };
+    },
+  );
+  const leyenda = [...instalaciones, ...referencias, ...lineas, ...personalizados]
     .flatMap(({ id, numero, nombre, descripcion }) =>
       numero === null ? [] : [{ id, numero, nombre, descripcion }],
     )
     .sort((a, b) => a.numero - b.numero);
-  return { area: vigente.area, instalaciones, referencias, lineas, leyenda };
+  return { area: vigente.area, instalaciones, referencias, lineas, personalizados, leyenda };
 }
 
 /** Pasto que rodea a la instalación en la vista previa, en metros. */
@@ -172,6 +194,7 @@ export function predioDeMuestra(tipo: ClaveTipoInstalacion): PredioEnVisor {
     ],
     referencias: [],
     lineas: [],
+    personalizados: [],
     leyenda: [],
   };
 }

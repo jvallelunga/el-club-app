@@ -4,9 +4,9 @@
  * Visor 3D del predio, de solo lectura (#44, variante D del mock).
  *
  * Piso de pasto estilizado (sin foto satelital) y cada instalación ubicada,
- * cada elemento de referencia (#46) y cada camino o valla (#47: siguen sus
- * puntos), armados con las piezas de su tipo (src/dominio/piezas-3d.ts). Se
- * orbita y se hace zoom.
+ * cada elemento de referencia (#46), cada camino o valla (#47: siguen sus
+ * puntos) y cada elemento personalizado del club (#240), armados con sus
+ * piezas (src/dominio/piezas-3d.ts). Se orbita y se hace zoom.
  *
  * Lo que entra en la leyenda lleva su número encima (#45). Solo eso se puede
  * tocar: el número o el elemento. Lo demás es decorado.
@@ -15,6 +15,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import { piezas3DDeElemento } from "@/dominio/elemento-personalizado";
 import {
   PALETA_3D,
   piezasDeInstalacion,
@@ -69,11 +70,12 @@ type Elemento = {
 };
 
 /** Lleva las piezas de un elemento a su lugar en el predio. */
-function lugarDe(posicion: Punto, rotacion: number): THREE.Matrix4 {
+function lugarDe(posicion: Punto, rotacion: number, escala = 1): THREE.Matrix4 {
   // La rotación va en sentido horario visto desde arriba; en three.js, un
   // ángulo positivo en y gira en sentido antihorario.
   return new THREE.Matrix4()
     .makeRotationY(-THREE.MathUtils.degToRad(rotacion))
+    .scale(new THREE.Vector3(escala, escala, escala))
     .setPosition(enEscena(posicion));
 }
 
@@ -88,6 +90,11 @@ function elementosDe(predio: PredioEnVisor): Elemento[] {
       ...r,
       piezas: piezasDeReferencia(r.tipo, r.medidas),
       lugar: lugarDe(r.posicion, r.rotacion),
+    })),
+    ...predio.personalizados.map((p) => ({
+      ...p,
+      piezas: piezas3DDeElemento(p.piezas),
+      lugar: lugarDe(p.posicion, p.rotacion, p.escala),
     })),
     // Los caminos y las vallas ya traen sus piezas en la escena (#47).
     ...predio.lineas.map((l) => ({

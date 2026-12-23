@@ -12,7 +12,8 @@
  * dibujan punto a punto con Terra Draw y, elegidos, se editan sus puntos. El
  * editor tiene el área, los centros y los puntos en lat/lng, y los pasa a
  * metros desde el origen recién al comparar y al guardar: así, mover el
- * origen no corre nada del mapa.
+ * origen no corre nada del mapa. Los elementos personalizados del club (#240)
+ * se ubican igual y, en vez de medidas, tienen escala.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -31,6 +32,10 @@ import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { Crosshair, MapPin, MousePointer2, Pencil, Shrink, Trash2, Trees, X } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
+import {
+  huellaDePersonalizado,
+  type ElementoPersonalizado,
+} from "@/dominio/elemento-personalizado";
 import { cambiarEnLeyenda, moverEnLeyenda, numerosDeLeyenda } from "@/dominio/leyenda";
 import type { Coordenadas } from "@/dominio/maps";
 import {
@@ -64,9 +69,11 @@ import {
 } from "@/dominio/tipos-referencia";
 import {
   BarraInstalaciones,
+  COLOR_PERSONALIZADO,
   COLOR_POR_FORMA,
   COLOR_POR_LINEA,
   COLOR_POR_REFERENCIA,
+  PaletaPersonalizados,
   PaletaReferencias,
   PanelElemento,
   type DatosPanel,
@@ -99,35 +106,39 @@ type Herramienta = "mover" | "area" | "referencias";
 
 /** Lo que tiene todo lo ubicado. */
 type Comun = {
-  /** El id de la instalación o, en un elemento de referencia, el suyo. */
+  /** El id de la instalación o, en lo demás, el suyo. */
   id: string;
-  medidas: Record<string, number>;
   /** Como se escribe: se limpia al guardar. */
   descripcion: string;
   ordenLeyenda: number | null;
 };
+
+type Medidas = { medidas: Record<string, number> };
+type EnUnPunto = { centro: Coordenadas; rotacion: number };
 
 /**
  * Algo ubicado, como lo tiene el editor: el centro (o los puntos de un camino
  * o una valla) en lat/lng, y el nombre como se escribe.
  */
 type EnMapa =
-  | (Comun & { clase: "instalacion"; centro: Coordenadas; rotacion: number })
-  | (Comun & {
-      clase: "referencia";
-      tipo: ClaveTipoReferencia;
-      nombre: string;
-      centro: Coordenadas;
-      rotacion: number;
-    })
-  | (Comun & { clase: "linea"; tipo: ClaveTipoLinea; nombre: string; puntos: Coordenadas[] });
+  | (Comun & Medidas & EnUnPunto & { clase: "instalacion" })
+  | (Comun & Medidas & EnUnPunto & { clase: "referencia"; tipo: ClaveTipoReferencia; nombre: string })
+  | (Comun & Medidas & { clase: "linea"; tipo: ClaveTipoLinea; nombre: string; puntos: Coordenadas[] })
+  | (Comun & EnUnPunto & { clase: "personalizado"; elementoId: string; escala: number });
 
 /** Lo que el panel puede cambiar de algo ubicado. */
-type CambioEnMapa = Partial<Pick<Comun, "medidas" | "descripcion"> & { rotacion: number; nombre: string }>;
+type CambioEnMapa = Partial<
+  Medidas & { descripcion: string; rotacion: number; nombre: string; escala: number }
+>;
+
+/** Lo que tiene nombre en el mapa: por id de instalación y por id de elemento personalizado. */
+const nombresPorId = (
+  ...listas: (readonly { id: string; nombre: string }[])[]
+): ReadonlyMap<string, string> => new Map(listas.flat().map(({ id, nombre }) => [id, nombre]));
 
 /** Las huellas, que se tocan y se arrastran. */
 const CAPA_HUELLAS = "elementos-relleno";
-/** Un punto en el centro de cada elemento de referencia: un bebedero mide 1 m. */
+/** Un punto en el centro de lo que no es una instalación: un bebedero mide 1 m. */
 const CAPA_PUNTOS = "elementos-punto";
 /** Los caminos, con su ancho real, y las vallas (#47). */
 const CAPA_CAMINOS = "elementos-camino";
@@ -180,13 +191,14 @@ function anilloDelArea(features: GeoJSONStoreFeatures[]): LngLat[] | null {
 }
 
 /**
- * Las huellas de lo ubicado, para la capa del mapa. Los elementos de
- * referencia suman un punto en el centro y las gradas y la tribuna, la línea
+ * Las huellas de lo ubicado, para la capa del mapa. Lo que no es una
+ * instalación suma un punto en el centro y las gradas y la tribuna, la línea
  * de su frente.
  */
 function geojsonElementos(
   ubicadas: EnMapa[],
   instalaciones: InstalacionDeLaSede[],
+  elementos: ElementoPersonalizado[],
   seleccion: string | null,
 ): GeoJSON.FeatureCollection {
   const porId = new Map(instalaciones.map((i) => [i.id, i]));
@@ -209,19 +221,25 @@ function geojsonElementos(
           },
         ];
       }
-      const local = { posicion: [0, 0] as Punto, rotacion: u.rotacion, medidas: u.medidas };
-      const instalacion = u.clase === "instalacion" ? porId.get(u.id) : undefined;
-      if (u.clase === "instalacion" && !instalacion) return [];
-      const color =
-        u.clase === "referencia"
-          ? COLOR_POR_REFERENCIA[u.tipo]
-          : COLOR_POR_FORMA[tipoInstalacion(instalacion!.tipo).forma];
+      const enElCentro = { posicion: [0, 0] as Punto, rotacion: u.rotacion };
+      let color: string;
+      let huella: Punto[];
+      if (u.clase === "personalizado") {
+        const elemento = elementos.find((e) => e.id === u.elementoId);
+        if (!elemento) return [];
+        color = COLOR_PERSONALIZADO;
+        huella = huellaDePersonalizado({ ...enElCentro, escala: u.escala }, elemento.piezas);
+      } else if (u.clase === "referencia") {
+        color = COLOR_POR_REFERENCIA[u.tipo];
+        huella = huellaDeReferencia({ ...enElCentro, medidas: u.medidas, tipo: u.tipo });
+      } else {
+        const instalacion = porId.get(u.id);
+        if (!instalacion) return [];
+        color = COLOR_POR_FORMA[tipoInstalacion(instalacion.tipo).forma];
+        huella = huellaDeInstalacion({ ...enElCentro, medidas: u.medidas });
+      }
       const properties = { id: u.id, color, elegida };
-      const anillo = (
-        u.clase === "referencia"
-          ? huellaDeReferencia({ ...local, tipo: u.tipo })
-          : huellaDeInstalacion(local)
-      ).map(aLngLat(u.centro));
+      const anillo = huella.map(aLngLat(u.centro));
       const features: GeoJSON.Feature[] = [
         {
           type: "Feature",
@@ -229,7 +247,7 @@ function geojsonElementos(
           geometry: { type: "Polygon", coordinates: [[...anillo, anillo[0]]] },
         },
       ];
-      if (u.clase === "referencia") {
+      if (u.clase !== "instalacion") {
         features.push({
           type: "Feature",
           properties,
@@ -240,7 +258,10 @@ function geojsonElementos(
         features.push({
           type: "Feature",
           properties: { ...properties, frente: 1 },
-          geometry: { type: "LineString", coordinates: frenteDeGradas(local).map(aLngLat(u.centro)) },
+          geometry: {
+            type: "LineString",
+            coordinates: frenteDeGradas({ ...enElCentro, medidas: u.medidas }).map(aLngLat(u.centro)),
+          },
         });
       }
       return features;
@@ -251,11 +272,28 @@ function geojsonElementos(
 /** Con qué nombre se ve algo ubicado en el mapa y en la leyenda. */
 function nombreEnMapa(u: EnMapa, nombres: ReadonlyMap<string, string>): string {
   if (u.clase === "instalacion") return nombres.get(u.id) ?? "";
+  if (u.clase === "personalizado") return nombres.get(u.elementoId) ?? "";
   return nombreDeReferencia({ tipo: u.tipo, nombre: u.nombre.trim() || null });
 }
 
 /** Lo que el panel dice de algo ubicado. */
-function datosDelPanel(u: EnMapa, instalacion: InstalacionDeLaSede | undefined): DatosPanel | null {
+function datosDelPanel(
+  u: EnMapa,
+  instalacion: InstalacionDeLaSede | undefined,
+  nombres: ReadonlyMap<string, string>,
+): DatosPanel | null {
+  if (u.clase === "personalizado") {
+    return {
+      id: u.id,
+      titulo: "Elemento personalizado",
+      nombre: nombreEnMapa(u, nombres),
+      medidasDelTipo: [],
+      quitar: "Quitar del predio",
+      ayudaQuitar: "Sale de este predio, pero sigue entre los elementos del club.",
+      ayudaRotacion: "Con 0°, su frente mira al sur.",
+      ayudaMedidas: "Con escala 1 tiene el tamaño con el que se armó. En la leyenda va con su nombre.",
+    };
+  }
   if (u.clase === "linea") {
     const tipo = tipoLinea(u.tipo);
     const largo = Math.round(largoDeLinea(lineaEnMetros(u.puntos[0], u.puntos)));
@@ -302,6 +340,7 @@ function datosDelPanel(u: EnMapa, instalacion: InstalacionDeLaSede | undefined):
 export function EditorPredio({
   sedeNombre,
   instalaciones,
+  elementos,
   guardado: guardadoInicial,
   origenInicial,
   guardar,
@@ -311,6 +350,8 @@ export function EditorPredio({
   sedeNombre: string;
   /** Las instalaciones de la sede, ubicadas o no. */
   instalaciones: InstalacionDeLaSede[];
+  /** Los elementos personalizados del club. */
+  elementos: ElementoPersonalizado[];
   guardado: DatosPredio | null;
   origenInicial: OrigenInicial;
   guardar: (datos: DatosPredio) => Promise<ResultadoSimple>;
@@ -341,10 +382,9 @@ export function EditorPredio({
     const { origen } = guardadoInicial;
     const comun = (
       id: string,
-      u: Pick<DatosPredio["lineas"][number], "medidas" | "descripcion" | "ordenLeyenda">,
+      u: Pick<DatosPredio["lineas"][number], "descripcion" | "ordenLeyenda">,
     ): Comun => ({
       id,
-      medidas: u.medidas,
       descripcion: u.descripcion ?? "",
       ordenLeyenda: u.ordenLeyenda,
     });
@@ -353,6 +393,7 @@ export function EditorPredio({
         (i): EnMapa => ({
           ...comun(i.instalacionId, i),
           clase: "instalacion",
+          medidas: i.medidas,
           centro: aCoordenadas(origen, i.posicion),
           rotacion: i.rotacion,
         }),
@@ -362,6 +403,7 @@ export function EditorPredio({
           ...comun(r.id, r),
           clase: "referencia",
           tipo: r.tipo,
+          medidas: r.medidas,
           nombre: r.nombre ?? "",
           centro: aCoordenadas(origen, r.posicion),
           rotacion: r.rotacion,
@@ -372,8 +414,19 @@ export function EditorPredio({
           ...comun(l.id, l),
           clase: "linea",
           tipo: l.tipo,
+          medidas: l.medidas,
           nombre: l.nombre ?? "",
           puntos: lineaEnCoordenadas(origen, l.puntos),
+        }),
+      ),
+      ...guardadoInicial.personalizados.map(
+        (p): EnMapa => ({
+          ...comun(p.id, p),
+          clase: "personalizado",
+          elementoId: p.elementoId,
+          escala: p.escala,
+          centro: aCoordenadas(origen, p.posicion),
+          rotacion: p.rotacion,
         }),
       ),
     ];
@@ -392,7 +445,6 @@ export function EditorPredio({
 
   const actual = useMemo<DatosPredio>(() => {
     const comun = (u: EnMapa) => ({
-      medidas: u.medidas,
       descripcion: u.descripcion,
       ordenLeyenda: u.ordenLeyenda,
     });
@@ -404,11 +456,13 @@ export function EditorPredio({
       origen,
       area: areaEnMetros(anillo, origen),
       instalaciones: ubicadas.flatMap((u) =>
-        u.clase === "instalacion" ? [{ instalacionId: u.id, ...enMetros(u), ...comun(u) }] : [],
+        u.clase === "instalacion" 
+          ? [{ instalacionId: u.id, medidas: u.medidas, ...enMetros(u), ...comun(u) }]
+          : [],
       ),
       referencias: ubicadas.flatMap((u) =>
         u.clase === "referencia"
-          ? [{ id: u.id, tipo: u.tipo, nombre: u.nombre, ...enMetros(u), ...comun(u) }]
+          ? [{ id: u.id, tipo: u.tipo, nombre: u.nombre, medidas: u.medidas, ...enMetros(u), ...comun(u) }]
           : [],
       ),
       lineas: ubicadas.flatMap((u) =>
@@ -418,10 +472,16 @@ export function EditorPredio({
                 id: u.id,
                 tipo: u.tipo,
                 nombre: u.nombre,
+                medidas: u.medidas,
                 puntos: lineaEnMetros(origen, u.puntos),
                 ...comun(u),
               },
             ]
+          : [],
+      ),
+      personalizados: ubicadas.flatMap((u) =>
+        u.clase === "personalizado"
+          ? [{ id: u.id, elementoId: u.elementoId, escala: u.escala, ...enMetros(u), ...comun(u) }]
           : [],
       ),
     };
@@ -431,6 +491,7 @@ export function EditorPredio({
     () => new Map(instalaciones.map((i) => [i.id, i.tipo])),
     [instalaciones],
   );
+  const nombres = useMemo(() => nombresPorId(instalaciones, elementos), [instalaciones, elementos]);
   // Sin predio guardado, la base es el origen con el que abrió, sin nada encima.
   const base = guardado ?? {
     origen: origenInicial.coordenadas,
@@ -438,6 +499,7 @@ export function EditorPredio({
     instalaciones: [],
     referencias: [],
     lineas: [],
+    personalizados: [],
   };
 
   // Lo que leen los manejadores del mapa, que se registran una sola vez.
@@ -840,14 +902,13 @@ export function EditorPredio({
     const mapa = mapaRef.current;
     if (!mapa || !mapaListo) return;
     (mapa.getSource("elementos") as GeoJSONSource | undefined)?.setData(
-      geojsonElementos(ubicadas, instalaciones, seleccion),
+      geojsonElementos(ubicadas, instalaciones, elementos, seleccion),
     );
     for (const etiqueta of etiquetasRef.current) etiqueta.remove();
-    const nombres = new Map(instalaciones.map((i) => [i.id, i.nombre]));
     etiquetasRef.current = ubicadas.flatMap((u) => {
       const numero = numeros.get(u.id);
       // Un elemento de referencia sin nombre ni número es decorado: va sin etiqueta.
-      if (u.clase !== "instalacion" && !numero && !u.nombre.trim()) return [];
+      if ((u.clase === "referencia" || u.clase === "linea") && !numero && !u.nombre.trim()) return [];
       const elemento = document.createElement("span");
       elemento.className =
         "pointer-events-none rounded-md bg-foreground/80 px-2 py-0.5 text-[11px] font-semibold text-background";
@@ -864,7 +925,7 @@ export function EditorPredio({
           .addTo(mapa),
       ];
     });
-  }, [mapaListo, ubicadas, instalaciones, seleccion, numeros]);
+  }, [mapaListo, ubicadas, instalaciones, elementos, nombres, seleccion, numeros]);
 
   // El camino o la valla elegidos pasan a Terra Draw para editar sus puntos;
   // los demás, no. Lo que se dibuja de nuevo lo agrega el «finish».
@@ -943,6 +1004,28 @@ export function EditorPredio({
         centro: { lat, lng },
         rotacion: 0,
         medidas: medidasDeReferencia(tipo, null),
+        descripcion: "",
+        ordenLeyenda: null,
+      },
+    ]);
+    setSeleccion(id);
+  }
+
+  /** Pone un elemento personalizado del club en el centro del mapa, también sin número. */
+  function agregarPersonalizado(elementoId: string) {
+    const mapa = mapaRef.current;
+    if (!mapa) return;
+    const { lat, lng } = mapa.getCenter();
+    const id = crypto.randomUUID();
+    setUbicadas((lista) => [
+      ...lista,
+      {
+        id,
+        clase: "personalizado",
+        elementoId,
+        centro: { lat, lng },
+        rotacion: 0,
+        escala: 1,
         descripcion: "",
         ordenLeyenda: null,
       },
@@ -1033,7 +1116,7 @@ export function EditorPredio({
   }
 
   function guardarCambios() {
-    const invalido = errorDelPredio(actual, tiposDeLaSede);
+    const invalido = errorDelPredio(actual, tiposDeLaSede, new Set(elementos.map((e) => e.id)));
     if (invalido) {
       setError(invalido);
       return;
@@ -1059,9 +1142,8 @@ export function EditorPredio({
   const dibujandoArea = herramienta === "area" && !anillo;
   const elegida = ubicadas.find((u) => u.id === seleccion);
   const panel = elegida
-    ? datosDelPanel(elegida, instalaciones.find((i) => i.id === elegida.id))
+    ? datosDelPanel(elegida, instalaciones.find((i) => i.id === elegida.id), nombres)
     : null;
-  const nombres = new Map(instalaciones.map((i) => [i.id, i.nombre]));
   const porId = new Map(ubicadas.map((u) => [u.id, u]));
   const lineasLeyenda = [...numeros].map(([id, numero]) => ({
     id,
@@ -1125,7 +1207,7 @@ export function EditorPredio({
         ))}
       </div>
 
-      <div className="absolute left-20 top-24 flex w-72 flex-col gap-3 rounded-md bg-background/95 p-3 text-sm shadow-lg">
+      <div className="absolute left-20 top-24 flex max-h-[calc(100%-12rem)] w-72 flex-col gap-3 overflow-y-auto rounded-md bg-background/95 p-3 text-sm shadow-lg">
         {trazando ? (
           <>
             <p className="font-medium">Dibujar {tipoLinea(trazando).nombre.toLowerCase()}</p>
@@ -1147,6 +1229,8 @@ export function EditorPredio({
               punto a punto.
             </p>
             <PaletaReferencias onAgregar={agregarReferencia} onTrazar={trazar} />
+            <p className="border-t border-border pt-3 font-medium">Elementos personalizados</p>
+            <PaletaPersonalizados elementos={elementos} onAgregar={agregarPersonalizado} />
           </>
         ) : herramienta === "area" ? (
           <>
@@ -1167,7 +1251,7 @@ export function EditorPredio({
           <>
             <p className="font-medium">Origen del predio</p>
             <p className="text-muted-foreground">
-              Arrastrá una instalación o un elemento de referencia para moverlo, o tocalo para
+              Arrastrá una instalación o un elemento para moverlo, o tocalo para
               girarlo y cambiar sus medidas. Las instalaciones que faltan ubicar están abajo.
             </p>
             <p className="text-muted-foreground">
@@ -1214,17 +1298,18 @@ export function EditorPredio({
           elemento={panel}
           numero={numeros.get(elegida.id) ?? null}
           rotacion={elegida.clase === "linea" ? null : elegida.rotacion}
-          medidas={elegida.medidas}
+          medidas={elegida.clase === "personalizado" ? undefined : elegida.medidas}
+          escala={elegida.clase === "personalizado" ? elegida.escala : null}
           onRotar={(rotacion) => cambiarUbicada(elegida.id, { rotacion })}
-          onMedida={(clave, valor) =>
-            cambiarUbicada(elegida.id, {
-              medidas: { ...elegida.medidas, [clave]: valor },
-            })
-          }
+          onMedida={(clave, valor) => {
+            if (elegida.clase === "personalizado") return;
+            cambiarUbicada(elegida.id, { medidas: { ...elegida.medidas, [clave]: valor } });
+          }}
+          onEscala={(escala) => cambiarUbicada(elegida.id, { escala })}
           onQuitar={() => quitarDelPredio(elegida.id)}
           onCerrar={() => setSeleccion(null)}
         >
-          {elegida.clase !== "instalacion" ? (
+          {elegida.clase === "referencia" || elegida.clase === "linea" ? (
             <CampoNombre
               key={`nombre-${elegida.id}`}
               nombre={elegida.nombre}
