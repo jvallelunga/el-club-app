@@ -9,14 +9,12 @@ import {
   cantidadJugadoresPorDeporteEnElAnio,
   vinculosDelPlantelEnElAnio,
   impactoAlQuitarDeporte,
-  jugadoresDelDeporteEnElAnio,
   motivoNoPuedeAnotar,
   nombresDeportesPorSocio,
   personaDelSocio,
   textoConfirmacionBorrarPersona,
   textoConfirmacionQuitarDeporte,
   textoJugadores,
-  type ParticipacionEnPlantel,
   type SocioParaJugar,
   type VinculoJugador,
 } from "./jugadores";
@@ -42,90 +40,6 @@ function socio(parcial: Partial<SocioParaJugar> & Pick<SocioParaJugar, "id">): S
     ...parcial,
   };
 }
-
-function participacion(
-  parcial: Partial<ParticipacionEnPlantel> &
-    Pick<ParticipacionEnPlantel, "personaId" | "deporteId" | "anio" | "division">,
-): ParticipacionEnPlantel {
-  return {
-    nombre: "Juan",
-    apellido: "Pérez",
-    sexo: "M",
-    nacimiento: "2000-05-10",
-    ...parcial,
-  };
-}
-
-describe("jugadoresDelDeporteEnElAnio", () => {
-  it("une los planteles de ese año, deja una fila si está en dos divisiones y no saca a quien no cumpliría la edad", () => {
-    const lista = jugadoresDelDeporteEnElAnio(
-      [
-        participacion({
-          personaId: "luis",
-          nombre: "Luis",
-          apellido: "Gómez",
-          deporteId: "rugby",
-          anio: 2026,
-          division: "M18",
-        }),
-        participacion({
-          personaId: "luis",
-          nombre: "Luis",
-          apellido: "Gómez",
-          deporteId: "rugby",
-          anio: 2026,
-          division: "Los Charitos",
-        }),
-        participacion({
-          personaId: "ana",
-          nombre: "Ana",
-          apellido: "López",
-          sexo: "F",
-          nacimiento: "2018-03-01",
-          deporteId: "rugby",
-          anio: 2026,
-          division: "M18",
-        }),
-        participacion({
-          personaId: "pedro",
-          nombre: "Pedro",
-          apellido: "Ruiz",
-          deporteId: "rugby",
-          anio: 2025,
-          division: "M18",
-        }),
-        participacion({
-          personaId: "marta",
-          nombre: "Marta",
-          apellido: "Díaz",
-          sexo: "F",
-          deporteId: "hockey",
-          anio: 2026,
-          division: "Primera",
-        }),
-      ],
-      "rugby",
-      2026,
-    );
-
-    expect(lista).toEqual([
-      {
-        personaId: "luis",
-        nombre: "Luis Gómez",
-        sexo: "M",
-        edad: 26,
-        divisiones: ["Los Charitos", "M18"],
-      },
-      {
-        personaId: "ana",
-        nombre: "Ana López",
-        sexo: "F",
-        edad: 8,
-        divisiones: ["M18"],
-      },
-    ]);
-  });
-});
 
 describe("personaDelSocio", () => {
   it("arma la Persona con sexo y fecha de nacimiento", () => {

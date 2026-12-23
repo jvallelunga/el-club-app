@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ETIQUETAS_BADGE_OPERATIVO, type InsigniaLesion } from "@/dominio/insignias-lesion";
 import { ETIQUETAS_ESTADO_LESION, ETIQUETAS_ZONA_CUERPO } from "@/dominio/lesiones";
 import { fechaCorta } from "@/dominio/personas";
+import { rutaPersonas } from "@/dominio/vista-personas";
 import { Badge } from "@/ui/nativos/badge";
 
 /**
@@ -54,7 +55,10 @@ export function InsigniaDeLesion({
               </span>
             </div>
           ))}
-          <Link href={`/c/${clubSlug}/lesiones/${personaId}`} className="text-enlace underline-offset-4 hover:underline">
+          <Link
+            href={rutaPersonas(clubSlug, { personaId, seccion: "Lesiones" })}
+            className="text-enlace underline-offset-4 hover:underline"
+          >
             Ver en ficha de Persona
           </Link>
         </div>

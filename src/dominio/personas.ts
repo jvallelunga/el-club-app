@@ -5,6 +5,7 @@
 
 import type { AsignacionParaFicha } from "./asignacion-roles";
 import type { Sexo } from "./condicion";
+import type { EstadoOperativo } from "./lesiones";
 import type { VinculoLista } from "./lista-personas";
 import { emailValido, normalizarEmail } from "./email";
 import {
@@ -186,6 +187,8 @@ export type PersonaEnFicha = Persona & {
   asignaciones: AsignacionParaFicha[];
   vinculos: VinculoLista[];
   nombresDeportes: string[];
+  /** Con una lesión activa que quien mira puede ver. */
+  lesion?: EstadoOperativo;
 };
 
 export function fechaCorta(iso: string): string {

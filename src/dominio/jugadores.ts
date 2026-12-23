@@ -18,9 +18,6 @@ import {
   type Sexo,
 } from "./condicion";
 
-function porNombreEs(a: string, b: string): number {
-  return a.localeCompare(b, "es", { sensitivity: "base" });
-}
 import type { JugadoresPorDeporte } from "./deportes";
 
 /** Socio del padrón con lo mínimo para evaluar si puede anotarse. */
@@ -58,56 +55,6 @@ export type ParticipacionEnPlantel = {
   /** Nombre de la división, por ejemplo «M18». */
   division: string;
 };
-
-/** Un socio jugador de un deporte en un año: la unión de sus planteles. */
-export type JugadorDelDeporteEnAnio = {
-  personaId: string;
-  nombre: string;
-  sexo: Sexo;
-  /** Edad que cumple en el año elegido. */
-  edad: number;
-  /** Divisiones de ese deporte en las que está ese año, por nombre. */
-  divisiones: string[];
-};
-
-/**
- * Quiénes son jugadores de ese deporte en ese año: la unión de los planteles
- * de sus división-año. Quien está en dos divisiones aparece una sola vez.
- * No mira la condición: estar en el plantel alcanza, aunque no la cumpla.
- */
-export function jugadoresDelDeporteEnElAnio(
-  participaciones: readonly ParticipacionEnPlantel[],
-  deporteId: string,
-  anio: number,
-): JugadorDelDeporteEnAnio[] {
-  const porSocio = new Map<
-    string,
-    { socio: ParticipacionEnPlantel; divisiones: Set<string> }
-  >();
-  for (const participacion of participaciones) {
-    if (participacion.deporteId !== deporteId || participacion.anio !== anio) continue;
-    let grupo = porSocio.get(participacion.personaId);
-    if (!grupo) {
-      grupo = { socio: participacion, divisiones: new Set() };
-      porSocio.set(participacion.personaId, grupo);
-    }
-    grupo.divisiones.add(participacion.division);
-  }
-
-  return [...porSocio.values()]
-    .sort((a, b) => {
-      const porApellido = porNombreEs(a.socio.apellido, b.socio.apellido);
-      if (porApellido !== 0) return porApellido;
-      return porNombreEs(a.socio.nombre, b.socio.nombre);
-    })
-    .map(({ socio, divisiones }) => ({
-      personaId: socio.personaId,
-      nombre: nombreCompleto(socio),
-      sexo: socio.sexo,
-      edad: edadEnElAnio(socio.nacimiento, anio),
-      divisiones: [...divisiones].sort(porNombreEs),
-    }));
-}
 
 export function personaDelSocio(socio: Pick<SocioParaJugar, "sexo" | "nacimiento">): Persona {
   return { sexo: socio.sexo, fechaNacimiento: socio.nacimiento };
