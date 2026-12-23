@@ -1,6 +1,6 @@
 # Ver el predio 3D
 
-El predio es la sede en 3D: el área del predio con pasto, cada instalación con su forma y sus medidas, en su lugar, y los elementos de referencia: árboles, piedras, bebederos, gradas, tribunas, caminos y vallas. También puede tener elementos propios de tu club, como un arco de entrada. Se ve como una maqueta, con detalles en los colores del club. Abajo va la leyenda, que explica qué es cada número. Lo ven los Admins del club, en la computadora y en el celular.
+El predio es la sede en 3D: el área del predio con pasto, cada instalación con su forma y sus medidas, en su lugar, y los elementos de referencia: árboles, piedras, bebederos, gradas, tribunas, luces, caminos y vallas. También puede tener elementos propios de tu club, como un arco de entrada. Se ve como una maqueta, con detalles en los colores del club y rodeada de un paisaje. Abajo va la leyenda, que explica qué es cada número. Lo ven los Admins del club, en la computadora y en el celular.
 
 ## En la pantalla de la sede
 
@@ -10,6 +10,7 @@ El predio es la sede en 3D: el área del predio con pasto, cada instalación con
    - Para girar alrededor, arrastrá con el mouse o con un dedo.
    - Para acercarte o alejarte, usá la rueda del mouse o pellizcá la pantalla con dos dedos.
    - Para correrte de lado, arrastrá con el botón derecho del mouse o con dos dedos.
+   - Para verlo de día o de noche, tocá **Día** o **Noche**, arriba a la derecha.
 
 ## La leyenda
 
@@ -32,6 +33,9 @@ Si tu club tiene una sola sede, el predio también aparece en la **Inicio**, aba
 - El bloque **Predio** aparece solo cuando el predio está armado: tiene el área marcada y al menos una instalación ubicada. Si no, no se muestra.
 - El Admin del club ve el predio pero no lo edita: tampoco la leyenda, ni qué lleva número, ni su orden, ni las descripciones. Lo que cambia en el predio se ve enseguida.
 - Las gradas son escalones al aire libre; la tribuna son gradas con techo. Cada elemento de referencia se ve con el tamaño que le cargaron.
+- De noche se prenden las ventanas y las luces del predio. La torre de luces ilumina hacia adelante, como en una cancha, y el farol, a su alrededor. Si tu predio no tiene luces cargadas, lo ves con la luz de la luna.
+- El predio se abre siempre de día. **Día** y **Noche** no cambian el modo de color de la app.
+- El paisaje de alrededor es inventado: no muestra las calles ni los vecinos reales de tu club. El zoom llega hasta donde entra todo el predio.
 - Un camino se ve como una franja clara sobre el pasto, con su ancho, y una valla como un cerco blanco de postes y travesaños, con su alto. Los dos siguen el recorrido que se dibujó.
 - Los elementos propios de tu club los arma y los ubica el equipo de la app. Si el club cambia sus colores, los que usan esos colores también cambian.
 - La descripción de la leyenda no son las notas de la instalación: las notas que cargás en **Instalaciones** no aparecen en el predio.
