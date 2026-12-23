@@ -21,6 +21,8 @@ const GAJOS_REDONDO = 20;
 
 export type Materiales3D = {
   de(color: string): THREE.MeshStandardMaterial;
+  /** Para líneas; `opacidad`, de 0 a 1. */
+  deLinea(color: string, opacidad?: number): THREE.LineBasicMaterial;
   /** Un material propio con el texto pintado, legible sobre `color`. */
   deTexto(texto: string, color: string): THREE.MeshStandardMaterial;
   /** Vuelve a resolver los colores del club (cambió el tema o la paleta). */
@@ -30,9 +32,10 @@ export type Materiales3D = {
   liberar(): void;
 };
 
-/** `resolver` cambia COLOR_CLUB y COLOR_CLUB_2 por un hex; el resto queda igual. */
+/** `resolver` cambia por un hex los colores que salen del tema (COLOR_CLUB, COLOR_CLUB_2); el resto queda igual. */
 export function crearMateriales(resolver: (color: string) => string): Materiales3D {
   const porColor = new Map<string, THREE.MeshStandardMaterial>();
+  const lineas = new Map<string, { material: THREE.LineBasicMaterial; color: string }>();
   const compartidos = new Set<THREE.Material>();
   const textos = new Map<THREE.Material, { material: THREE.MeshStandardMaterial; color: string }>();
   const tinta = (color: string) => (textoConContrasteAA(resolver(color)) === "#ffffff" ? "#f4f2ec" : "#1d1d1b");
@@ -45,6 +48,17 @@ export function crearMateriales(resolver: (color: string) => string): Materiales
         compartidos.add(material);
       }
       return material;
+    },
+    deLinea(color, opacidad = 1) {
+      const clave = `${color}|${opacidad}`;
+      let linea = lineas.get(clave);
+      if (!linea) {
+        const material = new THREE.LineBasicMaterial({ color: resolver(color), opacity: opacidad, transparent: opacidad < 1 });
+        linea = { material, color };
+        lineas.set(clave, linea);
+        compartidos.add(material);
+      }
+      return linea.material;
     },
     deTexto(texto, color) {
       const material = new THREE.MeshStandardMaterial({
@@ -61,6 +75,7 @@ export function crearMateriales(resolver: (color: string) => string): Materiales
     },
     repintar() {
       for (const [color, material] of porColor) material.color.set(resolver(color));
+      for (const { material, color } of lineas.values()) material.color.set(resolver(color));
       for (const { material, color } of textos.values()) material.color.set(tinta(color));
     },
     soltar(material) {
@@ -71,11 +86,13 @@ export function crearMateriales(resolver: (color: string) => string): Materiales
     },
     liberar() {
       for (const material of porColor.values()) material.dispose();
+      for (const { material } of lineas.values()) material.dispose();
       for (const { material } of textos.values()) {
         material.map?.dispose();
         material.dispose();
       }
       porColor.clear();
+      lineas.clear();
       textos.clear();
     },
   };

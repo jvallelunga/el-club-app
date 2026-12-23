@@ -123,7 +123,7 @@ function armarEscena(lienzo: Lienzo3D, predio: PredioEnVisor, onTocar: (id: stri
 
   const borde = new THREE.LineLoop(
     new THREE.BufferGeometry().setFromPoints(predio.area.map((p) => enEscena(p, 0.05))),
-    new THREE.LineBasicMaterial({ color: PALETA_3D.cal }),
+    materiales.deLinea(PALETA_3D.cal),
   );
   escena.add(area, borde);
 

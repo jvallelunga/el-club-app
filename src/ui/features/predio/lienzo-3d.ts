@@ -22,9 +22,14 @@ const AMBIENTE = {
 /** Cuánto entra lo encuadrado en el marco: deja un respiro en los bordes. */
 const LLENO_DEL_MARCO = 0.95;
 
-const VARIABLE_DEL_CLUB: Record<string, string> = {
+/** El color del texto de la interfaz: se distingue del fondo en los dos modos. */
+export const COLOR_TINTA = "tinta";
+
+/** Los colores que salen del tema y de la paleta del club, por su variable CSS. */
+const VARIABLE_DEL_TEMA: Record<string, string> = {
   [COLOR_CLUB]: "--primary",
   [COLOR_CLUB_2]: "--secundario",
+  [COLOR_TINTA]: "--foreground",
 };
 
 const SELECTOR_MODO = ".dark, .modo-oscuro, .modo-claro";
@@ -59,6 +64,8 @@ export type Lienzo3D = {
   abarcar(centro: THREE.Vector3, tamano: number): void;
   /** Mira `centro` desde esa dirección, a la distancia en que entran todos los puntos. */
   encuadrar(params: { centro: THREE.Vector3; desde: THREE.Vector3; puntos: readonly THREE.Vector3[] }): void;
+  /** Acerca (factor menor que 1) o aleja la cámara, dentro de sus límites. */
+  acercar(factor: number): void;
   /** Avisa de un toque (no de un arrastre para orbitar), con lo tocado de esa lista. */
   alTocar(tocables: () => THREE.Object3D[], aviso: (objeto: THREE.Object3D | null) => void): void;
   desmontar(): void;
@@ -103,7 +110,7 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
   controles.maxPolarAngle = Math.PI / 2.1;
 
   const materiales = crearMateriales((color) =>
-    color in VARIABLE_DEL_CLUB ? hexDeVariable(contenedor, VARIABLE_DEL_CLUB[color]) : color,
+    color in VARIABLE_DEL_TEMA ? hexDeVariable(contenedor, VARIABLE_DEL_TEMA[color]) : color,
   );
 
   let cuadro = 0;
@@ -178,6 +185,12 @@ export function montarLienzo(contenedor: HTMLElement): Lienzo3D | null {
       let distancia = 5;
       while (!entra(distancia) && distancia < controles.maxDistance) distancia *= 1.04;
       controles.target.copy(centro);
+      controles.update();
+      redibujar();
+    },
+    acercar(factor) {
+      // Los controles la dejan entre su distancia mínima y la máxima.
+      camara.position.sub(controles.target).multiplyScalar(factor).add(controles.target);
       controles.update();
       redibujar();
     },

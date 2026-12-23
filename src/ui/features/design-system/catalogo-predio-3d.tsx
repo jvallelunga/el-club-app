@@ -13,6 +13,8 @@ import {
 import { medidasPorDefectoDeReferencia, type ClaveTipoReferencia } from "@/dominio/tipos-referencia";
 import { Select } from "@/ui/nativos/select";
 import { BloquePredio } from "@/ui/features/predio/bloque-predio";
+import { conId, PiezasDelElemento } from "@/ui/features/predio/editor-elemento";
+import { SeccionElementos } from "@/ui/features/predio/seccion-elementos";
 import { VistaPreviaInstalacion } from "@/ui/features/predio/vista-previa-instalacion";
 
 const INSTALACIONES = [
@@ -104,10 +106,11 @@ const PREDIO: DatosPredio = {
   ],
 };
 
-/** El predio 3D (#239): la estética de todo lo que se dibuja y su vista previa. */
+/** El predio 3D (#239), su vista previa y el editor de elementos personalizados (#240). */
 export function CatalogoPredio3D() {
   const [tipo, setTipo] = useState<ClaveTipoInstalacion>("house");
   const [visor] = useState(() => predioParaVisor(PREDIO, INSTALACIONES, ELEMENTOS));
+  const [piezas, setPiezas] = useState(() => conId(ELEMENTOS[0].piezas));
   return (
     <section className="flex flex-col gap-4">
       <h2 className="font-display text-2xl uppercase">Predio 3D</h2>
@@ -132,6 +135,13 @@ export function CatalogoPredio3D() {
         </Select>
         <VistaPreviaInstalacion tipo={tipo} />
       </div>
+      <h3 className="mt-4 text-lg font-medium">Elementos personalizados</h3>
+      <p className="text-sm text-muted-foreground">
+        El Super Admin arma lo propio de un club con seis piezas simples. En el predio de arriba, el
+        arco de entrada está puesto con su número. Este no guarda.
+      </p>
+      <SeccionElementos elementos={ELEMENTOS} hrefElementos="/design-system#elementos" />
+      <PiezasDelElemento piezas={piezas} onCambio={setPiezas} />
     </section>
   );
 }
