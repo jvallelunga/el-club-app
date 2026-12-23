@@ -19,7 +19,7 @@ import type { PermisosEfectivos } from "@/dominio/permisos-efectivos";
 import {
   administraRolesDelClub,
   seccionesNavDelClub,
-  type SeccionNavClub,
+  type SeccionDelMenu,
 } from "@/dominio/secciones-del-club";
 import { hayRolActivo, fechaHoyIso } from "@/dominio/asignacion-roles";
 import type { ClubDelSelector, PanelesSesion, SesionApp } from "@/dominio/permisos";
@@ -34,7 +34,7 @@ export type PanelClubCargado = {
   sesion: SesionApp;
   efectivos: PermisosEfectivos;
   paneles: PanelesSesion;
-  secciones: SeccionNavClub[];
+  secciones: SeccionDelMenu[];
   /** Crea y edita los roles del club; al simular, vale lo simulado. */
   administraRoles: boolean;
   clubShell: ClubDelSelector;
@@ -101,7 +101,7 @@ export async function cargarPanelClub(params: {
     sesion,
     efectivos,
     paneles,
-    secciones: seccionesNavDelClub(efectivos, administraRoles),
+    secciones: seccionesNavDelClub(club.slug, efectivos, administraRoles),
     administraRoles,
     clubShell: {
       slug: club.slug,

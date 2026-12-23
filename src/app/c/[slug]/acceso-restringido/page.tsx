@@ -70,6 +70,7 @@ export default async function PaginaAccesoRestringido({
     : null;
 
   const secciones = seccionesNavDelClub(
+    club.slug,
     efectivos,
     administraRolesDelClub({
       sesion,

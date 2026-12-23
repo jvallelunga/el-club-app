@@ -19,6 +19,9 @@ export type SeccionNavClub =
   | "personas"
   | "club";
 
+/** Una sección visible del menú. Con pestañas, `href` es la primera que permiten los permisos. */
+export type SeccionDelMenu = { clave: SeccionNavClub; href?: string };
+
 export type PestanaDeSeccion<Clave extends string = string> = {
   clave: Clave;
   etiqueta: string;
@@ -95,27 +98,30 @@ export function pestanasDelClub(
 
 /** Secciones del menú del club, en su orden. Inicio está siempre. */
 export function seccionesNavDelClub(
+  slug: string,
   efectivos: PermisosEfectivos,
   administraRoles: boolean,
-): SeccionNavClub[] {
-  const secciones: SeccionNavClub[] = ["inicio"];
+): SeccionDelMenu[] {
+  const secciones: SeccionDelMenu[] = [{ clave: "inicio" }];
   if (
     tienePermisoEnAlgunAlcance(efectivos, "deportes.ver") ||
     tienePermisoEnAlgunAlcance(efectivos, "divisiones_anio.ver") ||
     tienePermisoEnAlgunAlcance(efectivos, "entrenamientos.ver")
   ) {
-    secciones.push("deportes-club");
+    secciones.push({ clave: "deportes-club" });
   }
-  if (pestanasDeEntrenamiento("", efectivos).length > 0) secciones.push("entrenamiento");
+  const [entrenamiento] = pestanasDeEntrenamiento(slug, efectivos);
+  if (entrenamiento) secciones.push({ clave: "entrenamiento", href: entrenamiento.href });
   if (
     permisoEsClubWide(efectivos, "torneos.ver") ||
     tienePermisoEnAlgunAlcance(efectivos, "torneos.elegir_jugadores")
   ) {
-    secciones.push("torneos");
+    secciones.push({ clave: "torneos" });
   }
   if (veTodasLasPersonas(efectivos) || tienePermisoEnAlgunAlcance(efectivos, "lesiones.ver")) {
-    secciones.push("personas");
+    secciones.push({ clave: "personas" });
   }
-  if (pestanasDelClub("", efectivos, administraRoles).length > 0) secciones.push("club");
+  const [club] = pestanasDelClub(slug, efectivos, administraRoles);
+  if (club) secciones.push({ clave: "club", href: club.href });
   return secciones;
 }

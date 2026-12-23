@@ -75,9 +75,21 @@ describe("itemsNav", () => {
         club: CLUB,
         activo: "deportes-club",
         rutas: RUTAS_SHELL_APP,
-        secciones: ["inicio", "deportes-club"],
+        secciones: [{ clave: "inicio" }, { clave: "deportes-club" }],
       }).map((item) => item.etiqueta),
     ).toEqual(["Inicio", "Deportes"]);
+  });
+
+  it("una sección con pestañas enlaza a la primera permitida, sin pasar por la redirección", () => {
+    const href = `/c/${CLUB.slug}/club/accesos`;
+    expect(
+      itemsNav({
+        club: CLUB,
+        activo: "club",
+        rutas: RUTAS_SHELL_APP,
+        secciones: [{ clave: "club", href }],
+      }),
+    ).toEqual([{ etiqueta: "Club", href, activo: true, alPie: true }]);
   });
 });
 
@@ -199,7 +211,7 @@ describe("migasDeLaPantalla", () => {
         activo: "torneos",
         atras: { href: `/c/${CLUB.slug}/torneos` },
         rutas: RUTAS_SHELL_APP,
-        secciones: ["inicio"],
+        secciones: [{ clave: "inicio" }],
       }),
     ).toEqual([]);
   });

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { todosLosCodigosDePermiso } from "./catalogo-permisos";
 import type { SesionApp } from "./permisos";
-import { resolverPermisosEfectivos, type RolActivoParaPermisos } from "./permisos-efectivos";
+import {
+  resolverPermisosEfectivos,
+  type PermisosEfectivos,
+  type RolActivoParaPermisos,
+} from "./permisos-efectivos";
 import {
   administraRolesDelClub,
   pestanasDeEntrenamiento,
@@ -41,9 +45,12 @@ const sesion = (parcial: Partial<SesionApp> = {}): SesionApp => ({
   ...parcial,
 });
 
+const claves = (efectivos: PermisosEfectivos, administraRoles: boolean) =>
+  seccionesNavDelClub(SLUG, efectivos, administraRoles).map((seccion) => seccion.clave);
+
 describe("seccionesNavDelClub", () => {
   it("el Admin ve las seis secciones, con Club al final", () => {
-    expect(seccionesNavDelClub(con(todosLosCodigosDePermiso()), true)).toEqual([
+    expect(claves(con(todosLosCodigosDePermiso()), true)).toEqual([
       "inicio",
       "deportes-club",
       "entrenamiento",
@@ -60,35 +67,48 @@ describe("seccionesNavDelClub", () => {
       "divisiones_anio.ver",
       "entrenamientos.ver",
     ]);
-    expect(seccionesNavDelClub(efectivos, false)).toEqual(["inicio", "deportes-club"]);
+    expect(claves(efectivos, false)).toEqual(["inicio", "deportes-club"]);
   });
 
   it("Entrenamiento aparece con cualquiera de sus pestañas, en cualquier alcance", () => {
-    expect(seccionesNavDelClub(enM17(["entrenamientos.ver_plan"]), false)).toContain("entrenamiento");
-    expect(seccionesNavDelClub(enM17(["entrenamientos.ver_contenidos"]), false)).toContain(
+    expect(claves(enM17(["entrenamientos.ver_plan"]), false)).toContain("entrenamiento");
+    expect(claves(enM17(["entrenamientos.ver_contenidos"]), false)).toContain(
       "entrenamiento",
     );
-    expect(seccionesNavDelClub(enM17(["entrenamientos.ver"]), false)).not.toContain("entrenamiento");
+    expect(claves(enM17(["entrenamientos.ver"]), false)).not.toContain("entrenamiento");
   });
 
   it("Personas aparece con lesiones.ver aunque no pueda ver la lista completa", () => {
     const efectivos = enM17(["lesiones.ver"]);
     expect(veTodasLasPersonas(efectivos)).toBe(false);
-    expect(seccionesNavDelClub(efectivos, false)).toEqual(["inicio", "personas"]);
+    expect(claves(efectivos, false)).toEqual(["inicio", "personas"]);
   });
 
   it("los permisos solo-club abren su sección aunque el rol sea de deporte", () => {
     const deporte = (codigo: string) => con([codigo], { alcance: "deporte_club", deporteId: "rugby" });
-    expect(seccionesNavDelClub(deporte("club.editar"), false)).toContain("club");
-    expect(seccionesNavDelClub(deporte("personas.crear_editar"), false)).toContain("personas");
-    expect(seccionesNavDelClub(deporte("roles.asignar_revocar"), false)).toContain("personas");
+    expect(claves(deporte("club.editar"), false)).toContain("club");
+    expect(claves(deporte("personas.crear_editar"), false)).toContain("personas");
+    expect(claves(deporte("roles.asignar_revocar"), false)).toContain("personas");
   });
 
   it("Club aparece con cualquiera de sus pestañas", () => {
-    expect(seccionesNavDelClub(con(["club.ver"]), false)).toContain("club");
-    expect(seccionesNavDelClub(con(["roles.ver"]), false)).toContain("club");
-    expect(seccionesNavDelClub(con(["personas.ver"]), true)).toContain("club");
-    expect(seccionesNavDelClub(con(["personas.ver"]), false)).not.toContain("club");
+    expect(claves(con(["club.ver"]), false)).toContain("club");
+    expect(claves(con(["roles.ver"]), false)).toContain("club");
+    expect(claves(con(["personas.ver"]), true)).toContain("club");
+    expect(claves(con(["personas.ver"]), false)).not.toContain("club");
+  });
+
+  it("cada sección con pestañas abre en la primera permitida", () => {
+    const secciones = seccionesNavDelClub(
+      SLUG,
+      con(["entrenamientos.ver_contenidos", "roles.ver"]),
+      false,
+    );
+    expect(secciones).toEqual([
+      { clave: "inicio" },
+      { clave: "entrenamiento", href: `/c/${SLUG}/entrenamiento/contenidos` },
+      { clave: "club", href: `/c/${SLUG}/club/accesos` },
+    ]);
   });
 });
 
