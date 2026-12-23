@@ -69,7 +69,7 @@ El polígono, marcado sobre el mapa satelital, que delimita el predio.
 El punto (latitud y longitud) desde el que se ubica todo el predio. Arranca en la ubicación de la sede, pero es propio del predio.
 
 **Elemento del predio**:
-Cualquier cosa ubicada en el predio: una instalación de la sede o un elemento de referencia. Tiene posición en metros desde el origen del predio, rotación y medidas según su tipo; un camino o una valla, en vez de posición y rotación, tiene sus puntos.
+Cualquier cosa ubicada en el predio: una instalación de la sede, un elemento de referencia o un elemento personalizado. Tiene posición en metros desde el origen del predio, rotación y medidas según su tipo (un elemento personalizado, en vez de medidas, tiene escala); un camino o una valla, en vez de posición y rotación, tiene sus puntos.
 
 **Instalación sin ubicar**:
 Una instalación de la sede que todavía no está en el predio. Al quitarla del predio vuelve a estar sin ubicar, pero sigue en la sede.
@@ -77,6 +77,14 @@ Una instalación de la sede que todavía no está en el predio. Al quitarla del 
 **Elemento de referencia**:
 Algo ubicado en el predio que no es una instalación: árbol, piedra, bebedero, gradas, tribuna, camino o valla. Su tipo vive en código y define su forma 3D y sus medidas. Puede tener un nombre propio opcional, que lo vuelve punto de referencia u homenaje («El ombú», «Gradas Tito»).
 _Avoid_: referencia (a secas)
+
+**Elemento personalizado**:
+Algo propio de un club que no es una instalación ni un elemento de referencia, como un arco de entrada. El Super Admin lo arma con piezas y lo ubica en los predios de las sedes de ese club, las veces que haga falta. Si cambia, cambia en todos.
+_Avoid_: elemento custom, elemento propio, tipo propio
+
+**Pieza**:
+Cada una de las formas simples con las que se arma un elemento personalizado: muro, arco, columna, techo, rampa o árbol. Tiene posición, dimensiones, rotación y color.
+_Avoid_: primitiva
 
 **Gradas**:
 Elemento de referencia: escalones descubiertos, con largo, ancho y alto. La cantidad de escalones sale del alto.

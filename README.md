@@ -92,6 +92,12 @@ La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en p
 
 En el panel del club, el Admin (y el Super Admin) puede dejar que las personas usen claro, oscuro o sistema, o fijar uno de esos modos: si está fijo, el selector no aparece. Puede cargar colores distintos para modo claro y para modo oscuro; si no carga los del oscuro, se usan los del claro. El mapa y el predio 3D conservan colores propios de la representación, documentados en el design system (#173 / #168, 18/12/2026).
 
+### Predio 3D
+
+El predio se ve como una maqueta: volúmenes limpios y mate, sombras delicadas, árboles y piedras low-poly y detalles chicos en los colores del club (#239 / #26, 23/12/2026).
+
+El Super Admin arma elementos personalizados de un club (un arco de entrada, por ejemplo) con seis piezas simples: muro, arco, columna, techo, rampa y árbol. Cada elemento es de un solo club, se arma desde «Sedes» y se ubica en el predio de cualquiera de sus sedes, las veces que haga falta, con posición, rotación y escala, y con número en la leyenda o sin él. Los colores del club se guardan por su lugar en la paleta: si el club los cambia, cambian en el elemento. Borrar un elemento lo saca de todos los predios. El club solo los ve (#240 / #26, 23/12/2026).
+
 ### Personas
 
 La entidad base del club es **Persona** (no Socio): unifica el padrón (#55) y las fichas de staff (#113/#124). El historial cuelga de la Persona. Hasta #141 la membresía de Socio era por períodos (alta, baja nullable, motivo); permitía activos, ex-socios con re-alta y externos sin período (#141 / #67, 13/12/2026). La UI es master–detail con timeline unificado y menú Acciones (prototipo B aprobado).

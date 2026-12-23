@@ -90,6 +90,7 @@ Se ve como una maqueta de arquitectura: minimalista, mate y con sombras delicada
 - **Color del club**: en detalles chicos (una puerta, una cenefa, los protectores de los palos), con `COLOR_CLUB` y `COLOR_CLUB_2`. El lienzo los resuelve con los tokens `--primary` y `--secundario`; nunca pongas el hex de un club.
 - **Materiales**: siempre los de `crearMateriales` (`mallas-3d.ts`), mate y compartidos por color.
 - **Modo claro y oscuro**: cambian el fondo y la luz (`AMBIENTE` en `lienzo-3d.ts`), no los colores de las piezas.
+- **Editor de elementos personalizados** (`editor-elemento.tsx`): el mismo lienzo (`montarLienzo`), sobre una grilla de 1 m y con la pieza elegida recuadrada en `COLOR_TINTA`. Los colores de una pieza son los de `COLORES_PIEZA`: cuatro neutros y los dos del club.
 - **Fluidez**: se dibuja solo cuando algo cambia, las piezas del mismo color se funden en una malla y las sombras no se recalculan al orbitar.
 
 ## Excepciones

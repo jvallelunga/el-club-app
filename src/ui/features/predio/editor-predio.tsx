@@ -1136,7 +1136,7 @@ export function EditorPredio({
   const herramientas = [
     { clave: "mover" as const, icono: MousePointer2, etiqueta: "Mover y elegir" },
     { clave: "area" as const, icono: Pencil, etiqueta: "Área del predio" },
-    { clave: "referencias" as const, icono: Trees, etiqueta: "Elementos de referencia" },
+    { clave: "referencias" as const, icono: Trees, etiqueta: "Elementos de referencia y personalizados" },
   ];
   const avisoOrigen = guardado ? undefined : AVISO_ORIGEN[origenInicial.desde];
   const dibujandoArea = herramienta === "area" && !anillo;

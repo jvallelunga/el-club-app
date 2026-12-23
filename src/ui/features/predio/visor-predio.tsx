@@ -129,7 +129,8 @@ function armarEscena(lienzo: Lienzo3D, predio: PredioEnVisor, onTocar: (id: stri
 
   const elementos = elementosDe(predio);
   // Lo que no se toca va todo junto: menos mallas para dibujar al orbitar.
-  escena.add(...mallasDePiezas(elementos.filter((e) => e.numero === null), materiales));
+  const fijas = mallasDePiezas(elementos.filter((e) => e.numero === null), materiales);
+  if (fijas.length > 0) escena.add(...fijas);
 
   const tocables: THREE.Object3D[] = [];
   for (const elemento of elementos) {
