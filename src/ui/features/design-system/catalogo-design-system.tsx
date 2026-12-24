@@ -44,6 +44,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/ui/nativos/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/ui/nativos/sheet";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
@@ -111,11 +119,11 @@ import { PestanasDeSeccion } from "@/ui/compartidos/pestanas-de-seccion";
 import type { PersonaEnLista } from "@/dominio/lista-personas";
 import type { FichaDeLesiones } from "@/dominio/lesiones";
 import type { PestanaDeSeccion } from "@/dominio/secciones-del-club";
+import { PESTANAS_DEL_TORNEO, pestanasConLink } from "@/dominio/pestanas-de-detalle";
 import { DeportesDelClub } from "@/ui/features/deportes/deportes-del-club";
 import { DivisionesDelDeporte } from "@/ui/features/deportes/divisiones-del-deporte";
 import { CatalogoDeportes } from "@/ui/features/deportes/catalogo-deportes";
 import { FormularioDeporte } from "@/ui/features/deportes/formulario-deporte";
-import { ListaFormatosDeDeporte } from "@/ui/features/deportes/lista-formatos-de-deporte";
 import { ListaPosicionesDeJuego } from "@/ui/features/deportes/lista-posiciones-de-juego";
 import { FormularioNuevoClubReal } from "@/ui/features/admin/formulario-nuevo-club";
 import { CatalogoPredio3D } from "./catalogo-predio-3d";
@@ -630,7 +638,7 @@ export function CatalogoDesignSystem() {
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Deportes y actividades</h2>
           <p className="text-sm text-muted-foreground">
-            El deporte del catálogo no tiene condición: muestra tipo de cancha y formatos.
+            El deporte del catálogo no tiene condición: muestra el tipo de cancha.
             La actividad agrupa divisiones, con condición y formato opcional.
           </p>
           <CatalogoDeportes
@@ -640,23 +648,15 @@ export function CatalogoDesignSystem() {
             rutaDeportes="#deportes"
           />
           <p className="text-sm text-muted-foreground">
-            El alta y el detalle de un deporte: datos básicos con la barra de abajo y,
-            en el detalle, formatos y posiciones de juego que se guardan en el momento.
+            El alta y el detalle de un deporte: datos básicos con la barra de abajo. El
+            ícono es un campo con el elegido, que despliega el set completo. En el detalle,
+            las posiciones de juego van en su pestaña y se guardan en el momento.
           </p>
           <FormularioDeporte guardar={okCatalogoConId} cancelarHref="/design-system" />
           <FormularioDeporte
             inicial={DEPORTE_RUGBY_CATALOGO}
             guardar={okCatalogo}
             cancelarHref="/design-system"
-          />
-          <ListaFormatosDeDeporte
-            deporteId="rugby"
-            nombreDeporte="Rugby"
-            tipoCanchaDeporte="Cancha de rugby"
-            formatos={FORMATOS_RUGBY_CATALOGO}
-            crear={okCatalogo}
-            editar={okCatalogo}
-            borrar={okCatalogo}
           />
           <DeportesDelClub
             nombreClub="Club Atlético Ejemplo"
@@ -703,7 +703,6 @@ export function CatalogoDesignSystem() {
             crear={okCatalogo}
             renombrar={okCatalogo}
             reordenar={okCatalogo}
-            ofrecer={okCatalogo}
             borrar={okCatalogo}
           />
           <p className="text-sm text-muted-foreground">
@@ -783,9 +782,13 @@ export function CatalogoDesignSystem() {
               <CardContent>Contenido de ejemplo.</CardContent>
             </Card>
           </div>
+          <p className="text-sm text-muted-foreground">
+            Todo lo que se abre por encima (diálogo, hoja lateral, menú del celular) lleva el
+            mismo fondo: un velo suave con desenfoque.
+          </p>
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="outline">Abrir diálogo</Button>
+              <Button variant="outline" className="w-fit">Abrir diálogo</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -796,6 +799,17 @@ export function CatalogoDesignSystem() {
               </DialogHeader>
             </DialogContent>
           </Dialog>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" className="w-fit">Abrir hoja lateral</Button>
+            </SheetTrigger>
+            <SheetContent side="left">
+              <SheetHeader>
+                <SheetTitle>Hoja lateral</SheetTitle>
+                <SheetDescription>La misma pieza del menú en el celular.</SheetDescription>
+              </SheetHeader>
+            </SheetContent>
+          </Sheet>
           <div className="overflow-hidden rounded-md border border-border">
             <table className="w-full text-sm">
               <thead className="bg-muted text-left">
@@ -855,6 +869,15 @@ export function CatalogoDesignSystem() {
             cargar={async () => ({ ok: true, id: "demo" })}
           />
           <PestanasDeSeccion etiqueta="Club" pestanas={PESTANAS_CATALOGO} activa="accesos" />
+          <p className="text-sm text-muted-foreground">
+            Las mismas pestañas en el detalle de un club, un deporte o un torneo, con la pestaña en{" "}
+            <code>?pestana=</code>.
+          </p>
+          <PestanasDeSeccion
+            etiqueta="Torneo del Interior"
+            pestanas={pestanasConLink(PESTANAS_DEL_TORNEO, "/design-system")}
+            activa="puntuacion"
+          />
           <div id="personas-con-lesion">
             <Suspense>
               <PersonasConLesion
