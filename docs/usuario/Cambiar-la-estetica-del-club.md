@@ -12,7 +12,7 @@ En **Club**, pestaña **General**, cambiás el nombre, el escudo, el modo de col
    - **Fijar según el sistema**
 5. En **Colores** hay un grupo **Modo claro**, sobre fondo blanco, y otro **Modo oscuro**, sobre fondo negro, para que veas cómo contrasta cada color. Dejá tildado **Usar los mismos colores en claro y oscuro**, o destildalo para elegir otros en el modo oscuro.
 6. Completá el color **Principal** (obligatorio) y, si querés, el **Secundario**. Si el secundario queda vacío, los detalles usan un gris.
-7. La **Vista previa** muestra cómo queda tu club. Cambiá entre claro y oscuro con el interruptor que está al lado del título, entre el sol y la luna. En la computadora queda al costado, a la vista mientras completás los datos de arriba. En el celular está al final, y **Ocultar vista previa** la esconde.
+7. La **Vista previa** muestra cómo queda tu club. Cambiá entre claro y oscuro con el interruptor que está al lado del título, entre el sol y la luna. En la computadora queda al costado, a la vista mientras completás los datos de arriba. En el celular está al final de esos datos.
 8. Abajo, tocá **Guardar cambios**. **Cancelar** vuelve al inicio del club.
 
 ## Notas
@@ -21,4 +21,4 @@ En **Club**, pestaña **General**, cambiás el nombre, el escudo, el modo de col
 - El color principal es el único acento: botones, ítem activo y destacados. El secundario es solo para detalles puntuales y gráficos.
 - Si tu club no tiene escudo, en la app aparece un cuadrado con sus iniciales, sobre el color principal y con una franja del secundario abajo. Sin secundario, va todo en el principal.
 - El **Dominio del sitio web** no se cambia desde acá: solo el Super Admin puede cambiarlo.
-- Más abajo, en la misma pantalla, está **Contacto y redes**.
+- Más abajo, en la misma pestaña, está **Contacto y redes**, con su propio botón **Guardar contacto**.

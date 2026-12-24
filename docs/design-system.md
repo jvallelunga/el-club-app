@@ -70,6 +70,8 @@ Cinco niveles. Se elige por **lo que separa**, no por cómo se ve en una pantall
 
 Si la sección del menú tiene pestañas (Entrenamiento, Club), van en `pestanas` con `PestanasDeSeccion` (`src/ui/compartidos/pestanas-de-seccion.tsx`), arriba de la descripción. Son links, cada una con su ruta, y solo se pasan las que la persona puede ver.
 
+El detalle de una cosa con varias partes (un club, un deporte, un torneo) usa las mismas pestañas en el mismo lugar, con la pestaña en `?pestana=`: la lista y los links salen de `src/dominio/pestanas-de-detalle.ts`. **General** va primero y abre sin parámetro. La página busca solo los datos de la pestaña abierta. **Eliminar** va en la barra de abajo de **General**; una pestaña que guarda en el momento no lleva barra. Si dos pestañas son un mismo formulario (el torneo), la otra parte se esconde sin desmontarla, así se guarda entero.
+
 Una lista que trae su propio buscador, o el contenido de una solapa, también usa `SeccionDePanel` como raíz, aunque la descripción la ponga la página.
 
 ## Avatar de club
@@ -78,7 +80,7 @@ Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra 
 
 ## Listados
 
-Todo listado de una sección usa las piezas de `src/ui/compartidos/lista.tsx`: `BarraDeLista` con **Buscar** primero y después los filtros (`FiltroDeLista`), y una `GrillaDeLista` de `TarjetaDeLista` (una, dos o tres columnas según el ancho), sin encabezado de tabla. Se toca la tarjeta para abrir o editar. La búsqueda usa `coincideBusqueda` (sin acentos ni mayúsculas). Las listas chicas dentro de una ficha (formatos, posiciones, participantes) no llevan buscador.
+Todo listado de una sección usa las piezas de `src/ui/compartidos/lista.tsx`: `BarraDeLista` con **Buscar** primero y después los filtros (`FiltroDeLista`), y una `GrillaDeLista` de `TarjetaDeLista` (una, dos o tres columnas según el ancho), sin encabezado de tabla. Se toca la tarjeta para abrir o editar. La búsqueda usa `coincideBusqueda` (sin acentos ni mayúsculas). Las listas chicas dentro de una ficha (posiciones, participantes) no llevan buscador.
 
 ## Formularios y eliminar
 
@@ -95,6 +97,12 @@ Dentro de un formulario, los deportes se eligen con `SeleccionDeDeportes`: las m
 ## Capas
 
 La barra de abajo (`z-20`) solo va por encima del contenido. El menú lateral, los menús desplegables (`z-30` o más), los paneles y los diálogos van por encima de ella.
+
+Todo lo que se abre por encima y tapa la pantalla (diálogo, hoja lateral, menú del celular) usa el mismo fondo, `CLASE_FONDO_DE_CAPA` (`src/ui/nativos/capas.ts`): un velo suave con desenfoque. No escribas otro fondo. Un desplegable junto a su botón (`Popover`, el menú de la cuenta) no tapa la pantalla y no lleva fondo.
+
+## Elegir un ícono
+
+El ícono de un deporte se elige con `SelectorIconoDeporte`: un campo de 48px con el ícono elegido y su nombre, que despliega el set en una grilla de cuatro columnas. No pongas la grilla suelta en el formulario.
 
 ## Listas desplegables
 

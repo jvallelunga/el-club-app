@@ -36,6 +36,6 @@ Para estar en una división hay que cumplir la condición de su actividad y la d
 
 ## Notas
 
-- El catálogo de deportes, el tipo de cancha y los formatos los arma quien administra la app. Si falta un deporte, pedíselo.
+- El catálogo de deportes y el tipo de cancha los arma quien administra la app. Si falta un deporte, pedíselo.
 - Si un deporte se borra del catálogo y tu club lo tenía, sigue en la lista, tachado, con «Borrado del catálogo: ya no se puede volver a habilitar.»
 - El Admin del club no suma ni quita deportes.

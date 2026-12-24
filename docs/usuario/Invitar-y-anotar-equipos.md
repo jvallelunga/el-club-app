@@ -1,6 +1,6 @@
 # Invitar y anotar equipos
 
-El creador invita por equipo, con un **nombre visible**. El club acepta anotando una **división-año** de ese deporte y de ese año, o rechaza. Un **club no afiliado** entra sin invitación. En la ficha del torneo, la sección se llama **Equipos**.
+El creador invita por equipo, con un **nombre visible**. El club acepta anotando una **división-año** de ese deporte y de ese año, o rechaza. Un **club no afiliado** entra sin invitación. Todo está en la ficha del torneo, en la pestaña **Equipos participantes**.
 
 Un club ve un torneo si lo creó o si tiene una invitación.
 
@@ -8,7 +8,7 @@ Un club ve un torneo si lo creó o si tiene una invitación.
 
 Esto lo hace quien creó el torneo, también para invitar a su propio club.
 
-1. Abrí el torneo desde **Torneos**.
+1. Abrí el torneo desde **Torneos** y tocá la pestaña **Equipos participantes**.
 2. En **Invitar a un club**, elegí **Club** y escribí **Nombre visible**.
 3. Debajo se ven las divisiones-año de ese club en ese deporte y ese año. Dice «El plantel no se muestra.»
 4. Tocá **Enviar invitación**.
@@ -19,7 +19,7 @@ La fila queda **Pendiente**. Podés invitar más de una vez a la misma división
 
 Esto lo hace el Admin del club invitado.
 
-1. Abrí el torneo.
+1. Abrí el torneo y tocá la pestaña **Equipos participantes**.
 2. En la invitación **Pendiente**, elegí **División-año**.
 3. Tocá **Aceptar** o **Rechazar**.
 
@@ -38,7 +38,7 @@ Un equipo con partidos no se saca.
 ## Sumar un club no afiliado
 
 1. Si el club todavía no está en la lista, crealo: [Cargar un club no afiliado](Cargar-un-club-no-afiliado).
-2. En la ficha del torneo, en **Sumar un club no afiliado**, elegí el club y tocá **Sumar**.
+2. En la pestaña **Equipos participantes** del torneo, en **Sumar un club no afiliado**, elegí el club y tocá **Sumar**.
 
 La fila dice **Club no afiliado** y **En el torneo**. Si todavía no tiene partidos, **Sacar** lo quita. **Editar** abre sus datos.
 

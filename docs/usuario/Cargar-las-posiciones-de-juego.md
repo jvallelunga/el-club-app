@@ -26,6 +26,6 @@ En un año pasado, el plantel muestra la lista tal como estaba el 31/12 a las 23
 
 - Cargar y quitar pide permiso para gestionar posiciones de juego. En el rol DT viene incluido: el DT lo hace con jugadores de sus divisiones-año. Si este año la Persona no está en ningún plantel de ese deporte, lo hace un Admin del club.
 - Quien puede ver el plantel o la ficha ve la lista, aunque no pueda editarla.
-- Una posición que se dejó de ofrecer sigue en quien ya la tiene: se puede quitar y no se vuelve a sumar.
+- Una posición que se eliminó del catálogo sigue en quien ya la tiene: se puede quitar y no se vuelve a sumar.
 - Si el deporte está archivado en tu club, o ya no está en el catálogo, la lista se ve y no se edita. Si el club retoma el deporte archivado, se edita de nuevo.
 - Entrenador y preparador físico no cargan posiciones, salvo que les sumen ese permiso.

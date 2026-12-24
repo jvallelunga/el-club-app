@@ -7,7 +7,7 @@ La condición del torneo es la única regla para poder jugar.
 ## Elegir o sacar
 
 1. En el menú, entrá a **Torneos** y abrí el torneo.
-2. En **Partidos**, tocá el partido.
+2. Tocá la pestaña **Partidos** y elegí el partido.
 3. En **Jugadores de** ese equipo, mirá **De** la división y **También del deporte este año**.
 4. Tocá **Elegir**. Para sacarlo, tocá **Sacar**.
 

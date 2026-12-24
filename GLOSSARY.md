@@ -128,7 +128,7 @@ _Avoid_: lista de deportes, tipos de deporte
 Los deportes del catálogo que el Super Admin habilitó en un club, al crearlo o después. El Admin del club no suma ni quita deportes. Quitar uno lo **archiva** si ya tuvo plantel en alguna división-año, o lo borra del todo si nunca tuvo jugadores ni staff. Si el Super Admin borra del catálogo un deporte que el club tenía, el club lo sigue viendo, marcado como borrado, y no se puede volver a habilitar.
 
 **Formato**:
-Una variante de un deporte del catálogo, por ejemplo «Rugby 15» o «Rugby 7». Lo carga el Super Admin. Una actividad puede elegir el suyo; el formato es opcional. Si el formato tiene tipo de cancha, ese pisa el del deporte.
+Una variante de un deporte del catálogo, por ejemplo «Rugby 15» o «Rugby 7». No se carga desde la app; los que existen se pueden elegir. Una actividad puede elegir el suyo; el formato es opcional. Si el formato tiene tipo de cancha, ese pisa el del deporte.
 _Avoid_: modalidad, categoría
 
 **Tipo de cancha**:
@@ -151,7 +151,7 @@ Una Persona que participa en el plantel de al menos una división-año de un dep
 _Avoid_: deportista, atleta, inscripción al deporte
 
 **Posición de juego**:
-Lugar nombrado que un deporte distingue en el juego, por ejemplo pilar o apertura en rugby. Las define el Super Admin en el catálogo de ese deporte, iguales para todos los clubes, con un orden. En un deporte el nombre no se repite.
+Lugar nombrado que un deporte distingue en el juego, por ejemplo pilar o apertura en rugby. Las define el Super Admin en el catálogo de ese deporte, iguales para todos los clubes, con un orden. En un deporte el nombre no se repite. Al eliminar una que alguien usa, sale del catálogo y queda para quien ya la tenía.
 _Avoid_: puesto, puesto de juego, posición (a secas: en el predio es el lugar en metros de un elemento), posición sugerida
 
 **Posiciones de juego de la Persona**:

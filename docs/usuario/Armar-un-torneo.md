@@ -20,8 +20,17 @@ Un torneo nuevo de rugby, o de un deporte cuyo nombre empieza por «Rugby », ar
 ## Editar o eliminar
 
 1. En **Torneos**, tocá la tarjeta del torneo. **Buscar** lo encuentra por nombre, deporte o año.
-2. Cambiá lo que haga falta y tocá **Guardar cambios**, abajo. **Cancelar** vuelve a la lista. Si hay logo, **Quitar**, al lado, lo saca al guardar.
-3. Para eliminarlo, tocá **Eliminar torneo**, abajo a la izquierda (en el celular, el tacho rojo).
+2. La ficha tiene cuatro pestañas:
+   - **General**: nombre, deporte, año, logo y condición.
+   - **Puntuación y desempate**.
+   - **Equipos participantes**: [Invitar y anotar equipos](Invitar-y-anotar-equipos).
+   - **Partidos**, con la tabla de posiciones: [Cargar partidos y resultados](Cargar-partidos-y-resultados).
+3. En **General** o en **Puntuación y desempate**, cambiá lo que haga falta y tocá **Guardar cambios**, abajo: guarda las dos pestañas. **Cancelar** vuelve a la lista. Si hay logo, **Quitar**, al lado, lo saca al guardar.
+4. Para eliminarlo, en **General**, tocá **Eliminar torneo**, abajo a la izquierda (en el celular, el tacho rojo).
+
+Guardá antes de pasar a **Equipos participantes** o a **Partidos**: lo que no guardaste se pierde.
+
+Si cambiás el deporte, la puntuación y el desempate pasan a los de ese deporte. Revisalos antes de guardar.
 
 Desde la primera división-año anotada, la pantalla dice «Desde la primera división-año anotada no se puede cambiar el deporte ni el año.» Nombre, logo, condición, puntuación y desempate se siguen pudiendo cambiar.
 
@@ -31,7 +40,7 @@ Un torneo de un año anterior se ve y no se edita. La pantalla dice «Un torneo 
 
 ## Qué ve un club invitado
 
-Si tu club no creó el torneo, la ficha muestra el deporte y el año, sin el formulario. Las invitaciones, los partidos y la tabla están en esa misma ficha: [Invitar y anotar equipos](Invitar-y-anotar-equipos) y [Cargar partidos y resultados](Cargar-partidos-y-resultados).
+Si tu club no creó el torneo, la pestaña **General** muestra el deporte y el año, y **Puntuación y desempate** se ve y no se edita. Tus invitaciones están en **Equipos participantes** ([Invitar y anotar equipos](Invitar-y-anotar-equipos)), y los partidos y la tabla, en **Partidos** ([Cargar partidos y resultados](Cargar-partidos-y-resultados)).
 
 ## Notas
 
