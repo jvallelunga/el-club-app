@@ -4,7 +4,6 @@ import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   ICONO_DEPORTE_POR_DEFECTO,
-  ICONOS_DEPORTE,
   LARGO_MAXIMO_DESCRIPCION_DEPORTE,
   LARGO_MAXIMO_NOMBRE_DEPORTE,
   LARGO_MAXIMO_TIPO_CANCHA,
@@ -24,8 +23,7 @@ import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
 import { Textarea } from "@/ui/nativos/textarea";
-import { cn } from "@/lib/utils";
-import { IconoDeporte } from "./icono-deporte";
+import { SelectorIconoDeporte } from "./selector-icono-deporte";
 
 const OTRA_CANCHA = "otra";
 
@@ -122,33 +120,19 @@ export function FormularioDeporte({
           />
         </div>
 
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium">Ícono</legend>
-          <div className="flex flex-wrap gap-2">
-            {ICONOS_DEPORTE.map((opcion) => {
-              const elegido = icono === opcion.clave;
-              return (
-                <button
-                  key={opcion.clave}
-                  type="button"
-                  aria-label={opcion.nombre}
-                  aria-pressed={elegido}
-                  title={opcion.nombre}
-                  onClick={() => {
-                    setIcono(opcion.clave);
-                    setGuardado(false);
-                  }}
-                  className={cn(
-                    "flex size-11 items-center justify-center rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                    elegido ? "border-primary bg-primary/10" : "border-border hover:bg-muted",
-                  )}
-                >
-                  <IconoDeporte clave={opcion.clave} className="size-5" />
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${formId}-icono`} className="text-sm">
+            Ícono
+          </Label>
+          <SelectorIconoDeporte
+            id={`${formId}-icono`}
+            valor={icono}
+            onChange={(clave) => {
+              setIcono(clave);
+              setGuardado(false);
+            }}
+          />
+        </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${formId}-descripcion`} className="text-sm">

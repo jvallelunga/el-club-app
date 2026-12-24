@@ -246,7 +246,8 @@ export async function datosParaArmarRutinaPorPosicion(clubId: string): Promise<
         : await supabase
             .from("posicion_de_juego")
             .select("id, nombre, orden, ofrecida, deporte_id")
-            .in("deporte_id", deporteIds);
+            .in("deporte_id", deporteIds)
+            .eq("ofrecida", true);
     if (errorPosiciones) throw errorPosiciones;
     const posiciones: PosicionParaArmarRutina[] = [];
     for (const deporteId of deporteIds) {

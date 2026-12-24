@@ -28,10 +28,10 @@ describe("lista de posiciones de juego de la Persona", () => {
         yaLaTiene: false,
         mismoDeporte: true,
       }),
-    ).toBe("Esa posición de juego ya no se ofrece.");
+    ).toBe("Esa posición de juego ya no está en el catálogo.");
   });
 
-  it("deja quitar una posición que ya no se ofrece", () => {
+  it("deja quitar una posición eliminada del catálogo", () => {
     expect(
       errorAlQuitarPosicionDeLaPersona({
         estuvoEnPlantel: true,

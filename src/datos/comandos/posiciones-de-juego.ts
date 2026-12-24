@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import {
-  errorAlBorrarPosicion,
-  errorSiNombreRepetido,
+  altaDePosicion,
+  errorAlRenombrarPosicion,
+  ordenAlFinal,
+  posicionesVigentes,
   reordenarPosiciones,
   validarNombrePosicion,
   type PosicionDeJuego,
@@ -16,11 +18,13 @@ import { supabaseServidor } from "../supabase-servidor";
 
 const RUTA_DETALLE = "/super-admin/deportes/[deporteId]";
 const NOMBRE_REPETIDO = "23505";
+const EN_USO = "23503";
 
 async function errorDePermiso(): Promise<string | null> {
   return errorSiNoPuedeAdministrarDeportes(await cargarSesion());
 }
 
+/** Incluye las eliminadas que alguien tiene (`ofrecida: false`). */
 async function listaDelDeporte(deporteId: string): Promise<PosicionDeJuego[]> {
   const mapa = await posicionesPorDeporte();
   return mapa[deporteId] ?? [];
@@ -37,15 +41,21 @@ export async function crearPosicionDeJuego(
   if (!validado.ok) return { ok: false, error: validado.error };
 
   const actuales = await listaDelDeporte(deporteId);
-  const repetido = errorSiNombreRepetido(validado.nombre, actuales);
-  if (repetido) return { ok: false, error: repetido };
+  const alta = altaDePosicion(validado.nombre, actuales);
+  if (alta.tipo === "error") return { ok: false, error: alta.error };
 
   const supabase = await supabaseServidor();
-  const { error: errorBase } = await supabase.from("posicion_de_juego").insert({
-    deporte_id: deporteId,
+  const datos = {
     nombre: validado.nombre,
-    orden: actuales.length + 1,
-  });
+    orden: ordenAlFinal(posicionesVigentes(actuales)),
+  };
+  const { error: errorBase } =
+    alta.tipo === "recuperar"
+      ? await supabase
+          .from("posicion_de_juego")
+          .update({ ...datos, ofrecida: true, actualizado_en: new Date().toISOString() })
+          .eq("id", alta.id)
+      : await supabase.from("posicion_de_juego").insert({ deporte_id: deporteId, ...datos });
   if (errorBase) {
     if (errorBase.code === NOMBRE_REPETIDO) {
       return {
@@ -81,7 +91,7 @@ export async function renombrarPosicionDeJuego(
   }
 
   const actuales = await listaDelDeporte(fila.deporte_id);
-  const repetido = errorSiNombreRepetido(validado.nombre, actuales, posicionId);
+  const repetido = errorAlRenombrarPosicion(validado.nombre, actuales, posicionId);
   if (repetido) return { ok: false, error: repetido };
 
   const { error: errorBase } = await supabase
@@ -122,7 +132,7 @@ export async function reordenarPosicionDeJuego(
     return { ok: false, error: "Esa posición de juego ya no está." };
   }
 
-  const actuales = await listaDelDeporte(fila.deporte_id);
+  const actuales = posicionesVigentes(await listaDelDeporte(fila.deporte_id));
   const nuevas = reordenarPosiciones(actuales, posicionId, hacia);
   for (const posicion of nuevas) {
     const { error: errorBase } = await supabase
@@ -138,61 +148,29 @@ export async function reordenarPosicionDeJuego(
   return { ok: true };
 }
 
-export async function ofrecerPosicionDeJuego(
-  posicionId: string,
-  ofrecida: boolean,
-): Promise<ResultadoSimple> {
-  const error = await errorDePermiso();
-  if (error) return { ok: false, error };
-
-  const supabase = await supabaseServidor();
-  const { data, error: errorBase } = await supabase
-    .from("posicion_de_juego")
-    .update({ ofrecida, actualizado_en: new Date().toISOString() })
-    .eq("id", posicionId)
-    .select("id");
-  if (errorBase || !data?.length) {
-    return { ok: false, error: "No se pudo actualizar la posición de juego. Probá de nuevo." };
-  }
-
-  revalidatePath(RUTA_DETALLE, "page");
-  return { ok: true };
-}
-
+/**
+ * Borra la posición. Si alguien la tiene, o quedó en el historial o en una
+ * rutina, la base no deja borrarla: ahí sale del catálogo y lo demás se conserva.
+ */
 export async function borrarPosicionDeJuego(
   posicionId: string,
 ): Promise<ResultadoSimple> {
   const error = await errorDePermiso();
   if (error) return { ok: false, error };
 
-  const supabaseUso = await supabaseServidor();
-  const [{ count, error: errorUso }, { count: enHistorial, error: errorHistorial }] =
-    await Promise.all([
-      supabaseUso
-        .from("posicion_de_juego_persona")
-        .select("posicion_id", { count: "exact", head: true })
-        .eq("posicion_id", posicionId),
-      supabaseUso
-        .from("posicion_de_juego_persona_evento")
-        .select("posicion_id", { count: "exact", head: true })
-        .eq("posicion_id", posicionId),
-    ]);
-  if (errorUso || errorHistorial) {
-    return { ok: false, error: "No se pudo borrar la posición de juego. Probá de nuevo." };
-  }
-  const bloqueo = errorAlBorrarPosicion({
-    enUso: (count ?? 0) > 0,
-    enHistorial: (enHistorial ?? 0) > 0,
-  });
-  if (bloqueo) return { ok: false, error: bloqueo };
-
   const supabase = await supabaseServidor();
-  const { error: errorBase } = await supabase
+  let { error: errorBase } = await supabase
     .from("posicion_de_juego")
     .delete()
     .eq("id", posicionId);
+  if (errorBase?.code === EN_USO) {
+    ({ error: errorBase } = await supabase
+      .from("posicion_de_juego")
+      .update({ ofrecida: false, actualizado_en: new Date().toISOString() })
+      .eq("id", posicionId));
+  }
   if (errorBase) {
-    return { ok: false, error: "No se pudo borrar la posición de juego. Probá de nuevo." };
+    return { ok: false, error: "No se pudo eliminar la posición de juego. Probá de nuevo." };
   }
 
   revalidatePath(RUTA_DETALLE, "page");

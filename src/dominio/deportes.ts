@@ -1,7 +1,7 @@
 /**
  * Catálogo de deportes (#73, #219): lo arma el Super Admin y habilita los
- * deportes de cada club. El deporte no tiene condición: define tipo de cancha
- * y formatos. El ícono se elige de un set en código; la base solo acepta esas
+ * deportes de cada club. El deporte no tiene condición: define el tipo de
+ * cancha. El ícono se elige de un set en código; la base solo acepta esas
  * claves (deporte_icono_check).
  */
 
@@ -35,7 +35,6 @@ export const ICONO_DEPORTE_POR_DEFECTO: ClaveIconoDeporte = "trofeo";
 export const LARGO_MAXIMO_NOMBRE_DEPORTE = 60;
 export const LARGO_MAXIMO_DESCRIPCION_DEPORTE = 280;
 export const LARGO_MAXIMO_TIPO_CANCHA = 60;
-export const LARGO_MAXIMO_NOMBRE_FORMATO = 60;
 
 export function esClaveIconoDeporte(valor: string): valor is ClaveIconoDeporte {
   return ICONOS_DEPORTE.some((icono) => icono.clave === valor);
@@ -66,6 +65,7 @@ export type ErroresDeporte = {
   tipoCancha?: string;
 };
 
+/** Una variante del deporte. Se elige en la actividad; no se carga desde la app (#245). */
 export type FormatoDeporte = {
   id: string;
   deporteId: string;
@@ -73,16 +73,6 @@ export type FormatoDeporte = {
   /** Null: usa el tipo de cancha del deporte. */
   tipoCancha: string | null;
   orden: number;
-};
-
-export type FormatoInput = {
-  nombre: string;
-  tipoCancha: string;
-};
-
-export type ErroresFormato = {
-  nombre?: string;
-  tipoCancha?: string;
 };
 
 function errorTipoCancha(valor: string): string | undefined {
@@ -127,37 +117,6 @@ export function deporteParaGuardar(input: DeporteInput): {
     descripcion: textoOpcional(input.descripcion),
     tipoCancha: textoOpcional(input.tipoCancha),
   };
-}
-
-export function validarFormato(input: FormatoInput): ErroresFormato {
-  const errores: ErroresFormato = {};
-  const nombre = input.nombre.trim();
-  if (!nombre) {
-    errores.nombre = "Poné un nombre, por ejemplo «Rugby 15».";
-  } else if (nombre.length > LARGO_MAXIMO_NOMBRE_FORMATO) {
-    errores.nombre = `El nombre puede tener hasta ${LARGO_MAXIMO_NOMBRE_FORMATO} caracteres.`;
-  }
-  const tipo = errorTipoCancha(input.tipoCancha);
-  if (tipo) errores.tipoCancha = tipo;
-  return errores;
-}
-
-export function formatoParaGuardar(input: FormatoInput): {
-  nombre: string;
-  tipoCancha: string | null;
-} {
-  return {
-    nombre: input.nombre.trim(),
-    tipoCancha: textoOpcional(input.tipoCancha),
-  };
-}
-
-/** El tipo de cancha del formato si lo tiene; si no, el del deporte. */
-export function tipoCanchaEfectivo(
-  tipoCanchaDeporte: string | null,
-  tipoCanchaFormato: string | null,
-): string | null {
-  return tipoCanchaFormato ?? tipoCanchaDeporte;
 }
 
 /** Solo el Super Admin habilita o quita deportes de un club (#219). */

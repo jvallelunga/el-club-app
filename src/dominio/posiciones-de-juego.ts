@@ -23,8 +23,14 @@ export type PosicionDeJuego = {
   id: string;
   nombre: string;
   orden: number;
+  /** False: el Super Admin la eliminó, y queda solo para quien ya la tenía y para el historial. */
   ofrecida: boolean;
 };
+
+/** Las del catálogo de hoy, sin las eliminadas. */
+export function posicionesVigentes(posiciones: readonly PosicionDeJuego[]): PosicionDeJuego[] {
+  return posiciones.filter((p) => p.ofrecida);
+}
 
 export function nombrePosicionNormalizado(nombre: string): string {
   return nombre.trim().toLocaleLowerCase("es");
@@ -76,30 +82,48 @@ export function reordenarPosiciones(
   return ordenadas.map((p, i) => ({ ...p, orden: i + 1 }));
 }
 
-export function errorAlBorrarPosicion({
-  enUso,
-  enHistorial,
-}: {
-  enUso: boolean;
-  enHistorial: boolean;
-}): string | null {
-  if (enUso) {
-    return "No se puede borrar: está en la lista de alguna persona. Dejala de ofrecer.";
-  }
-  if (enHistorial) {
-    return "No se puede borrar: quedó en el historial. Dejala de ofrecer.";
-  }
-  return null;
+/** El orden de una posición nueva: después de la última, aunque haya huecos. */
+export function ordenAlFinal(posiciones: readonly PosicionDeJuego[]): number {
+  return Math.max(0, ...posiciones.map((p) => p.orden)) + 1;
 }
 
-export function errorSiNombreRepetido(
+export type AltaDePosicion =
+  | { tipo: "crear" }
+  /** Se había eliminado con uso: vuelve la misma, con lo que las personas ya tenían. */
+  | { tipo: "recuperar"; id: string }
+  | { tipo: "error"; error: string };
+
+const NOMBRE_REPETIDO = "Ya hay una posición de juego con ese nombre en este deporte.";
+
+/** `existentes` incluye las eliminadas: siguen ocupando su nombre en el deporte. */
+export function altaDePosicion(
   nombre: string,
-  existentes: readonly { id: string; nombre: string }[],
-  exceptoId?: string,
+  existentes: readonly PosicionDeJuego[],
+): AltaDePosicion {
+  const igual = conEseNombre(nombre, existentes);
+  if (!igual) return { tipo: "crear" };
+  if (igual.ofrecida) return { tipo: "error", error: NOMBRE_REPETIDO };
+  return { tipo: "recuperar", id: igual.id };
+}
+
+export function errorAlRenombrarPosicion(
+  nombre: string,
+  existentes: readonly PosicionDeJuego[],
+  id: string,
 ): string | null {
-  const clave = nombrePosicionNormalizado(nombre);
-  const choque = existentes.some(
-    (p) => p.id !== exceptoId && nombrePosicionNormalizado(p.nombre) === clave,
+  const igual = conEseNombre(
+    nombre,
+    existentes.filter((p) => p.id !== id),
   );
-  return choque ? "Ya hay una posición de juego con ese nombre en este deporte." : null;
+  if (!igual) return null;
+  if (igual.ofrecida) return NOMBRE_REPETIDO;
+  return `«${igual.nombre}» se eliminó y todavía tiene personas o historial. Para volver a usarla, sumala con ese nombre.`;
+}
+
+function conEseNombre(
+  nombre: string,
+  posiciones: readonly PosicionDeJuego[],
+): PosicionDeJuego | undefined {
+  const clave = nombrePosicionNormalizado(nombre);
+  return posiciones.find((p) => nombrePosicionNormalizado(p.nombre) === clave);
 }

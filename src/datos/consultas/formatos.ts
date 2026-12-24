@@ -19,24 +19,6 @@ function formatoDeFila(fila: {
   };
 }
 
-/** Formatos de cada deporte, ordenados. */
-export async function formatosPorDeporte(): Promise<Record<string, FormatoDeporte[]>> {
-  const supabase = await supabaseServidor();
-  const { data, error } = await supabase
-    .from("formato_deporte")
-    .select("id, deporte_id, nombre, tipo_cancha, orden")
-    .order("orden", { ascending: true });
-  if (error) throw error;
-
-  const mapa: Record<string, FormatoDeporte[]> = {};
-  for (const fila of data ?? []) {
-    const lista = mapa[fila.deporte_id] ?? [];
-    lista.push(formatoDeFila(fila));
-    mapa[fila.deporte_id] = lista;
-  }
-  return mapa;
-}
-
 export async function formatosDelDeporte(deporteId: string): Promise<FormatoDeporte[]> {
   const supabase = await supabaseServidor();
   const { data, error } = await supabase

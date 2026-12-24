@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  deporteParaGuardar,
-  tipoCanchaEfectivo,
-  validarDeporte,
-  validarFormato,
-  type FormatoInput,
-} from "./deportes";
+import { deporteParaGuardar, validarDeporte } from "./deportes";
 
 describe("validarDeporte sin condición", () => {
   const valido = {
@@ -43,33 +37,5 @@ describe("deporteParaGuardar", () => {
       descripcion: null,
       tipoCancha: "Cancha de rugby",
     });
-  });
-});
-
-describe("validarFormato", () => {
-  const valido: FormatoInput = { nombre: "Rugby 15", tipoCancha: "" };
-
-  it("acepta un formato con nombre", () => {
-    expect(validarFormato(valido)).toEqual({});
-  });
-
-  it("un formato puede tener otro tipo de cancha", () => {
-    expect(validarFormato({ nombre: "Rugby 7", tipoCancha: "Cancha de rugby 7" })).toEqual(
-      {},
-    );
-  });
-
-  it("pide el nombre del formato", () => {
-    expect(validarFormato({ ...valido, nombre: " " }).nombre).toBeTruthy();
-  });
-});
-
-describe("tipoCanchaEfectivo", () => {
-  it("usa el del formato si es distinto, y si no el del deporte", () => {
-    expect(tipoCanchaEfectivo("Cancha de rugby", null)).toBe("Cancha de rugby");
-    expect(tipoCanchaEfectivo("Cancha de rugby", "Cancha de rugby 7")).toBe(
-      "Cancha de rugby 7",
-    );
-    expect(tipoCanchaEfectivo(null, null)).toBeNull();
   });
 });

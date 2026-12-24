@@ -16,16 +16,15 @@ export function ListaPosicionesDeJuego({
   crear,
   renombrar,
   reordenar,
-  ofrecer,
   borrar,
 }: {
   deporteId: string;
   nombreDeporte: string;
+  /** Solo las del catálogo de hoy, sin las eliminadas. */
   posiciones: PosicionDeJuego[];
   crear: (deporteId: string, nombre: string) => Promise<ResultadoSimple>;
   renombrar: (posicionId: string, nombre: string) => Promise<ResultadoSimple>;
   reordenar: (posicionId: string, hacia: number) => Promise<ResultadoSimple>;
-  ofrecer: (posicionId: string, ofrecida: boolean) => Promise<ResultadoSimple>;
   borrar: (posicionId: string) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
@@ -58,7 +57,7 @@ export function ListaPosicionesDeJuego({
         <ol className="divide-y divide-border rounded-md border border-border bg-card">
           {posiciones.map((posicion, indice) => (
             <li key={posicion.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
-              <span className="w-5 text-xs text-muted-foreground">{posicion.orden}</span>
+              <span className="w-5 text-xs text-muted-foreground">{indice + 1}</span>
               <input
                 aria-label={`Nombre de ${posicion.nombre}`}
                 defaultValue={posicion.nombre}
@@ -69,16 +68,13 @@ export function ListaPosicionesDeJuego({
                   correr(() => renombrar(posicion.id, valor));
                 }}
               />
-              {!posicion.ofrecida ? (
-                <span className="text-xs text-muted-foreground">No se ofrece</span>
-              ) : null}
               <Button
                 type="button"
                 size="icon-xs"
                 variant="ghost"
                 aria-label={`Subir ${posicion.nombre}`}
                 disabled={pendiente || indice === 0}
-                onClick={() => correr(() => reordenar(posicion.id, posicion.orden - 1))}
+                onClick={() => correr(() => reordenar(posicion.id, indice))}
               >
                 <ChevronUp />
               </Button>
@@ -88,18 +84,9 @@ export function ListaPosicionesDeJuego({
                 variant="ghost"
                 aria-label={`Bajar ${posicion.nombre}`}
                 disabled={pendiente || indice === posiciones.length - 1}
-                onClick={() => correr(() => reordenar(posicion.id, posicion.orden + 1))}
+                onClick={() => correr(() => reordenar(posicion.id, indice + 2))}
               >
                 <ChevronDown />
-              </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                disabled={pendiente}
-                onClick={() => correr(() => ofrecer(posicion.id, !posicion.ofrecida))}
-              >
-                {posicion.ofrecida ? "Dejar de ofrecer" : "Volver a ofrecer"}
               </Button>
               <BotonEliminar
                 etiqueta="Eliminar"
@@ -108,7 +95,10 @@ export function ListaPosicionesDeJuego({
                 eliminar={() => borrar(posicion.id)}
                 alEliminar={() => router.refresh()}
               >
-                <p>Se quita de las posiciones de {nombreDeporte}. No se puede deshacer.</p>
+                <p>
+                  Se quita de las posiciones de {nombreDeporte}. Quien ya la tiene asignada la
+                  conserva, con su historial.
+                </p>
               </BotonEliminar>
             </li>
           ))}
