@@ -9,7 +9,7 @@ import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { modoColorClubOLibre } from "@/dominio/estetica-club";
 import { puedeEditarRutasDelClub } from "@/dominio/permisos";
 import { pestanasDelClub } from "@/dominio/secciones-del-club";
-import { FormularioContactoClub } from "@/ui/features/sedes/formulario-contacto-club";
+import { SeccionContactoClub } from "@/ui/features/sedes/seccion-contacto-club";
 import { actualizarContactoClub } from "@/datos/comandos/sedes";
 import { contactoDelClub } from "@/datos/consultas/sedes";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
@@ -113,36 +113,7 @@ export default async function PaginaDatosDelClub({
           }}
         />
 
-        <section
-          id="contacto"
-          className="flex flex-col gap-4 border-t border-border pt-6 scroll-mt-28"
-        >
-          <div className="max-w-2xl">
-            <h2 className="text-lg font-medium tracking-tight">
-              Contacto y redes
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Todos los campos son opcionales. Los puede editar un Admin del
-              club o un Super Admin. Las redes se eligen de una lista (y se
-              puede agregar otra) y se reordenan.
-            </p>
-          </div>
-          <FormularioContactoClub
-            inicial={{
-              telefono: contacto.telefono,
-              email: contacto.email,
-              direccion: contacto.direccion,
-              web: contacto.web,
-              redes: contacto.redes.map((red) => ({
-                id: red.id,
-                red: red.red,
-                etiqueta: red.etiqueta ?? undefined,
-                valor: red.valor,
-              })),
-            }}
-            guardar={guardarContacto}
-          />
-        </section>
+        <SeccionContactoClub contacto={contacto} guardar={guardarContacto} />
       </SeccionDePanel>
     </ShellAdmin>
   );

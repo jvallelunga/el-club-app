@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { PestanaDeSeccion } from "@/dominio/secciones-del-club";
 
 /**
- * Pestañas de una sección del menú (Entrenamiento, Club). Cada una es una
- * pantalla con su propia ruta, así que son links: «atrás» vuelve a la anterior.
+ * Pestañas de una sección del menú (Entrenamiento, Club) o del detalle de una
+ * cosa (un club, un deporte, un torneo). Cada una tiene su URL, así que son
+ * links: se puede compartir y «atrás» vuelve a la anterior.
  */
 export function PestanasDeSeccion<Clave extends string>({
   etiqueta,
