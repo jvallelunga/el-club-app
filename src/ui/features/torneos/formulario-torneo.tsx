@@ -42,6 +42,7 @@ export function FormularioTorneo({
   volverHref,
   guardar,
   borrar,
+  pestana,
 }: {
   deportes: readonly DeporteParaTorneo[];
   anioEnCurso: number;
@@ -50,8 +51,14 @@ export function FormularioTorneo({
   deporteYAnioFijos: boolean;
   puedeBorrar: boolean;
   volverHref: string;
-  guardar: (formData: FormData) => Promise<ResultadoConId | ResultadoSimple>;
+  /** Falta cuando solo se mira. */
+  guardar?: (formData: FormData) => Promise<ResultadoConId | ResultadoSimple>;
   borrar?: () => Promise<ResultadoSimple>;
+  /**
+   * La parte a la vista en el detalle; sin pestaña (el alta) se ve todo. La otra
+   * se esconde sin desmontarla: se guarda entero y no se pierde lo sin guardar.
+   */
+  pestana?: "general" | "puntuacion";
 }) {
   const router = useRouter();
   const deporteInicial = inicial?.deporteId ?? deportes[0]?.id ?? "";
@@ -76,6 +83,8 @@ export function FormularioTorneo({
   );
   const bloqueado = soloLectura || pendiente;
   const deporteFijo = bloqueado || deporteYAnioFijos;
+  const veGeneral = pestana !== "puntuacion";
+  const vePuntuacion = pestana !== "general";
 
   function cambiarDeporte(siguienteId: string) {
     const deporte = deportes.find((item) => item.id === siguienteId);
@@ -121,7 +130,7 @@ export function FormularioTorneo({
 
   const eliminar = useMemo(
     () =>
-      puedeBorrar && borrar ? (
+      puedeBorrar && borrar && veGeneral ? (
         <BotonEliminar
           etiqueta="Eliminar torneo"
           titulo={`¿Eliminar ${inicial?.nombre ?? "el torneo"}?`}
@@ -129,7 +138,7 @@ export function FormularioTorneo({
           volverHref={volverHref}
         />
       ) : null,
-    [puedeBorrar, borrar, inicial?.nombre, volverHref],
+    [puedeBorrar, borrar, veGeneral, inicial?.nombre, volverHref],
   );
 
   const barra = useMemo(() => {
@@ -160,7 +169,7 @@ export function FormularioTorneo({
       className="flex w-full flex-col gap-6"
       onSubmit={(evento) => {
         evento.preventDefault();
-        if (soloLectura) return;
+        if (soloLectura || !guardar) return;
         const form = new FormData(evento.currentTarget);
         setError(null);
         startTransition(async () => {
@@ -183,292 +192,302 @@ export function FormularioTorneo({
           Un torneo de un año anterior se ve y no se edita.
         </p>
       ) : null}
-      {deporteYAnioFijos && !soloLectura ? (
+      {deporteYAnioFijos && !soloLectura && veGeneral ? (
         <p className="text-sm text-muted-foreground">
           Desde la primera división-año anotada no se puede cambiar el deporte ni el año.
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="nombre">Nombre</Label>
-          <Input
-            className={CLASE_CAMPO}
-            id="nombre"
-            name="nombre"
-            value={nombre}
-            disabled={bloqueado}
-            onChange={(evento) => setNombre(evento.target.value)}
-          />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div hidden={!veGeneral} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="deporteId">Deporte</Label>
-            <Select
+            <Label htmlFor="nombre">Nombre</Label>
+            <Input
               className={CLASE_CAMPO}
-              id="deporteId"
-              name="deporteId"
-              value={deporteId}
-              disabled={deporteFijo}
-              onChange={(evento) => cambiarDeporte(evento.target.value)}
-            >
-              {deportes.map((deporte) => (
-                <option key={deporte.id} value={deporte.id}>
-                  {deporte.nombre}
-                </option>
-              ))}
-            </Select>
-            {deporteFijo ? <input type="hidden" name="deporteId" value={deporteId} /> : null}
+              id="nombre"
+              name="nombre"
+              value={nombre}
+              disabled={bloqueado}
+              onChange={(evento) => setNombre(evento.target.value)}
+            />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="anio">Año</Label>
-            <Select
-              className={CLASE_CAMPO}
-              id="anio"
-              name="anio"
-              value={anio}
-              disabled={deporteFijo}
-              onChange={(evento) => setAnio(evento.target.value)}
-            >
-              {anios
-                .filter((item) => item >= anioEnCurso || String(item) === anio)
-                .map((item) => (
-                  <option key={item} value={item}>
-                    {item}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="deporteId">Deporte</Label>
+              <Select
+                className={CLASE_CAMPO}
+                id="deporteId"
+                name="deporteId"
+                value={deporteId}
+                disabled={deporteFijo}
+                onChange={(evento) => cambiarDeporte(evento.target.value)}
+              >
+                {deportes.map((deporte) => (
+                  <option key={deporte.id} value={deporte.id}>
+                    {deporte.nombre}
                   </option>
                 ))}
-            </Select>
-            {deporteFijo ? <input type="hidden" name="anio" value={anio} /> : null}
+              </Select>
+              {deporteFijo ? <input type="hidden" name="deporteId" value={deporteId} /> : null}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="anio">Año</Label>
+              <Select
+                className={CLASE_CAMPO}
+                id="anio"
+                name="anio"
+                value={anio}
+                disabled={deporteFijo}
+                onChange={(evento) => setAnio(evento.target.value)}
+              >
+                {anios
+                  .filter((item) => item >= anioEnCurso || String(item) === anio)
+                  .map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+              </Select>
+              {deporteFijo ? <input type="hidden" name="anio" value={anio} /> : null}
+            </div>
+          </div>
+          {pestana && inicial && deporteId !== inicial.deporteId ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              La puntuación y el desempate pasaron a los de {nombreDeporte}. Revisalos en su pestaña
+              antes de guardar.
+            </p>
+          ) : null}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="logo">
+              Logo <span className="font-normal text-muted-foreground">(opcional)</span>
+            </Label>
+            <CampoImagen
+              id="logo"
+              name="logo"
+              nombreQuitar="quitarLogo"
+              accept={LOGO_TORNEO_ACCEPT}
+              actual={inicial?.logoUrl ?? null}
+              disabled={bloqueado}
+            />
           </div>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="logo">
-            Logo <span className="font-normal text-muted-foreground">(opcional)</span>
-          </Label>
-          <CampoImagen
-            id="logo"
-            name="logo"
-            nombreQuitar="quitarLogo"
-            accept={LOGO_TORNEO_ACCEPT}
-            actual={inicial?.logoUrl ?? null}
-            disabled={bloqueado}
-          />
-        </div>
+
+        <SeccionDeFormulario titulo="Condición">
+          <p className="text-sm text-muted-foreground">
+            Sin chequeos, puede jugar cualquier jugador de ese deporte en ese año.
+          </p>
+          <input type="hidden" name="condicion" value={JSON.stringify(condicion)} />
+          {soloLectura ? (
+            <p className="text-sm">
+              {condicion.items.length === 0
+                ? "Sin chequeos: puede jugar cualquier jugador de ese deporte en ese año."
+                : describirCondicion(condicion)}
+            </p>
+          ) : (
+            <EditorCondicion
+              etiqueta="Condición del torneo"
+              condicion={condicion}
+              onChange={setCondicion}
+            />
+          )}
+        </SeccionDeFormulario>
       </div>
 
-      <SeccionDeFormulario titulo="Condición">
-        <p className="text-sm text-muted-foreground">
-          Sin chequeos, puede jugar cualquier jugador de ese deporte en ese año.
-        </p>
-        <input type="hidden" name="condicion" value={JSON.stringify(condicion)} />
-        {soloLectura ? (
-          <p className="text-sm">
-            {condicion.items.length === 0
-              ? "Sin chequeos: puede jugar cualquier jugador de ese deporte en ese año."
-              : describirCondicion(condicion)}
-          </p>
-        ) : (
-          <EditorCondicion
-            etiqueta="Condición del torneo"
-            condicion={condicion}
-            onChange={setCondicion}
-          />
-        )}
-      </SeccionDeFormulario>
-
-      <SeccionDeFormulario titulo="Puntuación">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <CampoNumero
-            id="ganado"
-            etiqueta="Ganado"
-            valor={puntuacion.ganado}
-            disabled={bloqueado}
-            onChange={(ganado) => setPuntuacion({ ...puntuacion, ganado })}
-          />
-          <CampoNumero
-            id="empate"
-            etiqueta="Empate"
-            valor={puntuacion.empate}
-            disabled={bloqueado}
-            onChange={(empate) => setPuntuacion({ ...puntuacion, empate })}
-          />
-          <CampoNumero
-            id="perdido"
-            etiqueta="Perdido"
-            valor={puntuacion.perdido}
-            disabled={bloqueado}
-            onChange={(perdido) => setPuntuacion({ ...puntuacion, perdido })}
-          />
-        </div>
-        <fieldset className="flex flex-col gap-2" disabled={bloqueado}>
-          <legend className="mb-1.5 text-sm font-medium">Bonus ofensivo</legend>
-          <label className={CLASE_OPCION}>
-            <input
-              type="radio"
-              name="bonusOfensivo"
-              value="ninguno"
-              checked={puntuacion.bonusOfensivo === null}
-              onChange={() => cambiarBonusOfensivo("ninguno")}
-            />
-            Sin bonus ofensivo
-          </label>
-          <label className={CLASE_OPCION}>
-            <input
-              type="radio"
-              name="bonusOfensivo"
-              value="tries"
-              checked={puntuacion.bonusOfensivo?.tipo === "tries"}
-              onChange={() => cambiarBonusOfensivo("tries")}
-            />
-            Al menos N tries
-          </label>
-          <label className={CLASE_OPCION}>
-            <input
-              type="radio"
-              name="bonusOfensivo"
-              value="diferencia"
-              checked={puntuacion.bonusOfensivo?.tipo === "diferencia"}
-              onChange={() => cambiarBonusOfensivo("diferencia")}
-            />
-            N tries más que el rival
-          </label>
-        </fieldset>
-        {puntuacion.bonusOfensivo ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+      <div hidden={!vePuntuacion} className="flex flex-col gap-6">
+        <SeccionDeFormulario titulo="Puntuación">
+          <div className="grid gap-4 sm:grid-cols-3">
             <CampoNumero
-              id="bonusOfensivoN"
-              etiqueta="N"
-              valor={puntuacion.bonusOfensivo.n}
+              id="ganado"
+              etiqueta="Ganado"
+              valor={puntuacion.ganado}
               disabled={bloqueado}
-              onChange={(n) =>
-                setPuntuacion({
-                  ...puntuacion,
-                  bonusOfensivo: puntuacion.bonusOfensivo
-                    ? { ...puntuacion.bonusOfensivo, n }
-                    : null,
-                })
-              }
+              onChange={(ganado) => setPuntuacion({ ...puntuacion, ganado })}
             />
             <CampoNumero
-              id="bonusOfensivoPuntos"
-              etiqueta="Puntos"
-              valor={puntuacion.bonusOfensivo.puntos}
+              id="empate"
+              etiqueta="Empate"
+              valor={puntuacion.empate}
               disabled={bloqueado}
-              onChange={(puntos) =>
-                setPuntuacion({
-                  ...puntuacion,
-                  bonusOfensivo: puntuacion.bonusOfensivo
-                    ? { ...puntuacion.bonusOfensivo, puntos }
-                    : null,
-                })
-              }
+              onChange={(empate) => setPuntuacion({ ...puntuacion, empate })}
+            />
+            <CampoNumero
+              id="perdido"
+              etiqueta="Perdido"
+              valor={puntuacion.perdido}
+              disabled={bloqueado}
+              onChange={(perdido) => setPuntuacion({ ...puntuacion, perdido })}
             />
           </div>
-        ) : (
-          <>
-            <input type="hidden" name="bonusOfensivoN" value="4" />
-            <input type="hidden" name="bonusOfensivoPuntos" value="1" />
-          </>
-        )}
-        <label className={CLASE_OPCION}>
-          <Casilla
-            name="bonusDefensivo"
-            value="si"
-            checked={puntuacion.bonusDefensivo !== null}
-            disabled={bloqueado}
-            onChange={(evento) =>
-              setPuntuacion({
-                ...puntuacion,
-                bonusDefensivo: evento.target.checked
-                  ? { margen: puntuacion.bonusDefensivo?.margen ?? 7, puntos: 1 }
-                  : null,
-              })
-            }
-          />
-          Bonus por perder por un margen o menos
-        </label>
-        {puntuacion.bonusDefensivo ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <CampoNumero
-              id="bonusDefensivoMargen"
-              etiqueta="Perdió por, o menos"
-              valor={puntuacion.bonusDefensivo.margen}
+          <fieldset className="flex flex-col gap-2" disabled={bloqueado}>
+            <legend className="mb-1.5 text-sm font-medium">Bonus ofensivo</legend>
+            <label className={CLASE_OPCION}>
+              <input
+                type="radio"
+                name="bonusOfensivo"
+                value="ninguno"
+                checked={puntuacion.bonusOfensivo === null}
+                onChange={() => cambiarBonusOfensivo("ninguno")}
+              />
+              Sin bonus ofensivo
+            </label>
+            <label className={CLASE_OPCION}>
+              <input
+                type="radio"
+                name="bonusOfensivo"
+                value="tries"
+                checked={puntuacion.bonusOfensivo?.tipo === "tries"}
+                onChange={() => cambiarBonusOfensivo("tries")}
+              />
+              Al menos N tries
+            </label>
+            <label className={CLASE_OPCION}>
+              <input
+                type="radio"
+                name="bonusOfensivo"
+                value="diferencia"
+                checked={puntuacion.bonusOfensivo?.tipo === "diferencia"}
+                onChange={() => cambiarBonusOfensivo("diferencia")}
+              />
+              N tries más que el rival
+            </label>
+          </fieldset>
+          {puntuacion.bonusOfensivo ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <CampoNumero
+                id="bonusOfensivoN"
+                etiqueta="N"
+                valor={puntuacion.bonusOfensivo.n}
+                disabled={bloqueado}
+                onChange={(n) =>
+                  setPuntuacion({
+                    ...puntuacion,
+                    bonusOfensivo: puntuacion.bonusOfensivo
+                      ? { ...puntuacion.bonusOfensivo, n }
+                      : null,
+                  })
+                }
+              />
+              <CampoNumero
+                id="bonusOfensivoPuntos"
+                etiqueta="Puntos"
+                valor={puntuacion.bonusOfensivo.puntos}
+                disabled={bloqueado}
+                onChange={(puntos) =>
+                  setPuntuacion({
+                    ...puntuacion,
+                    bonusOfensivo: puntuacion.bonusOfensivo
+                      ? { ...puntuacion.bonusOfensivo, puntos }
+                      : null,
+                  })
+                }
+              />
+            </div>
+          ) : (
+            <>
+              <input type="hidden" name="bonusOfensivoN" value="4" />
+              <input type="hidden" name="bonusOfensivoPuntos" value="1" />
+            </>
+          )}
+          <label className={CLASE_OPCION}>
+            <Casilla
+              name="bonusDefensivo"
+              value="si"
+              checked={puntuacion.bonusDefensivo !== null}
               disabled={bloqueado}
-              onChange={(margen) =>
+              onChange={(evento) =>
                 setPuntuacion({
                   ...puntuacion,
-                  bonusDefensivo: puntuacion.bonusDefensivo
-                    ? { ...puntuacion.bonusDefensivo, margen }
+                  bonusDefensivo: evento.target.checked
+                    ? { margen: puntuacion.bonusDefensivo?.margen ?? 7, puntos: 1 }
                     : null,
                 })
               }
             />
-            <CampoNumero
-              id="bonusDefensivoPuntos"
-              etiqueta="Puntos"
-              valor={puntuacion.bonusDefensivo.puntos}
-              disabled={bloqueado}
-              onChange={(puntos) =>
-                setPuntuacion({
-                  ...puntuacion,
-                  bonusDefensivo: puntuacion.bonusDefensivo
-                    ? { ...puntuacion.bonusDefensivo, puntos }
-                    : null,
-                })
-              }
-            />
-          </div>
-        ) : null}
-      </SeccionDeFormulario>
+            Bonus por perder por un margen o menos
+          </label>
+          {puntuacion.bonusDefensivo ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <CampoNumero
+                id="bonusDefensivoMargen"
+                etiqueta="Perdió por, o menos"
+                valor={puntuacion.bonusDefensivo.margen}
+                disabled={bloqueado}
+                onChange={(margen) =>
+                  setPuntuacion({
+                    ...puntuacion,
+                    bonusDefensivo: puntuacion.bonusDefensivo
+                      ? { ...puntuacion.bonusDefensivo, margen }
+                      : null,
+                  })
+                }
+              />
+              <CampoNumero
+                id="bonusDefensivoPuntos"
+                etiqueta="Puntos"
+                valor={puntuacion.bonusDefensivo.puntos}
+                disabled={bloqueado}
+                onChange={(puntos) =>
+                  setPuntuacion({
+                    ...puntuacion,
+                    bonusDefensivo: puntuacion.bonusDefensivo
+                      ? { ...puntuacion.bonusDefensivo, puntos }
+                      : null,
+                  })
+                }
+              />
+            </div>
+          ) : null}
+        </SeccionDeFormulario>
 
-      <SeccionDeFormulario titulo="Desempate">
-        <ol className="flex flex-col gap-2">
-          {desempate.map((criterio, indice) => (
-            <li
-              key={criterio}
-              className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
-            >
-              <span>
-                {indice + 1}. {ETIQUETA_CRITERIO_DESEMPATE[criterio]}
-              </span>
-              <input type="hidden" name="desempate" value={criterio} />
-              {soloLectura ? null : (
-                <span className="flex gap-1">
-                  <Button type="button" variant="outline" size="sm" onClick={() => mover(indice, -1)}>
-                    Subir
-                  </Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => mover(indice, 1)}>
-                    Bajar
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setDesempate(desempate.filter((item) => item !== criterio))}
-                  >
-                    Sacar
-                  </Button>
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-        {!soloLectura && disponibles.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {disponibles.map((criterio) => (
-              <Button
+        <SeccionDeFormulario titulo="Desempate">
+          <ol className="flex flex-col gap-2">
+            {desempate.map((criterio, indice) => (
+              <li
                 key={criterio}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => agregarCriterio(criterio)}
+                className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
               >
-                Sumar {ETIQUETA_CRITERIO_DESEMPATE[criterio]}
-              </Button>
+                <span>
+                  {indice + 1}. {ETIQUETA_CRITERIO_DESEMPATE[criterio]}
+                </span>
+                <input type="hidden" name="desempate" value={criterio} />
+                {soloLectura ? null : (
+                  <span className="flex gap-1">
+                    <Button type="button" variant="outline" size="sm" onClick={() => mover(indice, -1)}>
+                      Subir
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => mover(indice, 1)}>
+                      Bajar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDesempate(desempate.filter((item) => item !== criterio))}
+                    >
+                      Sacar
+                    </Button>
+                  </span>
+                )}
+              </li>
             ))}
-          </div>
-        ) : null}
-      </SeccionDeFormulario>
+          </ol>
+          {!soloLectura && disponibles.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {disponibles.map((criterio) => (
+                <Button
+                  key={criterio}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => agregarCriterio(criterio)}
+                >
+                  Sumar {ETIQUETA_CRITERIO_DESEMPATE[criterio]}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+        </SeccionDeFormulario>
+      </div>
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">

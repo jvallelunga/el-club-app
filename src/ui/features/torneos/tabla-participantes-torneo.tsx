@@ -104,7 +104,6 @@ export function TablaParticipantesTorneo({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <h2 className="text-sm font-medium">Equipos</h2>
       {esCreador && edita ? (
         <div className="flex flex-col gap-4 rounded-md border border-border p-4">
           <form
@@ -115,7 +114,7 @@ export function TablaParticipantesTorneo({
               correr(() => invitar(form));
             }}
           >
-            <h3 className="text-sm font-medium">Invitar a un club</h3>
+            <h2 className="text-sm font-medium">Invitar a un club</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="club-invitar">Club</Label>
@@ -442,10 +441,10 @@ function PlantelMarcado({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-sm font-medium">
+      <h2 className="text-sm font-medium">
         Plantel de {nombre}
         {division ? ` · ${division}` : ""}
-      </h3>
+      </h2>
       {jugadores.length === 0 ? (
         <p className="text-sm text-muted-foreground">Esta división-año no tiene plantel.</p>
       ) : (
