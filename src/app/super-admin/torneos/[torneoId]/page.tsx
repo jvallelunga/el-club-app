@@ -53,7 +53,8 @@ export default async function PaginaTorneoExterno({
   const anioEnCurso = new Date().getFullYear();
   const torneo = await torneoExterno(torneoId, anioEnCurso);
   if (!torneo) notFound();
-  const deportes = await deportesParaTorneoExterno();
+  const enFormulario = pestana === "general" || pestana === "puntuacion";
+  const deportes = enFormulario ? await deportesParaTorneoExterno() : [];
   const participantes =
     pestana === "equipos"
       ? await participantesDelTorneo({
@@ -95,7 +96,7 @@ export default async function PaginaTorneoExterno({
           />
         }
       >
-        {pestana === "general" || pestana === "puntuacion" ? (
+        {enFormulario ? (
           <FormularioTorneo
             pestana={pestana}
             deportes={deportes}

@@ -19,6 +19,23 @@ export const IDS_RED_SOCIAL: readonly IdRedSocial[] = REDES_SOCIALES.map(
   (item) => item.id,
 );
 
+export type RedSocialClub = {
+  id: string;
+  red: IdRedSocial;
+  etiqueta: string | null;
+  valor: string;
+  orden: number;
+};
+
+/** El contacto guardado de un club, con sus redes en orden. */
+export type ContactoClub = {
+  telefono: string;
+  email: string;
+  direccion: string;
+  web: string;
+  redes: RedSocialClub[];
+};
+
 export type RedSocialInput = {
   red: string;
   etiqueta?: string | null;

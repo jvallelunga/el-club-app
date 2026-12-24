@@ -56,7 +56,7 @@ export function FormularioTorneo({
   borrar?: () => Promise<ResultadoSimple>;
   /**
    * La parte a la vista en el detalle; sin pestaña (el alta) se ve todo. La otra
-   * se esconde sin desmontarla: se guarda entero y no se pierde lo sin guardar.
+   * se esconde sin desmontarla: se guarda entero, y lo escrito sigue al pasar de una a otra.
    */
   pestana?: "general" | "puntuacion";
 }) {
@@ -166,6 +166,8 @@ export function FormularioTorneo({
   return (
     <form
       id={ID_FORMULARIO_TORNEO}
+      // Un campo inválido en la pestaña escondida frenaría el envío sin decir nada: valida el servidor.
+      noValidate
       className="flex w-full flex-col gap-6"
       onSubmit={(evento) => {
         evento.preventDefault();

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { esIdRedSocial, type IdRedSocial } from "@/dominio/contacto";
+import { esIdRedSocial, type ContactoClub, type IdRedSocial } from "@/dominio/contacto";
 import {
   CLAVE_TIPO_OTRA,
   esClaveTipoInstalacion,
@@ -9,22 +9,6 @@ import {
 } from "@/dominio/tipos-instalacion";
 import type { ClubRedSocial, Instalacion, Sede } from "../tipos";
 import { supabaseServidor } from "../supabase-servidor";
-
-export type RedSocialClub = {
-  id: string;
-  red: IdRedSocial;
-  etiqueta: string | null;
-  valor: string;
-  orden: number;
-};
-
-export type ContactoClub = {
-  telefono: string;
-  email: string;
-  direccion: string;
-  web: string;
-  redes: RedSocialClub[];
-};
 
 export type InstalacionVista = {
   id: string;

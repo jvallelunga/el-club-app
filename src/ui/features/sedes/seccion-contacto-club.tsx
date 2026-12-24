@@ -1,24 +1,14 @@
-import type { IdRedSocial } from "@/dominio/contacto";
-import {
-  FormularioContactoClub,
-  type ResultadoGuardarContacto,
-} from "./formulario-contacto-club";
-
-type Contacto = {
-  telefono: string;
-  email: string;
-  direccion: string;
-  web: string;
-  redes: readonly { id: string; red: IdRedSocial; etiqueta: string | null; valor: string }[];
-};
+import type { ContactoClub } from "@/dominio/contacto";
+import type { ResultadoSimple } from "@/dominio/resultado";
+import { FormularioContactoClub } from "./formulario-contacto-club";
 
 /** «Contacto y redes» de la ficha de un club, igual en su panel y en el del Super Admin. */
 export function SeccionContactoClub({
   contacto,
   guardar,
 }: {
-  contacto: Contacto;
-  guardar: (formData: FormData) => Promise<ResultadoGuardarContacto>;
+  contacto: ContactoClub;
+  guardar: (formData: FormData) => Promise<ResultadoSimple>;
 }) {
   return (
     <section

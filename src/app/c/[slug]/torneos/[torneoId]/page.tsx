@@ -80,7 +80,8 @@ export default async function PaginaTorneo({
   if (!torneo) notFound();
   const puedeGestionar = permisoEsClubWide(efectivos, PERMISO_GESTIONAR_TORNEOS);
   const esCreador = torneo.clubId === club.id;
-  const deportes = esCreador
+  const enFormulario = pestana === "general" || pestana === "puntuacion";
+  const deportes = esCreador && enFormulario
     ? await deportesParaTorneoDelClub(club.id, torneo.deporteId)
     : [];
   const participantes =
@@ -161,7 +162,7 @@ export default async function PaginaTorneo({
             volverHref={`/c/${club.slug}/torneos`}
           />
         ) : null}
-        {esCreador && (pestana === "general" || pestana === "puntuacion") ? (
+        {esCreador && enFormulario ? (
           <FormularioTorneo
             pestana={pestana}
             deportes={deportes}
