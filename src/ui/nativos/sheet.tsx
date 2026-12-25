@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/ui/nativos/button"
+import { CLASE_FONDO_DE_CAPA } from "@/ui/nativos/capas"
 import { XIcon } from "lucide-react"
 
 function Sheet({
@@ -38,10 +39,7 @@ function SheetOverlay({
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-50 bg-black/30 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className
-      )}
+      className={cn(CLASE_FONDO_DE_CAPA, className)}
       {...props}
     />
   )

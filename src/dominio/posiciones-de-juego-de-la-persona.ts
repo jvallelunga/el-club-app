@@ -40,7 +40,7 @@ export function errorAlSumarPosicionDeLaPersona(input: {
   if (!input.estuvoEnPlantel) return SIN_PLANTEL;
   if (!input.deporteEditable) return SOLO_LECTURA;
   if (!input.mismoDeporte) return "Esa posición de juego no es de este deporte.";
-  if (!input.ofrecida) return "Esa posición de juego ya no se ofrece.";
+  if (!input.ofrecida) return "Esa posición de juego ya no está en el catálogo.";
   if (input.yaLaTiene) return "Esa posición de juego ya está en la lista.";
   return null;
 }

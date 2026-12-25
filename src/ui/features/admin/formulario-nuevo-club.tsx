@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
@@ -57,7 +56,6 @@ export function FormularioNuevoClubReal({
   despuesDeGuardar = "/super-admin/clubes",
   cancelarHref,
   deportesCatalogo = [],
-  deportesDelClub,
   accionEliminar,
 }: {
   crear: (formData: FormData) => Promise<ResultadoCrearClubCliente>;
@@ -67,8 +65,6 @@ export function FormularioNuevoClubReal({
   despuesDeGuardar?: string;
   cancelarHref?: string;
   deportesCatalogo?: readonly DeporteElegible[];
-  /** Al editar, cierra la columna de campos. Va fuera del <form>: guarda al instante. */
-  deportesDelClub?: ReactNode;
   /** Va a la izquierda de la barra inferior. */
   accionEliminar?: ReactNode;
 }) {
@@ -100,7 +96,6 @@ export function FormularioNuevoClubReal({
   const [dominioBase, setDominioBase] = useState(inicial?.dominioBase ?? "");
   const [deportesElegidos, setDeportesElegidos] = useState<string[]>([]);
   const [intento, setIntento] = useState(false);
-  const [previewAbierta, setPreviewAbierta] = useState(true);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -189,7 +184,7 @@ export function FormularioNuevoClubReal({
 
   return (
     <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="min-w-0">
         <form
           id="formulario-club"
           onSubmit={enviar}
@@ -498,7 +493,7 @@ export function FormularioNuevoClubReal({
           {!esEdicion && deportesCatalogo.length > 0 ? (
             <SeleccionDeDeportes
               titulo="Deportes habilitados"
-              ayuda="El Super Admin habilita los deportes al crear el club. Después se pueden cambiar desde la ficha o desde Deportes del club."
+              ayuda="El Super Admin habilita los deportes al crear el club. Después se pueden cambiar en la pestaña Deportes de la ficha del club."
               deportes={deportesCatalogo}
               elegidos={deportesElegidos}
               onCambiar={setDeportesElegidos}
@@ -526,35 +521,20 @@ export function FormularioNuevoClubReal({
             />
           </div>
         </form>
-        {deportesDelClub}
       </div>
 
-      <div className="flex flex-col gap-3 md:sticky md:top-20 md:max-h-[calc(100dvh-10.75rem)] md:overflow-y-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-11.25rem)]">
-        <button
-          type="button"
-          onClick={() => setPreviewAbierta((abierta) => !abierta)}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm font-medium md:hidden"
-        >
-          {previewAbierta ? (
-            <EyeOff className="size-4" />
-          ) : (
-            <Eye className="size-4" />
-          )}
-          {previewAbierta ? "Ocultar vista previa" : "Ver vista previa"}
-        </button>
-        <div className={previewAbierta ? "block" : "hidden md:block"}>
-          <VistaPreviaClub
-            nombre={nombre}
-            slug={slug}
-            escudo={escudo}
-            colorPrincipal={normalizarHex(marca) ?? COLOR_MARCA_VACIO}
-            color2={color2}
-            paleta={paleta}
-            paletaOscuro={paletaOscuro}
-            empiezaEnOscuro={modoColor === "fijo-oscuro"}
-            dominioBase={dominioBase}
-          />
-        </div>
+      <div className="md:sticky md:top-20 md:max-h-[calc(100dvh-10.75rem)] md:overflow-y-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-11.25rem)]">
+        <VistaPreviaClub
+          nombre={nombre}
+          slug={slug}
+          escudo={escudo}
+          colorPrincipal={normalizarHex(marca) ?? COLOR_MARCA_VACIO}
+          color2={color2}
+          paleta={paleta}
+          paletaOscuro={paletaOscuro}
+          empiezaEnOscuro={modoColor === "fijo-oscuro"}
+          dominioBase={dominioBase}
+        />
       </div>
     </div>
   );

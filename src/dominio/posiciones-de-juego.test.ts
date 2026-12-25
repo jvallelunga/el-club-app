@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   POSICIONES_RUGBY,
   deporteRecibePrecargaDeRugby,
-  errorAlBorrarPosicion,
+  altaDePosicion,
+  errorAlRenombrarPosicion,
   nombrePosicionNormalizado,
+  ordenAlFinal,
   posicionesOrdenadas,
+  posicionesVigentes,
   reordenarPosiciones,
   validarNombrePosicion,
 } from "./posiciones-de-juego";
@@ -71,17 +74,38 @@ describe("orden del catálogo", () => {
   });
 });
 
-describe("borrar una posición de juego", () => {
-  it("deja borrar si nadie la tiene y no hay historial", () => {
-    expect(errorAlBorrarPosicion({ enUso: false, enHistorial: false })).toBeNull();
+describe("posiciones eliminadas que alguien tiene", () => {
+  const pilar = { id: "1", nombre: "Pilar", orden: 1, ofrecida: true };
+  const wingEliminada = { id: "2", nombre: "Wing", orden: 4, ofrecida: false };
+  const existentes = [pilar, wingEliminada];
+
+  it("no están en el catálogo de hoy", () => {
+    expect(posicionesVigentes(existentes)).toEqual([pilar]);
   });
 
-  it("no borra si está en una lista o en el historial", () => {
-    expect(errorAlBorrarPosicion({ enUso: true, enHistorial: false })).toBe(
-      "No se puede borrar: está en la lista de alguna persona. Dejala de ofrecer.",
+  it("una nueva va después de la última, aunque haya huecos en el orden", () => {
+    expect(ordenAlFinal([])).toBe(1);
+    expect(ordenAlFinal([pilar, { ...wingEliminada, ofrecida: true }])).toBe(5);
+  });
+
+  it("sumar una con el nombre de una eliminada recupera la misma", () => {
+    expect(altaDePosicion(" wing ", existentes)).toEqual({ tipo: "recuperar", id: "2" });
+    expect(altaDePosicion("Centro", existentes)).toEqual({ tipo: "crear" });
+  });
+
+  it("no suma una que ya está en el catálogo", () => {
+    expect(altaDePosicion("pilar", existentes)).toEqual({
+      tipo: "error",
+      error: "Ya hay una posición de juego con ese nombre en este deporte.",
+    });
+  });
+
+  it("al renombrar, avisa si el nombre es de otra o de una eliminada", () => {
+    expect(errorAlRenombrarPosicion("PILAR", existentes, "1")).toBeNull();
+    expect(errorAlRenombrarPosicion("Centro", existentes, "1")).toBeNull();
+    expect(errorAlRenombrarPosicion("Pilar", existentes, "3")).toBe(
+      "Ya hay una posición de juego con ese nombre en este deporte.",
     );
-    expect(errorAlBorrarPosicion({ enUso: false, enHistorial: true })).toBe(
-      "No se puede borrar: quedó en el historial. Dejala de ofrecer.",
-    );
+    expect(errorAlRenombrarPosicion("Wing", existentes, "1")).toContain("se eliminó");
   });
 });

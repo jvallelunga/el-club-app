@@ -19,7 +19,7 @@ describe("lista de posiciones de juego de la Persona", () => {
     ).toBe("Solo se cargan posiciones de juego a quien alguna vez estuvo en un plantel de ese deporte.");
   });
 
-  it("no suma una posición que se dejó de ofrecer", () => {
+  it("no suma una posición eliminada del catálogo", () => {
     expect(
       errorAlSumarPosicionDeLaPersona({
         estuvoEnPlantel: true,
@@ -28,10 +28,10 @@ describe("lista de posiciones de juego de la Persona", () => {
         yaLaTiene: false,
         mismoDeporte: true,
       }),
-    ).toBe("Esa posición de juego ya no se ofrece.");
+    ).toBe("Esa posición de juego ya no está en el catálogo.");
   });
 
-  it("deja quitar una posición que ya no se ofrece", () => {
+  it("deja quitar una posición eliminada del catálogo", () => {
     expect(
       errorAlQuitarPosicionDeLaPersona({
         estuvoEnPlantel: true,

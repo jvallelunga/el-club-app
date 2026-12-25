@@ -20,7 +20,7 @@ export default async function PaginaNuevoDeporte() {
       activo="deportes"
     >
       <SeccionDePanel
-        descripcion="Lo ven todos los clubes. El deporte no tiene condición: la tienen la actividad y la división. Los formatos y las posiciones de juego se cargan después de guardarlo."
+        descripcion="Lo ven todos los clubes. El deporte no tiene condición: la tienen la actividad y la división. Las posiciones de juego se cargan después de guardarlo."
       >
         <FormularioDeporte
           guardar={crearDeporte}

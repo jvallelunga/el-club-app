@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/ui/nativos/button"
+import { CLASE_FONDO_DE_CAPA, contenedorDePaleta } from "@/ui/nativos/capas"
 import { XIcon } from "lucide-react"
 
 function Dialog({
@@ -19,14 +20,6 @@ function DialogTrigger({
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
-/** El portal sale del árbol; se ancla a la paleta más interna para no perder el acento del club. */
-function contenedorPaletaDialogo(): HTMLElement | undefined {
-  if (typeof document === "undefined") return undefined
-  const paletas = document.querySelectorAll("[data-paleta]")
-  const ultima = paletas[paletas.length - 1]
-  return ultima instanceof HTMLElement ? ultima : undefined
-}
-
 function DialogPortal({
   container,
   ...props
@@ -34,7 +27,7 @@ function DialogPortal({
   return (
     <DialogPrimitive.Portal
       data-slot="dialog-portal"
-      container={container ?? contenedorPaletaDialogo()}
+      container={container ?? contenedorDePaleta()}
       {...props}
     />
   )
@@ -53,10 +46,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className
-      )}
+      className={cn(CLASE_FONDO_DE_CAPA, className)}
       {...props}
     />
   )

@@ -5,7 +5,7 @@ Un **club no afiliado** es un club que no usa la app. Solo el nombre es obligato
 ## Crear uno al armar el torneo
 
 1. Abrí el torneo desde **Torneos**.
-2. En **Equipos**, tocá **Crear un club no afiliado**.
+2. En la pestaña **Equipos participantes**, tocá **Crear un club no afiliado**.
 3. Completá **Nombre**.
 4. Si querés, sumá **Escudo opcional**, **Color principal**, **Segundo color**, **Teléfono**, **Email**, **Dirección**, **Web** y **Ubicación**.
    A la izquierda del campo del escudo ves la imagen elegida o, si no hay, las iniciales del club con sus colores.
@@ -17,7 +17,7 @@ Se carga solo el deporte de ese torneo.
 
 ## Editar
 
-1. En la ficha del torneo, en la fila del club, tocá **Editar**.
+1. En la ficha del torneo, en la pestaña **Equipos participantes**, buscá la fila del club y tocá **Editar**.
 2. Cambiá los datos y tocá **Guardar club**. Si hay escudo, **Quitar**, al lado, lo saca al guardar.
 
 ## Notas

@@ -2,7 +2,7 @@
 
 El creador carga cada partido con fecha, hora, lugar y dos participantes. El resultado corto son los puntos de cada lado y, en rugby, los tries. Lo envía el club que juega y lo confirma el creador. La **Tabla de posiciones** usa los resultados confirmados y las no presentaciones.
 
-En la ficha del torneo, **Partidos** lista cada cruce. Si no hay, dice «Todavía no hay partidos.» Tocá uno para abrir la ficha. Si no hay ninguno elegido, dice «Elegí un partido.»
+En la ficha del torneo, la pestaña **Partidos** lista cada cruce. Si no hay, dice «Todavía no hay partidos.» Tocá uno para abrir la ficha. Si no hay ninguno elegido, dice «Elegí un partido.»
 
 ## Cargar un partido
 
@@ -48,7 +48,7 @@ Un equipo que se bajó después de jugar sigue en la tabla. El creador marca com
 
 ## Tabla de posiciones
 
-Abajo está la **Tabla de posiciones**. Las columnas son **Participante**, **PJ**, **PG**, **PE**, **PP**, **TF**, **TC**, **Bonus** y **Pts**. En rugby también está **Tries**. Si todavía no hay participantes, dice «Todavía no hay participantes.»
+Al final de la pestaña **Partidos** está la **Tabla de posiciones**. Las columnas son **Participante**, **PJ**, **PG**, **PE**, **PP**, **TF**, **TC**, **Bonus** y **Pts**. En rugby también está **Tries**. Si todavía no hay participantes, dice «Todavía no hay participantes.»
 
 La tabla se recalcula si cambian la puntuación o el desempate. Un torneo de un año anterior muestra la tabla y no se edita.
 

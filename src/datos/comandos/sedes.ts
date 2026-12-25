@@ -69,6 +69,7 @@ function revalidarClub(slug: string) {
   revalidatePath(`/c/${slug}`);
   revalidatePath(`/c/${slug}/club/general`);
   revalidatePath(`/c/${slug}/club/sedes`);
+  revalidatePath(`/super-admin/clubes/${slug}`);
 }
 
 export async function actualizarContactoClub(
