@@ -32,7 +32,11 @@ export const metadata: Metadata = {
   title: "El Club App",
   description: "App del club para organizar torneos y el día a día del club.",
   appleWebApp: { capable: true, title: "El Club App", statusBarStyle: "default" },
-  icons: { apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" } },
+  // Al declarar uno, Next deja de sumar `icon.svg` por su cuenta.
+  icons: {
+    icon: { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
   other: { google: "notranslate" },
 };
 

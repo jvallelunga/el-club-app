@@ -70,28 +70,17 @@ export function ProveedorCambiosSinGuardar({ children }: { children: ReactNode }
       : null;
   }, [hayCambios, ruta, parametros]);
 
-  useEffect(() => {
-    if (!hayCambios) return;
-
-    const sePierden = (actual: string, destino: string) =>
+  const sePierden = useCallback(
+    (actual: string, destino: string) =>
       saleDeLaPantalla(actual, destino) &&
-      [...formularios.current.values()].some((conservaEn) => !conservaEn?.(new URL(destino)));
+      [...formularios.current.values()].some((conservaEn) => !conservaEn?.(new URL(destino))),
+    [],
+  );
 
-    // Con el evento cancelado, el `Link` de Next no navega; el menú que lo
-    // contiene se cierra igual.
-    const alTocar = (evento: MouseEvent) => {
-      if (evento.defaultPrevented || evento.button !== 0) return;
-      if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
-      if (!(evento.target instanceof Element)) return;
-      const enlace = evento.target.closest("a[href]");
-      if (!(enlace instanceof HTMLAnchorElement)) return;
-      if ((enlace.target && enlace.target !== "_self") || enlace.hasAttribute("download")) return;
-      if (!sePierden(window.location.href, enlace.href)) return;
-      evento.preventDefault();
-      const { pathname, search, hash } = new URL(enlace.href);
-      setSeguirSaliendo({ accion: () => router.push(`${pathname}${search}${hash}`) });
-    };
-
+  // «Atrás» y «adelante». Se escucha desde el montaje y no solo cuando hay
+  // cambios: los avisos de `window` llegan en el orden en que se anotaron, y este
+  // efecto corre antes que el del router de Next, que está más arriba en el árbol.
+  useEffect(() => {
     // Cuando llega el aviso, la URL ya cambió. Se vuelve a poner la entrada de
     // esta pantalla encima de la de destino, así salir es siempre un «atrás».
     const alVolver = (evento: PopStateEvent) => {
@@ -110,6 +99,27 @@ export function ProveedorCambiosSinGuardar({ children }: { children: ReactNode }
         },
       });
     };
+    window.addEventListener("popstate", alVolver);
+    return () => window.removeEventListener("popstate", alVolver);
+  }, [sePierden]);
+
+  useEffect(() => {
+    if (!hayCambios) return;
+
+    // Con el evento cancelado, el `Link` de Next no navega; el menú que lo
+    // contiene se cierra igual.
+    const alTocar = (evento: MouseEvent) => {
+      if (evento.defaultPrevented || evento.button !== 0) return;
+      if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+      if (!(evento.target instanceof Element)) return;
+      const enlace = evento.target.closest("a[href]");
+      if (!(enlace instanceof HTMLAnchorElement)) return;
+      if ((enlace.target && enlace.target !== "_self") || enlace.hasAttribute("download")) return;
+      if (!sePierden(window.location.href, enlace.href)) return;
+      evento.preventDefault();
+      const { pathname, search, hash } = new URL(enlace.href);
+      setSeguirSaliendo({ accion: () => router.push(`${pathname}${search}${hash}`) });
+    };
 
     const alCerrar = (evento: BeforeUnloadEvent) => {
       evento.preventDefault();
@@ -117,14 +127,12 @@ export function ProveedorCambiosSinGuardar({ children }: { children: ReactNode }
     };
 
     window.addEventListener("click", alTocar, true);
-    window.addEventListener("popstate", alVolver, true);
     window.addEventListener("beforeunload", alCerrar);
     return () => {
       window.removeEventListener("click", alTocar, true);
-      window.removeEventListener("popstate", alVolver, true);
       window.removeEventListener("beforeunload", alCerrar);
     };
-  }, [hayCambios, router]);
+  }, [hayCambios, router, sePierden]);
 
   return (
     <GuardiaContext.Provider value={guardia}>
