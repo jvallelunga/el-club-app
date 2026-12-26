@@ -11,6 +11,7 @@ import { hayConfiguracionSupabase } from "@/datos/env-supabase";
 import { sesionDelPedido } from "@/datos/consultas/sesion";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
+import { ProveedorCambiosSinGuardar } from "@/ui/compartidos/cambios-sin-guardar";
 import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 import { paletaProducto } from "@/ui/fundamentos/tema";
@@ -95,7 +96,7 @@ export default async function RootLayout({
                       <SelectorTema />
                     </div>
                   )}
-                  {children}
+                  <ProveedorCambiosSinGuardar>{children}</ProveedorCambiosSinGuardar>
                 </ProveedorConsulta>
               </ProveedorCuenta>
             </ProveedorAparienciaClub>

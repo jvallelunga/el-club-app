@@ -12,7 +12,8 @@ import {
 
 /**
  * Confirmación antes de borrar. Es regla de toda la app: siempre que se borra
- * algo, se pide confirmación con este diálogo.
+ * algo, se pide confirmación con este diálogo. También avisa antes de perder
+ * cambios sin guardar.
  *
  * Quien lo usa maneja el estado: lo abre, corre la acción en `onConfirmar` y
  * lo cierra cuando termina. Mientras `pendiente`, no se puede cerrar ni
@@ -24,7 +25,8 @@ export function DialogoConfirmar({
   titulo,
   children,
   accion,
-  accionPendiente,
+  accionPendiente = accion,
+  cancelar = "Cancelar",
   pendiente = false,
   error,
   onConfirmar,
@@ -37,7 +39,9 @@ export function DialogoConfirmar({
   /** El texto del botón, por ejemplo «Borrar deporte». */
   accion: string;
   /** El texto del botón mientras corre, por ejemplo «Borrando…». */
-  accionPendiente: string;
+  accionPendiente?: string;
+  /** El texto del botón que lo cierra sin hacer nada. */
+  cancelar?: string;
   pendiente?: boolean;
   /** Un error de la acción, que se muestra sin cerrar el diálogo. */
   error?: string | null;
@@ -72,7 +76,7 @@ export function DialogoConfirmar({
             onClick={onCerrar}
             disabled={pendiente}
           >
-            Cancelar
+            {cancelar}
           </Button>
           <Button
             type="button"
