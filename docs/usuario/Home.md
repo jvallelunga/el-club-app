@@ -8,6 +8,7 @@ Cómo usar la app de tu club.
 - [Ver el inicio del club](Ver-el-inicio-del-club)
 - [Cambiar la estética del club](Cambiar-la-estetica-del-club)
 - [Elegir el modo de color](Elegir-el-modo-de-color)
+- [Guardar los cambios](Guardar-los-cambios)
 - [Cargar las instalaciones de una sede](Cargar-las-instalaciones-de-una-sede)
 - [Gestionar personas](Gestionar-personas)
 - [Registrar lesiones](Registrar-lesiones)
@@ -41,6 +42,7 @@ Cómo usar la app de tu club.
 - [Entrar con un rol](Entrar-con-un-rol)
 - [Ver el inicio del club](Ver-el-inicio-del-club)
 - [Elegir el modo de color](Elegir-el-modo-de-color)
+- [Guardar los cambios](Guardar-los-cambios)
 - [Ver quién está lesionado](Ver-lesionados-activos)
 - [Registrar lesiones](Registrar-lesiones)
 - [Cargar las posiciones de juego](Cargar-las-posiciones-de-juego)
@@ -52,3 +54,4 @@ Cómo usar la app de tu club.
 ## Público
 
 - [Ingresar a la app](Ingresar-a-la-app)
+- [Agregar la app al celular](Agregar-la-app-al-celular)

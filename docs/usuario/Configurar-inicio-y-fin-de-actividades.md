@@ -8,8 +8,8 @@ El **inicio y fin de actividades** es el período de la **división-año** duran
 2. Tocá el nombre de la división.
 3. En **Año**, elegí el año. Al lado del selector ves el período efectivo (por ejemplo «Del 01/01/2026 al 31/12/2026»).
 4. Si el año se puede editar (en curso o futuro, y la división no está archivada), tocá **Editar período**.
-5. Completá **Inicio de actividades** y **Fin de actividades**, ambas de ese año, con el inicio anterior o igual al fin. Tocá **Guardar**.
-6. Para volver al año calendario completo, borrá las dos fechas y tocá **Guardar**.
+5. Completá **Inicio de actividades** y **Fin de actividades**, ambas de ese año, con el inicio anterior o igual al fin. Tocá **Guardar cambios**.
+6. Para volver al año calendario completo, borrá las dos fechas y tocá **Guardar cambios**.
 
 Sin fechas propias, el período efectivo es del 1 de enero al 31 de diciembre de ese año.
 

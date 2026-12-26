@@ -15,7 +15,7 @@ Si podés ver planes y esa sesión ya tiene uno, en las [sesiones de la divisió
 
 ## Armar uno
 
-1. En **Planes**, tocá **Armar plan** en la barra de arriba. La pantalla se llama **Armar plan del día**.
+1. En **Planes**, tocá **Armar plan** en la barra de arriba (en el celular, en la de abajo). La pantalla se llama **Armar plan del día**.
 2. Elegí la **Fecha**.
 3. En **Divisiones**, marcá una o varias. La ayuda dice: «Un plan puede abarcar varias divisiones. Cada una se vincula a su sesión de esa fecha.»
 4. Si la división tiene una sola sesión ese día, la pantalla dice «Se vincula a la sesión de» y el horario. Si tiene más de una, en **Sesión de** y el nombre de la división elegí el horario, o dejá **Elegí la sesión** hasta elegirla.

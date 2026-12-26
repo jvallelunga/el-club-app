@@ -13,7 +13,7 @@ La pantalla se llama **Actividades y divisiones**. Dice que cada actividad agrup
 
 ## Crear una actividad
 
-1. Tocá **Nueva actividad** en la barra de arriba.
+1. Tocá **Nueva actividad** en la barra de arriba (en el celular, en la de abajo).
 2. Completá el **Nombre** (no se puede repetir en ese deporte de tu club).
 3. Si el deporte tiene formatos, elegí el **Formato (opcional)**. Podés dejar **Sin formato**.
 4. En **Condición**, armá la **Condición de la actividad** con **Chequeo**: **Sexo**, **Edad que cumple en el año** o **Año de nacimiento**. Sin chequeos, la cumple cualquier persona. Cómo se lee una condición está en [Ver los deportes del club](Elegir-los-deportes-del-club).
@@ -36,8 +36,8 @@ El plantel está en [Armar el plantel de una división](Armar-el-plantel-de-una-
 
 ## Editar o reordenar
 
-1. En la actividad, tocá el lápiz (**Editar** y el nombre). Cambiá el **Nombre**, el **Formato (opcional)** o la condición y tocá **Guardar**.
-2. En la división, tocá el lápiz. Cambiá el **Nombre** o la condición y tocá **Guardar**.
+1. En la actividad, tocá el lápiz (**Editar** y el nombre). Cambiá el **Nombre**, el **Formato (opcional)** o la condición y tocá **Guardar cambios**.
+2. En la división, tocá el lápiz. Cambiá el **Nombre** o la condición y tocá **Guardar cambios**.
 3. Con las flechas **Subir** y **Bajar** definís el orden de las divisiones dentro de la actividad.
 
 **Buscar**, arriba, encuentra una actividad o una división por su nombre. Mientras buscás no aparecen las flechas de orden.

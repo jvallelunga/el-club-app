@@ -20,7 +20,7 @@ Una sesión del esquema que cambiaste lleva **Modificada**. Un entrenamiento ext
 1. En la fila, tocá **Acciones** y después **Reprogramar**.
 2. El panel se llama **Reprogramar sesión** y la fecha. Dice que cambia solo esta fecha y que el resto del esquema sigue igual.
 3. Completá **Fecha** (dentro del año; puede quedar fuera del [período de actividades](Configurar-inicio-y-fin-de-actividades)), **Desde**, **Hasta** y el **Lugar**: **Instalación del club** (con **Sede**, **Instalación** y **Nota** opcional) o **Lugar externo** (**Nombre** obligatorio y **Link de Google Maps** opcional).
-4. Tocá **Guardar**.
+4. Tocá **Guardar cambios**.
 
 La sesión queda **Modificada**. Las demás del esquema no cambian.
 
@@ -48,7 +48,7 @@ La fila lleva **Extra**.
 
 ## Cancha compartida
 
-Si la sesión coincide en fecha, instalación y horario con una sesión no suspendida de otra división-año del club, la fila y el formulario dicen «Comparte cancha con …». **Guardar** sigue habilitado. Un lugar externo no avisa. Una sesión suspendida no ocupa la cancha. Que una termine cuando la otra empieza no cuenta.
+Si la sesión coincide en fecha, instalación y horario con una sesión no suspendida de otra división-año del club, la fila y el formulario dicen «Comparte cancha con …». Se puede guardar igual. Un lugar externo no avisa. Una sesión suspendida no ocupa la cancha. Que una termine cuando la otra empieza no cuenta.
 
 Cada división-año tiene sus propias sesiones. Si dos divisiones entrenan juntas, cada una carga la suya.
 

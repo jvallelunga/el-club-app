@@ -15,7 +15,7 @@ Esto lo hace el creador. Hacen falta al menos dos participantes.
 
 ## Editar o eliminar
 
-En la ficha, **Editar partido** cambia fecha, hora y lugar. Tocá **Guardar partido**.
+En la ficha, **Editar partido** cambia fecha, hora y lugar. Tocá **Guardar cambios**.
 
 Con resultado confirmado, o con una propuesta pendiente, no se cambian local y visitante. Para cambiarlos, primero hay que borrar el resultado.
 

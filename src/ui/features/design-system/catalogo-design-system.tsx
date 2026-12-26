@@ -115,6 +115,7 @@ import type { PersonaEnFicha } from "@/dominio/personas";
 import { PersonasMasterDetail } from "@/ui/features/personas/personas-master-detail";
 import { PersonasConLesion } from "@/ui/features/personas/personas-con-lesion";
 import { AdminsDelClub } from "@/ui/features/admin/admins-del-club";
+import { DialogoSalirSinGuardar, useCambios } from "@/ui/compartidos/cambios-sin-guardar";
 import { PestanasDeSeccion } from "@/ui/compartidos/pestanas-de-seccion";
 import type { PersonaEnLista } from "@/dominio/lista-personas";
 import type { FichaDeLesiones } from "@/dominio/lesiones";
@@ -715,7 +716,8 @@ export function CatalogoDesignSystem() {
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-2xl uppercase">Posiciones de juego</h2>
           <p className="text-sm text-muted-foreground">
-            Lista del catálogo de un deporte: orden, nombre y acciones en la misma fila.
+            Lista con orden propio: se arrastra del asa o se mueve con las flechas. El menú de cada
+            fila renombra y elimina. El alta y el cambio de nombre van en un diálogo.
           </p>
           <ListaPosicionesDeJuego
             deporteId="rugby"
@@ -1654,20 +1656,21 @@ export function CatalogoDesignSystem() {
               }}
             >
               <ShellAdmin
-                titulo="Crear club"
+                titulo="Rugby"
                 subtitulo="Super Admin"
-                atras={{ href: "/super-admin/clubes", etiqueta: "Volver a clubes" }}
+                atras={{ href: "/super-admin/deportes", etiqueta: "Volver a deportes" }}
                 accion={
-                  <Button type="button">Nuevo deporte</Button>
+                  <Button type="button">Nueva posición</Button>
                 }
                 paneles={{ esSuperAdmin: true, clubes: [] }}
-                activo="clubes"
+                activo="deportes"
                 llenarMarco
               >
                 <p className="text-sm text-muted-foreground">
-                  Panel del Super Admin. En una pantalla de adentro, el
-                  breadcrumb muestra el camino y cada nivel de arriba es un
-                  link. El avatar abre la configuración de la cuenta.
+                  Panel del Super Admin. En escritorio, la acción de la lista va
+                  arriba a la derecha y el breadcrumb muestra el camino. En el
+                  celular, la acción va en la barra de abajo y arriba queda una
+                  fila: menú, volver, título y avatar.
                 </p>
               </ShellAdmin>
             </ProveedorCuenta>
@@ -1871,8 +1874,46 @@ function EjemploDeListadosYFormularios() {
             <p>Esta acción no se puede deshacer.</p>
           </BotonEliminar>
         </div>
+        <EjemploCambiosSinGuardar />
       </div>
     </section>
+  );
+}
+
+/** Usa el aviso real: con el nombre cambiado, tocar un link de la página pregunta. */
+function EjemploCambiosSinGuardar() {
+  const [nombre, setNombre] = useState("Club Ejemplo");
+  const [avisando, setAvisando] = useState(false);
+  const { hayCambios, marcarGuardado } = useCambios(nombre);
+  return (
+    <SeccionDeFormulario titulo="Cambios sin guardar">
+      <p className="text-sm text-muted-foreground">
+        Guardar cambios se habilita si hay algo distinto de lo guardado, y salir con cambios
+        pregunta antes.
+      </p>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="catalogo-cambios">Nombre</Label>
+        <Input
+          id="catalogo-cambios"
+          className={CLASE_CAMPO}
+          value={nombre}
+          onChange={(evento) => setNombre(evento.target.value)}
+        />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" disabled={!hayCambios} onClick={() => marcarGuardado()}>
+          Guardar cambios
+        </Button>
+        <Button type="button" variant="outline" onClick={() => setAvisando(true)}>
+          Ver el aviso
+        </Button>
+      </div>
+      <DialogoSalirSinGuardar
+        abierto={avisando}
+        onSeguirEditando={() => setAvisando(false)}
+        onSalir={() => setAvisando(false)}
+      />
+    </SeccionDeFormulario>
   );
 }
 

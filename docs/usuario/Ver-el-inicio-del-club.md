@@ -19,4 +19,4 @@ El **Inicio** es la primera pantalla del panel de tu club. Muestra un resumen de
 - **Jugadores** se puede tocar solo si tenés permiso para ver todas las Personas.
 - Las sesiones suspendidas no entran en **Sesiones** ni en **Próximas sesiones**.
 - El corte de fecha y hora es el de Argentina.
-- En las pantallas de adentro de una sección, la barra de arriba muestra el camino, por ejemplo **Torneos / Nuevo torneo**. Tocá un nivel anterior para volver a esa pantalla.
+- En las pantallas de adentro de una sección, la barra de arriba muestra el camino, por ejemplo **Torneos / Nuevo torneo**. Tocá un nivel anterior para volver a esa pantalla. En el celular se ve solo el título: para volver, tocá la flecha de la izquierda.
