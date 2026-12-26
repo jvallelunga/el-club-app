@@ -21,7 +21,10 @@ function normalizar(valor: unknown): unknown {
   }
   if (Array.isArray(valor)) return valor.map(normalizar);
   if (typeof valor === "object") {
-    return Object.entries(valor).map(([clave, item]) => [clave, normalizar(item)]);
+    return Object.entries(valor)
+      .map(([clave, item]) => [clave, normalizar(item)] as const)
+      .filter(([, item]) => item !== "")
+      .sort(([a], [b]) => (a < b ? -1 : 1));
   }
   return valor;
 }

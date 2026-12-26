@@ -18,6 +18,11 @@ describe("huella", () => {
   it("un campo vacío es lo mismo como texto vacío, null o sin cargar", () => {
     expect(huella({ web: "" })).toBe(huella({ web: null }));
     expect(huella({ web: "" })).toBe(huella({ web: undefined }));
+    expect(huella({ desde: 12, hasta: undefined })).toBe(huella({ desde: 12 }));
+  });
+
+  it("no importa en qué orden se cargaron los campos", () => {
+    expect(huella({ desde: 12, hasta: 15 })).toBe(huella({ hasta: 15, desde: 12 }));
   });
 
   it("no confunde un campo vacío con una casilla sin marcar o un cero", () => {

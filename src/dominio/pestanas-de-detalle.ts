@@ -25,6 +25,15 @@ export const PESTANAS_DEL_TORNEO = [
   { clave: "partidos", etiqueta: "Partidos" },
 ] as const;
 
+type PestanaDelTorneo = (typeof PESTANAS_DEL_TORNEO)[number]["clave"];
+
+/** General y Puntuación son un mismo formulario: pasar de una a otra no pierde lo cargado. */
+export function esDelFormularioDelTorneo(
+  pestana: PestanaDelTorneo,
+): pestana is "general" | "puntuacion" {
+  return pestana === "general" || pestana === "puntuacion";
+}
+
 /** La pestaña que pide la URL, o la primera si no pide ninguna de estas. */
 export function pestanaPedida<Clave extends string>(
   pestanas: readonly [Pestana<Clave>, ...Pestana<Clave>[]],

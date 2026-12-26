@@ -573,8 +573,9 @@ function FichaPartido({
           puedeEnviar={puedeEnviar}
           puedeConfirmar={edita}
           confirmado={confirmado}
-          onEnviar={(form) => {
-            if (enviar) correr(() => enviar(partido.id, form));
+          enviado={propuestaPropia !== undefined}
+          onEnviar={(form, alGuardar) => {
+            if (enviar) correr(() => enviar(partido.id, form), alGuardar);
           }}
           onConfirmar={(form, alGuardar) =>
             correr(() => confirmar(partido.id, form), alGuardar)
@@ -907,6 +908,7 @@ function FormularioMarcador({
   puedeEnviar,
   puedeConfirmar,
   confirmado,
+  enviado,
   onEnviar,
   onConfirmar,
 }: {
@@ -919,11 +921,15 @@ function FormularioMarcador({
   puedeEnviar: boolean;
   puedeConfirmar: boolean;
   confirmado: boolean;
-  onEnviar: (form: FormData) => void;
+  /** El club ya mandó su propuesta: reenviarla es editarla. */
+  enviado: boolean;
+  onEnviar: (form: FormData, alGuardar: () => void) => void;
   onConfirmar: (form: FormData, alGuardar: () => void) => void;
 }) {
-  // Una propuesta se confirma tal cual llegó; un resultado confirmado solo se guarda si cambió.
-  const { formulario, hayCambios, marcarGuardado } = useCambiosDeFormulario({ activo: confirmado });
+  // Una propuesta se confirma tal cual llegó; lo ya confirmado o enviado se guarda si cambió.
+  const { formulario, hayCambios, marcarGuardado } = useCambiosDeFormulario({
+    activo: confirmado || enviado,
+  });
   return (
     <form
       ref={formulario}
@@ -933,7 +939,7 @@ function FormularioMarcador({
         const form = new FormData(evento.currentTarget);
         const accion = (evento.nativeEvent as SubmitEvent).submitter;
         if (accion instanceof HTMLButtonElement && accion.value === "enviar") {
-          onEnviar(form);
+          onEnviar(form, marcarGuardado);
           return;
         }
         onConfirmar(form, marcarGuardado);
@@ -971,7 +977,7 @@ function FormularioMarcador({
       </div>
       <div className="flex flex-wrap gap-2">
         {puedeEnviar ? (
-          <Button type="submit" name="accion" value="enviar" disabled={pendiente}>
+          <Button type="submit" name="accion" value="enviar" disabled={pendiente || (enviado && !hayCambios)}>
             Enviar resultado
           </Button>
         ) : null}

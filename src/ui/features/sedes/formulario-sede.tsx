@@ -15,7 +15,7 @@ export type ResultadoGuardarSede =
   | { ok: false; error: string };
 
 /** Editar el predio cambia la URL de esta pantalla, con el formulario puesto. */
-const enLaMismaSede = (destino: URL) => destino.pathname === window.location.pathname;
+const enLaMismaSede = (destino: URL, actual: URL) => destino.pathname === actual.pathname;
 
 export function FormularioSede({
   inicial,

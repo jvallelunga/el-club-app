@@ -576,7 +576,7 @@ function FormularioActividad({
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
   const esNueva = inicial.id === null;
-  const { hayCambios } = useCambios({ nombre, condicion, formatoId }, { activo: !esNueva });
+  const { hayCambios } = useCambios({ nombre, condicion, formatoId }, { activo: !esNueva && !pendiente });
   const condicionValida = validarCondicion(condicion).ok;
 
   function enviar(evento: React.FormEvent<HTMLFormElement>) {
@@ -704,7 +704,7 @@ function FormularioDivision({
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
   const esNueva = inicial.id === null;
-  const { hayCambios } = useCambios({ nombre, condicion }, { activo: !esNueva });
+  const { hayCambios } = useCambios({ nombre, condicion }, { activo: !esNueva && !pendiente });
   const condicionValida = validarCondicion(condicion).ok;
 
   function enviar(evento: React.FormEvent<HTMLFormElement>) {

@@ -15,8 +15,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { huella, huellaDeFormulario, saleDeLaPantalla } from "@/dominio/cambios-sin-guardar";
 import { DialogoConfirmar } from "./dialogo-confirmar";
 
-/** Si al ir a `destino` el formulario sigue montado con lo cargado. */
-type ConservaEn = (destino: URL) => boolean;
+/**
+ * Si al ir de `actual` a `destino` el formulario sigue montado con lo cargado. Al
+ * volver atrás, `window.location` ya es el destino: por eso `actual` viene aparte.
+ */
+type ConservaEn = (destino: URL, actual: URL) => boolean;
 
 type Guardia = {
   registrar: (id: string, conservaEn: ConservaEn | undefined) => () => void;
@@ -73,7 +76,9 @@ export function ProveedorCambiosSinGuardar({ children }: { children: ReactNode }
   const sePierden = useCallback(
     (actual: string, destino: string) =>
       saleDeLaPantalla(actual, destino) &&
-      [...formularios.current.values()].some((conservaEn) => !conservaEn?.(new URL(destino))),
+      [...formularios.current.values()].some(
+        (conservaEn) => !conservaEn?.(new URL(destino), new URL(actual)),
+      ),
     [],
   );
 

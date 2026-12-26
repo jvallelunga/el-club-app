@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CONDICION_VACIA, describirCondicion, type Condicion } from "@/dominio/condicion";
 import { aniosDelSelector } from "@/dominio/division-anio";
+import {
+  PESTANAS_DEL_TORNEO,
+  esDelFormularioDelTorneo,
+  pestanaPedida,
+} from "@/dominio/pestanas-de-detalle";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
   criteriosDesempateDisponibles,
@@ -39,11 +44,11 @@ import { Select } from "@/ui/nativos/select";
 const ID_FORMULARIO_TORNEO = "formulario-torneo";
 
 /** General y Puntuación son el mismo formulario: pasar de una a otra no pierde lo cargado. */
-function siguePuestoEn(destino: URL): boolean {
-  const pestana = destino.searchParams.get("pestana") ?? "general";
+function siguePuestoEn(destino: URL, actual: URL): boolean {
+  const pestana = destino.searchParams.get("pestana") ?? undefined;
   return (
-    destino.pathname === window.location.pathname &&
-    (pestana === "general" || pestana === "puntuacion")
+    destino.pathname === actual.pathname &&
+    esDelFormularioDelTorneo(pestanaPedida(PESTANAS_DEL_TORNEO, pestana))
   );
 }
 

@@ -47,6 +47,7 @@ import {
 import { permisoEsClubWide } from "@/dominio/permisos-efectivos";
 import {
   PESTANAS_DEL_TORNEO,
+  esDelFormularioDelTorneo,
   pestanaPedida,
   pestanasConLink,
 } from "@/dominio/pestanas-de-detalle";
@@ -80,7 +81,7 @@ export default async function PaginaTorneo({
   if (!torneo) notFound();
   const puedeGestionar = permisoEsClubWide(efectivos, PERMISO_GESTIONAR_TORNEOS);
   const esCreador = torneo.clubId === club.id;
-  const enFormulario = pestana === "general" || pestana === "puntuacion";
+  const enFormulario = esDelFormularioDelTorneo(pestana);
   const deportes = esCreador && enFormulario
     ? await deportesParaTorneoDelClub(club.id, torneo.deporteId)
     : [];

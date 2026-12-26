@@ -29,6 +29,7 @@ import { deportesParaTorneoExterno, torneoExterno } from "@/datos/consultas/torn
 import { deporteRecibeReglasDeRugby } from "@/dominio/torneo";
 import {
   PESTANAS_DEL_TORNEO,
+  esDelFormularioDelTorneo,
   pestanaPedida,
   pestanasConLink,
 } from "@/dominio/pestanas-de-detalle";
@@ -53,7 +54,7 @@ export default async function PaginaTorneoExterno({
   const anioEnCurso = new Date().getFullYear();
   const torneo = await torneoExterno(torneoId, anioEnCurso);
   if (!torneo) notFound();
-  const enFormulario = pestana === "general" || pestana === "puntuacion";
+  const enFormulario = esDelFormularioDelTorneo(pestana);
   const deportes = enFormulario ? await deportesParaTorneoExterno() : [];
   const participantes =
     pestana === "equipos"

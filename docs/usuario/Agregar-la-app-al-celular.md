@@ -1,6 +1,6 @@
 # Agregar la app al celular
 
-Podés dejar El Club App en la pantalla de inicio del celular, con su ícono, y abrirla como cualquier otra app.
+Podés dejar El Club App en la pantalla de inicio del celular, con su ícono, y abrirla como cualquier otra app. Lo puede hacer cualquiera que use la app.
 
 ## En iPhone
 

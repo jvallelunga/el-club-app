@@ -116,7 +116,8 @@ export function FormularioNuevoClubReal({
   const [dominioBase, setDominioBase] = useState(inicial?.dominioBase ?? "");
   const [deportesElegidos, setDeportesElegidos] = useState<string[]>([]);
   const [datosContacto, setDatosContacto] = useState(contacto ?? SIN_CONTACTO);
-  const [intento, setIntento] = useState(false);
+  /** Cuántas veces se quiso guardar así: con errores, cada una los vuelve a mostrar. */
+  const [intentos, setIntentos] = useState(0);
   const [guardado, setGuardado] = useState(false);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -156,7 +157,7 @@ export function FormularioNuevoClubReal({
   });
   const erroresContacto = contacto ? validarContacto(datosContacto) : {};
   const hayErrores = Object.keys({ ...errores, ...erroresContacto }).length > 0;
-  const mostrarErrores = intento;
+  const mostrarErrores = intentos > 0;
 
   const datos = {
     nombre,
@@ -176,7 +177,7 @@ export function FormularioNuevoClubReal({
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    setIntento(true);
+    setIntentos((cantidad) => cantidad + 1);
     setErrorServidor(null);
     if (hayErrores || pending) return;
 
@@ -224,7 +225,7 @@ export function FormularioNuevoClubReal({
       if (esEdicion) {
         marcarGuardado({ ...datos, escudo: null });
         setCambioDeEscudo((cambio) => cambio && { ...cambio, archivo: null, quitar: false });
-        setIntento(false);
+        setIntentos(0);
         setGuardado(true);
         router.push(despuesDeGuardar);
         router.refresh();
@@ -575,6 +576,7 @@ export function FormularioNuevoClubReal({
       ) : null}
 
       <ResultadoDeFormulario
+        key={intentos}
         error={
           errorServidor ?? (mostrarErrores && hayErrores ? "Revisá los campos marcados." : null)
         }

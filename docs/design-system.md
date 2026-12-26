@@ -72,7 +72,7 @@ Cinco niveles. Se elige por **lo que separa**, no por cómo se ve en una pantall
 </SeccionDePanel>
 ```
 
-Las acciones de una lista se publican con `useAccionDeLista` (o la prop `accion` de `ShellAdmin`): en escritorio van en el top bar, a la derecha; en el celular, en la barra fija de abajo. El top bar del celular es siempre una fila: menú, volver, título y avatar. La barra respeta `env(safe-area-inset-bottom)` y el contenido reserva su alto, así la última tarjeta no queda tapada.
+Las acciones de una lista se publican con `useAccionDeLista` (o la prop `accion` de `ShellAdmin`): en escritorio van en el top bar, a la derecha; en el celular, en la barra fija de abajo. El top bar del celular es siempre una fila: menú, volver, título y avatar. La barra respeta `env(safe-area-inset-bottom)` y el contenido reserva su alto, así la última tarjeta no queda tapada. Si la barra ya la ocupa un formulario (la sede, con sus instalaciones), la acción va en su sección: `accionEnSeccion`.
 
 Si la sección del menú tiene pestañas (Entrenamiento, Club), van en `pestanas` con `PestanasDeSeccion` (`src/ui/compartidos/pestanas-de-seccion.tsx`), arriba de la descripción. Son links, cada una con su ruta, y solo se pasan las que la persona puede ver.
 
@@ -94,11 +94,12 @@ Una lista corta con orden propio usa `ListaOrdenable` (`src/ui/compartidos/lista
 
 Campos con `CLASE_CAMPO`, grupos con `SeccionDeFormulario`, imágenes con `CampoImagen` (permite quitar). Eliminar vive en la edición, nunca en el listado: `BotonEliminar`, en el color de peligro, abajo a la izquierda, con confirmación. La excepción es `ListaOrdenable`, donde va en el menú de la fila.
 
-Una pantalla de edición tiene **un solo** botón de guardar, **Guardar cambios**. Todo formulario de edición usa `useCambios` (campos controlados) o `useCambiosDeFormulario` (`defaultValue`), de `src/ui/compartidos/cambios-sin-guardar.tsx`:
+Una pantalla de edición tiene **un solo** botón de guardar, **Guardar cambios**. Si la ficha junta cosas que se guardan por separado (el nombre visible de un equipo, el resultado de un partido, el pase), cada una lleva su botón con lo que hace, con la misma regla de habilitado. Todo formulario de edición usa `useCambios` (campos controlados) o `useCambiosDeFormulario` (`defaultValue`), de `src/ui/compartidos/cambios-sin-guardar.tsx`:
 
 - `hayCambios` prende el botón: arranca deshabilitado y se apaga si se vuelve al valor guardado. Al guardar bien, se llama a `marcarGuardado`.
 - Mientras hay cambios, la app frena los links, «atrás» y «adelante» con `DialogoSalirSinGuardar`, y el navegador avisa al recargar o cerrar.
 - Lo que cierra o navega sin un link (una hoja lateral, un filtro) pasa por `useConfirmarSalida`.
+- El editor del predio, que guarda su propio historial, tiene su aviso aparte con el mismo diálogo.
 - En un alta no va: el botón depende solo de que los datos estén completos. La excepción es el editor de elementos, que también avisa.
 
 ## Avisos

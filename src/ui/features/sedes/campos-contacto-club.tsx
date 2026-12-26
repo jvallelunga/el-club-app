@@ -1,5 +1,6 @@
 "use client";
 
+import { moverEnLista } from "@/dominio/orden-de-lista";
 import {
   ChevronDown,
   ChevronUp,
@@ -60,10 +61,7 @@ export function CamposContactoClub({
   }
 
   function mover(indice: number, delta: -1 | 1) {
-    const copia = [...redes];
-    const [item] = copia.splice(indice, 1);
-    copia.splice(indice + delta, 0, item);
-    cambiar({ redes: copia });
+    cambiar({ redes: moverEnLista(redes, indice, indice + delta) });
   }
 
   return (

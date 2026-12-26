@@ -594,7 +594,7 @@ function FormularioEditarFicha({
     };
   }, []);
 
-  const { hayCambios } = useCambios({ ficha, foto, quitarFoto });
+  const { hayCambios } = useCambios({ ficha, foto, quitarFoto }, { activo: !pendiente });
 
   const errores = intento
     ? validarFichaStaff(ficha, {
