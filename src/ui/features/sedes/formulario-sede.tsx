@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { MapaEstatico } from "./mapa-estatico";
 
@@ -12,6 +13,9 @@ const CAMPO = "h-12 rounded-xl px-3 text-base";
 export type ResultadoGuardarSede =
   | { ok: true; id?: string }
   | { ok: false; error: string };
+
+/** Editar el predio cambia la URL de esta pantalla, con el formulario puesto. */
+const enLaMismaSede = (destino: URL) => destino.pathname === window.location.pathname;
 
 export function FormularioSede({
   inicial,
@@ -34,6 +38,11 @@ export function FormularioSede({
   const [intento, setIntento] = useState(false);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  const { hayCambios, marcarGuardado } = useCambios(
+    { nombre, direccion, mapsUrl },
+    { activo: Boolean(inicial), conservaEn: enLaMismaSede },
+  );
 
   const errorNombre = nombre.trim() ? null : "Poné un nombre para la sede.";
   const preview = useMemo(
@@ -60,6 +69,7 @@ export function FormularioSede({
             setErrorServidor(resultado.error);
             return;
           }
+          marcarGuardado();
           const url =
             resultado.id && rutaSedes
               ? `${rutaSedes}/${resultado.id}`
@@ -135,8 +145,9 @@ export function FormularioSede({
         <BotoneraDeFormulario
           formId="formulario-sede"
           cancelarHref={cancelarHref}
-          etiqueta={inicial ? "Guardar sede" : "Crear sede"}
+          etiqueta={inicial ? "Guardar cambios" : "Crear sede"}
           pendiente={pending}
+          deshabilitado={Boolean(inicial) && !hayCambios}
         />
       </div>
       <div className="hidden lg:sticky lg:top-6 lg:block">

@@ -1,6 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import {
+  contactoParaGuardar,
+  redesDesdeTexto,
+  validarContacto,
+  type ContactoInput,
+} from "@/dominio/contacto";
 import { emailValido, normalizarEmail } from "@/dominio/email";
 import {
   BUCKET_ESCUDOS,
@@ -180,7 +186,28 @@ export async function crearClub(formData: FormData): Promise<ResultadoCrearClub>
   return { ok: true, slug: slugLimpio };
 }
 
+/** El contacto que manda el formulario del club, ya validado; null si no lo manda. */
+function contactoDelFormulario(
+  formData: FormData,
+): { ok: true; contacto: ContactoInput | null } | { ok: false; error: string } {
+  if (!formData.has("redes")) return { ok: true, contacto: null };
+  const redes = redesDesdeTexto(textoForm(formData, "redes"));
+  if (redes === null) {
+    return { ok: false, error: "No se pudieron leer las redes. Recargá la página y probá de nuevo." };
+  }
+  const contacto = {
+    telefono: textoForm(formData, "telefono"),
+    email: textoForm(formData, "email"),
+    direccion: textoForm(formData, "direccion"),
+    web: textoForm(formData, "web"),
+    redes,
+  };
+  const errores = validarContacto(contacto);
+  const mensaje = errores.email ?? errores.web ?? errores.redes;
+  return mensaje ? { ok: false, error: mensaje } : { ok: true, contacto };
+}
 
+/** Los datos del club, su estética y, si vienen, el contacto y las redes. */
 export async function actualizarClub(
   clubId: string,
   formData: FormData,
@@ -238,6 +265,9 @@ export async function actualizarClub(
   if (mensaje) {
     return { ok: false, error: mensaje };
   }
+
+  const leido = contactoDelFormulario(formData);
+  if (!leido.ok) return leido;
 
   if (escudo) {
     const errorEscudo = validarArchivoEscudo(escudo.type, escudo.size);
@@ -338,10 +368,32 @@ export async function actualizarClub(
     await supabase.storage.from(BUCKET_ESCUDOS).remove([rutaVieja]);
   }
 
+  let errorContacto: unknown = null;
+  if (leido.contacto) {
+    const contacto = contactoParaGuardar(leido.contacto);
+    // Una sola transacción: si algo falla, no se pierden las redes anteriores.
+    const resultado = await supabase.rpc("guardar_contacto_club", {
+      p_club_id: clubId,
+      p_telefono: contacto.telefono,
+      p_email: contacto.email,
+      p_direccion: contacto.direccion,
+      p_web: contacto.web,
+      p_redes: contacto.redes,
+    });
+    errorContacto = resultado.error;
+  }
+
   revalidatePath("/super-admin/clubes");
+  revalidatePath(`/super-admin/clubes/${club.slug}`);
   revalidatePath(`/c/${club.slug}`);
   revalidatePath(`/c/${club.slug}/club/general`);
   revalidatePath(`/c/${club.slug}/club/accesos`);
+  if (errorContacto) {
+    return {
+      ok: false,
+      error: "Los datos del club se guardaron, pero el contacto y las redes no. Probá de nuevo.",
+    };
+  }
   return { ok: true, slug: club.slug };
 }
 

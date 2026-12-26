@@ -9,6 +9,7 @@ import {
   type PeriodoDeActividades,
 } from "@/dominio/division-anio";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { useCambios, useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -42,18 +43,26 @@ export function PeriodoDeLaDivisionAnio({
   const [fin, setFin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [guardando, startGuardar] = useTransition();
+  const { hayCambios, marcarGuardado } = useCambios({ inicio, fin }, { activo: abierto });
+  const confirmarSalida = useConfirmarSalida();
 
   function abrir() {
-    setInicio(periodo.propio ? periodo.inicio : "");
-    setFin(periodo.propio ? periodo.fin : "");
+    const guardado = periodo.propio
+      ? { inicio: periodo.inicio, fin: periodo.fin }
+      : { inicio: "", fin: "" };
+    setInicio(guardado.inicio);
+    setFin(guardado.fin);
+    marcarGuardado(guardado);
     setError(null);
     setAbierto(true);
   }
 
   function cerrar() {
     if (guardando) return;
-    setAbierto(false);
-    setError(null);
+    confirmarSalida(() => {
+      setAbierto(false);
+      setError(null);
+    });
   }
 
   function enviar(nuevoInicio: string, nuevoFin: string) {
@@ -162,8 +171,12 @@ export function PeriodoDeLaDivisionAnio({
             <Button type="button" variant="outline" disabled={guardando} onClick={cerrar}>
               Cancelar
             </Button>
-            <Button type="button" disabled={guardando} onClick={() => enviar(inicio, fin)}>
-              {guardando ? "Guardando…" : "Guardar"}
+            <Button
+              type="button"
+              disabled={guardando || !hayCambios}
+              onClick={() => enviar(inicio, fin)}
+            >
+              {guardando ? "Guardando…" : "Guardar cambios"}
             </Button>
           </SheetFooter>
         </SheetContent>

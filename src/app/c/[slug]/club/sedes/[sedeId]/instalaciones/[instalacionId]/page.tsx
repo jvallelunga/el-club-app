@@ -81,7 +81,6 @@ export default async function PaginaEditarInstalacion({
             notas: instalacion.notas,
           }}
           guardar={guardar}
-          etiquetaBoton="Guardar instalación"
           accionEliminar={
             <BotonEliminar
               etiqueta="Eliminar instalación"

@@ -21,6 +21,7 @@ import {
   type IntegranteStaff,
   type PersonaReferencia,
 } from "@/dominio/staff";
+import { useCambios, useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -114,6 +115,7 @@ export function StaffDeLaDivision({
   rolesDivisionAnio?: Rol[];
 }) {
   const router = useRouter();
+  const confirmarSalida = useConfirmarSalida();
   const [asignando, setAsignando] = useState(false);
   const [editando, setEditando] = useState<IntegranteStaff | null>(null);
   const [aQuitar, setAQuitar] = useState<IntegranteStaff | null>(null);
@@ -284,7 +286,7 @@ export function StaffDeLaDivision({
 
       <Sheet
         open={editando !== null}
-        onOpenChange={(abierto) => !abierto && setEditando(null)}
+        onOpenChange={(abierto) => !abierto && confirmarSalida(() => setEditando(null))}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           {editando?.personaId ? (
@@ -297,7 +299,7 @@ export function StaffDeLaDivision({
                 setEditando(null);
                 router.refresh();
               }}
-              onCancelar={() => setEditando(null)}
+              onCancelar={() => confirmarSalida(() => setEditando(null))}
             />
           ) : null}
         </SheetContent>
@@ -592,6 +594,8 @@ function FormularioEditarFicha({
     };
   }, []);
 
+  const { hayCambios } = useCambios({ ficha, foto, quitarFoto });
+
   const errores = intento
     ? validarFichaStaff(ficha, {
         documentosPersonas,
@@ -689,8 +693,8 @@ function FormularioEditarFicha({
         <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={pendiente}>
-          {pendiente ? "Guardando…" : "Guardar"}
+        <Button type="submit" disabled={pendiente || !hayCambios}>
+          {pendiente ? "Guardando…" : "Guardar cambios"}
         </Button>
       </SheetFooter>
     </form>

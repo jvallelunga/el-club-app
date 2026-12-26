@@ -16,6 +16,11 @@ export type CambioDeImagen = {
   quitar: boolean;
 };
 
+/** Lo que el campo cambiaría al guardar, para `useCambios`: nada si quedó como estaba. */
+export function imagenPorGuardar(cambio: CambioDeImagen | null): File | "quitar" | null {
+  return cambio?.archivo ?? (cambio?.quitar ? "quitar" : null);
+}
+
 type Props = {
   id: string;
   /** El nombre del archivo en el formulario. */

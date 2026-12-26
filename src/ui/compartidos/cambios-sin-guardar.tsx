@@ -195,14 +195,18 @@ function useAviso(hayCambios: boolean, conservaEn: ConservaEn | undefined) {
 /**
  * Si `valor` (lo que se guardaría) difiere de lo que había al abrir el
  * formulario. `marcarGuardado` se llama cuando el guardado salió bien: lo que se
- * envió pasa a ser lo guardado.
+ * envió pasa a ser lo guardado, o lo que se le pase si el formulario se acomoda
+ * al guardar (un archivo ya subido deja de estar elegido).
  */
 export function useCambios(valor: unknown, { conservaEn, activo = true }: Opciones = {}) {
   const actual = huella(valor);
   const [guardado, setGuardado] = useState(actual);
   const hayCambios = activo && actual !== guardado;
   useAviso(hayCambios, conservaEn);
-  const marcarGuardado = useCallback(() => setGuardado(actual), [actual]);
+  const marcarGuardado = useCallback(
+    (nuevo?: unknown) => setGuardado(nuevo === undefined ? actual : huella(nuevo)),
+    [actual],
+  );
   return { hayCambios, marcarGuardado };
 }
 

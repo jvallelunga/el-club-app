@@ -26,9 +26,14 @@ function normalizar(valor: unknown): unknown {
   return valor;
 }
 
-/** La huella de un formulario con campos no controlados, desde su `FormData`. */
+/**
+ * La huella de un formulario con campos no controlados, desde su `FormData`. No
+ * cuenta en qué lugar del formulario está cada campo, y sí el orden de los que
+ * se repiten.
+ */
 export function huellaDeFormulario(datos: FormData): string {
-  return huella([...datos.entries()]);
+  const campos = [...new Set(datos.keys())].sort();
+  return huella(campos.map((campo) => [campo, datos.getAll(campo)]));
 }
 
 /**

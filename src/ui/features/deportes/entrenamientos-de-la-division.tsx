@@ -21,6 +21,7 @@ import {
 import type { PeriodoDeActividades } from "@/dominio/division-anio";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { useCambios, useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { CampoLugarExterno, EnlaceMaps } from "@/ui/features/deportes/campo-lugar-externo";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -78,6 +79,11 @@ function borradorDe(esquema: EsquemaEnLista): Borrador {
       lugarExternoMapsUrl: esquema.lugarExternoMapsUrl ?? "",
     },
   };
+}
+
+/** El orden en que se tocan los días no cambia el esquema. */
+function paraComparar({ entrada }: Borrador) {
+  return { ...entrada, dias: [...entrada.dias].sort() };
 }
 
 function lugarVisible(esquema: EsquemaEnLista): LugarVisible {
@@ -152,9 +158,26 @@ export function EntrenamientosDeLaDivision({
   const [borrador, setBorrador] = useState<Borrador | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guardando, startGuardar] = useTransition();
+  const { hayCambios, marcarGuardado } = useCambios(borrador && paraComparar(borrador), {
+    activo: Boolean(borrador?.id),
+  });
+  const confirmarSalida = useConfirmarSalida();
 
   const sedeElegida = sedes.find((sede) => sede.id === borrador?.sedeId);
   const aviso = borrador ? avisoDelBorrador(periodo, divisionAnioId, nombreDivision, borrador, otros) : null;
+
+  function abrirEditar(esquema: EsquemaEnLista) {
+    const guardado = borradorDe(esquema);
+    setBorrador(guardado);
+    marcarGuardado(paraComparar(guardado));
+  }
+
+  function cerrar() {
+    confirmarSalida(() => {
+      setBorrador(null);
+      setError(null);
+    });
+  }
 
   function cambiarEntrada(parcial: Partial<EntradaEsquemaSemanal>) {
     setBorrador((actual) =>
@@ -249,7 +272,7 @@ export function EntrenamientosDeLaDivision({
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={() => setBorrador(borradorDe(esquema))}
+                      onClick={() => abrirEditar(esquema)}
                     >
                       <Pencil className="size-3.5" />
                       Editar
@@ -265,10 +288,7 @@ export function EntrenamientosDeLaDivision({
       <Sheet
         open={borrador !== null}
         onOpenChange={(abierto) => {
-          if (!abierto && !guardando) {
-            setBorrador(null);
-            setError(null);
-          }
+          if (!abierto && !guardando) cerrar();
         }}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
@@ -438,15 +458,16 @@ export function EntrenamientosDeLaDivision({
                   type="button"
                   variant="outline"
                   disabled={guardando}
-                  onClick={() => {
-                    setBorrador(null);
-                    setError(null);
-                  }}
+                  onClick={cerrar}
                 >
                   Cancelar
                 </Button>
-                <Button type="button" disabled={guardando} onClick={guardarBorrador}>
-                  {guardando ? "Guardando…" : "Guardar"}
+                <Button
+                  type="button"
+                  disabled={guardando || (borrador.id !== null && !hayCambios)}
+                  onClick={guardarBorrador}
+                >
+                  {guardando ? "Guardando…" : borrador.id ? "Guardar cambios" : "Guardar"}
                 </Button>
               </SheetFooter>
             </>

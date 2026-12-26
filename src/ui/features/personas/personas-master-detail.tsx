@@ -41,6 +41,10 @@ import {
 } from "./lista-de-personas";
 import { accionesDeLesiones, type ComandosDeLesiones } from "./personas-con-lesion";
 import { LesionesDeLaPersona } from "@/ui/features/lesiones/lesiones-de-la-persona";
+import {
+  useCambiosDeFormulario,
+  useConfirmarSalida,
+} from "@/ui/compartidos/cambios-sin-guardar";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import { BarraDeLista, FiltroDeLista } from "@/ui/compartidos/lista";
@@ -53,6 +57,8 @@ import { Label } from "@/ui/nativos/label";
 export type { PersonaEnFicha, VinculoHistorial } from "@/dominio/personas";
 
 const SELECT = `${CLASE_CAMPO} border border-input bg-transparent`;
+
+const traerALaVista = (nodo: HTMLElement | null) => nodo?.scrollIntoView({ block: "nearest" });
 
 type Props = {
   personas: PersonaEnFicha[];
@@ -115,6 +121,7 @@ export function PersonasMasterDetail({
   lesiones,
 }: Props) {
   const router = useRouter();
+  const confirmarSalida = useConfirmarSalida();
   const {
     vista,
     filtro,
@@ -123,12 +130,19 @@ export function PersonasMasterDetail({
     lista,
     elegida: sel,
     cambiarVista,
-    filtrar,
+    filtrar: filtrarLista,
   } = useListaDePersonas(personas, lesiones ? "opcional" : "oculta");
   const fichaRef = useFichaALaVista(vista.personaId);
   const [alta, setAlta] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const editando = sel !== null && editandoId === sel.id;
+
+  /** Un filtro puede sacar de la lista a la persona que se está editando. */
+  const filtrar: typeof filtrarLista = (cambios) =>
+    confirmarSalida(() => {
+      filtrarLista(cambios);
+      setEditandoId(null);
+    });
 
   const { roles: opcionesDeRol } = useMemo(
     () => opcionesFiltroLista(personas, filtro),
@@ -158,15 +172,17 @@ export function PersonasMasterDetail({
     () => (
       <Button
         type="button"
-        onClick={() => {
-          setAlta((v) => !v);
-          setEditandoId(null);
-        }}
+        onClick={() =>
+          confirmarSalida(() => {
+            setAlta((v) => !v);
+            setEditandoId(null);
+          })
+        }
       >
         {alta ? "Cerrar alta" : "+ Nueva persona"}
       </Button>
     ),
-    [alta, setAlta, setEditandoId],
+    [alta, setAlta, setEditandoId, confirmarSalida],
   );
   const accionEnTopBar = useAccionDeLista(accionAlta);
 
@@ -176,7 +192,11 @@ export function PersonasMasterDetail({
       accion={accionEnTopBar ? null : accionAlta}
     >
       {alta ? (
-        <div className="rounded-xl border border-dashed border-border bg-muted/30 p-4">
+        <div
+          // En el celular el botón está al pie de la pantalla y la lista puede venir bajada.
+          ref={traerALaVista}
+          className="scroll-mt-20 rounded-xl border border-dashed border-border bg-muted/30 p-4"
+        >
           <FormularioAlta
             onCancelar={() => setAlta(false)}
             onGuardar={async (formData) => {
@@ -240,10 +260,12 @@ export function PersonasMasterDetail({
           lista={lista}
           elegidaId={sel?.id ?? null}
           anioEnCurso={anioEnCurso}
-          onElegir={(personaId) => {
-            cambiarVista({ personaId, seccion: null });
-            setEditandoId(null);
-          }}
+          onElegir={(personaId) =>
+            confirmarSalida(() => {
+              cambiarVista({ personaId, seccion: null });
+              setEditandoId(null);
+            })
+          }
         />
 
         <section
@@ -273,7 +295,7 @@ export function PersonasMasterDetail({
                   ) : null}
                 </BotonEliminar>
               }
-              onCancelar={() => setEditandoId(null)}
+              onCancelar={() => confirmarSalida(() => setEditandoId(null))}
               onGuardar={async (formData) => {
                 const r = await editar(sel.id, formData);
                 if (r.ok) {
@@ -301,7 +323,11 @@ export function PersonasMasterDetail({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setEditandoId(sel.id)}
+                    onClick={() => {
+                      // Fija la persona en la URL: buscar no la cambia por otra.
+                      cambiarVista({ personaId: sel.id });
+                      setEditandoId(sel.id);
+                    }}
                   >
                     Editar
                   </Button>
@@ -633,9 +659,11 @@ function FormularioEditar({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
+  const { formulario, hayCambios } = useCambiosDeFormulario();
 
   return (
     <form
+      ref={formulario}
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
@@ -682,8 +710,8 @@ function FormularioEditar({
         <Button type="button" variant="ghost" onClick={onCancelar}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={pendiente}>
-          {pendiente ? "Guardando…" : "Guardar"}
+        <Button type="submit" disabled={pendiente || !hayCambios}>
+          {pendiente ? "Guardando…" : "Guardar cambios"}
         </Button>
       </div>
     </form>

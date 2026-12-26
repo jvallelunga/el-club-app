@@ -4,6 +4,7 @@ import {
   esIdRedSocial,
   etiquetaRed,
   normalizarWeb,
+  redesDesdeTexto,
   validarContacto,
   webValida,
 } from "./contacto";
@@ -85,5 +86,29 @@ describe("web y redes", () => {
     expect(etiquetaRed({ red: "otra", etiqueta: "Canal de videos", valor: "x" })).toBe(
       "Canal de videos",
     );
+  });
+});
+
+describe("redesDesdeTexto", () => {
+  it("lee la lista en orden y saltea las filas vacías", () => {
+    expect(
+      redesDesdeTexto(
+        JSON.stringify([
+          { red: "x", valor: "@club", etiqueta: null },
+          { red: "", valor: "" },
+          { red: "otra", valor: "https://a.com", etiqueta: "Canal" },
+        ]),
+      ),
+    ).toEqual([
+      { red: "x", valor: "@club", etiqueta: undefined },
+      { red: "otra", valor: "https://a.com", etiqueta: "Canal" },
+    ]);
+    expect(redesDesdeTexto("")).toEqual([]);
+  });
+
+  it("con datos rotos no devuelve una lista vacía, que borraría las redes", () => {
+    expect(redesDesdeTexto("{no es json")).toBeNull();
+    expect(redesDesdeTexto('{"red":"x"}')).toBeNull();
+    expect(redesDesdeTexto('["x"]')).toBeNull();
   });
 });

@@ -27,6 +27,7 @@ import { textoFechaSesion } from "@/dominio/sesion-entrenamiento";
 import { Badge } from "@/ui/nativos/badge";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
 import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 
 const BOTON_BASE = "h-10 rounded-md px-3 text-sm";
@@ -125,8 +126,11 @@ export function PaseDeAsistencia({
   const [error, setError] = useState<string | null>(null);
   const [guardando, startGuardar] = useTransition();
 
+  const { hayCambios, marcarGuardado } = useCambios(borrador, { activo: !soloLectura && !suspendida });
+
   if (firmaVista !== firmaServidor) {
     setFirmaVista(firmaServidor);
+    marcarGuardado(filas);
     setBorrador(filas.map((fila) => ({ ...fila })));
   }
 
@@ -200,6 +204,7 @@ export function PaseDeAsistencia({
         setMensaje(null);
         return;
       }
+      marcarGuardado();
       setError(null);
       setMensaje(MENSAJE_ASISTENCIA_GUARDADA);
       router.refresh();
@@ -371,7 +376,7 @@ export function PaseDeAsistencia({
                 {error}
               </p>
             ) : null}
-            <Button type="button" disabled={guardando} onClick={guardarBorrador}>
+            <Button type="button" disabled={guardando || !hayCambios} onClick={guardarBorrador}>
               {guardando ? "Guardando…" : "Guardar asistencia"}
             </Button>
           </div>

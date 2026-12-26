@@ -20,6 +20,7 @@ import { LARGO_MAXIMO_NOMBRE_DIVISION, type Division } from "@/dominio/divisione
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import type { IntegranteStaff, PersonaReferencia } from "@/dominio/staff";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { useCambios, useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import { BarraDeLista, VacioDeLista } from "@/ui/compartidos/lista";
 import { coincideBusqueda } from "@/dominio/busqueda";
@@ -133,6 +134,7 @@ export function DivisionesDelDeporte({
   ) => Promise<ResultadoSimple>;
 }) {
   const router = useRouter();
+  const confirmarSalida = useConfirmarSalida();
   const [editandoDivision, setEditandoDivision] = useState<EdicionDivision | null>(null);
   const [editandoActividad, setEditandoActividad] = useState<EdicionActividad | null>(null);
   const [busqueda, setBusqueda] = useState("");
@@ -439,7 +441,7 @@ export function DivisionesDelDeporte({
 
       <Sheet
         open={editandoActividad !== null}
-        onOpenChange={(abierto) => !abierto && setEditandoActividad(null)}
+        onOpenChange={(abierto) => !abierto && confirmarSalida(() => setEditandoActividad(null))}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           {editandoActividad ? (
@@ -489,7 +491,7 @@ export function DivisionesDelDeporte({
                 setEditandoActividad(null);
                 router.refresh();
               }}
-              onCancelar={() => setEditandoActividad(null)}
+              onCancelar={() => confirmarSalida(() => setEditandoActividad(null))}
             />
           ) : null}
         </SheetContent>
@@ -497,7 +499,7 @@ export function DivisionesDelDeporte({
 
       <Sheet
         open={editandoDivision !== null}
-        onOpenChange={(abierto) => !abierto && setEditandoDivision(null)}
+        onOpenChange={(abierto) => !abierto && confirmarSalida(() => setEditandoDivision(null))}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           {editandoDivision ? (
@@ -538,7 +540,7 @@ export function DivisionesDelDeporte({
                 setEditandoDivision(null);
                 router.refresh();
               }}
-              onCancelar={() => setEditandoDivision(null)}
+              onCancelar={() => confirmarSalida(() => setEditandoDivision(null))}
             />
           ) : null}
         </SheetContent>
@@ -574,6 +576,7 @@ function FormularioActividad({
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
   const esNueva = inicial.id === null;
+  const { hayCambios } = useCambios({ nombre, condicion, formatoId }, { activo: !esNueva });
   const condicionValida = validarCondicion(condicion).ok;
 
   function enviar(evento: React.FormEvent<HTMLFormElement>) {
@@ -665,8 +668,13 @@ function FormularioActividad({
         <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={pendiente || !nombre.trim() || !condicionValida}>
-          {pendiente ? "Guardando…" : "Guardar"}
+        <Button
+          type="submit"
+          disabled={
+            pendiente || !nombre.trim() || !condicionValida || (!esNueva && !hayCambios)
+          }
+        >
+          {pendiente ? "Guardando…" : esNueva ? "Guardar" : "Guardar cambios"}
         </Button>
       </SheetFooter>
     </form>
@@ -696,6 +704,7 @@ function FormularioDivision({
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
   const esNueva = inicial.id === null;
+  const { hayCambios } = useCambios({ nombre, condicion }, { activo: !esNueva });
   const condicionValida = validarCondicion(condicion).ok;
 
   function enviar(evento: React.FormEvent<HTMLFormElement>) {
@@ -763,8 +772,13 @@ function FormularioDivision({
         <Button type="button" variant="outline" onClick={onCancelar} disabled={pendiente}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={pendiente || !nombre.trim() || !condicionValida}>
-          {pendiente ? "Guardando…" : "Guardar"}
+        <Button
+          type="submit"
+          disabled={
+            pendiente || !nombre.trim() || !condicionValida || (!esNueva && !hayCambios)
+          }
+        >
+          {pendiente ? "Guardando…" : esNueva ? "Guardar" : "Guardar cambios"}
         </Button>
       </SheetFooter>
     </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { Label } from "@/ui/nativos/label";
 
 /** El año de la división. La página lo muestra una vez, arriba de las secciones. */
@@ -15,6 +16,7 @@ export function SelectorAnioDivision({
   baseRuta: string;
 }) {
   const router = useRouter();
+  const confirmarSalida = useConfirmarSalida();
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor="anio-division">Año</Label>
@@ -23,7 +25,8 @@ export function SelectorAnioDivision({
         value={String(anio)}
         onChange={(evento) => {
           const elegido = Number(evento.target.value);
-          if (elegido !== anio) router.push(`${baseRuta}?anio=${elegido}`);
+          if (elegido === anio) return;
+          confirmarSalida(() => router.push(`${baseRuta}?anio=${elegido}`));
         }}
         className="h-10 rounded-md border border-input bg-background px-3 text-sm"
       >

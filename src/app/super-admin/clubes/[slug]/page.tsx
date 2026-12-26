@@ -10,7 +10,6 @@ import {
   quitarDeporteDelClub,
   sumarDeporteAlClub,
 } from "@/datos/comandos/deportes-del-club";
-import { actualizarContactoClub } from "@/datos/comandos/sedes";
 import { superAdminRequerido } from "@/datos/consultas/acceso";
 import { panelesDeLaSesion } from "@/datos/consultas/paneles";
 import { clubPorSlug } from "@/datos/consultas/clubes";
@@ -31,7 +30,6 @@ import {
   pestanaPedida,
   pestanasConLink,
 } from "@/dominio/pestanas-de-detalle";
-import { SeccionContactoClub } from "@/ui/features/sedes/seccion-contacto-club";
 
 export const dynamic = "force-dynamic";
 
@@ -99,42 +97,37 @@ async function General({ club }: { club: Club }) {
   }
 
   return (
-    <>
-      <FormularioNuevoClubReal
-        modo="editar"
-        crear={guardar}
-        cancelarHref="/super-admin/clubes"
-        inicial={{
-          nombre: club.nombre,
-          slug: club.slug,
-          escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
-          colorPrincipal: club.color_principal,
-          color2: club.color_2,
-          colorPrincipalOscuro: club.color_principal_oscuro,
-          color2Oscuro: club.color_2_oscuro,
-          modoColor: modoColorClubOLibre(club.modo_color),
-          dominioBase: club.dominio_base,
-        }}
-        despuesDeGuardar="/super-admin/clubes"
-        accionEliminar={
-          <BotonEliminar
-            etiqueta="Eliminar club"
-            titulo={`¿Eliminar ${club.nombre}?`}
-            eliminar={eliminar}
-          >
-            <p>
-              Sus Admins dejan de verlo y de administrarlo, y su sitio deja de estar a la vista. Sus
-              datos quedan guardados.
-            </p>
-            <p>Lo podés restaurar desde «Ver eliminados», en Clubes.</p>
-          </BotonEliminar>
-        }
-      />
-      <SeccionContactoClub
-        contacto={contacto}
-        guardar={actualizarContactoClub.bind(null, clubId)}
-      />
-    </>
+    <FormularioNuevoClubReal
+      modo="editar"
+      crear={guardar}
+      cancelarHref="/super-admin/clubes"
+      contacto={contacto}
+      inicial={{
+        nombre: club.nombre,
+        slug: club.slug,
+        escudo: urlEscudoPublico(urlYClaveAnon().url, club.escudo_ruta),
+        colorPrincipal: club.color_principal,
+        color2: club.color_2,
+        colorPrincipalOscuro: club.color_principal_oscuro,
+        color2Oscuro: club.color_2_oscuro,
+        modoColor: modoColorClubOLibre(club.modo_color),
+        dominioBase: club.dominio_base,
+      }}
+      despuesDeGuardar="/super-admin/clubes"
+      accionEliminar={
+        <BotonEliminar
+          etiqueta="Eliminar club"
+          titulo={`¿Eliminar ${club.nombre}?`}
+          eliminar={eliminar}
+        >
+          <p>
+            Sus Admins dejan de verlo y de administrarlo, y su sitio deja de estar a la vista. Sus
+            datos quedan guardados.
+          </p>
+          <p>Lo podés restaurar desde «Ver eliminados», en Clubes.</p>
+        </BotonEliminar>
+      }
+    />
   );
 }
 

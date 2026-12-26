@@ -19,6 +19,7 @@ import {
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { clubNoAfiliadoEditablePor } from "@/dominio/rival-externo";
 import { Badge } from "@/ui/nativos/badge";
+import { useCambiosDeFormulario } from "@/ui/compartidos/cambios-sin-guardar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
@@ -88,7 +89,7 @@ export function TablaParticipantesTorneo({
     [visibles, clubId],
   );
 
-  function correr(accion: () => Promise<ResultadoSimple>) {
+  function correr(accion: () => Promise<ResultadoSimple>, alGuardar?: () => void) {
     setError(null);
     startTransition(async () => {
       const resultado = await accion();
@@ -96,6 +97,7 @@ export function TablaParticipantesTorneo({
         setError(resultado.error);
         return;
       }
+      alGuardar?.();
       router.refresh();
     });
   }
@@ -329,7 +331,7 @@ function AccionesInvitacion({
   renombrar: (invitacionId: string, formData: FormData) => Promise<ResultadoSimple>;
   sacarEquipo: (invitacionId: string) => Promise<ResultadoSimple>;
   tienePartidos: boolean;
-  correr: (accion: () => Promise<ResultadoSimple>) => void;
+  correr: (accion: () => Promise<ResultadoSimple>, alGuardar?: () => void) => void;
 }) {
   const rol = esCreador ? "creador" : "club";
   const puedeRenombrar =
@@ -340,23 +342,11 @@ function AccionesInvitacion({
   return (
     <div className="flex flex-col gap-2">
       {puedeRenombrar ? (
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={(evento) => {
-            evento.preventDefault();
-            correr(() => renombrar(item.id, new FormData(evento.currentTarget)));
-          }}
-        >
-          <Input
-            name="nombreVisible"
-            defaultValue={item.nombreVisible}
-            aria-label={`Nombre visible de ${item.nombreVisible}`}
-            className="max-w-48"
-          />
-          <Button type="submit" variant="outline" disabled={pendiente}>
-            Guardar nombre
-          </Button>
-        </form>
+        <FormularioNombreVisible
+          nombreVisible={item.nombreVisible}
+          pendiente={pendiente}
+          guardar={(form, alGuardar) => correr(() => renombrar(item.id, form), alGuardar)}
+        />
       ) : null}
       {edita && esCreador && puedeRetirarInvitacion(item.estado) ? (
         <Button
@@ -427,6 +417,38 @@ function AccionesInvitacion({
         </p>
       ) : null}
     </div>
+  );
+}
+
+function FormularioNombreVisible({
+  nombreVisible,
+  pendiente,
+  guardar,
+}: {
+  nombreVisible: string;
+  pendiente: boolean;
+  guardar: (form: FormData, alGuardar: () => void) => void;
+}) {
+  const { formulario, hayCambios, marcarGuardado } = useCambiosDeFormulario();
+  return (
+    <form
+      ref={formulario}
+      className="flex flex-wrap gap-2"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        guardar(new FormData(evento.currentTarget), marcarGuardado);
+      }}
+    >
+      <Input
+        name="nombreVisible"
+        defaultValue={nombreVisible}
+        aria-label={`Nombre visible de ${nombreVisible}`}
+        className="max-w-48"
+      />
+      <Button type="submit" variant="outline" disabled={pendiente || !hayCambios}>
+        Guardar nombre
+      </Button>
+    </form>
   );
 }
 

@@ -91,7 +91,6 @@ import {
   TarjetaDeLista,
   VacioDeLista,
 } from "@/ui/compartidos/lista";
-import { SeccionContactoClub } from "@/ui/features/sedes/seccion-contacto-club";
 import { ListaSedes } from "@/ui/features/sedes/lista-sedes";
 import { AccionesClubPropuesto } from "@/ui/features/admin/acciones-club-propuesto";
 import { PartidosTorneo } from "@/ui/features/torneos/partidos-torneo";
@@ -687,20 +686,29 @@ export function CatalogoDesignSystem() {
             reordenar={okCatalogo}
           />
           <FormularioNuevoClubReal
+            modo="editar"
             crear={async () => ({ ok: true, slug: "club-atletico-ejemplo" })}
-            deportesCatalogo={[DEPORTE_RUGBY_CATALOGO, DEPORTE_HOCKEY_CATALOGO]}
-          />
-          <SeccionContactoClub
+            despuesDeGuardar="/design-system"
+            inicial={{
+              nombre: "Club Atlético Ejemplo",
+              slug: "club-atletico-ejemplo",
+              escudo: null,
+              colorPrincipal: "#1D4ED8",
+              color2: null,
+              colorPrincipalOscuro: null,
+              color2Oscuro: null,
+              modoColor: "libre",
+              dominioBase: null,
+            }}
             contacto={{
               telefono: "",
               email: "contacto@clubejemplo.com.ar",
               direccion: "",
               web: "",
               redes: [
-                { id: "red-1", red: "instagram", etiqueta: null, valor: "@clubejemplo", orden: 1 },
+                { id: "red-1", red: "instagram", etiqueta: null, valor: "@clubejemplo" },
               ],
             }}
-            guardar={okCatalogo}
           />
         </section>
 

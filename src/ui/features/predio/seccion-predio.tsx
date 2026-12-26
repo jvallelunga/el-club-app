@@ -14,17 +14,10 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Expand } from "lucide-react";
 import { Button } from "@/ui/nativos/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/ui/nativos/dialog";
 import type { ElementoPersonalizado } from "@/dominio/elemento-personalizado";
 import type { DatosPredio, InstalacionDeLaSede, OrigenInicial } from "@/dominio/predio";
 import type { PredioEnVisor } from "@/dominio/predio-3d";
+import { DialogoSalirSinGuardar } from "@/ui/compartidos/cambios-sin-guardar";
 import { EtiquetaSoloSuperAdmin } from "@/ui/compartidos/etiqueta-solo-super-admin";
 import { ayudaVisor, MarcoVisorPredio } from "./bloque-predio";
 import type { ResultadoSimple } from "@/dominio/resultado";
@@ -214,24 +207,11 @@ export function SeccionPredio({
           )
         : null}
 
-      <Dialog open={preguntando} onOpenChange={setPreguntando}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>¿Salir sin guardar?</DialogTitle>
-            <DialogDescription>
-              Hay cambios en el predio que todavía no guardaste. Si salís, se pierden.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPreguntando(false)}>
-              Seguir editando
-            </Button>
-            <Button variant="destructive" onClick={cerrar}>
-              Salir sin guardar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DialogoSalirSinGuardar
+        abierto={preguntando}
+        onSeguirEditando={() => setPreguntando(false)}
+        onSalir={cerrar}
+      />
     </section>
   );
 }

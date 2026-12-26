@@ -4,6 +4,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { ConVistaPrevia } from "@/ui/features/predio/vista-previa-instalacion";
 import { cn } from "@/lib/utils";
@@ -29,14 +30,12 @@ export function FormularioInstalacion({
   destino,
   guardar,
   inicial,
-  etiquetaBoton,
   accionEliminar,
 }: {
   accionEliminar?: ReactNode;
   destino: string;
   guardar: (formData: FormData) => Promise<ResultadoGuardarInstalacion>;
   inicial?: InicialInstalacion;
-  etiquetaBoton?: string;
 }) {
   const router = useRouter();
   const [tipo, setTipo] = useState<ClaveTipoInstalacion>(
@@ -48,12 +47,14 @@ export function FormularioInstalacion({
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const { hayCambios, marcarGuardado } = useCambios(
+    { tipo, nombre, notas },
+    { activo: Boolean(inicial) },
+  );
+
   const errorNombre = nombre.trim()
     ? null
     : "Poné un nombre, por ejemplo «Cancha 1».";
-
-  const textoBoton =
-    etiquetaBoton ?? (inicial ? "Guardar instalación" : "Agregar instalación");
 
   return (
     <ConVistaPrevia tipo={tipo}>
@@ -74,6 +75,7 @@ export function FormularioInstalacion({
               setErrorServidor(resultado.error);
               return;
             }
+            marcarGuardado();
             router.push(destino);
             router.refresh();
           });
@@ -148,8 +150,9 @@ export function FormularioInstalacion({
         <BotoneraDeFormulario
           formId="formulario-instalacion"
           cancelarHref={destino}
-          etiqueta={textoBoton}
+          etiqueta={inicial ? "Guardar cambios" : "Agregar instalación"}
           pendiente={pending}
+          deshabilitado={Boolean(inicial) && !hayCambios}
           izquierda={accionEliminar}
         />
       </form>

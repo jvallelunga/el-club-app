@@ -20,6 +20,7 @@ import {
   type SesionEnLista,
   type SesionParaAviso,
 } from "@/dominio/sesion-entrenamiento";
+import { useCambios, useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { DialogoConfirmar } from "@/ui/compartidos/dialogo-confirmar";
 import { CampoLugarExterno, EnlaceMaps } from "@/ui/features/deportes/campo-lugar-externo";
 import { Badge } from "@/ui/nativos/badge";
@@ -171,6 +172,9 @@ export function SesionesDeLaDivision({
   const [menuId, setMenuId] = useState<string | null>(null);
   const [guardando, startGuardar] = useTransition();
   const [dialogando, startDialogo] = useTransition();
+  const reprogramando = formulario?.tipo === "reprogramar";
+  const { hayCambios, marcarGuardado } = useCambios(borrador?.entrada, { activo: reprogramando });
+  const confirmarSalida = useConfirmarSalida();
 
   const visibles = sesiones.filter((sesion) => sesionEntraEnFiltro(sesion.fecha, filtro, hoy));
   const mesAnterior = mesVecino(filtro.mes, -1, anio);
@@ -187,9 +191,19 @@ export function SesionesDeLaDivision({
 
   function abrirReprogramar(sesion: SesionEnLista) {
     setFormulario({ tipo: "reprogramar", sesion });
-    setBorrador(borradorDe(sesion, sedes));
+    const guardado = borradorDe(sesion, sedes);
+    setBorrador(guardado);
+    marcarGuardado(guardado.entrada);
     setError(null);
     setMenuId(null);
+  }
+
+  function cerrarFormulario() {
+    confirmarSalida(() => {
+      setFormulario(null);
+      setBorrador(null);
+      setError(null);
+    });
   }
 
   function cambiarEntrada(parcial: Partial<EntradaSesionPuntual>) {
@@ -441,11 +455,7 @@ export function SesionesDeLaDivision({
       <Sheet
         open={formulario !== null}
         onOpenChange={(abierto) => {
-          if (!abierto && !guardando) {
-            setFormulario(null);
-            setBorrador(null);
-            setError(null);
-          }
+          if (!abierto && !guardando) cerrarFormulario();
         }}
       >
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
@@ -585,16 +595,16 @@ export function SesionesDeLaDivision({
                   type="button"
                   variant="outline"
                   disabled={guardando}
-                  onClick={() => {
-                    setFormulario(null);
-                    setBorrador(null);
-                    setError(null);
-                  }}
+                  onClick={cerrarFormulario}
                 >
                   Cancelar
                 </Button>
-                <Button type="button" disabled={guardando} onClick={guardarBorrador}>
-                  {guardando ? "Guardando…" : "Guardar"}
+                <Button
+                  type="button"
+                  disabled={guardando || (reprogramando && !hayCambios)}
+                  onClick={guardarBorrador}
+                >
+                  {guardando ? "Guardando…" : reprogramando ? "Guardar cambios" : "Guardar"}
                 </Button>
               </SheetFooter>
             </>
