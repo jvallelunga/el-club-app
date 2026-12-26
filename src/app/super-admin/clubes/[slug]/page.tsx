@@ -68,7 +68,7 @@ export default async function PaginaEditarClub({
         }
         descripcion={
           pestana === "general"
-            ? "Podés cambiar el nombre, el escudo, el modo de color, la paleta por modo y el dominio del sitio web. El identificador no se modifica. Si no cargás un escudo nuevo, se mantiene el actual."
+            ? "Podés cambiar el nombre, el escudo, el modo de color, la paleta por modo, el dominio del sitio web y el contacto. El identificador no se modifica. Si no cargás un escudo nuevo, se mantiene el actual."
             : undefined
         }
       >
