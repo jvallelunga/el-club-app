@@ -31,6 +31,8 @@ const oswald = Oswald({
 export const metadata: Metadata = {
   title: "El Club App",
   description: "App del club para organizar torneos y el día a día del club.",
+  appleWebApp: { capable: true, title: "El Club App", statusBarStyle: "default" },
+  icons: { apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" } },
   other: { google: "notranslate" },
 };
 
