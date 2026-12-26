@@ -1,5 +1,13 @@
+import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { itemsNav, migasDeLaPantalla, opcionesSelector, RUTAS_SHELL_APP } from "./shell-admin";
+import {
+  itemsNav,
+  migasDeLaPantalla,
+  opcionesSelector,
+  RUTAS_SHELL_APP,
+  ShellAdmin,
+} from "./shell-admin";
 
 const CLUB = {
   slug: "club-de-ejemplo-del-norte",
@@ -214,5 +222,38 @@ describe("migasDeLaPantalla", () => {
         secciones: [{ clave: "inicio" }],
       }),
     ).toEqual([]);
+  });
+});
+
+describe("ShellAdmin, acciones de una lista en el celular", () => {
+  const BARRA = '<div role="group" aria-label="Acciones"';
+
+  function html(props: Partial<ComponentProps<typeof ShellAdmin>>) {
+    return renderToStaticMarkup(
+      <ShellAdmin titulo="Clubes" paneles={{ esSuperAdmin: true, clubes: [] }} {...props}>
+        <p>Contenido</p>
+      </ShellAdmin>,
+    );
+  }
+
+  it("van en la barra de abajo y no en la de arriba", () => {
+    const pantalla = html({ accion: <button>Crear club</button> });
+    const topBarDelCelular = pantalla.slice(0, pantalla.indexOf("</header>"));
+
+    expect(topBarDelCelular).not.toContain("Crear club");
+    expect(pantalla.slice(pantalla.indexOf(BARRA))).toContain("<button>Crear club</button>");
+  });
+
+  it("sin acciones no hay barra", () => {
+    expect(html({})).not.toContain(BARRA);
+  });
+
+  it("si abajo va un formulario, las acciones no lo tapan", () => {
+    expect(
+      html({ accion: <button>Agregar instalación</button>, barraAcciones: <button>Guardar</button> }),
+    ).not.toContain(BARRA);
+    expect(html({ accion: <button>Agregar instalación</button>, accionEnSeccion: true })).not.toContain(
+      BARRA,
+    );
   });
 });

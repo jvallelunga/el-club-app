@@ -60,15 +60,24 @@ const CABECERA_ESCRITORIO =
 
 /**
  * Alto del bloque del usuario al pie del menú: avatar, nombre y
- * «Configuración de la cuenta». La barra de alta y edición usa el mismo alto.
+ * «Configuración de la cuenta». La barra de abajo usa el mismo alto.
  */
 export const CLASE_ALTO_BLOQUE_USUARIO = "h-[4.75rem]";
+
+/**
+ * La barra fija de abajo: el alto del bloque del usuario más el borde que el
+ * celular reserva para su gesto de inicio.
+ */
+const CLASE_BARRA_DE_ABAJO =
+  "inset-x-0 bottom-0 z-20 flex h-[calc(4.75rem+env(safe-area-inset-bottom))] items-center gap-2 border-t border-border bg-background pr-[max(var(--aire),env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(var(--aire),env(safe-area-inset-left))] [--aire:0.75rem] sm:[--aire:1.25rem] md:[--aire:2rem]";
 
 /**
  * Lo que la barra fija tapa al final de la pantalla: su mismo alto. Va en la
  * columna y no en <main>, para que el padding de <main> quede como aire.
  */
-const CLASE_LUGAR_DE_LA_BARRA = "pb-[4.75rem]";
+const CLASE_LUGAR_DE_LA_BARRA = "pb-[calc(4.75rem+env(safe-area-inset-bottom))]";
+const CLASE_LUGAR_DE_LA_BARRA_EN_CELULAR =
+  "max-lg:pb-[calc(4.75rem+env(safe-area-inset-bottom))]";
 
 /**
  * Tamaño de los botones del top bar y de la barra de alta y edición. Se aplica
@@ -76,6 +85,13 @@ const CLASE_LUGAR_DE_LA_BARRA = "pb-[4.75rem]";
  */
 const CLASE_BOTONES_DE_BARRA =
   "[&_[data-slot=button]]:h-10 [&_[data-slot=button]]:px-3 [&_[data-slot=button]]:text-sm [&_[data-slot=button]]:tracking-wide [&_[data-slot=button]]:uppercase";
+
+/**
+ * Las acciones de una lista en el celular: se reparten el ancho, y un texto
+ * largo pasa de renglón adentro de su botón en lugar de agrandar la barra.
+ */
+const CLASE_ACCIONES_EN_CELULAR =
+  "[&>*]:min-w-0 [&>*]:flex-1 [&>div]:flex-nowrap [&>div>*]:min-w-0 [&>div>*]:flex-1 [&>div>*]:basis-0 [&_[data-slot=button]]:h-11! [&_[data-slot=button]]:shrink! [&_[data-slot=button]]:leading-tight! [&_[data-slot=button]]:whitespace-normal!";
 
 const AccionListaContext = createContext<((node: ReactNode | null) => void) | null>(
   null,
@@ -85,7 +101,8 @@ const BarraFormularioContext = createContext<
 >(null);
 
 /**
- * Publica la acción de una lista en el top bar. El nodo tiene que ser estable.
+ * Publica la acción de una lista: en escritorio va al top bar y en el celular a
+ * la barra de abajo. El nodo tiene que ser estable.
  * Devuelve false fuera del shell (el catálogo la deja en el contenido).
  */
 export function useAccionDeLista(node: ReactNode | null): boolean {
@@ -282,8 +299,8 @@ export function migasDeLaPantalla({
 }
 
 /**
- * El camino con links y, al final, la pantalla actual como título. En el
- * celular pasa de renglón; en escritorio se corta el nombre de la pantalla.
+ * El camino con links y, al final, la pantalla actual como título. Solo en
+ * escritorio: en el celular alcanza con «Volver» y el título.
  */
 function Breadcrumb({
   migas,
@@ -297,18 +314,18 @@ function Breadcrumb({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-wrap items-baseline gap-x-2 font-display uppercase tracking-tight lg:flex-nowrap",
+        "flex min-w-0 items-baseline gap-x-2 font-display uppercase tracking-tight",
         className,
       )}
     >
       {migas.length > 0 ? (
-        <nav aria-label="Breadcrumb" className="min-w-0 max-w-full lg:shrink-0">
-          <ol className="flex min-w-0 flex-wrap items-baseline gap-x-2 lg:flex-nowrap">
+        <nav aria-label="Breadcrumb" className="min-w-0 max-w-full shrink-0">
+          <ol className="flex min-w-0 items-baseline gap-x-2">
             {migas.map((miga) => (
               <li key={miga.etiqueta + miga.href} className="flex min-w-0 items-baseline gap-x-2">
                 <Link
                   href={miga.href}
-                  className="truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:max-w-56"
+                  className="truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline max-w-56"
                 >
                   {miga.etiqueta}
                 </Link>
@@ -473,6 +490,7 @@ export function ShellAdmin({
   paneles,
   activo,
   accion,
+  accionEnSeccion = false,
   rutas = RUTAS_SHELL_APP,
   secciones,
   pie,
@@ -492,8 +510,16 @@ export function ShellAdmin({
   /** A qué paneles puede ir quien está en sesión (ver `panelesDeLaSesion`). */
   paneles: PanelesSesion;
   activo?: ActivoShell;
-  /** Acciones de una lista: la principal queda a la derecha. */
+  /**
+   * Acciones de una lista: la principal queda a la derecha. En escritorio van en
+   * el top bar y en el celular en la barra de abajo.
+   */
   accion?: React.ReactNode;
+  /**
+   * En el celular la acción la muestra la pantalla, en su sección, porque la
+   * barra de abajo es del formulario.
+   */
+  accionEnSeccion?: boolean;
   rutas?: RutasShell;
   /** Secciones del menú del club según permisos efectivos (#144). */
   secciones?: readonly SeccionDelMenu[];
@@ -515,6 +541,7 @@ export function ShellAdmin({
   }, []);
   const accionVisible = accion ?? accionRegistrada;
   const barraVisible = barraAcciones ?? barraRegistrada;
+  const accionAbajo = accionEnSeccion || barraVisible ? null : accionVisible;
   const items = itemsNav({ club, activo, rutas, secciones });
   const migas = migasDeLaPantalla({ club, activo, atras, camino, rutas, secciones });
   const tituloMenu = club?.nombre ?? NOMBRE_PANEL_SUPER_ADMIN;
@@ -546,7 +573,7 @@ export function ShellAdmin({
           className="border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden"
         >
           <div
-            className="flex flex-wrap items-center gap-2 px-3 py-2 pr-3 md:flex-nowrap"
+            className="flex items-center gap-2 px-3 py-2"
           >
             <MenuMovil titulo={tituloMenu} descripcion={descripcionMenu}>
               <ContenidoBarra {...propsBarra} enMovil />
@@ -564,27 +591,15 @@ export function ShellAdmin({
               </Button>
             ) : null}
             <div className="min-w-0 flex-1">
-              <Breadcrumb
-                migas={migas}
-                titulo={tituloMobile ?? titulo}
-                className="text-base"
-              />
+              <h1 className="truncate font-display text-base uppercase tracking-tight">
+                {tituloMobile ?? titulo}
+              </h1>
               {(subtituloMobile ?? subtitulo) ? (
                 <p className="truncate text-xs text-muted-foreground">
                   {subtituloMobile ?? subtitulo}
                 </p>
               ) : null}
             </div>
-            {accionVisible ? (
-              <div
-                className={cn(
-                  "order-last flex w-full max-md:[&_[data-slot=button]]:flex-1 max-md:[&>div]:w-full md:order-none md:w-auto md:shrink-0",
-                  CLASE_BOTONES_DE_BARRA,
-                )}
-              >
-                {accionVisible}
-              </div>
-            ) : null}
             <MenuCuenta hacia="abajo" className="shrink-0" />
           </div>
         </header>
@@ -605,6 +620,7 @@ export function ShellAdmin({
           className={cn(
             "flex min-w-0 flex-1 flex-col",
             barraVisible && CLASE_LUGAR_DE_LA_BARRA,
+            accionAbajo && CLASE_LUGAR_DE_LA_BARRA_EN_CELULAR,
           )}
         >
           <header
@@ -635,16 +651,29 @@ export function ShellAdmin({
           {barraVisible ? (
             <div
               className={cn(
-                "flex items-center justify-end gap-2 border-t border-border bg-background px-3 sm:px-5 md:px-8",
-                CLASE_ALTO_BLOQUE_USUARIO,
+                CLASE_BARRA_DE_ABAJO,
+                "justify-end lg:left-64",
                 CLASE_BOTONES_DE_BARRA,
                 "max-sm:[&>div]:flex-nowrap max-sm:[&>div]:gap-1.5 max-sm:[&_[data-slot=button]]:px-2 max-sm:[&_[data-slot=button]]:tracking-normal",
-                llenarMarco
-                  ? "absolute inset-x-0 bottom-0 z-20 lg:left-64"
-                  : "fixed inset-x-0 bottom-0 z-20 lg:left-64",
+                llenarMarco ? "absolute" : "fixed",
               )}
             >
               {barraVisible}
+            </div>
+          ) : null}
+          {accionAbajo ? (
+            <div
+              role="group"
+              aria-label="Acciones"
+              className={cn(
+                CLASE_BARRA_DE_ABAJO,
+                "lg:hidden",
+                CLASE_BOTONES_DE_BARRA,
+                CLASE_ACCIONES_EN_CELULAR,
+                llenarMarco ? "absolute" : "fixed",
+              )}
+            >
+              {accionAbajo}
             </div>
           ) : null}
           {pie}

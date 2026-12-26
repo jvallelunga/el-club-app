@@ -75,6 +75,15 @@ export default async function PaginaSede({
     ? predioParaVisor(predio.guardado, instalaciones, elementos)
     : await predioEnVisorDeSede(clubId, { id: sedeId, instalaciones });
 
+  const agregarInstalacion = (
+    <Button asChild>
+      <Link href={`/c/${club.slug}/club/sedes/${sede.id}/instalaciones/nueva`}>
+        <Plus className="size-4" />
+        Agregar instalación
+      </Link>
+    </Button>
+  );
+
   return (
     <ShellAdmin
       titulo={sede.nombre}
@@ -88,14 +97,8 @@ export default async function PaginaSede({
       paneles={paneles}
       secciones={secciones}
       activo="club"
-      accion={
-        <Button asChild>
-          <Link href={`/c/${club.slug}/club/sedes/${sede.id}/instalaciones/nueva`}>
-            <Plus className="size-4" />
-            Agregar instalación
-          </Link>
-        </Button>
-      }
+      accion={agregarInstalacion}
+      accionEnSeccion
       barraSuperior={
         simulacion ? (
           <BarraSimulacion
@@ -132,6 +135,7 @@ export default async function PaginaSede({
                 tipo, un nombre (por ejemplo «Cancha 1») y notas opcionales.
               </p>
             </div>
+            <div className="lg:hidden">{agregarInstalacion}</div>
           </div>
 
           {sede.instalaciones.length === 0 ? (
