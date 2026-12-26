@@ -24,7 +24,7 @@ El filtro **Deporte** trae a todos los que tienen un vínculo con ese deporte en
 
 ## Cargar una persona
 
-1. Tocá **+ Nueva persona** en la barra de arriba.
+1. Tocá **+ Nueva persona** en la barra de arriba (en el celular, en la de abajo).
 2. Completá **Nombre**, **Apellido**, **Documento**, **Nacimiento** y **Sexo**.
 3. **Email (opcional)** y **Teléfono (opcional)** pueden quedar vacíos.
 4. Tocá **Guardar**.
@@ -35,7 +35,9 @@ Si el documento ya existe en tu club, la app avisa y no duplica: abrí la ficha 
 
 1. Elegí la persona en el listado.
 2. Tocá **Editar**.
-3. Cambiá lo que haga falta y tocá **Guardar**.
+3. Cambiá lo que haga falta y tocá **Guardar cambios**.
+
+Si con cambios sin guardar filtrás el listado o elegís a otra persona, la app [te avisa antes](Guardar-los-cambios).
 
 ## Ficha
 

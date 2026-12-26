@@ -11,6 +11,7 @@ import { hayConfiguracionSupabase } from "@/datos/env-supabase";
 import { sesionDelPedido } from "@/datos/consultas/sesion";
 import { ProveedorPaleta } from "@/ui/fundamentos/proveedor-paleta";
 import { ProveedorAparienciaClub } from "@/ui/fundamentos/apariencia-club";
+import { ProveedorCambiosSinGuardar } from "@/ui/compartidos/cambios-sin-guardar";
 import { ProveedorCuenta } from "@/ui/compartidos/cuenta-sesion";
 import { SelectorTema } from "@/ui/fundamentos/selector-tema";
 import { paletaProducto } from "@/ui/fundamentos/tema";
@@ -30,6 +31,12 @@ const oswald = Oswald({
 export const metadata: Metadata = {
   title: "El Club App",
   description: "App del club para organizar torneos y el día a día del club.",
+  appleWebApp: { capable: true, title: "El Club App", statusBarStyle: "default" },
+  // Al declarar uno, Next deja de sumar `icon.svg` por su cuenta.
+  icons: {
+    icon: { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
   other: { google: "notranslate" },
 };
 
@@ -95,7 +102,7 @@ export default async function RootLayout({
                       <SelectorTema />
                     </div>
                   )}
-                  {children}
+                  <ProveedorCambiosSinGuardar>{children}</ProveedorCambiosSinGuardar>
                 </ProveedorConsulta>
               </ProveedorCuenta>
             </ProveedorAparienciaClub>

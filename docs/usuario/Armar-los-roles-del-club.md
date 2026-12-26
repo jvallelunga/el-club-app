@@ -13,7 +13,7 @@ La pantalla dice: «Los roles del club, con su nivel y sus permisos. Los crean y
 
 ## Crear un rol
 
-1. Tocá **Nuevo rol** en la barra de arriba.
+1. Tocá **Nuevo rol** en la barra de arriba (en el celular, en la de abajo).
 2. Completá el **Nombre**. La **Descripción** es opcional.
 3. Elegí el **Nivel**: **Club**, **Deporte del club**, **Actividad** o **División-año**.
 4. En **Permisos**, abrí cada módulo y marcá lo que ese rol puede hacer. **Seleccionar todo el módulo** marca los de ese módulo. **Limpiar** los saca.
@@ -24,7 +24,7 @@ Un rol de nivel **División-año** no puede incluir los permisos que dicen «(so
 ## Editar o eliminar
 
 1. Tocá la tarjeta del rol. **Buscar** lo encuentra por nombre o nivel.
-2. Se abre el mismo formulario. Cambiá lo que haga falta y tocá **Guardar**.
+2. Se abre el mismo formulario. Cambiá lo que haga falta y tocá **Guardar cambios**.
 3. Para sacarlo, tocá **Eliminar rol**, abajo a la izquierda (en el celular, el tacho rojo). Pregunta «¿Eliminar …?». Si no tiene asignaciones activas, confirmá con **Eliminar rol**.
 
 Si el rol tiene asignaciones activas, la app no lo elimina y pide revocarlas antes.

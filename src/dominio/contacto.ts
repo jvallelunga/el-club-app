@@ -142,3 +142,29 @@ export function contactoParaGuardar(input: ContactoInput): {
       })),
   };
 }
+
+/**
+ * Lee las redes que manda el formulario, en JSON. Devuelve null si no es una
+ * lista válida, para no confundir datos rotos con «sin redes» y borrarlas todas.
+ */
+export function redesDesdeTexto(crudo: string): RedSocialInput[] | null {
+  if (!crudo) return [];
+  let leido: unknown;
+  try {
+    leido = JSON.parse(crudo);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(leido)) return null;
+  const redes: RedSocialInput[] = [];
+  for (const item of leido) {
+    if (!item || typeof item !== "object") return null;
+    const fila = item as Record<string, unknown>;
+    const red = typeof fila.red === "string" ? fila.red : "";
+    const valor = typeof fila.valor === "string" ? fila.valor : "";
+    const etiqueta = typeof fila.etiqueta === "string" ? fila.etiqueta : undefined;
+    if (!red && !valor) continue;
+    redes.push({ red, valor, etiqueta });
+  }
+  return redes;
+}

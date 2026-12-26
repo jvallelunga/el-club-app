@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { moverEnLista } from "@/dominio/orden-de-lista";
 import {
   ChevronDown,
   ChevronUp,
@@ -10,17 +10,18 @@ import {
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Button } from "@/ui/nativos/button";
-import { BotonPrincipal } from "@/ui/compartidos/marco";
+import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import { cn } from "@/lib/utils";
 import {
   REDES_SOCIALES,
+  type ErroresContacto,
   type IdRedSocial,
 } from "@/dominio/contacto";
 
 export type RedSocialFormulario = {
   id: string;
   red: IdRedSocial;
-  etiqueta?: string;
+  etiqueta?: string | null;
   valor: string;
 };
 
@@ -32,12 +33,7 @@ export type ContactoClubFormulario = {
   redes: RedSocialFormulario[];
 };
 
-const CAMPO = "h-12 rounded-xl px-3 text-base";
-const SELECT = cn(CAMPO, "w-full border border-input bg-background");
-
-export type ResultadoGuardarContacto =
-  | { ok: true }
-  | { ok: false; error: string };
+const SELECT = cn(CLASE_CAMPO, "w-full border border-input bg-background");
 
 function nuevaRed(): RedSocialFormulario {
   return {
@@ -47,79 +43,39 @@ function nuevaRed(): RedSocialFormulario {
   };
 }
 
-export function FormularioContactoClub({
-  inicial,
-  guardar,
+/** «Contacto y redes» dentro del formulario del club, que lo guarda junto con el resto. */
+export function CamposContactoClub({
+  valor,
+  onCambiar,
+  errores = {},
 }: {
-  inicial: ContactoClubFormulario;
-  guardar: (formData: FormData) => Promise<ResultadoGuardarContacto>;
+  valor: ContactoClubFormulario;
+  onCambiar: (valor: ContactoClubFormulario) => void;
+  errores?: ErroresContacto;
 }) {
-  const [telefono, setTelefono] = useState(inicial.telefono);
-  const [email, setEmail] = useState(inicial.email);
-  const [direccion, setDireccion] = useState(inicial.direccion);
-  const [web, setWeb] = useState(inicial.web);
-  const [redes, setRedes] = useState<RedSocialFormulario[]>(inicial.redes);
-  const [guardado, setGuardado] = useState(false);
-  const [errorServidor, setErrorServidor] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  function marcarCambio() {
-    setGuardado(false);
-    setErrorServidor(null);
-  }
+  const { telefono, email, direccion, web, redes } = valor;
+  const cambiar = (cambio: Partial<ContactoClubFormulario>) => onCambiar({ ...valor, ...cambio });
 
   function actualizarRed(id: string, cambio: Partial<RedSocialFormulario>) {
-    marcarCambio();
-    setRedes((actual) =>
-      actual.map((red) => (red.id === id ? { ...red, ...cambio } : red)),
-    );
+    cambiar({ redes: redes.map((red) => (red.id === id ? { ...red, ...cambio } : red)) });
   }
 
-  function mover(id: string, direccion: -1 | 1) {
-    marcarCambio();
-    setRedes((actual) => {
-      const i = actual.findIndex((red) => red.id === id);
-      const j = i + direccion;
-      if (i < 0 || j < 0 || j >= actual.length) return actual;
-      const copia = [...actual];
-      const [item] = copia.splice(i, 1);
-      copia.splice(j, 0, item);
-      return copia;
-    });
+  function mover(indice: number, delta: -1 | 1) {
+    cambiar({ redes: moverEnLista(redes, indice, indice + delta) });
   }
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      onSubmit={(evento) => {
-        evento.preventDefault();
-        const formData = new FormData();
-        formData.set("telefono", telefono);
-        formData.set("email", email);
-        formData.set("direccion", direccion);
-        formData.set("web", web);
-        formData.set(
-          "redes",
-          JSON.stringify(
-            redes.map((red) => ({
-              red: red.red,
-              valor: red.valor,
-              etiqueta: red.etiqueta ?? "",
-            })),
-          ),
-        );
-        startTransition(async () => {
-          const resultado = await guardar(formData);
-          if (!resultado.ok) {
-            setErrorServidor(resultado.error);
-            setGuardado(false);
-            return;
-          }
-          setErrorServidor(null);
-          setGuardado(true);
-        });
-      }}
+    <section
+      id="contacto"
+      className="flex scroll-mt-28 flex-col gap-6 border-t border-border pt-6"
     >
+      <div className="flex max-w-2xl flex-col gap-1">
+        <h2 className="text-lg font-medium tracking-tight">Contacto y redes</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Todos los campos son opcionales. Las redes se eligen de una lista (y se puede agregar
+          otra) y se reordenan.
+        </p>
+      </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="contacto-telefono" className="text-sm">
@@ -130,13 +86,10 @@ export function FormularioContactoClub({
             id="contacto-telefono"
             type="tel"
             value={telefono}
-            onChange={(e) => {
-              marcarCambio();
-              setTelefono(e.target.value);
-            }}
+            onChange={(e) => cambiar({ telefono: e.target.value })}
             placeholder="+54 11 0000-0000"
             autoComplete="tel"
-            className={CAMPO}
+            className={CLASE_CAMPO}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -148,14 +101,17 @@ export function FormularioContactoClub({
             id="contacto-email"
             type="email"
             value={email}
-            onChange={(e) => {
-              marcarCambio();
-              setEmail(e.target.value);
-            }}
+            onChange={(e) => cambiar({ email: e.target.value })}
             placeholder="contacto@club.com"
             autoComplete="email"
-            className={CAMPO}
+            className={CLASE_CAMPO}
+            aria-invalid={Boolean(errores.email)}
           />
+          {errores.email ? (
+            <p className="text-sm text-destructive" role="alert">
+              {errores.email}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-col gap-1.5 md:col-span-2">
           <Label htmlFor="contacto-direccion" className="text-sm">
@@ -165,13 +121,10 @@ export function FormularioContactoClub({
           <Input
             id="contacto-direccion"
             value={direccion}
-            onChange={(e) => {
-              marcarCambio();
-              setDireccion(e.target.value);
-            }}
+            onChange={(e) => cambiar({ direccion: e.target.value })}
             placeholder="Calle y número, ciudad"
             autoComplete="street-address"
-            className={CAMPO}
+            className={CLASE_CAMPO}
           />
         </div>
         <div className="flex flex-col gap-1.5 md:col-span-2">
@@ -183,26 +136,27 @@ export function FormularioContactoClub({
             id="contacto-web"
             type="url"
             value={web}
-            onChange={(e) => {
-              marcarCambio();
-              setWeb(e.target.value);
-            }}
+            onChange={(e) => cambiar({ web: e.target.value })}
             placeholder="https://"
             autoComplete="url"
-            className={CAMPO}
+            className={CLASE_CAMPO}
+            aria-invalid={Boolean(errores.web)}
           />
+          {errores.web ? (
+            <p className="text-sm text-destructive" role="alert">
+              {errores.web}
+            </p>
+          ) : null}
         </div>
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium">Redes sociales</p>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Todas opcionales. Podés sumar Instagram, Facebook, X, YouTube,
-              TikTok, WhatsApp, LinkedIn u otra red, y cambiar el orden.
-            </p>
-          </div>
+        <div>
+          <p className="text-sm font-medium">Redes sociales</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Todas opcionales. Podés sumar Instagram, Facebook, X, YouTube, TikTok, WhatsApp,
+            LinkedIn u otra red, y cambiar el orden.
+          </p>
         </div>
 
         {redes.length === 0 ? (
@@ -257,7 +211,7 @@ export function FormularioContactoClub({
                             ? "+54 11 0000-0000"
                             : "https://"
                       }
-                      className={CAMPO}
+                      className={CLASE_CAMPO}
                     />
                   </div>
                   {red.red === "otra" ? (
@@ -272,7 +226,7 @@ export function FormularioContactoClub({
                           actualizarRed(red.id, { etiqueta: e.target.value })
                         }
                         placeholder="Por ejemplo, canal de videos"
-                        className={CAMPO}
+                        className={CLASE_CAMPO}
                       />
                     </div>
                   ) : null}
@@ -285,7 +239,7 @@ export function FormularioContactoClub({
                     className="size-11"
                     aria-label="Subir"
                     disabled={indice === 0}
-                    onClick={() => mover(red.id, -1)}
+                    onClick={() => mover(indice, -1)}
                   >
                     <ChevronUp className="size-4" />
                   </Button>
@@ -296,7 +250,7 @@ export function FormularioContactoClub({
                     className="size-11"
                     aria-label="Bajar"
                     disabled={indice === redes.length - 1}
-                    onClick={() => mover(red.id, 1)}
+                    onClick={() => mover(indice, 1)}
                   >
                     <ChevronDown className="size-4" />
                   </Button>
@@ -306,12 +260,9 @@ export function FormularioContactoClub({
                     size="icon-lg"
                     className="size-11 text-destructive"
                     aria-label="Quitar red"
-                    onClick={() => {
-                      marcarCambio();
-                      setRedes((actual) =>
-                        actual.filter((item) => item.id !== red.id),
-                      );
-                    }}
+                    onClick={() =>
+                      cambiar({ redes: redes.filter((item) => item.id !== red.id) })
+                    }
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -325,29 +276,17 @@ export function FormularioContactoClub({
           type="button"
           variant="outline"
           className="h-11 w-full rounded-xl sm:w-auto"
-          onClick={() => {
-            marcarCambio();
-            setRedes((actual) => [...actual, nuevaRed()]);
-          }}
+          onClick={() => cambiar({ redes: [...redes, nuevaRed()] })}
         >
           <Plus className="size-4" />
           Agregar red
         </Button>
+        {errores.redes ? (
+          <p className="text-sm text-destructive" role="alert">
+            {errores.redes}
+          </p>
+        ) : null}
       </div>
-
-      {errorServidor ? (
-        <p className="text-sm text-destructive" role="alert">
-          {errorServidor}
-        </p>
-      ) : guardado ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          Contacto guardado.
-        </p>
-      ) : null}
-
-      <BotonPrincipal type="submit" disabled={pending}>
-        {pending ? "Guardando…" : "Guardar contacto"}
-      </BotonPrincipal>
-    </form>
+    </section>
   );
 }

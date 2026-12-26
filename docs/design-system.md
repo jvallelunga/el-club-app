@@ -27,6 +27,10 @@ Dentro de un club, el Admin puede dejar ese selector o fijar claro, oscuro o sis
 
 El Admin también puede cargar colores distintos para el modo claro y para el modo oscuro. Si no carga los del oscuro, se usan los del claro. El acento se ajusta para leerse sobre fondo blanco o negro.
 
+## Ícono de la app
+
+El escudo es `public/marca/logo-icon.svg`. Si cambia, se copia a `src/app/icon.svg` y se corre `node scripts/generar-iconos.mjs`, que arma el favicon, el `apple-touch-icon` (opaco, sin esquinas redondeadas: las pone iOS) y los del manifest.
+
 ## Imágenes
 
 - Fotos decorativas o de portada: clase `foto-decorativa` o `grayscale`.
@@ -68,6 +72,8 @@ Cinco niveles. Se elige por **lo que separa**, no por cómo se ve en una pantall
 </SeccionDePanel>
 ```
 
+Las acciones de una lista se publican con `useAccionDeLista` (o la prop `accion` de `ShellAdmin`): en escritorio van en el top bar, a la derecha; en el celular, en la barra fija de abajo. El top bar del celular es siempre una fila: menú, volver, título y avatar. La barra respeta `env(safe-area-inset-bottom)` y el contenido reserva su alto, así la última tarjeta no queda tapada. Si la barra ya la ocupa un formulario (la sede, con sus instalaciones), la acción va en su sección: `accionEnSeccion`.
+
 Si la sección del menú tiene pestañas (Entrenamiento, Club), van en `pestanas` con `PestanasDeSeccion` (`src/ui/compartidos/pestanas-de-seccion.tsx`), arriba de la descripción. Son links, cada una con su ruta, y solo se pasan las que la persona puede ver.
 
 El detalle de una cosa con varias partes (un club, un deporte, un torneo) usa las mismas pestañas en el mismo lugar, con la pestaña en `?pestana=`: la lista y los links salen de `src/dominio/pestanas-de-detalle.ts`. **General** va primero y abre sin parámetro. La página busca solo los datos de la pestaña abierta. **Eliminar** va en la barra de abajo de **General**; una pestaña que guarda en el momento no lleva barra. Si dos pestañas son un mismo formulario (el torneo), la otra parte se esconde sin desmontarla, así se guarda entero.
@@ -82,9 +88,19 @@ Hay uno solo, `EscudoClub`: cuadrado de 4px, nunca circular. Con escudo muestra 
 
 Todo listado de una sección usa las piezas de `src/ui/compartidos/lista.tsx`: `BarraDeLista` con **Buscar** primero y después los filtros (`FiltroDeLista`), y una `GrillaDeLista` de `TarjetaDeLista` (una, dos o tres columnas según el ancho), sin encabezado de tabla. Se toca la tarjeta para abrir o editar. La búsqueda usa `coincideBusqueda` (sin acentos ni mayúsculas). Las listas chicas dentro de una ficha (posiciones, participantes) no llevan buscador.
 
+Una lista corta con orden propio usa `ListaOrdenable` (`src/ui/compartidos/lista-ordenable.tsx`): número, nombre, asa para arrastrar y un menú `⋯` por fila con las demás acciones. El asa también se mueve con las flechas del teclado. En pantallas anchas hay botones para subir y bajar; en el celular están en el menú. Renombrar y crear abren un `Dialog`; no hay campos ni tachos sueltos en la fila.
+
 ## Formularios y eliminar
 
-Campos con `CLASE_CAMPO`, grupos con `SeccionDeFormulario`, imágenes con `CampoImagen` (permite quitar). Eliminar vive en la edición, nunca en el listado: `BotonEliminar`, en el color de peligro, abajo a la izquierda, con confirmación.
+Campos con `CLASE_CAMPO`, grupos con `SeccionDeFormulario`, imágenes con `CampoImagen` (permite quitar). Eliminar vive en la edición, nunca en el listado: `BotonEliminar`, en el color de peligro, abajo a la izquierda, con confirmación. La excepción es `ListaOrdenable`, donde va en el menú de la fila.
+
+Una pantalla de edición tiene **un solo** botón de guardar, **Guardar cambios**. Si la ficha junta cosas que se guardan por separado (el nombre visible de un equipo, el resultado de un partido, el pase), cada una lleva su botón con lo que hace, con la misma regla de habilitado. Todo formulario de edición usa `useCambios` (campos controlados) o `useCambiosDeFormulario` (`defaultValue`), de `src/ui/compartidos/cambios-sin-guardar.tsx`:
+
+- `hayCambios` prende el botón: arranca deshabilitado y se apaga si se vuelve al valor guardado. Al guardar bien, se llama a `marcarGuardado`.
+- Mientras hay cambios, la app frena los links, «atrás» y «adelante» con `DialogoSalirSinGuardar`, y el navegador avisa al recargar o cerrar.
+- Lo que cierra o navega sin un link (una hoja lateral, un filtro) pasa por `useConfirmarSalida`.
+- El editor del predio, que guarda su propio historial, tiene su aviso aparte con el mismo diálogo.
+- En un alta no va: el botón depende solo de que los datos estén completos. La excepción es el editor de elementos, que también avisa.
 
 ## Avisos
 
@@ -98,7 +114,7 @@ Dentro de un formulario, los deportes se eligen con `SeleccionDeDeportes`: las m
 
 La barra de abajo (`z-20`) solo va por encima del contenido. El menú lateral, los menús desplegables (`z-30` o más), los paneles y los diálogos van por encima de ella.
 
-Todo lo que se abre por encima y tapa la pantalla (diálogo, hoja lateral, menú del celular) usa el mismo fondo, `CLASE_FONDO_DE_CAPA` (`src/ui/nativos/capas.ts`): un velo suave con desenfoque. No escribas otro fondo. Un desplegable junto a su botón (`Popover`, el menú de la cuenta) no tapa la pantalla y no lleva fondo.
+Todo lo que se abre por encima y tapa la pantalla (diálogo, hoja lateral, menú del celular) usa el mismo fondo, `CLASE_FONDO_DE_CAPA` (`src/ui/nativos/capas.ts`): un velo suave con desenfoque. No escribas otro fondo. Un desplegable junto a su botón (`Popover`, `DropdownMenu`, el menú de la cuenta) no tapa la pantalla y no lleva fondo.
 
 ## Elegir un ícono
 

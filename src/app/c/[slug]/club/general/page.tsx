@@ -9,8 +9,6 @@ import { urlEscudoPublico } from "@/dominio/nuevo-club";
 import { modoColorClubOLibre } from "@/dominio/estetica-club";
 import { puedeEditarRutasDelClub } from "@/dominio/permisos";
 import { pestanasDelClub } from "@/dominio/secciones-del-club";
-import { SeccionContactoClub } from "@/ui/features/sedes/seccion-contacto-club";
-import { actualizarContactoClub } from "@/datos/comandos/sedes";
 import { contactoDelClub } from "@/datos/consultas/sedes";
 import { BarraSimulacion } from "@/ui/features/simulacion/barra-simulacion";
 import {
@@ -51,11 +49,6 @@ export default async function PaginaDatosDelClub({
   async function guardar(formData: FormData) {
     "use server";
     return actualizarClub(clubId, formData);
-  }
-
-  async function guardarContacto(formData: FormData) {
-    "use server";
-    return actualizarContactoClub(clubId, formData);
   }
 
   return (
@@ -100,6 +93,7 @@ export default async function PaginaDatosDelClub({
           puedeEditarRutas={editaRutas}
           despuesDeGuardar={destino}
           cancelarHref={`/c/${club.slug}`}
+          contacto={contacto}
           inicial={{
             nombre: club.nombre,
             slug: club.slug,
@@ -112,8 +106,6 @@ export default async function PaginaDatosDelClub({
             dominioBase: club.dominio_base,
           }}
         />
-
-        <SeccionContactoClub contacto={contacto} guardar={guardarContacto} />
       </SeccionDePanel>
     </ShellAdmin>
   );

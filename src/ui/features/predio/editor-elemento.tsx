@@ -8,7 +8,7 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import {
   duplicarPieza,
   errorDelElemento,
@@ -19,6 +19,7 @@ import {
 } from "@/dominio/elemento-personalizado";
 import { NOMBRE_MAXIMO } from "@/dominio/predio";
 import type { ResultadoSimple } from "@/dominio/resultado";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
 import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 import { SeccionDePanel } from "@/ui/compartidos/seccion-de-panel";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
@@ -128,21 +129,13 @@ export function EditorElemento({
   const router = useRouter();
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [piezas, setPiezas] = useState(() => conId(inicial?.piezas ?? []));
-  const [hayCambios, setHayCambios] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardando, iniciarGuardar] = useTransition();
 
-  // Recargar o cerrar la pestaña con cambios: el navegador muestra su aviso.
-  useEffect(() => {
-    if (!hayCambios) return;
-    const antesDeSalir = (evento: BeforeUnloadEvent) => evento.preventDefault();
-    window.addEventListener("beforeunload", antesDeSalir);
-    return () => window.removeEventListener("beforeunload", antesDeSalir);
-  }, [hayCambios]);
+  const { hayCambios, marcarGuardado } = useCambios({ nombre, piezas });
 
   function cambiar(aplicar: () => void) {
     aplicar();
-    setHayCambios(true);
     setError(null);
   }
 
@@ -157,6 +150,7 @@ export function EditorElemento({
         setError(resultado.error);
         return;
       }
+      marcarGuardado();
       router.push(volverHref);
       router.refresh();
     });
@@ -200,8 +194,9 @@ export function EditorElemento({
       <BotoneraDeFormulario
         formId={FORMULARIO}
         cancelarHref={volverHref}
-        etiqueta="Guardar elemento"
+        etiqueta={inicial ? "Guardar cambios" : "Guardar elemento"}
         pendiente={guardando}
+        deshabilitado={Boolean(inicial) && !hayCambios}
         izquierda={accionEliminar}
       />
     </SeccionDePanel>

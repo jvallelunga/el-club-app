@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CONDICION_VACIA, describirCondicion, type Condicion } from "@/dominio/condicion";
 import { aniosDelSelector } from "@/dominio/division-anio";
+import {
+  PESTANAS_DEL_TORNEO,
+  esDelFormularioDelTorneo,
+  pestanaPedida,
+} from "@/dominio/pestanas-de-detalle";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import {
   criteriosDesempateDisponibles,
@@ -22,15 +27,30 @@ import {
 import { EditorCondicion } from "@/ui/compartidos/editor-condicion";
 import { AccionesEnFila, useBarraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
-import { CampoImagen } from "@/ui/compartidos/campo-imagen";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
+import { CampoImagen, imagenPorGuardar, type CambioDeImagen } from "@/ui/compartidos/campo-imagen";
 import { Casilla } from "@/ui/compartidos/casilla";
-import { CLASE_CAMPO, CLASE_OPCION, SeccionDeFormulario } from "@/ui/compartidos/formulario";
+import {
+  CLASE_CAMPO,
+  CLASE_OPCION,
+  ResultadoDeFormulario,
+  SeccionDeFormulario,
+} from "@/ui/compartidos/formulario";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
 
 const ID_FORMULARIO_TORNEO = "formulario-torneo";
+
+/** General y Puntuación son el mismo formulario: pasar de una a otra no pierde lo cargado. */
+function siguePuestoEn(destino: URL, actual: URL): boolean {
+  const pestana = destino.searchParams.get("pestana") ?? undefined;
+  return (
+    destino.pathname === actual.pathname &&
+    esDelFormularioDelTorneo(pestanaPedida(PESTANAS_DEL_TORNEO, pestana))
+  );
+}
 
 export function FormularioTorneo({
   deportes,
@@ -74,8 +94,15 @@ export function FormularioTorneo({
   const [desempate, setDesempate] = useState<CriterioDesempate[]>(
     inicial?.desempate ?? desempatePorDefecto(nombreDeporteInicial),
   );
+  const [logo, setLogo] = useState<CambioDeImagen | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [guardado, setGuardado] = useState(false);
   const [pendiente, startTransition] = useTransition();
+  const datos = { nombre, deporteId, anio, condicion, puntuacion, desempate };
+  const { hayCambios, marcarGuardado } = useCambios(
+    { ...datos, logo: imagenPorGuardar(logo) },
+    { activo: Boolean(inicial) && !soloLectura, conservaEn: siguePuestoEn },
+  );
 
   const anios = useMemo(
     () => aniosDelSelector(anioEnCurso, Number(anio) || anioEnCurso),
@@ -153,14 +180,18 @@ export function FormularioTorneo({
         }
         principal={
           soloLectura ? undefined : (
-            <Button type="submit" form={ID_FORMULARIO_TORNEO} disabled={pendiente || deportes.length === 0}>
+            <Button
+              type="submit"
+              form={ID_FORMULARIO_TORNEO}
+              disabled={pendiente || deportes.length === 0 || (Boolean(inicial) && !hayCambios)}
+            >
               {pendiente ? "Guardando…" : inicial ? "Guardar cambios" : "Crear torneo"}
             </Button>
           )
         }
       />
     );
-  }, [soloLectura, eliminar, pendiente, volverHref, deportes.length, inicial]);
+  }, [soloLectura, eliminar, pendiente, volverHref, deportes.length, inicial, hayCambios]);
   const enBarra = useBarraDeFormulario(barra);
 
   return (
@@ -185,6 +216,9 @@ export function FormularioTorneo({
             router.refresh();
             return;
           }
+          setLogo(null);
+          marcarGuardado({ ...datos, logo: null });
+          setGuardado(true);
           router.refresh();
         });
       }}
@@ -270,6 +304,7 @@ export function FormularioTorneo({
               accept={LOGO_TORNEO_ACCEPT}
               actual={inicial?.logoUrl ?? null}
               disabled={bloqueado}
+              onCambiar={setLogo}
             />
           </div>
         </div>
@@ -491,11 +526,7 @@ export function FormularioTorneo({
         </SeccionDeFormulario>
       </div>
 
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <ResultadoDeFormulario error={error} guardado={guardado && !hayCambios} />
 
       {enBarra ? null : barra}
     </form>

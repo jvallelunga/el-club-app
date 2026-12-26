@@ -28,6 +28,7 @@ import {
 } from "@/dominio/jugador-partido-torneo";
 import type { ResultadoSimple } from "@/dominio/resultado";
 import { Badge } from "@/ui/nativos/badge";
+import { useCambiosDeFormulario, useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
 import { Button } from "@/ui/nativos/button";
 import { Input } from "@/ui/nativos/input";
@@ -97,6 +98,7 @@ export function PartidosTorneo({
   const router = useRouter();
   const [pendiente, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const confirmarSalida = useConfirmarSalida();
   const [elegido, setElegido] = useState(partidos[0]?.id ?? "");
   const actual = partidos.find((item) => item.id === elegido) ?? partidos[0] ?? null;
   const nombre = useMemo(() => {
@@ -109,7 +111,7 @@ export function PartidosTorneo({
   }, [participantes]);
   const edita = esCreador && puedeGestionar && !soloLectura;
 
-  function correr(accion: () => Promise<ResultadoSimple>) {
+  function correr(accion: () => Promise<ResultadoSimple>, alGuardar?: () => void) {
     setError(null);
     startTransition(async () => {
       const resultado = await accion();
@@ -117,6 +119,7 @@ export function PartidosTorneo({
         setError(resultado.error);
         return;
       }
+      alGuardar?.();
       router.refresh();
     });
   }
@@ -149,7 +152,7 @@ export function PartidosTorneo({
                   <li key={partido.id}>
                     <button
                       type="button"
-                      onClick={() => setElegido(partido.id)}
+                      onClick={() => confirmarSalida(() => setElegido(partido.id))}
                       className={`w-full rounded-md border px-3 py-2 text-left text-sm ${
                         activo
                           ? "border-primary bg-muted"
@@ -243,7 +246,7 @@ function FormularioPartido({
   participantes: readonly ParticipanteParaPartido[];
   lugares: readonly LugarDisponible[];
   pendiente: boolean;
-  enviar: (form: FormData) => void;
+  enviar: (form: FormData, alGuardar: () => void) => void;
   titulo: string;
   boton: string;
   inicial?: PartidoEnFicha;
@@ -259,6 +262,9 @@ function FormularioPartido({
         : "";
   const [lugarId, setLugarId] = useState(lugarInicial || sedes[0]?.id || "");
   const [lugarTexto, setLugarTexto] = useState(inicial?.lugar.texto ?? "");
+  const { formulario, hayCambios, marcarGuardado } = useCambiosDeFormulario({
+    activo: Boolean(inicial),
+  });
 
   function elegirTipo(siguiente: TipoLugarPartido) {
     setTipo(siguiente);
@@ -273,10 +279,11 @@ function FormularioPartido({
 
   return (
     <form
+      ref={formulario}
       className="flex flex-col gap-4 rounded-md border border-border p-4"
       onSubmit={(evento) => {
         evento.preventDefault();
-        enviar(new FormData(evento.currentTarget));
+        enviar(new FormData(evento.currentTarget), marcarGuardado);
       }}
     >
       <h2 className="text-sm font-medium">{titulo}</h2>
@@ -373,7 +380,11 @@ function FormularioPartido({
           )}
         </div>
       </div>
-      <Button type="submit" className="w-fit" disabled={pendiente || participantes.length < 2}>
+      <Button
+        type="submit"
+        className="w-fit"
+        disabled={pendiente || participantes.length < 2 || (Boolean(inicial) && !hayCambios)}
+      >
         {boton}
       </Button>
     </form>
@@ -450,7 +461,7 @@ function FichaPartido({
   local: ParticipanteParaPartido | undefined;
   visitante: ParticipanteParaPartido | undefined;
   pendiente: boolean;
-  correr: (accion: () => Promise<ResultadoSimple>) => void;
+  correr: (accion: () => Promise<ResultadoSimple>, alGuardar?: () => void) => void;
   editar: (partidoId: string, formData: FormData) => Promise<ResultadoSimple>;
   borrar: (partidoId: string) => Promise<ResultadoSimple>;
   enviar?: (partidoId: string, formData: FormData) => Promise<ResultadoSimple>;
@@ -539,9 +550,9 @@ function FichaPartido({
           participantes={participantes}
           lugares={lugares}
           pendiente={pendiente}
-          enviar={(form) => correr(() => editar(partido.id, form))}
+          enviar={(form, alGuardar) => correr(() => editar(partido.id, form), alGuardar)}
           titulo="Editar partido"
-          boton="Guardar partido"
+          boton="Guardar cambios"
           inicial={partido}
           participantesFijos={
             !puedeCambiarParticipantes({ confirmado }) ||
@@ -562,10 +573,13 @@ function FichaPartido({
           puedeEnviar={puedeEnviar}
           puedeConfirmar={edita}
           confirmado={confirmado}
-          onEnviar={(form) => {
-            if (enviar) correr(() => enviar(partido.id, form));
+          enviado={propuestaPropia !== undefined}
+          onEnviar={(form, alGuardar) => {
+            if (enviar) correr(() => enviar(partido.id, form), alGuardar);
           }}
-          onConfirmar={(form) => correr(() => confirmar(partido.id, form))}
+          onConfirmar={(form, alGuardar) =>
+            correr(() => confirmar(partido.id, form), alGuardar)
+          }
         />
       ) : null}
 
@@ -693,7 +707,7 @@ function JugadoresDelPartido({
   anio: number;
   soloLectura: boolean;
   pendiente: boolean;
-  correr: (accion: () => Promise<ResultadoSimple>) => void;
+  correr: (accion: () => Promise<ResultadoSimple>, alGuardar?: () => void) => void;
   elegirJugador?: (
     partidoId: string,
     invitacionId: string,
@@ -894,6 +908,7 @@ function FormularioMarcador({
   puedeEnviar,
   puedeConfirmar,
   confirmado,
+  enviado,
   onEnviar,
   onConfirmar,
 }: {
@@ -906,21 +921,28 @@ function FormularioMarcador({
   puedeEnviar: boolean;
   puedeConfirmar: boolean;
   confirmado: boolean;
-  onEnviar: (form: FormData) => void;
-  onConfirmar: (form: FormData) => void;
+  /** El club ya mandó su propuesta: reenviarla es editarla. */
+  enviado: boolean;
+  onEnviar: (form: FormData, alGuardar: () => void) => void;
+  onConfirmar: (form: FormData, alGuardar: () => void) => void;
 }) {
+  // Una propuesta se confirma tal cual llegó; lo ya confirmado o enviado se guarda si cambió.
+  const { formulario, hayCambios, marcarGuardado } = useCambiosDeFormulario({
+    activo: confirmado || enviado,
+  });
   return (
     <form
+      ref={formulario}
       className="flex flex-col gap-4"
       onSubmit={(evento) => {
         evento.preventDefault();
         const form = new FormData(evento.currentTarget);
         const accion = (evento.nativeEvent as SubmitEvent).submitter;
         if (accion instanceof HTMLButtonElement && accion.value === "enviar") {
-          onEnviar(form);
+          onEnviar(form, marcarGuardado);
           return;
         }
-        onConfirmar(form);
+        onConfirmar(form, marcarGuardado);
       }}
     >
       <div className="grid gap-4 sm:grid-cols-4">
@@ -955,7 +977,7 @@ function FormularioMarcador({
       </div>
       <div className="flex flex-wrap gap-2">
         {puedeEnviar ? (
-          <Button type="submit" name="accion" value="enviar" disabled={pendiente}>
+          <Button type="submit" name="accion" value="enviar" disabled={pendiente || (enviado && !hayCambios)}>
             Enviar resultado
           </Button>
         ) : null}
@@ -965,7 +987,7 @@ function FormularioMarcador({
             name="accion"
             value="confirmar"
             variant={puedeEnviar ? "outline" : "default"}
-            disabled={pendiente}
+            disabled={pendiente || (confirmado && !hayCambios)}
           >
             {confirmado ? "Cambiar resultado" : "Confirmar resultado"}
           </Button>
@@ -988,7 +1010,7 @@ function BotonNoPresentacion({
   etiqueta: string;
   rugby: boolean;
   pendiente: boolean;
-  correr: (accion: () => Promise<ResultadoSimple>) => void;
+  correr: (accion: () => Promise<ResultadoSimple>, alGuardar?: () => void) => void;
   marcar: (partidoId: string, formData: FormData) => Promise<ResultadoSimple>;
   partidoId: string;
 }) {

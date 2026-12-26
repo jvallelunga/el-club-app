@@ -80,7 +80,7 @@ El deporte del catálogo queda sin condición: el Super Admin carga nombre, íco
 
 ### Posiciones de juego
 
-El Super Admin arma el catálogo de posiciones de juego de cada deporte, iguales para todos los clubes, con orden y nombre único. Rugby se precarga: pilar, hooker, segunda línea, ala, octavo, medio scrum, apertura, centro, wing, fullback. Entran «Rugby» y los deportes cuyo nombre empieza por «Rugby » (por ejemplo Rugby Masculino). La única acción es **Eliminar**: si nadie la usa, se borra; si alguien la tiene, o quedó en el historial o en una rutina, sale del catálogo y se conserva para esas personas. Volver a sumarla con el mismo nombre recupera la misma. Reemplaza «dejar de ofrecer» (#191 / #92, 19/12/2026; #245, 24/12/2026).
+El Super Admin arma el catálogo de posiciones de juego de cada deporte, iguales para todos los clubes, con orden y nombre único. Rugby se precarga: pilar, hooker, segunda línea, ala, octavo, medio scrum, apertura, centro, wing, fullback. Entran «Rugby» y los deportes cuyo nombre empieza por «Rugby » (por ejemplo Rugby Masculino). Se suman con **Nueva posición**, se ordenan arrastrando y se renombran o eliminan desde el menú de cada una (#247, 25/12/2026). Al **Eliminar**: si nadie la usa, se borra; si alguien la tiene, o quedó en el historial o en una rutina, sale del catálogo y se conserva para esas personas. Volver a sumarla con el mismo nombre recupera la misma. Reemplaza «dejar de ofrecer» (#191 / #92, 19/12/2026; #245, 24/12/2026).
 
 La Persona tiene, por deporte, una lista plana y opcional de posiciones de juego en las que podría jugar. Solo se carga si alguna vez estuvo en un plantel de ese deporte. Se ve en el plantel y en la ficha. Sumar y quitar pide `divisiones_anio.gestionar_posiciones_de_juego` (seed: DT; también Admin de Club y Super Admin). El DT solo edita jugadores de sus divisiones-año; si este año no está en ningún plantel de ese deporte, edita el Admin del club. Una posición eliminada del catálogo sigue en quien ya la tiene, se puede quitar y no se vuelve a sumar. Deporte archivado o borrado: la lista se ve y no se edita (#192 / #92, 19/12/2026).
 
@@ -97,6 +97,8 @@ La base visual es negro, blanco, grises y un solo acento: naranja `#FF8C42` en p
 En el panel del club, el Admin (y el Super Admin) puede dejar que las personas usen claro, oscuro o sistema, o fijar uno de esos modos: si está fijo, el selector no aparece. Puede cargar colores distintos para modo claro y para modo oscuro; si no carga los del oscuro, se usan los del claro. El mapa y el predio 3D conservan colores propios de la representación, documentados en el design system (#173 / #168, 18/12/2026).
 
 El espaciado tiene cinco niveles según lo que separa: 24px entre bloques de una pantalla, 16px dentro de una sección, 12px entre tarjetas y controles en fila, 8px entre acciones y 4–6px entre etiqueta y campo o título y subtítulo. Toda pantalla de los dos paneles usa `SeccionDePanel`, que pone los 24px, y un valor fuera de la escala no pasa el lint. Guía en [docs/design-system.md](docs/design-system.md) (#238, 22/12/2026).
+
+En el celular, las acciones de una lista van en la barra fija de abajo y el top bar es una sola fila. Cada pantalla de edición tiene un único **Guardar cambios**, que se habilita solo si hay algo distinto de lo guardado. Si alguien sale con cambios sin guardar, la app pregunta antes; en un alta no pregunta. La app se instala en la pantalla de inicio con el escudo como ícono (#247, 25/12/2026).
 
 ### Predio 3D
 

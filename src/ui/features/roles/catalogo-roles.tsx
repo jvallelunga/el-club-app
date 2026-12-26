@@ -21,6 +21,7 @@ import {
 } from "@/dominio/roles";
 import { coincideBusqueda } from "@/dominio/busqueda";
 import { BotonEliminar } from "@/ui/compartidos/boton-eliminar";
+import { useCambios, useConfirmarSalida } from "@/ui/compartidos/cambios-sin-guardar";
 import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
 import {
   BarraDeLista,
@@ -226,6 +227,11 @@ function FormularioRol({
   const [guardando, startGuardar] = useTransition();
 
   const esNuevo = edicion.id === null;
+  const { hayCambios } = useCambios(
+    { nombre, descripcion, alcance, permisos: [...permisos].sort() },
+    { activo: !esNuevo },
+  );
+  const confirmarSalida = useConfirmarSalida();
 
   const permisosVisibles = useMemo(() => {
     return CATALOGO_PERMISOS.map((p) => ({
@@ -285,7 +291,7 @@ function FormularioRol({
   }
 
   return (
-    <Sheet open onOpenChange={(abierto) => !abierto && !guardando && onClose()}>
+    <Sheet open onOpenChange={(abierto) => !abierto && !guardando && confirmarSalida(onClose)}>
       <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>{esNuevo ? "Nuevo rol" : "Editar rol"}</SheetTitle>
@@ -428,12 +434,16 @@ function FormularioRol({
             type="button"
             variant="outline"
             disabled={guardando}
-            onClick={onClose}
+            onClick={() => confirmarSalida(onClose)}
           >
             Cancelar
           </Button>
-          <Button type="button" disabled={guardando} onClick={guardar}>
-            {guardando ? "Guardando…" : "Guardar"}
+          <Button
+            type="button"
+            disabled={guardando || (!esNuevo && !hayCambios)}
+            onClick={guardar}
+          >
+            {guardando ? "Guardando…" : esNuevo ? "Guardar" : "Guardar cambios"}
           </Button>
         </SheetFooter>
       </SheetContent>

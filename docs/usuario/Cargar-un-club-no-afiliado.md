@@ -18,7 +18,7 @@ Se carga solo el deporte de ese torneo.
 ## Editar
 
 1. En la ficha del torneo, en la pestaña **Equipos participantes**, buscá la fila del club y tocá **Editar**.
-2. Cambiá los datos y tocá **Guardar club**. Si hay escudo, **Quitar**, al lado, lo saca al guardar.
+2. Cambiá los datos y tocá **Guardar cambios**. Si hay escudo, **Quitar**, al lado, lo saca al guardar.
 
 ## Notas
 

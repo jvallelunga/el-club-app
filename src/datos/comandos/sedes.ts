@@ -1,11 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {
-  contactoParaGuardar,
-  validarContacto,
-  type RedSocialInput,
-} from "@/dominio/contacto";
 import type { ResultadoConId, ResultadoSimple } from "@/dominio/resultado";
 import { errorSiFaltaPermiso } from "@/datos/consultas/exigir-permiso";
 import {
@@ -27,34 +22,6 @@ function textoForm(formData: FormData, clave: string): string {
   return typeof valor === "string" ? valor : "";
 }
 
-/**
- * Lee las redes del formulario. Devuelve null si el campo no es una lista
- * válida, para no confundir datos rotos con «sin redes» y borrarlas todas.
- */
-function redesDesdeForm(formData: FormData): RedSocialInput[] | null {
-  const crudo = textoForm(formData, "redes");
-  if (!crudo) return [];
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(crudo);
-  } catch {
-    return null;
-  }
-  if (!Array.isArray(parsed)) return null;
-  const redes: RedSocialInput[] = [];
-  for (const item of parsed) {
-    if (!item || typeof item !== "object") return null;
-    const fila = item as Record<string, unknown>;
-    const red = typeof fila.red === "string" ? fila.red : "";
-    const valor = typeof fila.valor === "string" ? fila.valor : "";
-    const etiqueta =
-      typeof fila.etiqueta === "string" ? fila.etiqueta : undefined;
-    if (!red && !valor) continue;
-    redes.push({ red, valor, etiqueta });
-  }
-  return redes;
-}
-
 async function slugDelClub(clubId: string): Promise<string | null> {
   const supabase = await supabaseServidor();
   const { data } = await supabase
@@ -70,57 +37,6 @@ function revalidarClub(slug: string) {
   revalidatePath(`/c/${slug}/club/general`);
   revalidatePath(`/c/${slug}/club/sedes`);
   revalidatePath(`/super-admin/clubes/${slug}`);
-}
-
-export async function actualizarContactoClub(
-  clubId: string,
-  formData: FormData,
-): Promise<ResultadoSimple> {
-  const { error: permiso } = await errorSiFaltaPermiso({
-    clubId,
-    codigo: "club.editar",
-  });
-  if (permiso) {
-    return { ok: false, error: permiso };
-  }
-
-  const redes = redesDesdeForm(formData);
-  if (redes === null) {
-    return { ok: false, error: "No se pudieron leer las redes. Recargá la página y probá de nuevo." };
-  }
-  const input = {
-    telefono: textoForm(formData, "telefono"),
-    email: textoForm(formData, "email"),
-    direccion: textoForm(formData, "direccion"),
-    web: textoForm(formData, "web"),
-    redes,
-  };
-  const mensaje = primerMensaje(validarContacto(input));
-  if (mensaje) return { ok: false, error: mensaje };
-
-  const guardado = contactoParaGuardar(input);
-  const supabase = await supabaseServidor();
-  // Una sola transacción: si algo falla, no se pierden las redes anteriores.
-  const { error } = await supabase.rpc("guardar_contacto_club", {
-    p_club_id: clubId,
-    p_telefono: guardado.telefono,
-    p_email: guardado.email,
-    p_direccion: guardado.direccion,
-    p_web: guardado.web,
-    p_redes: guardado.redes.map((red) => ({
-      red: red.red,
-      etiqueta: red.etiqueta,
-      valor: red.valor,
-      orden: red.orden,
-    })),
-  });
-  if (error) {
-    return { ok: false, error: "No se pudo guardar el contacto. Probá de nuevo." };
-  }
-
-  const slug = await slugDelClub(clubId);
-  if (slug) revalidarClub(slug);
-  return { ok: true };
 }
 
 export async function crearSede(

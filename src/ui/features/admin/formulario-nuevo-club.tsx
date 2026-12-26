@@ -10,9 +10,11 @@ import {
 import { useRouter } from "next/navigation";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import { VistaPreviaClub } from "@/ui/features/club/vista-previa-club";
+import { contactoParaGuardar, validarContacto } from "@/dominio/contacto";
 import { slugDesdeNombre } from "@/dominio/slug";
 import { COLOR_MARCA_VACIO, normalizarHex } from "@/dominio/paleta";
 import {
@@ -21,7 +23,6 @@ import {
 } from "@/dominio/estetica-club";
 import {
   ESCUDO_ACCEPT,
-  primerError,
   validarArchivoEscudo,
   validarDatosNuevoClub,
 } from "@/dominio/nuevo-club";
@@ -29,8 +30,17 @@ import {
   SeleccionDeDeportes,
   type DeporteElegible,
 } from "@/ui/features/deportes/seleccion-de-deportes";
-import { CampoImagen } from "@/ui/compartidos/campo-imagen";
-import { CLASE_CAMPO, CLASE_OPCION, SeccionDeFormulario } from "@/ui/compartidos/formulario";
+import { CampoImagen, imagenPorGuardar, type CambioDeImagen } from "@/ui/compartidos/campo-imagen";
+import {
+  CLASE_CAMPO,
+  CLASE_OPCION,
+  ResultadoDeFormulario,
+  SeccionDeFormulario,
+} from "@/ui/compartidos/formulario";
+import {
+  CamposContactoClub,
+  type ContactoClubFormulario,
+} from "@/ui/features/sedes/campos-contacto-club";
 
 export type ResultadoCrearClubCliente =
   | { ok: true; slug: string }
@@ -48,9 +58,18 @@ export type DatosInicialesClub = {
   dominioBase: string | null;
 };
 
+const SIN_CONTACTO: ContactoClubFormulario = {
+  telefono: "",
+  email: "",
+  direccion: "",
+  web: "",
+  redes: [],
+};
+
 export function FormularioNuevoClubReal({
   crear,
   inicial,
+  contacto,
   modo = "crear",
   puedeEditarRutas = true,
   despuesDeGuardar = "/super-admin/clubes",
@@ -60,6 +79,8 @@ export function FormularioNuevoClubReal({
 }: {
   crear: (formData: FormData) => Promise<ResultadoCrearClubCliente>;
   inicial?: DatosInicialesClub;
+  /** Con el contacto guardado, se edita acá mismo y se guarda junto con el resto. */
+  contacto?: ContactoClubFormulario;
   modo?: "crear" | "editar";
   puedeEditarRutas?: boolean;
   despuesDeGuardar?: string;
@@ -74,9 +95,8 @@ export function FormularioNuevoClubReal({
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [slugManual, setSlugManual] = useState(inicial?.slug ?? "");
   const [editaSlug, setEditaSlug] = useState(esEdicion);
-  const [escudoArchivo, setEscudoArchivo] = useState<File | null>(null);
-  const [escudo, setEscudo] = useState<string | null>(inicial?.escudo ?? null);
-  const [quitarEscudo, setQuitarEscudo] = useState(false);
+  const [cambioDeEscudo, setCambioDeEscudo] = useState<CambioDeImagen | null>(null);
+  const escudo = cambioDeEscudo ? cambioDeEscudo.vista : (inicial?.escudo ?? null);
   const [marca, setMarca] = useState<string>(
     inicial?.colorPrincipal ?? COLOR_MARCA_VACIO,
   );
@@ -95,7 +115,10 @@ export function FormularioNuevoClubReal({
   );
   const [dominioBase, setDominioBase] = useState(inicial?.dominioBase ?? "");
   const [deportesElegidos, setDeportesElegidos] = useState<string[]>([]);
-  const [intento, setIntento] = useState(false);
+  const [datosContacto, setDatosContacto] = useState(contacto ?? SIN_CONTACTO);
+  /** Cuántas veces se quiso guardar así: con errores, cada una los vuelve a mostrar. */
+  const [intentos, setIntentos] = useState(0);
+  const [guardado, setGuardado] = useState(false);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -132,12 +155,29 @@ export function FormularioNuevoClubReal({
     marcaOscuro,
     secundarioOscuro: color2Oscuro,
   });
-  const hayErrores = Object.keys(errores).length > 0;
-  const mostrarErrores = intento;
+  const erroresContacto = contacto ? validarContacto(datosContacto) : {};
+  const hayErrores = Object.keys({ ...errores, ...erroresContacto }).length > 0;
+  const mostrarErrores = intentos > 0;
+
+  const datos = {
+    nombre,
+    marca: normalizarHex(marca) ?? marca,
+    color2: normalizarHex(color2) ?? color2,
+    oscuros: mismosColores
+      ? null
+      : [normalizarHex(marcaOscuro) ?? marcaOscuro, normalizarHex(color2Oscuro) ?? color2Oscuro],
+    modoColor,
+    dominioBase: dominioBase.toLowerCase(),
+    contacto: contactoParaGuardar(datosContacto),
+  };
+  const { hayCambios, marcarGuardado } = useCambios(
+    { ...datos, escudo: imagenPorGuardar(cambioDeEscudo) },
+    { activo: esEdicion },
+  );
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    setIntento(true);
+    setIntentos((cantidad) => cantidad + 1);
     setErrorServidor(null);
     if (hayErrores || pending) return;
 
@@ -158,8 +198,18 @@ export function FormularioNuevoClubReal({
     if (dominioBase.trim()) {
       formData.set("dominioBase", dominioBase.trim().toLowerCase());
     }
-    if (escudoArchivo) formData.set("escudo", escudoArchivo);
-    if (quitarEscudo) formData.set("quitarEscudo", "si");
+    if (cambioDeEscudo?.archivo) formData.set("escudo", cambioDeEscudo.archivo);
+    if (cambioDeEscudo?.quitar) formData.set("quitarEscudo", "si");
+    if (contacto) {
+      formData.set("telefono", datosContacto.telefono);
+      formData.set("email", datosContacto.email);
+      formData.set("direccion", datosContacto.direccion);
+      formData.set("web", datosContacto.web);
+      formData.set(
+        "redes",
+        JSON.stringify(datosContacto.redes.map(({ red, valor, etiqueta }) => ({ red, valor, etiqueta }))),
+      );
+    }
     if (!esEdicion) {
       for (const deporteId of deportesElegidos) {
         formData.append("deporteId", deporteId);
@@ -173,6 +223,10 @@ export function FormularioNuevoClubReal({
         return;
       }
       if (esEdicion) {
+        marcarGuardado({ ...datos, escudo: null });
+        setCambioDeEscudo((cambio) => cambio && { ...cambio, archivo: null, quitar: false });
+        setIntentos(0);
+        setGuardado(true);
         router.push(despuesDeGuardar);
         router.refresh();
         return;
@@ -183,14 +237,14 @@ export function FormularioNuevoClubReal({
   }
 
   return (
-    <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="min-w-0">
-        <form
-          id="formulario-club"
-          onSubmit={enviar}
-          className="flex flex-col gap-6"
-          noValidate
-        >
+    <form
+      id="formulario-club"
+      onSubmit={enviar}
+      className="flex flex-col gap-6"
+      noValidate
+    >
+      <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="nombre-club" className="text-sm">
@@ -286,11 +340,7 @@ export function FormularioNuevoClubReal({
                 }}
                 ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
                 validar={(archivo) => validarArchivoEscudo(archivo.type, archivo.size)}
-                onCambiar={({ archivo, vista, quitar }) => {
-                  setEscudoArchivo(archivo);
-                  setEscudo(vista);
-                  setQuitarEscudo(quitar);
-                }}
+                onCambiar={setCambioDeEscudo}
               />
             </div>
           </div>
@@ -500,43 +550,47 @@ export function FormularioNuevoClubReal({
               deshabilitado={pending}
             />
           ) : null}
+        </div>
 
-          <div className="flex flex-col gap-3 empty:hidden">
-            {mostrarErrores && hayErrores && primerError(errores) ? (
-              <p className="text-sm text-destructive md:hidden" role="alert">
-                Revisá los campos marcados.
-              </p>
-            ) : null}
-            {errorServidor ? (
-              <p className="text-sm text-destructive" role="alert">
-                {errorServidor}
-              </p>
-            ) : null}
-            <BotoneraDeFormulario
-              formId="formulario-club"
-              cancelarHref={cancelarHref}
-              etiqueta={esEdicion ? "Guardar cambios" : "Crear club"}
-              pendiente={pending}
-              izquierda={accionEliminar}
-            />
-          </div>
-        </form>
+        <div className="md:sticky md:top-20 md:max-h-[calc(100dvh-10.75rem)] md:overflow-y-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-11.25rem)]">
+          <VistaPreviaClub
+            nombre={nombre}
+            slug={slug}
+            escudo={escudo}
+            colorPrincipal={normalizarHex(marca) ?? COLOR_MARCA_VACIO}
+            color2={color2}
+            paleta={paleta}
+            paletaOscuro={paletaOscuro}
+            empiezaEnOscuro={modoColor === "fijo-oscuro"}
+            dominioBase={dominioBase}
+          />
+        </div>
       </div>
 
-      <div className="md:sticky md:top-20 md:max-h-[calc(100dvh-10.75rem)] md:overflow-y-auto lg:top-[5.5rem] lg:max-h-[calc(100dvh-11.25rem)]">
-        <VistaPreviaClub
-          nombre={nombre}
-          slug={slug}
-          escudo={escudo}
-          colorPrincipal={normalizarHex(marca) ?? COLOR_MARCA_VACIO}
-          color2={color2}
-          paleta={paleta}
-          paletaOscuro={paletaOscuro}
-          empiezaEnOscuro={modoColor === "fijo-oscuro"}
-          dominioBase={dominioBase}
+      {contacto ? (
+        <CamposContactoClub
+          valor={datosContacto}
+          onCambiar={setDatosContacto}
+          errores={mostrarErrores ? erroresContacto : undefined}
         />
-      </div>
-    </div>
+      ) : null}
+
+      <ResultadoDeFormulario
+        key={intentos}
+        error={
+          errorServidor ?? (mostrarErrores && hayErrores ? "Revisá los campos marcados." : null)
+        }
+        guardado={guardado && !hayCambios}
+      />
+      <BotoneraDeFormulario
+        formId="formulario-club"
+        cancelarHref={cancelarHref}
+        etiqueta={esEdicion ? "Guardar cambios" : "Crear club"}
+        pendiente={pending}
+        deshabilitado={esEdicion && !hayCambios}
+        izquierda={accionEliminar}
+      />
+    </form>
   );
 }
 

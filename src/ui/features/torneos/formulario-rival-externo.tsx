@@ -9,8 +9,9 @@ import {
   type RivalExternoDetalle,
 } from "@/dominio/rival-externo";
 import type { SedeInput } from "@/dominio/sedes";
-import { CampoImagen } from "@/ui/compartidos/campo-imagen";
-import { CLASE_CAMPO, SeccionDeFormulario } from "@/ui/compartidos/formulario";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
+import { CampoImagen, imagenPorGuardar, type CambioDeImagen } from "@/ui/compartidos/campo-imagen";
+import { CLASE_CAMPO, ResultadoDeFormulario, SeccionDeFormulario } from "@/ui/compartidos/formulario";
 import { CampoColor } from "@/ui/features/club/campo-color";
 import {
   SeleccionDeDeportes,
@@ -33,7 +34,7 @@ export function FormularioRivalExterno({
   guardar,
   deportes,
   deportesFijos,
-  textoGuardar = "Guardar club",
+  textoGuardar = inicial ? "Guardar cambios" : "Guardar club",
   usarBarra = false,
   cancelarHref,
 }: {
@@ -63,8 +64,28 @@ export function FormularioRivalExterno({
     inicial?.sedes.length ? inicial.sedes : [],
   );
   const [deporteIds, setDeporteIds] = useState<string[]>(inicial?.deporteIds ?? []);
+  const [logo, setLogo] = useState<CambioDeImagen | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [guardado, setGuardado] = useState(false);
   const [pendiente, startTransition] = useTransition();
+  const datos = {
+    nombre,
+    colorPrincipal,
+    color2,
+    telefono,
+    email,
+    direccion,
+    web,
+    ubicacion,
+    // Una fila que quedó vacía no se guarda.
+    redes: redes.filter((red) => red.valor.trim()),
+    sedes: sedes.filter((sede) => sede.nombre.trim() || sede.direccion.trim() || sede.mapsUrl.trim()),
+    deporteIds: [...deporteIds].sort(),
+  };
+  const { hayCambios, marcarGuardado } = useCambios(
+    { ...datos, logo: imagenPorGuardar(logo) },
+    { activo: Boolean(inicial) && puedeEditar },
+  );
 
   return (
     <form
@@ -94,6 +115,10 @@ export function FormularioRivalExterno({
           }
           if ("id" in resultado && resultado.id) {
             router.push(`${volverHref}/${resultado.id}`);
+          } else {
+            setLogo(null);
+            marcarGuardado({ ...datos, logo: null });
+            setGuardado(true);
           }
           router.refresh();
         });
@@ -122,6 +147,7 @@ export function FormularioRivalExterno({
             club={{ nombre, colorPrincipal, color2 }}
             ayuda="PNG, JPG, WebP o GIF, hasta 2 MB. Sin escudo, van las iniciales."
             disabled={!puedeEditar || pendiente}
+            onCambiar={setLogo}
           />
         </div>
 
@@ -284,11 +310,7 @@ export function FormularioRivalExterno({
         ) : null}
       </SeccionDeFormulario>
 
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <ResultadoDeFormulario error={error} guardado={guardado && !hayCambios} />
 
       {puedeEditar ? (
         <BotoneraDeFormulario
@@ -296,6 +318,7 @@ export function FormularioRivalExterno({
           cancelarHref={cancelarHref ?? volverHref}
           etiqueta={textoGuardar}
           pendiente={pendiente}
+          deshabilitado={Boolean(inicial) && !hayCambios}
           activa={usarBarra}
         />
       ) : null}

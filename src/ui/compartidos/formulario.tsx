@@ -24,3 +24,31 @@ export function SeccionDeFormulario({
     </section>
   );
 }
+
+const traerALaVista = (mensaje: HTMLElement | null) => mensaje?.scrollIntoView({ block: "center" });
+
+/**
+ * Cómo salió el guardado, al pie del formulario. Se guarda desde la barra fija,
+ * así que puede quedar fuera de la vista: al aparecer, se trae.
+ */
+export function ResultadoDeFormulario({
+  error,
+  guardado = false,
+}: {
+  error: string | null;
+  guardado?: boolean;
+}) {
+  if (error) {
+    return (
+      <p ref={traerALaVista} className="text-sm text-destructive" role="alert">
+        {error}
+      </p>
+    );
+  }
+  if (!guardado) return null;
+  return (
+    <p ref={traerALaVista} className="text-sm text-muted-foreground" role="status">
+      Cambios guardados.
+    </p>
+  );
+}

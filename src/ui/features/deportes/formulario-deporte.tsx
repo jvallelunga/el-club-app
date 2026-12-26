@@ -18,7 +18,8 @@ import {
 } from "@/dominio/tipos-instalacion";
 import { BotoneraDeFormulario } from "@/ui/compartidos/shell-admin";
 import { ConVistaPrevia } from "@/ui/features/predio/vista-previa-instalacion";
-import { CLASE_CAMPO } from "@/ui/compartidos/formulario";
+import { useCambios } from "@/ui/compartidos/cambios-sin-guardar";
+import { CLASE_CAMPO, ResultadoDeFormulario } from "@/ui/compartidos/formulario";
 import { Input } from "@/ui/nativos/input";
 import { Label } from "@/ui/nativos/label";
 import { Select } from "@/ui/nativos/select";
@@ -26,9 +27,6 @@ import { Textarea } from "@/ui/nativos/textarea";
 import { SelectorIconoDeporte } from "./selector-icono-deporte";
 
 const OTRA_CANCHA = "otra";
-
-// Se guarda desde la barra fija, así que el resultado puede quedar fuera de la vista.
-const traerALaVista = (mensaje: HTMLElement | null) => mensaje?.scrollIntoView({ block: "center" });
 
 /** Alta (sin `inicial`) y edición de los datos básicos de un deporte. */
 export function FormularioDeporte({
@@ -58,6 +56,10 @@ export function FormularioDeporte({
   const [error, setError] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
   const [pendiente, startTransition] = useTransition();
+  const { hayCambios, marcarGuardado } = useCambios(
+    { nombre, icono, descripcion, tipoCancha },
+    { activo: Boolean(inicial) },
+  );
   const formId = inicial ? "formulario-deporte" : "formulario-nuevo-deporte";
 
   function elegirCancha(valor: string) {
@@ -86,6 +88,7 @@ export function FormularioDeporte({
         return;
       }
       if (!("id" in resultado)) {
+        marcarGuardado();
         setGuardado(true);
       } else if (rutaDeportes) {
         router.push(`${rutaDeportes}/${resultado.id}`);
@@ -102,7 +105,6 @@ export function FormularioDeporte({
       <form
         id={formId}
         onSubmit={enviar}
-        onChange={() => setGuardado(false)}
         className="flex flex-col gap-4"
       >
         <div className="flex flex-col gap-1.5">
@@ -127,10 +129,7 @@ export function FormularioDeporte({
           <SelectorIconoDeporte
             id={`${formId}-icono`}
             valor={icono}
-            onChange={(clave) => {
-              setIcono(clave);
-              setGuardado(false);
-            }}
+            onChange={setIcono}
           />
         </div>
 
@@ -179,22 +178,13 @@ export function FormularioDeporte({
           ) : null}
         </div>
 
-        {error ? (
-          <p ref={traerALaVista} className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
-        {guardado ? (
-          <p ref={traerALaVista} className="text-sm text-muted-foreground" role="status">
-            Cambios guardados.
-          </p>
-        ) : null}
+        <ResultadoDeFormulario error={error} guardado={guardado && !hayCambios} />
         <BotoneraDeFormulario
           formId={formId}
           cancelarHref={cancelarHref}
           etiqueta={inicial ? "Guardar cambios" : "Guardar"}
           pendiente={pendiente}
-          deshabilitado={!nombre.trim()}
+          deshabilitado={!nombre.trim() || (Boolean(inicial) && !hayCambios)}
           izquierda={accionEliminar}
         />
       </form>
